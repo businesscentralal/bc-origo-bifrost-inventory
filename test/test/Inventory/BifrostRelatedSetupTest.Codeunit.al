@@ -5,7 +5,7 @@ using Origo.Bifrost.Inventory;
 using System.TestLibraries.Utilities;
 
 /// <summary>Checks that the Bifröst page links Inventory Setup in its Related menu.</summary>
-codeunit 97903 "Bifrost Related Setup Tests"
+codeunit 97910 "Bifrost Related Setup Test ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;
