@@ -17139,6 +17139,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir fyrir hvert svið hvort Tillaga að uppsetningu myndi virkja það eða hafa það óvirkt, og hvers vegna.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Suggest Setup ori - Control ProposalText - Property ToolTip</note>
         </trans-unit>
+        <trans-unit id="PageExtension 3778751306 - Action 2920714798 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>Open Inventory Setup, where Bifrost Inventory domains are switched on or off for this company.</source>
+          <target>Opna uppsetningu birgða þar sem svið Bifröst birgða eru virkjuð eða óvirkjuð fyrir þetta fyrirtæki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opna uppsetningu birgða þar sem svið Bifröst birgða eru virkjuð eða óvirkjuð fyrir þetta fyrirtæki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost Inventory Setup ori - Action BifrostInventorySetup - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 3778751306 - Action 2920714798 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 859178725">
+          <source>Inventory Setup</source>
+          <target>Uppsetning birgða</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning birgða</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension Bifrost Inventory Setup ori - Action BifrostInventorySetup - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Enum 3723105090 - EnumValue 2573847538 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Assembly</source>
           <target>Samsetning</target>
