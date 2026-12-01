@@ -293,8 +293,8 @@ class Candidate530(unittest.TestCase):
             S.validate(self.root / 'stage/selection.json', self.request['context'], arrays['installApps'], arrays['installTestApps'])
 
 
-class Release741(Candidate530):
-    profile = 'release741'
+class Release865(Candidate530):
+    profile = 'release865'
 
     def test_current_release_and_manifests_agree(self):
         root = Path(__file__).parents[2]
@@ -312,7 +312,7 @@ class Release741(Candidate530):
             self.assertLessEqual(tuple(map(int, foundation['version'].split('.'))), release)
 
     def test_release_asset_provenance_cannot_be_substituted(self):
-        for key, value in [('releaseTag', '28.0.8'), ('releaseAssetId', 1), ('archiveSha256', '0' * 64)]:
+        for key, value in [('releaseTag', '28.0.13'), ('releaseAssetId', 1), ('archiveSha256', '0' * 64)]:
             request = copy.deepcopy(self.request)
             request['artifacts']['Apps']['provenance'][key] = value
             with self.subTest(key=key), self.assertRaises(G.GateError):
