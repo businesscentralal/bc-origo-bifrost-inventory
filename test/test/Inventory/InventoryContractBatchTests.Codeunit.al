@@ -766,7 +766,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     end;
 
 
-    /// <summary>Foundation 28.0.13+ appends the conditional error "code" descriptor to published responses (core #1345). Every app-owned field must still match exactly and in order.</summary>
+    /// <summary>Foundation 28.0.13+ appends the conditional error "code" descriptor, and 28.0.20+ the optional "warnings" descriptor (core #1673), to published responses. Every app-owned field must still match exactly and in order.</summary>
     local procedure AssertResponseChapter(Contract: JsonObject; Expected: JsonObject)
     var
         Trimmed: JsonObject;
@@ -776,29 +776,32 @@ codeunit 96921 "Inventory Contract Batch Tests"
         Token: JsonToken;
         Field: JsonToken;
         Last: JsonToken;
+        Index: Integer;
+        FoundationCount: Integer;
     begin
         LibraryAssert.IsTrue(Contract.Get('response', Token), 'Missing chapter response.');
         Trimmed := Token.AsObject().Clone().AsObject();
         Trimmed.Get('fields', Token);
         ActualFields := Token.AsArray();
         foreach Field in ActualFields do
-            if not IsFoundationErrorCodeField(Field) then
+            if not IsFoundationEnvelopeField(Field) then
                 OwnFields.Add(Field);
-        LibraryAssert.IsTrue(ActualFields.Count() - OwnFields.Count() <= 1, 'Foundation adds at most one response field.');
-        if ActualFields.Count() > OwnFields.Count() then begin
-            ActualFields.Get(ActualFields.Count() - 1, Last);
-            LibraryAssert.IsTrue(IsFoundationErrorCodeField(Last), 'The Foundation code descriptor is the last response field.');
+        FoundationCount := ActualFields.Count() - OwnFields.Count();
+        LibraryAssert.IsTrue(FoundationCount <= 2, 'Foundation adds at most the code and warnings response fields.');
+        for Index := ActualFields.Count() - FoundationCount to ActualFields.Count() - 1 do begin
+            ActualFields.Get(Index, Last);
+            LibraryAssert.IsTrue(IsFoundationEnvelopeField(Last), 'The Foundation envelope descriptors are the last response fields.');
         end;
         Trimmed.Replace('fields', OwnFields);
         Wrapper.Add('response', Trimmed);
         AssertChapterJson(Wrapper, 'response', Expected.AsToken());
     end;
 
-    local procedure IsFoundationErrorCodeField(Field: JsonToken): Boolean
+    local procedure IsFoundationEnvelopeField(Field: JsonToken): Boolean
     var
         NameToken: JsonToken;
     begin
-        exit(Field.AsObject().Get('name', NameToken) and (NameToken.AsValue().AsText() = 'code'));
+        exit(Field.AsObject().Get('name', NameToken) and (NameToken.AsValue().AsText() in ['code', 'warnings']));
     end;
 
     local procedure AssertComposedResponse(TypeName: Text; Contract: JsonObject; Expected: JsonObject)
@@ -1030,6 +1033,16 @@ codeunit 96921 "Inventory Contract Batch Tests"
         ExpectedObject := Expected.AsObject();
         if not (ActualObject.Get('fields', FieldsToken) and FieldsToken.IsArray()) then
             exit;
+        // Foundation 28.0.20 (core #1673) declares the optional warnings descriptor on every response; the app contracts do not own it.
+        foreach Entry in FieldsToken.AsArray() do
+            if Entry.IsObject() and Entry.AsObject().Get('name', NameToken) and (NameToken.AsValue().AsText() = 'warnings') then
+                continue
+            else
+                Filtered.Add(Entry);
+        ActualObject.Replace('fields', Filtered);
+        Clear(Filtered);
+        ActualObject.Get('fields', FieldsToken);
+        Actual := ActualObject.AsToken();
         ActualFields := FieldsToken.AsArray();
         if ExpectedObject.Get('fields', FieldsToken) and FieldsToken.IsArray() then
             ExpectedFields := FieldsToken.AsArray();

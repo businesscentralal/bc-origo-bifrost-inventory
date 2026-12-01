@@ -305,6 +305,49 @@ codeunit 96989 "Inventory Valuation Tests ori"
         Refuses('{"asOfDate":"2026-01-01","itemFilter":"("}', 'BusinessCentralError');
     end;
 
+    /// <summary>Issue 295: the subject selects the item; a conflicting subject and itemFilter are refused.</summary>
+    [Test]
+    procedure Scenario_Inv295_SubjectSelectsItem()
+    var
+        Item: Record Item;
+        OtherItem: Record Item;
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        CreateItem(Item);
+        CreateItem(OtherItem);
+        SeedEntry(Item."No.", '', '', 20260101D, 2, 20, 0);
+        SeedEntry(OtherItem."No.", '', '', 20260101D, 5, 50, 0);
+        Request.Add('asOfDate', '2026-01-01');
+        Response := ReadWithSubject(Request, Item."No.");
+        AssertNumber(Response, 'totalCount', 1);
+        AssertText(RowAt(Response, 0), 'itemNo', Item."No.");
+        Request.Add('itemFilter', Item."No.");
+        Response := ReadWithSubject(Request, Item."No.");
+        AssertNumber(Response, 'totalCount', 1);
+        Clear(Request);
+        Request.Add('asOfDate', '2026-01-01');
+        Request.Add('itemFilter', OtherItem."No.");
+        AssertRefusal(ReadWithSubject(Request, Item."No."), 'InvalidParameter');
+    end;
+
+    local procedure ReadWithSubject(Request: JsonObject; Subject: Text): JsonObject
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Setup: Record "Inventory Setup ori";
+    begin
+        PrepareFixturePermissions();
+        Setup.InsertIfNotExists();
+        Setup.Get();
+        Setup.Costing := true;
+        Setup.Modify();
+        InitArgument(TempArgument);
+        TempArgument.Subject := CopyStr(Subject, 1, MaxStrLen(TempArgument.Subject));
+        TempArgument.SetRequestJson(Request);
+        Valuation.ReadValuation(TempArgument);
+        exit(TempArgument.GetResponseJson());
+    end;
+
     local procedure Refuses(RequestText: Text; ExpectedCode: Text)
     var
         Request: JsonObject;
