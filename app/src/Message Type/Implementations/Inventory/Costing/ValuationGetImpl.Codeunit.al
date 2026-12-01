@@ -13,10 +13,12 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
         DescriptionLbl: Label 'Reads inventory quantity and expected and actual value at a date.', Comment = 'is-IS=Les birgðamagn og áætlað og raunverulegt virði á tilteknum degi. (birgðamat, áætlaður kostnaður, raunverulegur kostnaður).';
         SelectionLbl: Label 'Returns valuation by item, location and variant with filters and paging.', Comment = 'is-IS=Skilar birgðavirði eftir vöru, birgðageymslu og afbrigði með síum og síðuskiptingu.';
         KeywordsLbl: Label 'inventory valuation, expected cost, actual cost', Comment = 'is-IS=birgðamat, áætlaður kostnaður, raunverulegur kostnaður';
-        NotesLbl: Label 'Read only. To select an item, send itemFilter (for example {"itemFilter":"XITEM"}), not itemNo. itemNo is a response field, not a request parameter. Like the Inventory Valuation report, sums Value Entry Item Ledger Entry Quantity, Cost Amount (Actual) and Cost Amount (Expected) through asOfDate by Posting Date, not Valuation Date. Costs are in LCY and quantity is in the base unit. Includes adjustments and expected-cost reversals posted by that date; does not run cost adjustment. Filters inventory items using their current Inventory Posting Group. Groups by item, location and variant, including blank codes and zero balances with entries. Items without matching value entries produce no row. Rows sort by item, location, variant; skip/take apply after aggregation. Paging is not a snapshot: postings between calls can change results. Omitted or empty filters select all; use the BC filter consisting of two single quotes to select a blank code. Costing must be enabled and the caller needs Item and Value Entry read permission.', Comment = 'is-IS=Eingöngu lestur. Til að velja vöru skal senda itemFilter (til dæmis {"itemFilter":"XITEM"}), ekki itemNo. itemNo er svarreitur, ekki færibreyta beiðni. Eins og skýrslan Birgðamat er magn vörufærslu, raunverulegur kostnaður og áætlaður kostnaður lagt saman úr virðisfærslum til og með asOfDate eftir bókunardagsetningu, ekki matsdagsetningu. Kostnaður er í staðbundnum gjaldmiðli og magn í grunneiningu. Leiðréttingar og bakfærslur áætlaðs kostnaðar bókaðar fyrir dagsetninguna eru með; kostnaðarleiðrétting er ekki keyrð. Birgðavörur eru síaðar eftir núverandi birgðabókunarflokki. Hópað er eftir vöru, birgðageymslu og afbrigði, einnig auðum kóðum og núllstöðu með færslum. Vörur án samsvarandi virðisfærslna mynda enga línu. Röðun er eftir vöru, birgðageymslu og afbrigði; skip/take gilda eftir samlagningu. Síðuskipting er ekki föst mynd: nýjar bókanir milli kalla geta breytt niðurstöðum. Engin eða auð sía velur allt; notaðu BC-síu með tveimur einföldum gæsalöppum til að velja auðan kóða. Kveikt verður að vera á kostnaðarsviði og notandi þarf lesheimild á vörur og virðisfærslur.';
+        NotesLbl: Label 'Read only. To select an item, send the item number as subject or send itemFilter (for example {"itemFilter":"XITEM"}), not itemNo; subject and itemFilter must agree when both are sent. itemNo is a response field, not a request parameter. Like the Inventory Valuation report, sums Value Entry Item Ledger Entry Quantity, Cost Amount (Actual) and Cost Amount (Expected) through asOfDate by Posting Date, not Valuation Date. Costs are in LCY and quantity is in the base unit. Includes adjustments and expected-cost reversals posted by that date; does not run cost adjustment. Filters inventory items using their current Inventory Posting Group. Groups by item, location and variant, including blank codes and zero balances with entries. Items without matching value entries produce no row. Rows sort by item, location, variant; skip/take apply after aggregation. Paging is not a snapshot: postings between calls can change results. Omitted or empty filters select all; use the BC filter consisting of two single quotes to select a blank code. Costing must be enabled and the caller needs Item and Value Entry read permission.', Comment = 'is-IS=Eingöngu lestur. Til að velja vöru skal senda vörunúmerið sem subject eða senda itemFilter (til dæmis {"itemFilter":"XITEM"}), ekki itemNo; subject og itemFilter verða að stemma ef bæði eru send. itemNo er svarreitur, ekki færibreyta beiðni. Eins og skýrslan Birgðamat er magn vörufærslu, raunverulegur kostnaður og áætlaður kostnaður lagt saman úr virðisfærslum til og með asOfDate eftir bókunardagsetningu, ekki matsdagsetningu. Kostnaður er í staðbundnum gjaldmiðli og magn í grunneiningu. Leiðréttingar og bakfærslur áætlaðs kostnaðar bókaðar fyrir dagsetninguna eru með; kostnaðarleiðrétting er ekki keyrð. Birgðavörur eru síaðar eftir núverandi birgðabókunarflokki. Hópað er eftir vöru, birgðageymslu og afbrigði, einnig auðum kóðum og núllstöðu með færslum. Vörur án samsvarandi virðisfærslna mynda enga línu. Röðun er eftir vöru, birgðageymslu og afbrigði; skip/take gilda eftir samlagningu. Síðuskipting er ekki föst mynd: nýjar bókanir milli kalla geta breytt niðurstöðum. Engin eða auð sía velur allt; notaðu BC-síu með tveimur einföldum gæsalöppum til að velja auðan kóða. Kveikt verður að vera á kostnaðarsviði og notandi þarf lesheimild á vörur og virðisfærslur.';
         InvalidValueErr: Label 'Invalid value for %1.', Comment = '%1 = parameter; is-IS=Ógilt gildi fyrir %1.';
         TextNextStepLbl: Label 'Send the filter as JSON text using valid Business Central filter syntax.', Comment = 'is-IS=Sendu síuna sem JSON-texta með gildri Business Central-síusetningu.';
         PagingNextStepLbl: Label 'Send take as a JSON integer from 1 to 1000 and skip as a JSON integer from 0 to 2147483647.', Comment = 'is-IS=Sendu take sem JSON-heiltölu frá 1 til 1000 og skip sem JSON-heiltölu frá 0 til 2147483647.';
+        SubjectConflictErr: Label 'The subject and itemFilter select different items.', Comment = 'is-IS=Subject og itemFilter velja ólíkar vörur.';
+        SubjectNextStepLbl: Label 'Send the item number as subject or as itemFilter, or send the same value in both.', Comment = 'is-IS=Sendu vörunúmerið sem subject eða itemFilter, eða sama gildi í báðum.';
         PermissionErr: Label 'Read permission is required for Item and Value Entry.', Comment = 'is-IS=Lesheimild þarf á vörur og virðisfærslur.';
         PermissionNextStepLbl: Label 'Ask an administrator for read permission on Item and Value Entry.', Comment = 'is-IS=Biddu kerfisstjóra um lesheimild á vörur og virðisfærslur.';
         DomainNextStepLbl: Label 'Ask an administrator to enable Costing in Inventory Setup.', Comment = 'is-IS=Biddu kerfisstjóra að virkja kostnaðarsviðið í uppsetningu birgða.';
@@ -105,6 +107,7 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
         if not ReadPageInteger(Argument, Request, 'take', 1, 1000, Take) or
            not ReadPageInteger(Argument, Request, 'skip', 0, 2147483647, Skip) or
            not ReadFilter(Argument, Request, 'itemFilter', ItemFilter) or
+           not ApplySubject(Argument, ItemFilter) or
            not ReadFilter(Argument, Request, 'locationFilter', LocationFilter) or
            not ReadFilter(Argument, Request, 'variantFilter', VariantFilter) or
            not ReadFilter(Argument, Request, 'inventoryPostingGroupFilter', PostingGroupFilter)
@@ -177,6 +180,19 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
             until Item.Next() = 0;
     end;
 
+    /// <summary>The message subject selects the item when itemFilter is omitted; a different subject and itemFilter are refused (#295).</summary>
+    local procedure ApplySubject(var Argument: Record "Message Argument ori"; var ItemFilter: Text): Boolean
+    begin
+        if Argument.Subject = '' then
+            exit(true);
+        if (ItemFilter <> '') and (ItemFilter <> Argument.Subject) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, SubjectConflictErr, 'subject', '', '', SubjectNextStepLbl);
+            exit(false);
+        end;
+        ItemFilter := Argument.Subject;
+        exit(true);
+    end;
+
     local procedure ReadFilter(var Argument: Record "Message Argument ori"; Request: JsonObject; Name: Text; var Value: Text): Boolean
     var
         Token: JsonToken;
@@ -216,7 +232,7 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
     procedure GetEnvelope(var Envelope: JsonObject): Boolean
     begin
         Clear(Envelope);
-        Envelope.ReadFrom('{"subject":{"use":"notUsed","forms":[]},"dataRequired":true,"version":"1.0","contentType":"text/json"}');
+        Envelope.ReadFrom('{"subject":{"use":"optional","forms":["itemNo"],"description":"Item number used as the item filter when itemFilter is omitted."},"dataRequired":true,"version":"1.0","contentType":"text/json"}');
         exit(true);
     end;
 
@@ -227,6 +243,7 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
         TargetLbl: Label 'Inventory items selected by the optional item filter.', Comment = 'is-IS=Birgðavörur valdar með valfrjálsri vörusíu.';
     begin
         Clear(Target);
+        Target.Add(ContractMgt.TargetEntry('subject', 'item no.', TargetLbl));
         Target.Add(ContractMgt.TargetEntry('data.itemFilter', 'filter', TargetLbl));
         exit(true);
     end;
@@ -310,7 +327,7 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingLbl, DateNextStepLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, FormatLbl, DateNextStepLbl + ' ' + TextNextStepLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidLbl, PagingNextStepLbl + ' ' + DomainNextStepLbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidLbl, PagingNextStepLbl + ' ' + DomainNextStepLbl + ' ' + SubjectNextStepLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErr, PermissionNextStepLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, FilterLbl, TextNextStepLbl));
         exit(true);

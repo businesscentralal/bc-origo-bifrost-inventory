@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- `Inventory.Valuation.Get` uses the message subject as the item filter instead of silently ignoring it (#295). A subject that differs from `itemFilter` is refused with `InvalidParameter`. The envelope, target, notes and errors help say so. No new object; existing requests keep working.
 - Test-only: contract-batch tests accept the Foundation `warnings` response descriptor next to `code` (core#1682, Foundation 28.0.20).
 - Icelandic catalogue descriptions include every Icelandic keyword phrase for all app-owned message types, within the 250-character search limit. English descriptions stay English. The parity guard in test codeunit 96971 rejects missing, untranslated or unsearchable phrases (#289). No object IDs added.
 - Confirmation-gated inventory types validate the document before asking for `expectedCount` (#286). An unknown document returns `RecordNotFound`, and an order with no lines returns the no-lines error, whether or not `expectedCount` was sent. A valid document still returns `ConfirmationRequired` with count 1 when the count is omitted. New codeunit 10076952 `Inv. Doc Confirm ori` is bound as `Msg Confirm ori` on the irreversible types in this app, including `Sales.Shipment.Undo` and `Purchase.Receipt.Undo`. `Inventory.AdjustCost.Run` and `Inventory.CostToGL.Post` still count one run when the filters are valid. Test codeunit 97903 `Inv. Confirm Order Tests ori`.
