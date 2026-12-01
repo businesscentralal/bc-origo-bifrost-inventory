@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed - CI probes Foundation 28.0.20
+
+- `.AL-Go/settings.json` probes the published Foundation release `28.0.20` (package 28.0.20.865, source `9c6c0b0`, build 46674028954, live on AppSource) instead of `28.0.13`. The AppSource gate candidate (`tools/appsource_gate.py`) and the default collision-restore/staging profile `release865` (`tools/stage_foundation_inputs.py`) pin its exact release assets, archive/package hashes, source, build and compiler. `release741` stays an explicit historical profile. All checks stay exact; unknown bytes still fail. App/test Foundation floors stay 28.0.13.0; no AL source changes.
+
 - `Inventory.Valuation.Get` uses the message subject as the item filter instead of silently ignoring it (#295). A subject that differs from `itemFilter` is refused with `InvalidParameter`. The envelope, target, notes and errors help say so. No new object; existing requests keep working.
 - Test-only: contract-batch tests accept the Foundation `warnings` response descriptor next to `code` (core#1682, Foundation 28.0.20).
 - Icelandic catalogue descriptions include every Icelandic keyword phrase for all app-owned message types, within the 250-character search limit. English descriptions stay English. The parity guard in test codeunit 96971 rejects missing, untranslated or unsearchable phrases (#289). No object IDs added.

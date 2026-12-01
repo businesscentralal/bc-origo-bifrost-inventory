@@ -33,17 +33,28 @@ BUILD_URL = f'https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/ac
 MAX_FILES = 128
 MAX_BYTES = 128 * 1024 * 1024
 
-DEFAULT_PROFILE = 'release741'
+DEFAULT_PROFILE = 'release865'
 PROFILES = {
-    'release741': dict(source=FOUNDATION_CANDIDATE['sourceCommit'], run=44188373403, attempt=2,
+    'release865': dict(source=FOUNDATION_CANDIDATE['sourceCommit'], run=46674028954, attempt=1,
         releaseTag=FOUNDATION_CANDIDATE['releaseTag'],
         artifacts={
             'Apps': (FOUNDATION_CANDIDATE['releaseAssetId'], FOUNDATION_CANDIDATE['archiveSha256']),
-            'TestApps': (761125901, '2aefe1b306efc4a62a8886c29a01a9c09f833d62f80400f90860f1d69714cb91'),
+            'TestApps': (818726069, 'f55845ef11fe0688550b93f7fd14fd1e65324f56d54b89754eb3d45496d257bd'),
         },
         identity=FOUNDATION_CANDIDATE['identity'], pin=FOUNDATION_CANDIDATE['sha256'],
-        testPin='549a9665ba6d983e41ad8ec35897d9d2c0c995b9d667228f4f70d870958c7639',
+        testPin='b99ef111f8fee5027f1e84320a733450e3ecb3c4c2de6869383d49f4c24ab507',
         buildUrl=FOUNDATION_CANDIDATE['buildUrl']),
+    # Historical release 28.0.13 (package 28.0.13.741); explicit input only, never the default.
+    'release741': dict(source='4458b145846907595b32a1866e5d3e262ca7e8b5', run=44188373403, attempt=2,
+        releaseTag='28.0.13',
+        artifacts={
+            'Apps': (761125618, '80082508b0cbbc5746b8479281fa467159dbbfb84e58e34f70e03fea81bd03e9'),
+            'TestApps': (761125901, '2aefe1b306efc4a62a8886c29a01a9c09f833d62f80400f90860f1d69714cb91'),
+        },
+        identity=dict(id=FOUNDATION, publisher='Origo', name='Bifrost Foundation', version='28.0.13.741'),
+        pin='5dfe8df26f725e8185d3583dc9558ef5e87cca4341c9959a58c5a6f7219e0a57',
+        testPin='549a9665ba6d983e41ad8ec35897d9d2c0c995b9d667228f4f70d870958c7639',
+        buildUrl='https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/44188373403'),
     # Historical release 28.0.8 (package 28.0.8.617); explicit input only, never the default.
     'release617': dict(source='398b62521c043b2b4ba2ee1d626813f3ccb85711', run=39680460724, attempt=1,
         releaseTag='28.0.8',
