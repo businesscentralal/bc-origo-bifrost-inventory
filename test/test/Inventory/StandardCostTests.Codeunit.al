@@ -3,6 +3,7 @@ namespace Origo.Bifrost.Inventory.Test;
 using Microsoft.Finance.GeneralLedger.Setup;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
+using Microsoft.Inventory.Tracking;
 using Microsoft.Inventory.Ledger;
 using Microsoft.Inventory.Costing;
 using Microsoft.Inventory.Setup;
@@ -234,6 +235,8 @@ codeunit 96982 "Standard Cost Tests ori"
         Line."Journal Template Name" := Batch."Journal Template Name";
         Line."Journal Batch Name" := Batch.Name;
         Line."Line No." := 10000;
+        // #301: a blank zero line is now BC's placeholder; a line with an Item No. is a real line.
+        Line."Item No." := Item."No.";
         Line.Insert(true);
         AssertRefusal(Implement(ImplementRequest(Name, Batch)), 'PreconditionFailed');
         Assert.IsTrue(Line.Get(Batch."Journal Template Name", Batch.Name, 10000), 'Existing line preserved.');
@@ -462,6 +465,124 @@ codeunit 96982 "Standard Cost Tests ori"
     begin
         Commit();
         exit(Library.ExecuteType("Message Type ori"::"Inventory.StandardCost.Suggest", '', Request, false));
+    end;
+
+    /// <summary>#301 AC07-AC09: a revaluation batch with only BC's placeholder line is implemented, the placeholder is removed and lineCount counts generated lines only.</summary>
+    [Test]
+    procedure Scenario_AC07_AC09_PlaceholderOnlyBatch_Implements()
+    var
+        Item: Record Item;
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        Name: Code[10];
+        Response: JsonObject;
+        OldId: Guid;
+    begin
+        Initialize();
+        CreateItem(Item);
+        CreateStock(Item);
+        Name := CreateWorksheet();
+        AssertSuccess(Suggest(Name, Item."No.", 1.25));
+        CreateBatch(Batch);
+        OldId := InsertPlaceholder(Batch, 0);
+        Response := Implement(ImplementRequest(Name, Batch));
+        AssertSuccess(Response);
+        Line.SetRange("Journal Template Name", Batch."Journal Template Name");
+        Line.SetRange("Journal Batch Name", Batch.Name);
+        Assert.AreEqual(Line.Count(), IntValue(Response, 'lineCount'), 'Only generated lines are counted.');
+        Line.SetRange(SystemId, OldId);
+        Assert.IsTrue(Line.IsEmpty(), 'The placeholder is gone.');
+    end;
+
+    /// <summary>#301 AC12, AC14, AC18: a real line, a revalued value or a tracking link keeps the refusal and nothing is deleted.</summary>
+    [Test]
+    procedure Scenario_AC12_AC14_AC18_NonPlaceholderLines_AreRefused()
+    var
+        Item: Record Item;
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        Name: Code[10];
+        Kind: Integer;
+        Count: Integer;
+    begin
+        Initialize();
+        CreateItem(Item);
+        CreateStock(Item);
+        Name := CreateWorksheet();
+        AssertSuccess(Suggest(Name, Item."No.", 1.25));
+        for Kind := 1 to 3 do begin
+            CreateBatch(Batch);
+            InsertPlaceholder(Batch, Kind);
+            Line.SetRange("Journal Template Name", Batch."Journal Template Name");
+            Line.SetRange("Journal Batch Name", Batch.Name);
+            Count := Line.Count();
+            AssertRefusal(Implement(ImplementRequest(Name, Batch)), 'PreconditionFailed');
+            Assert.AreEqual(Count, Line.Count(), 'No line was deleted.');
+        end;
+    end;
+
+    /// <summary>#301 AC38: an empty worksheet on a placeholder-only batch keeps the placeholder.</summary>
+    [Test]
+    procedure Scenario_AC38_EmptyWorksheet_KeepsPlaceholder()
+    var
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        OldId: Guid;
+    begin
+        Initialize();
+        CreateBatch(Batch);
+        OldId := InsertPlaceholder(Batch, 0);
+        AssertRefusal(Implement(ImplementRequest(CreateWorksheet(), Batch)), 'PreconditionFailed');
+        Line.SetRange(SystemId, OldId);
+        Assert.IsFalse(Line.IsEmpty(), 'The placeholder is kept.');
+    end;
+
+    local procedure InsertPlaceholder(Batch: Record "Item Journal Batch"; Kind: Integer): Guid
+    var
+        Line: Record "Item Journal Line";
+        Reservation: Record "Reservation Entry";
+        EntryNo: Integer;
+    begin
+        Line.Init();
+        Line."Journal Template Name" := Batch."Journal Template Name";
+        Line."Journal Batch Name" := Batch.Name;
+        Line."Line No." := 10000;
+        Line."Document No." := 'PH1';
+        case Kind of
+            1:
+                Line."Item No." := Item301No();
+            2:
+                Line."Unit Cost (Revalued)" := 5;
+        end;
+        Line.Insert();
+        if Kind = 3 then begin
+            if Reservation.FindLast() then;
+            EntryNo := Reservation."Entry No." + 1;
+            Clear(Reservation);
+            Reservation.Init();
+            Reservation."Entry No." := EntryNo;
+            Reservation.Positive := true;
+            Reservation.SetSource(Database::"Item Journal Line", Line."Entry Type".AsInteger(), Line."Journal Template Name", Line."Line No.", Line."Journal Batch Name", 0);
+            Reservation."Reservation Status" := Reservation."Reservation Status"::Prospect;
+            Reservation.Insert();
+        end;
+        exit(Line.SystemId);
+    end;
+
+    local procedure Item301No(): Code[20]
+    var
+        Item: Record Item;
+    begin
+        Item.FindFirst();
+        exit(Item."No.");
+    end;
+
+    local procedure IntValue(Response: JsonObject; KeyName: Text): Integer
+    var
+        Token: JsonToken;
+    begin
+        Response.Get(KeyName, Token);
+        exit(Token.AsValue().AsInteger());
     end;
 
     local procedure Implement(Request: JsonObject): JsonObject

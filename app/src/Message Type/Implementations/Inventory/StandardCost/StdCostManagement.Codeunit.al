@@ -139,12 +139,16 @@ codeunit 10076934 "Std. Cost Management ori"
         JournalTemplate: Record "Item Journal Template";
         Batch: Record "Item Journal Batch";
         Line: Record "Item Journal Line";
+        NativeJournal: Codeunit "Inventory Native Journal ori";
         Request: JsonObject;
         ValueText: Text;
         PostingDate: Date;
         WorksheetCode: Code[10];
         TemplateCode: Code[10];
         BatchCode: Code[10];
+        BatchState: Integer;
+        MissingRight: Text;
+        PlaceholderRightNextLbl: Label 'Ask an administrator for read access to Reservation Entry and Tracking Specification and delete access to Item Journal Line, or empty the batch in Business Central first.', Comment = 'is-IS=Biddu kerfisstjóra um lesaðgang að Reservation Entry og Tracking Specification og eyðingaraðgang að Item Journal Line, eða tæmdu keyrsluna fyrst í Business Central.';
         DateLbl: Label 'postingDate must be a nonzero ISO date (yyyy-mm-dd).', Comment = 'is-IS=postingDate verður að vera gild ISO-dagsetning (yyyy-mm-dd).';
         DateNextLbl: Label 'Send the intended revaluation date as yyyy-mm-dd.', Comment = 'is-IS=Sendu fyrirhugaða endurmatsdagsetningu sem yyyy-mm-dd.';
         JournalLbl: Label 'The revaluation journal template or batch is missing or has the wrong type.', Comment = 'is-IS=Sniðmát eða keyrsla endurmatsbókar vantar eða er af rangri gerð.';
@@ -182,8 +186,11 @@ codeunit 10076934 "Std. Cost Management ori"
             exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, JournalLbl, 'journalBatchName', JournalNextLbl));
         Line.SetRange("Journal Template Name", TemplateCode);
         Line.SetRange("Journal Batch Name", BatchCode);
-        if not Line.IsEmpty() then
+        BatchState := NativeJournal.ClassifyPlaceholderBatch(Line, MissingRight);
+        if BatchState = 2 then
             exit(Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, JournalNotEmptyLbl, 'journalBatchName', JournalEmptyNextLbl));
+        if BatchState = 3 then
+            exit(Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, MissingRight, 'journalBatchName', PlaceholderRightNextLbl));
         Worksheet.SetRange("Standard Cost Worksheet Name", WorksheetCode);
         if not Worksheet.FindSet() then
             exit(Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, EmptyLbl, 'worksheetName', SuggestNextLbl));

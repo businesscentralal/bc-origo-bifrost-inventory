@@ -20,6 +20,7 @@ codeunit 10076935 "Std. Cost Process ori"
         Line: Record "Item Journal Line";
         Batch: Record "Item Journal Batch";
         Management: Codeunit "Std. Cost Management ori";
+        NativeJournal: Codeunit "Inventory Native Journal ori";
         Request: JsonObject;
         Response: JsonObject;
         Lines: JsonArray;
@@ -37,6 +38,11 @@ codeunit 10076935 "Std. Cost Process ori"
         SKU.LockTable();
         if not Management.ValidateImplement(Rec) then
             exit;
+        // The locked re-check above accepted the batch; remove only BC's verified post-posting placeholder lines.
+        Line.SetRange("Journal Template Name", Batch."Journal Template Name");
+        Line.SetRange("Journal Batch Name", Batch.Name);
+        if not Line.IsEmpty() then
+            NativeJournal.DeletePlaceholderLines(Line);
         WorksheetCode := CopyStr(Management.ReadText(Request, 'worksheetName'), 1, 10);
         ImplementCosts(Request, WorksheetCode, Lines);
         Response.Add('status', 'Success');

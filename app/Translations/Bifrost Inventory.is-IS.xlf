@@ -3045,6 +3045,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bókun hafnað: innbyggð ritheimild í bók og heimildasafnið „Bókunarhlið vara“ eru nauðsynleg.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Native Journal ori - Method AssertItemPostingPermission - NamedType DeniedLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 40274530 - Method 3146698409 - NamedType 3597886617" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller has no read permission on the %1 table.</source>
+          <target>Notandinn hefur ekki lesheimild á töfluna %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table name. is-IS=Notandinn hefur ekki lesheimild á töfluna %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Native Journal ori - Method ClassifyPlaceholderBatch - NamedType ReadDeniedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 40274530 - Method 3146698409 - NamedType 3200354872" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller has no delete permission on the %1 table.</source>
+          <target>Notandinn hefur ekki eyðingarheimild á töfluna %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table name. is-IS=Notandinn hefur ekki eyðingarheimild á töfluna %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Native Journal ori - Method ClassifyPlaceholderBatch - NamedType DeleteDeniedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 40274530 - Method 171807686 - NamedType 4120398360" size-unit="char" translate="yes" xml:space="preserve">
           <source>an existing physical inventory journal batch</source>
           <target>fyrirliggjandi birgðatalningarbókarkeyrsla</target>
@@ -14973,6 +14985,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Yfirfarðu vinnublaðið og notaðu tóma endurmatskeyrslu með óframkvæmdum vörulínum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Contract ori - Method GetErrors - NamedType PreconditionsNextLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3041386804 - Method 1158096087 - NamedType 1572987905" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller has no read permission on the Reservation Entry table.</source>
+          <target>Notandinn hefur ekki lesheimild á töfluna Reservation Entry.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn hefur ekki lesheimild á töfluna Reservation Entry.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Contract ori - Method GetErrors - NamedType PlaceholderReadResLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3041386804 - Method 1158096087 - NamedType 1357279802" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller has no read permission on the Tracking Specification table.</source>
+          <target>Notandinn hefur ekki lesheimild á töfluna Tracking Specification.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn hefur ekki lesheimild á töfluna Tracking Specification.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Contract ori - Method GetErrors - NamedType PlaceholderReadSpecLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3041386804 - Method 1158096087 - NamedType 212216076" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The caller has no delete permission on the Item Journal Line table.</source>
+          <target>Notandinn hefur ekki eyðingarheimild á töfluna Item Journal Line.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Notandinn hefur ekki eyðingarheimild á töfluna Item Journal Line.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Contract ori - Method GetErrors - NamedType PlaceholderDeleteLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3041386804 - Method 1158096087 - NamedType 2492323362" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for read access to Reservation Entry and Tracking Specification and delete access to Item Journal Line, or empty the batch in Business Central. Nothing was written or deleted.</source>
+          <target>Biddu kerfisstjóra um lesaðgang að Reservation Entry og Tracking Specification og eyðingaraðgang að Item Journal Line, eða tæmdu keyrsluna í Business Central. Ekkert var skrifað eða eytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu kerfisstjóra um lesaðgang að Reservation Entry og Tracking Specification og eyðingaraðgang að Item Journal Line, eða tæmdu keyrsluna í Business Central. Ekkert var skrifað eða eytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Contract ori - Method GetErrors - NamedType PlaceholderNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3041386804 - Method 1158096087 - NamedType 3932376842" size-unit="char" translate="yes" xml:space="preserve">
           <source>Ask an administrator for the required Bifrost and native table permissions.</source>
           <target>Biddu kerfisstjóra um nauðsynlegar Bifrost-heimildir og töfluheimildir Business Central.</target>
@@ -14998,9 +15034,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Contract ori - Method GetNotes - NamedType SuggestLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3041386804 - Method 3650283039 - NamedType 3751137767" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Runs Implement Standard Cost Change for all item lines in the worksheet. It updates item costs and cost shares, updates SKU standard costs according to Manufacturing Setup, marks lines implemented, and calculates native revaluation journal lines. Zero-stock items can update costs without generating a journal line. Already implemented or non-item lines are refused. No ledger entries are posted. Review the resulting journal and use Inventory.Revaluation.PreviewPost or Inventory.Revaluation.Post separately.</source>
-          <target>Keyrir framkvæmd staðalkostnaðarbreytinga fyrir allar vörulínur vinnublaðsins. Uppfærir vörukostnað og kostnaðarhluta, uppfærir staðalkostnað birgðahaldseininga samkvæmt framleiðsluuppsetningu, merkir línur framkvæmdar og reiknar endurmatsbókarlínur. Vörur án birgða geta fengið uppfærðan kostnað án nýrrar bókarlínu. Þegar framkvæmdum línum og línum sem eru ekki vörur er hafnað. Engar fjárhagsfærslur eru bókaðar. Yfirfarðu bókina og notaðu Inventory.Revaluation.PreviewPost eða Inventory.Revaluation.Post sérstaklega.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Keyrir framkvæmd staðalkostnaðarbreytinga fyrir allar vörulínur vinnublaðsins. Uppfærir vörukostnað og kostnaðarhluta, uppfærir staðalkostnað birgðahaldseininga samkvæmt framleiðsluuppsetningu, merkir línur framkvæmdar og reiknar endurmatsbókarlínur. Vörur án birgða geta fengið uppfærðan kostnað án nýrrar bókarlínu. Þegar framkvæmdum línum og línum sem eru ekki vörur er hafnað. Engar fjárhagsfærslur eru bókaðar. Yfirfarðu bókina og notaðu Inventory.Revaluation.PreviewPost eða Inventory.Revaluation.Post sérstaklega.</note>
+          <source>Runs Implement Standard Cost Change for all item lines in the worksheet. It updates item costs and cost shares, updates SKU standard costs according to Manufacturing Setup, marks lines implemented, and calculates native revaluation journal lines. Zero-stock items can update costs without generating a journal line. Already implemented or non-item lines are refused. No ledger entries are posted. Review the resulting journal and use Inventory.Revaluation.PreviewPost or Inventory.Revaluation.Post separately. A batch that holds only the blank placeholder line BC leaves after posting (blank Item No., zero quantities and values, no tracking link) counts as empty: the placeholder is deleted in the same transaction and lineCount counts only the generated lines. Any other line is still refused with PreconditionFailed. Without Reservation Entry read, Tracking Specification read or Item Journal Line delete rights a placeholder-only batch is refused with PermissionDenied before anything is written.</source>
+          <target>Keyrir framkvæmd staðalkostnaðarbreytinga fyrir allar vörulínur vinnublaðsins. Uppfærir vörukostnað og kostnaðarhluta, uppfærir staðalkostnað birgðahaldseininga samkvæmt framleiðsluuppsetningu, merkir línur framkvæmdar og reiknar endurmatsbókarlínur. Vörur án birgða geta fengið uppfærðan kostnað án nýrrar bókarlínu. Þegar framkvæmdum línum og línum sem eru ekki vörur er hafnað. Engar fjárhagsfærslur eru bókaðar. Yfirfarðu bókina og notaðu Inventory.Revaluation.PreviewPost eða Inventory.Revaluation.Post sérstaklega. Keyrsla sem geymir aðeins tómu stoðlínuna sem BC skilur eftir við bókun (autt vörunúmer, núll í magni og verðmæti, engin rakningartenging) telst tóm: stoðlínan er eytt í sömu færslu og lineCount telur aðeins stofnaðar línur. Allar aðrar línur er enn hafnað með PreconditionFailed. Án leseheimildar á Reservation Entry og Tracking Specification eða eyðingarheimildar á Item Journal Line er keyrslu sem geymir aðeins stoðlínu hafnað með PermissionDenied áður en nokkuð er skrifað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrir framkvæmd staðalkostnaðarbreytinga fyrir allar vörulínur vinnublaðsins. Uppfærir vörukostnað og kostnaðarhluta, uppfærir staðalkostnað birgðahaldseininga samkvæmt framleiðsluuppsetningu, merkir línur framkvæmdar og reiknar endurmatsbókarlínur. Vörur án birgða geta fengið uppfærðan kostnað án nýrrar bókarlínu. Þegar framkvæmdum línum og línum sem eru ekki vörur er hafnað. Engar fjárhagsfærslur eru bókaðar. Yfirfarðu bókina og notaðu Inventory.Revaluation.PreviewPost eða Inventory.Revaluation.Post sérstaklega. Keyrsla sem geymir aðeins tómu stoðlínuna sem BC skilur eftir við bókun (autt vörunúmer, núll í magni og verðmæti, engin rakningartenging) telst tóm: stoðlínan er eytt í sömu færslu og lineCount telur aðeins stofnaðar línur. Allar aðrar línur er enn hafnað með PreconditionFailed. Án leseheimildar á Reservation Entry og Tracking Specification eða eyðingarheimildar á Item Journal Line er keyrslu sem geymir aðeins stoðlínu hafnað með PermissionDenied áður en nokkuð er skrifað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Contract ori - Method GetNotes - NamedType ImplementLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3041386804 - Method 3615801952 - NamedType 1682856384" size-unit="char" translate="yes" xml:space="preserve">
@@ -15272,6 +15308,12 @@
           <target>Stofnaðu heiti vinnublaðsins í Business Central eða veldu vinnublað sem er til.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu heiti vinnublaðsins í Business Central eða veldu vinnublað sem er til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Management ori - Method ValidateCommon - NamedType WorksheetNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4025035779 - Method 1424238475 - NamedType 1332334794" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for read access to Reservation Entry and Tracking Specification and delete access to Item Journal Line, or empty the batch in Business Central first.</source>
+          <target>Biddu kerfisstjóra um lesaðgang að Reservation Entry og Tracking Specification og eyðingaraðgang að Item Journal Line, eða tæmdu keyrsluna fyrst í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu kerfisstjóra um lesaðgang að Reservation Entry og Tracking Specification og eyðingaraðgang að Item Journal Line, eða tæmdu keyrsluna fyrst í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Management ori - Method ValidateImplement - NamedType PlaceholderRightNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4025035779 - Method 1424238475 - NamedType 1542941690" size-unit="char" translate="yes" xml:space="preserve">
           <source>postingDate must be a nonzero ISO date (yyyy-mm-dd).</source>
