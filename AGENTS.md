@@ -1,5 +1,7 @@
 # Bifrost Inventory — agent notes
 
+> **Story writers and checkers:** read [docs/big-picture.md](docs/big-picture.md) first: scope, neighbours, standing design rules with date and source, and what a story in this repository must always state. The cross-app rules are on the portfolio page in the private support repository.
+
 - Namespace: `Origo.Bifrost.Inventory` / `Origo.Bifrost.Inventory.Test`
 - Follow OrigoSoftwareSolutions/bc-dev-standards
 - Scope: 45 `Inventory.*` message types across eleven domains (attributes, transfer orders,
