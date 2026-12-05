@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed - placeholder batch refused by Calculate and Implement (#301)
+
+- `Inventory.CycleCount.Calculate`, `Inventory.PhysInventory.Calculate` and `Inventory.StandardCost.Implement` accept a batch that holds only the blank placeholder line BC leaves after posting (blank Item No., zero quantities and values, no lot/serial/package number, no Reservation Entry or Tracking Specification link) (#301). The placeholder is deleted in the same transaction before the native report runs; `linesCreated`/`lineCount` count only generated lines. Any other line is still refused with `PreconditionFailed`. Without Reservation Entry read, Tracking Specification read or Item Journal Line delete rights a placeholder-only batch is refused with the existing `PermissionDenied` before any write. Test objects: codeunits 97904 and 97911, permission sets 97906-97907. Help and is-IS updated.
+
 ### Changed - CI probes Foundation 28.0.20
 
 - `.AL-Go/settings.json` probes the published Foundation release `28.0.20` (package 28.0.20.865, source `9c6c0b0`, build 46674028954, live on AppSource) instead of `28.0.13`. The AppSource gate candidate (`tools/appsource_gate.py`) and the default collision-restore/staging profile `release865` (`tools/stage_foundation_inputs.py`) pin its exact release assets, archive/package hashes, source, build and compiler. `release741` stays an explicit historical profile. All checks stay exact; unknown bytes still fail. App/test Foundation floors stay 28.0.13.0; no AL source changes.

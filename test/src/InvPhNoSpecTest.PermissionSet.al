@@ -1,0 +1,38 @@
+namespace Origo.Bifrost.Inventory.Test;
+
+using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Journal;
+using Microsoft.Inventory.Ledger;
+using Microsoft.Inventory.Location;
+using Microsoft.Inventory.Counting.Journal;
+using Microsoft.Inventory.Setup;
+using Microsoft.Inventory.Tracking;
+using Microsoft.Finance.GeneralLedger.Setup;
+using Microsoft.Warehouse.Structure;
+using Microsoft.Warehouse.Ledger;
+
+/// <summary>Test caller for #301 without Tracking Specification read.</summary>
+permissionset 97907 "Inv Ph No Spec Test"
+{
+    Assignable = true;
+    Caption = 'Placeholder no Tracking Spec', MaxLength = 30;
+    Permissions =
+        tabledata "Item Journal Batch" = R,
+        tabledata "Item Journal Template" = R,
+        tabledata "Item" = RM,
+        tabledata "Item Ledger Entry" = R,
+        tabledata "Stockkeeping Unit" = RM,
+        tabledata "Phys. Invt. Counting Period" = R,
+        tabledata "Value Entry" = R,
+        tabledata "Item Variant" = R,
+        tabledata "Location" = R,
+        tabledata "Item Unit of Measure" = R,
+        tabledata "Inventory Setup" = R,
+        tabledata "General Ledger Setup" = R,
+        tabledata "Item Application Entry" = R,
+        tabledata "Phys. Invt. Item Selection" = R,
+        tabledata "Bin Content" = R,
+        tabledata "Warehouse Entry" = R,
+        tabledata "Item Journal Line" = RIMD,
+        tabledata "Reservation Entry" = R;
+}
