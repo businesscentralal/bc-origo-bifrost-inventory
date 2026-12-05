@@ -1,5 +1,7 @@
 # Bifrost Inventory
 
+> **Story writers and checkers:** read [docs/big-picture.md](../docs/big-picture.md) first: scope, neighbours, standing design rules with date and source, and what a story in this repository must always state. The cross-app rules are on the portfolio page in the private support repository.
+
 - Namespace: `Origo.Bifrost.Inventory`
 - Test namespace: `Origo.Bifrost.Inventory.Test`
 - Object range: 10076835–10077034 (app; renumbered 20.10.2026, replaces 10036885–10036934 and 70013400–70013499), 96900–96999 (tests; full) and 97900–97999 (tests, block 2, allocated 18.11.2026 in #261; use it for all new test objects, do not renumber existing ones)
