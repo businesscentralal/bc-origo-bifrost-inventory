@@ -234,13 +234,15 @@ codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori
         AssemblyHeader.Validate(Quantity, Quantity);
         if BinCode <> '' then
             AssemblyHeader.Validate("Bin Code", BinCode);
-        if Description <> '' then
-            AssemblyHeader.Validate(Description, Description);
         if QuantityToAssemble > 0 then
             AssemblyHeader.Validate("Quantity to Assemble", QuantityToAssemble);
         AssemblyHeader.Modify(true);
         if RefreshLines then begin
             AssemblyHeader.Validate("Item No.", AssemblyHeader."Item No.");
+            AssemblyHeader.Modify(true);
+        end;
+        if Description <> '' then begin
+            AssemblyHeader.Validate(Description, Description);
             AssemblyHeader.Modify(true);
         end;
         AssemblyHeader.Find();

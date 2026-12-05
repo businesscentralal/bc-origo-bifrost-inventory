@@ -43,6 +43,14 @@ Inventory Setup can also be opened from the Bifröst page: Related, Inventory Se
 
 Icelandic translations are in `app/Translations/Bifrost Inventory.is-IS.xlf`. SourceGuards.yaml is not enabled for HelpLinks, IcelandicXlfInSync, or MixedLanguageLabels in this change. Those jobs stay unwired until the guards pass and infrastructure review approves them.
 
+## Create an assembly order with a description
+
+```json
+{"type":"Inventory.AssemblyOrder.Create","data":{"itemNo":"1924-W","quantity":4,"description":"Assembly for the showroom"}}
+```
+
+`description` accepts up to 100 characters. A nonempty value is stored on the assembly order and returned unchanged, whether `refreshLines` is omitted, `true` or `false`. Posting carries it to the posted assembly header. An omitted or empty description uses the item's description. Component lines still follow the item's BOM when refreshed.
+
 ## Save an item reference
 
 ```json
