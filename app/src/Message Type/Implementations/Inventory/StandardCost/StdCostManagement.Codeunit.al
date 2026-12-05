@@ -139,6 +139,7 @@ codeunit 10076934 "Std. Cost Management ori"
         JournalTemplate: Record "Item Journal Template";
         Batch: Record "Item Journal Batch";
         Line: Record "Item Journal Line";
+        NativeJournal: Codeunit "Inventory Native Journal ori";
         Request: JsonObject;
         ValueText: Text;
         PostingDate: Date;
@@ -147,7 +148,6 @@ codeunit 10076934 "Std. Cost Management ori"
         BatchCode: Code[10];
         BatchState: Integer;
         MissingRight: Text;
-        NativeJournal: Codeunit "Inventory Native Journal ori";
         PlaceholderRightNextLbl: Label 'Ask an administrator for read access to Reservation Entry and Tracking Specification and delete access to Item Journal Line, or empty the batch in Business Central first.', Comment = 'is-IS=Biddu kerfisstjóra um lesaðgang að Reservation Entry og Tracking Specification og eyðingaraðgang að Item Journal Line, eða tæmdu keyrsluna fyrst í Business Central.';
         DateLbl: Label 'postingDate must be a nonzero ISO date (yyyy-mm-dd).', Comment = 'is-IS=postingDate verður að vera gild ISO-dagsetning (yyyy-mm-dd).';
         DateNextLbl: Label 'Send the intended revaluation date as yyyy-mm-dd.', Comment = 'is-IS=Sendu fyrirhugaða endurmatsdagsetningu sem yyyy-mm-dd.';

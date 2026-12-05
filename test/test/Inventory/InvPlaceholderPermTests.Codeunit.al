@@ -46,7 +46,7 @@ codeunit 97904 "Inv Placeholder Perm Tests ori"
         Denied("Message Type ori"::"Inventory.PhysInventory.Calculate", 'Inv Ph No Spec Test', 'Tracking Specification');
     end;
 
-    local procedure Denied(MessageType: Enum "Message Type ori"; SetName: Text; TableName: Text)
+    local procedure Denied(MessageType: Enum "Message Type ori"; SetName: Code[20]; TableName: Text)
     var
         Item: Record Item;
         Batch: Record "Item Journal Batch";
@@ -110,14 +110,6 @@ codeunit 97904 "Inv Placeholder Perm Tests ori"
         if not Response.Get(Name, Token) then
             exit('');
         exit(Token.AsValue().AsText());
-    end;
-
-    local procedure GetInteger(Response: JsonObject; Name: Text): Integer
-    var
-        Token: JsonToken;
-    begin
-        Response.Get(Name, Token);
-        exit(Token.AsValue().AsInteger());
     end;
 
     local procedure FilterBatch(Batch: Record "Item Journal Batch"; var Line: Record "Item Journal Line")
