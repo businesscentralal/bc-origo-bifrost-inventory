@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-05) - assembly order description (#300)
+
+- `Inventory.AssemblyOrder.Create` preserves a supplied description after refreshing BOM lines, including in the response, stored header and subsequent posting. Omitted or empty descriptions still use the item description. Parameter help documents the 100-character limit and default; regression tests cover refresh modes, exact BOM lines, posting and refusals without header creation. No new object IDs; existing test codeunit 96908 extended.
+
 ### Changed - CI probes Foundation 28.0.20
 
 - `.AL-Go/settings.json` probes the published Foundation release `28.0.20` (package 28.0.20.865, source `9c6c0b0`, build 46674028954, live on AppSource) instead of `28.0.13`. The AppSource gate candidate (`tools/appsource_gate.py`) and the default collision-restore/staging profile `release865` (`tools/stage_foundation_inputs.py`) pin its exact release assets, archive/package hashes, source, build and compiler. `release741` stays an explicit historical profile. All checks stay exact; unknown bytes still fail. App/test Foundation floors stay 28.0.13.0; no AL source changes.
