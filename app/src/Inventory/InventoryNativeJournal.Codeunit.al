@@ -837,6 +837,19 @@ codeunit 10076840 "Inventory Native Journal ori"
         Line.SetFilter("Line No.", FilterText);
     end;
 
+    /// <summary>Reports the existing journal write requirement before the generic operation gate, without inferring which write right is missing.</summary>
+    procedure AssertJournalWritePermission(var Argument: Record "Message Argument ori"): Boolean
+    var
+        Line: Record "Item Journal Line";
+        WriteDeniedLbl: Label 'The caller has no write permission on the %1 table.', Comment = '%1 = table name. is-IS=Notandinn hefur ekki skrifheimild á töfluna %1.';
+        WriteNextLbl: Label 'Ask an administrator for the existing Item Journal Line insert, modify and delete permissions required by this operation.', Comment = 'is-IS=Biddu kerfisstjóra um þær stofnunar-, breytinga- og eyðingarheimildir á Item Journal Line sem aðgerðin krefst.';
+    begin
+        if Line.WritePermission() then
+            exit(true);
+        Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(WriteDeniedLbl, Line.TableCaption()), '', '', '', WriteNextLbl);
+        exit(false);
+    end;
+
     /// <summary>Classifies a journal batch for the calculate message types: 0 = empty, 1 = only BC's post-posting placeholder lines (safe to delete), 2 = holds a real or tracking-linked line, 3 = a safety right is missing (MissingRightText names it). Reads Reservation Entry and Tracking Specification only for a placeholder-only batch, and never writes.</summary>
     procedure ClassifyPlaceholderBatch(var Line: Record "Item Journal Line"; var MissingRightText: Text): Integer
     var
@@ -844,7 +857,7 @@ codeunit 10076840 "Inventory Native Journal ori"
         Reservation: Record "Reservation Entry";
         Specification: Record "Tracking Specification";
         ReadDeniedLbl: Label 'The caller has no read permission on the %1 table.', Comment = '%1 = table name. is-IS=Notandinn hefur ekki lesheimild á töfluna %1.';
-        DeleteDeniedLbl: Label 'The caller has no delete permission on the %1 table.', Comment = '%1 = table name. is-IS=Notandinn hefur ekki eyðingarheimild á töfluna %1.';
+        WriteDeniedLbl: Label 'The caller has no write permission on the %1 table.', Comment = '%1 = table name. is-IS=Notandinn hefur ekki skrifheimild á töfluna %1.';
     begin
         Probe.CopyFilters(Line);
         if Probe.IsEmpty() then
@@ -864,7 +877,7 @@ codeunit 10076840 "Inventory Native Journal ori"
             exit(3);
         end;
         if not Probe.WritePermission() then begin
-            MissingRightText := StrSubstNo(DeleteDeniedLbl, Probe.TableCaption());
+            MissingRightText := StrSubstNo(WriteDeniedLbl, Probe.TableCaption());
             exit(3);
         end;
         Probe.FindSet();

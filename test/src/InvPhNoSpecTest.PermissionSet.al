@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Inventory.Test;
 
+using Microsoft.Manufacturing.StandardCost;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
 using Microsoft.Inventory.Ledger;
@@ -17,11 +18,13 @@ permissionset 97907 "Inv Ph No Spec Test"
     Assignable = true;
     Caption = 'Placeholder no Tracking Spec', MaxLength = 30;
     Permissions =
+        tabledata "Standard Cost Worksheet Name" = R,
+        tabledata "Standard Cost Worksheet" = RIMD,
         tabledata "Item Journal Batch" = R,
         tabledata "Item Journal Template" = R,
-        tabledata "Item" = RM,
+        tabledata "Item" = RIMD,
         tabledata "Item Ledger Entry" = R,
-        tabledata "Stockkeeping Unit" = RM,
+        tabledata "Stockkeeping Unit" = RIMD,
         tabledata "Phys. Invt. Counting Period" = R,
         tabledata "Value Entry" = R,
         tabledata "Item Variant" = R,

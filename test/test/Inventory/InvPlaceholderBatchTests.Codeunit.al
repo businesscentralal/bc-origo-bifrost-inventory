@@ -152,6 +152,195 @@ codeunit 97911 "Inv Placeholder Batch Tests"
         Assert.IsFalse(Line.IsEmpty(), 'The placeholder is kept.');
     end;
 
+    [Test]
+    procedure Scenario_AC30_CycleFail()
+    begin
+        // Story 301, AC30 | Time: WorkDate | Risk: native transaction rollback.
+        VerifyRollback("Message Type ori"::"Inventory.CycleCount.Calculate", true);
+    end;
+
+    [Test]
+    procedure Scenario_AC31_PhysFail()
+    begin
+        // Story 301, AC31 | Time: WorkDate | Risk: native transaction rollback.
+        VerifyRollback("Message Type ori"::"Inventory.PhysInventory.Calculate", true);
+    end;
+
+    [Test]
+    procedure Scenario_AC34_CycleRollback()
+    begin
+        // Story 301, AC34 | Time: WorkDate | Risk: native transaction rollback.
+        VerifyRollback("Message Type ori"::"Inventory.CycleCount.Calculate", false);
+    end;
+
+    [Test]
+    procedure Scenario_AC35_PhysRollback()
+    begin
+        // Story 301, AC35 | Time: WorkDate | Risk: native transaction rollback.
+        VerifyRollback("Message Type ori"::"Inventory.PhysInventory.Calculate", false);
+    end;
+
+    local procedure VerifyRollback(MessageType: Enum "Message Type ori"; NativeFailure: Boolean)
+    var
+        Item: Record Item;
+        Batch: Record "Item Journal Batch";
+        Failure: Codeunit "Inv Calc Failure Test ori";
+        Response: JsonObject;
+        Before: Text;
+        ItemBefore: Text;
+        OldId: Guid;
+    begin
+        CreateCountedStock(Item, WorkDate());
+        CreatePhysicalBatch(Batch);
+        OldId := InsertPlaceholder(Batch);
+        Before := Snapshot(Batch);
+        ItemBefore := RecordSnapshot(Item.RecordId);
+        Commit();
+        if NativeFailure then begin
+            Failure.SetPlaceholder(OldId);
+            BindSubscription(Failure);
+            Run(MessageType, Request(Batch, Item."No."), Response, 1033);
+            UnbindSubscription(Failure);
+            Assert.IsTrue(Failure.WasReached(), 'Native generation was reached after deletion.');
+            Assert.AreEqual('Error', GetText(Response, 'status'), Format(Response));
+            Assert.IsTrue(StrPos(Format(Response), 'Owned calculation failure after placeholder cleanup.') > 0, Format(Response));
+        end else begin
+            asserterror RunThenRollback(MessageType, Request(Batch, Item."No."), OldId);
+            Assert.ExpectedError('Owned caller rollback after successful calculation.');
+        end;
+        Assert.AreEqual(Before, Snapshot(Batch), 'Full journal snapshot, including old SystemId, restored.');
+        Assert.AreEqual(ItemBefore, RecordSnapshot(Item.RecordId), 'Counting dates and all item fields restored.');
+    end;
+
+    local procedure RunThenRollback(MessageType: Enum "Message Type ori"; Req: JsonObject; OldId: Guid)
+    var
+        OldLine: Record "Item Journal Line";
+        Library: Codeunit "Inventory Test Library ori";
+        Response: JsonObject;
+    begin
+        Response := Library.ExecuteType(MessageType, '', Req, true);
+        Assert.AreEqual('Success', GetText(Response, 'status'), Format(Response));
+        Assert.AreEqual(1, GetInteger(Response, 'linesCreated'), 'Generated line observed before rollback.');
+        Assert.IsFalse(OldLine.GetBySystemId(OldId), 'Placeholder deletion observed before rollback.');
+        Error('Owned caller rollback after successful calculation.');
+    end;
+
+    [Test]
+    procedure Help_CycleCalc_PlaceholderAndPermissionDenied()
+    begin
+        // Story 301, AC42a | Time: none | Risk: bilingual permission guidance.
+        VerifyHelp("Message Type ori"::"Inventory.CycleCount.Calculate");
+    end;
+
+    [Test]
+    procedure Help_PhysCalc_PlaceholderAndPermissionDenied()
+    begin
+        // Story 301, AC42b | Time: none | Risk: bilingual permission guidance.
+        VerifyHelp("Message Type ori"::"Inventory.PhysInventory.Calculate");
+    end;
+
+    [Test]
+    procedure Help_StdCostImplement_PlaceholderAndPermissionDenied()
+    begin
+        // Story 301, AC42c | Time: none | Risk: bilingual permission guidance.
+        VerifyHelp("Message Type ori"::"Inventory.StandardCost.Implement");
+    end;
+
+    [Test]
+    procedure Help_Suggest_DoesNotAdvertisePlaceholderErrors()
+    var
+        Contract: Interface "Msg Contract ori";
+        Errors: JsonArray;
+        TextValue: Text;
+    begin
+        // Story 301, review 7445752349 finding 4 | Time: none | Risk: shared contract scope.
+        Contract := "Message Type ori"::"Inventory.StandardCost.Suggest";
+        Contract.GetErrors(Errors);
+        Errors.WriteTo(TextValue);
+        Assert.AreEqual(0, StrPos(TextValue, 'Reservation Entry'), 'Suggest never classifies a journal.');
+        Assert.AreEqual(0, StrPos(TextValue, 'Tracking Specification'), 'Suggest has no tracking safety probes.');
+        Assert.AreEqual(0, StrPos(TextValue, 'Item Journal Line'), 'Suggest has no journal gate.');
+    end;
+
+    local procedure VerifyHelp(MessageType: Enum "Message Type ori")
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: Interface "Msg Contract ori";
+        Result: JsonObject;
+        Errors: JsonArray;
+        Notes: Text;
+        ErrorText: Text;
+        SavedLanguage: Integer;
+        Index: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        Contract := MessageType;
+        for Index := 1 to 2 do begin
+            GlobalLanguage(1033 + (Index - 1) * 6);
+            Assert.IsTrue(ContractMgt.GetContract(MessageType, Result), 'Public contract is available at both LCIDs.');
+            Assert.AreEqual(1033 + (Index - 1) * 6, GlobalLanguage(), 'Contract restores caller language.');
+            // Foundation intentionally normalizes public contract chapters to English (#777/#1239).
+            Assert.IsTrue(StrPos(Format(Result), 'placeholder') > 0, 'Public contract declares the exception.');
+            Contract.GetNotes(Notes);
+            Contract.GetErrors(Errors);
+            Errors.WriteTo(ErrorText);
+            Assert.IsTrue(StrPos(ErrorText, 'PermissionDenied') > 0, 'PermissionDenied is documented.');
+            Assert.IsTrue(StrPos(ErrorText, 'Reservation Entry') > 0, 'Reservation read is documented.');
+            Assert.IsTrue(StrPos(ErrorText, 'Tracking Specification') > 0, 'Tracking read is documented.');
+            Assert.IsTrue(StrPos(ErrorText, 'Item Journal Line') > 0, 'Journal write is documented.');
+            if Index = 1 then begin
+                Assert.IsTrue(StrPos(Notes, 'An empty batch avoids these additional tracking-read checks.') > 0, Notes);
+                Assert.IsTrue(StrPos(Notes, 'Every batch still requires the existing Item Journal Line write permission') > 0, Notes);
+            end else begin
+                Assert.IsTrue(StrPos(Notes, 'stoðlín') > 0, 'Icelandic placeholder explanation.');
+                Assert.IsTrue(StrPos(Notes, 'Tóm keyrsla sleppur við þessar viðbótarathuganir') > 0, Notes);
+                Assert.IsTrue(StrPos(Notes, 'Allar keyrslur krefjast enn skrifheimildar') > 0, Notes);
+            end;
+        end;
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure RecordSnapshot(Id: RecordId) Result: Text
+    var
+        Ref: RecordRef;
+        Field: FieldRef;
+        Row: JsonObject;
+        Index: Integer;
+    begin
+        Ref.Get(Id);
+        for Index := 1 to Ref.FieldCount() do begin
+            Field := Ref.FieldIndex(Index);
+            if Field.Class = FieldClass::Normal then
+                Row.Add(Format(Field.Number, 0, 9), Format(Field.Value, 0, 9));
+        end;
+        Row.WriteTo(Result);
+    end;
+
+    local procedure Snapshot(Batch: Record "Item Journal Batch") Result: Text
+    var
+        Line: Record "Item Journal Line";
+        Ref: RecordRef;
+        Field: FieldRef;
+        Rows: JsonArray;
+        Row: JsonObject;
+        Index: Integer;
+    begin
+        FilterBatch(Batch, Line);
+        if Line.FindSet() then
+            repeat
+                Clear(Row);
+                Ref.GetTable(Line);
+                for Index := 1 to Ref.FieldCount() do begin
+                    Field := Ref.FieldIndex(Index);
+                    if Field.Class = FieldClass::Normal then
+                        Row.Add(Format(Field.Number, 0, 9), Format(Field.Value, 0, 9));
+                end;
+                Row.Add('systemId', Format(Line.SystemId, 0, 4));
+                Rows.Add(Row);
+            until Line.Next() = 0;
+        Rows.WriteTo(Result);
+    end;
+
     local procedure RefuseWith(Item: Record Item; MessageType: Enum "Message Type ori"; Kind: Integer; ItemNo: Code[20])
     var
         Batch: Record "Item Journal Batch";

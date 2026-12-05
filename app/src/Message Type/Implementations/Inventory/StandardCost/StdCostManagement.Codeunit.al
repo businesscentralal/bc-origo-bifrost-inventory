@@ -60,6 +60,7 @@ codeunit 10076934 "Std. Cost Management ori"
     var
         Setup: Record "Inventory Setup ori";
         WorksheetName: Record "Standard Cost Worksheet Name";
+        Journal: Codeunit "Inventory Native Journal ori";
         Request: JsonObject;
         KeyName: Text;
         Allowed: List of [Text];
@@ -72,6 +73,9 @@ codeunit 10076934 "Std. Cost Management ori"
         MissingWorksheetLbl: Label 'The standard cost worksheet name does not exist.', Comment = 'is-IS=Heiti staðalkostnaðarvinnublaðsins er ekki til.';
         WorksheetNextLbl: Label 'Create the worksheet name in Business Central or choose an existing worksheet.', Comment = 'is-IS=Stofnaðu heiti vinnublaðsins í Business Central eða veldu vinnublað sem er til.';
     begin
+        if Implement then
+            if not Journal.AssertJournalWritePermission(Argument) then
+                exit(false);
         if not CanAccess(Implement) then
             exit(Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, PermissionLbl, '', PermissionNextLbl));
         if not Setup.ReadPermission() then

@@ -5,6 +5,7 @@ using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
 using Microsoft.Inventory.Tracking;
 using Microsoft.Inventory.Ledger;
+using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Costing;
 using Microsoft.Inventory.Setup;
 using Microsoft.Manufacturing.StandardCost;
@@ -346,7 +347,15 @@ codeunit 96982 "Standard Cost Tests ori"
         SecondItem: Record Item;
         Worksheet: Record "Standard Cost Worksheet";
         Batch: Record "Item Journal Batch";
+        SKU: Record "Stockkeeping Unit";
+        Line: Record "Item Journal Line";
         Failure: Codeunit "Std. Cost Failure Test ori";
+        Before: Text;
+        WorksheetBefore: Text;
+        SkuBefore: Text;
+        FirstBefore: Text;
+        SecondBefore: Text;
+        OldId: Guid;
         Name: Code[10];
         Response: JsonObject;
     begin
@@ -359,6 +368,18 @@ codeunit 96982 "Standard Cost Tests ori"
         Name := CreateWorksheet();
         AssertSuccess(Suggest(Name, FirstItem."No." + '|' + SecondItem."No.", 1.25));
         CreateBatch(Batch);
+        // Story 301, AC32/AC33 | Time: WorkDate | Risk: rollback after placeholder cleanup.
+        OldId := InsertPlaceholder(Batch, 0);
+        SKU."Item No." := FirstItem."No.";
+        SKU."Standard Cost" := 12;
+        SKU.Insert();
+        Before := Snapshot(Batch);
+        FirstBefore := RecordSnapshot(FirstItem.RecordId);
+        SecondBefore := RecordSnapshot(SecondItem.RecordId);
+        SkuBefore := RecordSnapshot(SKU.RecordId);
+        Worksheet.Get(Name, Worksheet.Type::Item, FirstItem."No.");
+        WorksheetBefore := RecordSnapshot(Worksheet.RecordId);
+        Failure.SetPlaceholder(OldId);
         Failure.SetFailItem(SecondItem."No.");
         BindSubscription(Failure);
         // [WHEN] The native report updates the first item and fails on the second.
@@ -366,12 +387,115 @@ codeunit 96982 "Standard Cost Tests ori"
         UnbindSubscription(Failure);
         // [THEN] The isolated process rolls back both cost and worksheet state.
         AssertRefusal(Response, 'BusinessCentralError');
+        Assert.IsTrue(StrPos(Format(Response), 'Owned standard-cost rollback test failure.') > 0, Format(Response));
+        Assert.IsTrue(Line.GetBySystemId(OldId), 'Old placeholder identity restored.');
+        Assert.AreEqual(Before, Snapshot(Batch), 'Complete journal snapshot restored.');
+        Assert.AreEqual(FirstBefore, RecordSnapshot(FirstItem.RecordId), 'First item snapshot restored.');
+        Assert.AreEqual(SecondBefore, RecordSnapshot(SecondItem.RecordId), 'Second item snapshot restored.');
+        Assert.AreEqual(SkuBefore, RecordSnapshot(SKU.RecordId), 'SKU snapshot restored.');
+        Assert.AreEqual(WorksheetBefore, RecordSnapshot(Worksheet.RecordId), 'Worksheet snapshot restored.');
         FirstItem.Get(FirstItem."No.");
         SecondItem.Get(SecondItem."No.");
         Assert.AreEqual(12, FirstItem."Standard Cost", 'First item update must roll back.');
         Assert.AreEqual(12, SecondItem."Standard Cost", 'Second item stays unchanged.');
         Worksheet.Get(Name, Worksheet.Type::Item, FirstItem."No.");
         Assert.IsFalse(Worksheet.Implemented, 'First worksheet implementation flag must roll back.');
+    end;
+
+    [Test]
+    procedure Scenario_AC36_CostRollback()
+    var
+        Item: Record Item;
+        Worksheet: Record "Standard Cost Worksheet";
+        Batch: Record "Item Journal Batch";
+        Before: Text;
+        ItemBefore: Text;
+        WorksheetBefore: Text;
+        OldId: Guid;
+        Name: Code[10];
+    begin
+        // Story 301, AC36 | Time: first open date | Risk: caller-controlled cost rollback.
+        Initialize();
+        CreateItem(Item);
+        Name := CreateWorksheet();
+        AssertSuccess(Suggest(Name, Item."No.", 1.25));
+        CreateBatch(Batch);
+        OldId := InsertPlaceholder(Batch, 0);
+        Before := Snapshot(Batch);
+        ItemBefore := RecordSnapshot(Item.RecordId);
+        Worksheet.Get(Name, Worksheet.Type::Item, Item."No.");
+        WorksheetBefore := RecordSnapshot(Worksheet.RecordId);
+        Commit();
+        asserterror ImplementThenRollback(ImplementRequest(Name, Batch), OldId, Item."No.", Name);
+        Assert.ExpectedError('Owned caller rollback after successful implementation.');
+        Assert.AreEqual(Before, Snapshot(Batch), 'Complete journal snapshot restored.');
+        Assert.AreEqual(ItemBefore, RecordSnapshot(Item.RecordId), 'Complete item snapshot restored.');
+        Assert.AreEqual(WorksheetBefore, RecordSnapshot(Worksheet.RecordId), 'Complete worksheet snapshot restored.');
+    end;
+
+    local procedure ImplementThenRollback(Req: JsonObject; OldId: Guid; ItemNo: Code[20]; Name: Code[10])
+    var
+        Item: Record Item;
+        Line: Record "Item Journal Line";
+        Worksheet: Record "Standard Cost Worksheet";
+        Response: JsonObject;
+    begin
+        Response := Library.ExecuteType("Message Type ori"::"Inventory.StandardCost.Implement", '', Req, true);
+        AssertSuccess(Response);
+        Assert.IsFalse(Line.GetBySystemId(OldId), 'Placeholder deletion observed before rollback.');
+        Item.Get(ItemNo);
+        Assert.AreEqual(15, Item."Standard Cost", 'Cost update observed before rollback.');
+        Worksheet.Get(Name, Worksheet.Type::Item, ItemNo);
+        Assert.IsTrue(Worksheet.Implemented, 'Worksheet update observed before rollback.');
+        Error('Owned caller rollback after successful implementation.');
+    end;
+
+    local procedure FilterBatch(Batch: Record "Item Journal Batch"; var Line: Record "Item Journal Line")
+    begin
+        Line.Reset();
+        Line.SetRange("Journal Template Name", Batch."Journal Template Name");
+        Line.SetRange("Journal Batch Name", Batch.Name);
+    end;
+
+    local procedure RecordSnapshot(Id: RecordId) Result: Text
+    var
+        Ref: RecordRef;
+        Field: FieldRef;
+        Row: JsonObject;
+        Index: Integer;
+    begin
+        Ref.Get(Id);
+        for Index := 1 to Ref.FieldCount() do begin
+            Field := Ref.FieldIndex(Index);
+            if Field.Class = FieldClass::Normal then
+                Row.Add(Format(Field.Number, 0, 9), Format(Field.Value, 0, 9));
+        end;
+        Row.WriteTo(Result);
+    end;
+
+    local procedure Snapshot(Batch: Record "Item Journal Batch") Result: Text
+    var
+        Line: Record "Item Journal Line";
+        Ref: RecordRef;
+        Field: FieldRef;
+        Rows: JsonArray;
+        Row: JsonObject;
+        Index: Integer;
+    begin
+        FilterBatch(Batch, Line);
+        if Line.FindSet() then
+            repeat
+                Clear(Row);
+                Ref.GetTable(Line);
+                for Index := 1 to Ref.FieldCount() do begin
+                    Field := Ref.FieldIndex(Index);
+                    if Field.Class = FieldClass::Normal then
+                        Row.Add(Format(Field.Number, 0, 9), Format(Field.Value, 0, 9));
+                end;
+                Row.Add('systemId', Format(Line.SystemId, 0, 4));
+                Rows.Add(Row);
+            until Line.Next() = 0;
+        Rows.WriteTo(Result);
     end;
 
     local procedure TypeNameParts(TypeName: Text): Integer
