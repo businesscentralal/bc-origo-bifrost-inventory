@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Inventory.Test;
 
+using Microsoft.Sustainability.Setup;
 using Microsoft.Manufacturing.StandardCost;
 using Microsoft.Manufacturing.Setup;
 using Microsoft.Finance.Dimension;
@@ -31,6 +32,7 @@ permissionset 97910 "Inv Ph No Reads Test"
     Assignable = true;
     Caption = 'Placeholder no tracking reads', MaxLength = 30;
     Permissions =
+        tabledata "Sustainability Setup" = R,
         tabledata "Currency" = R,
         tabledata "VAT Posting Setup" = R,
         tabledata "Gen. Product Posting Group" = R,

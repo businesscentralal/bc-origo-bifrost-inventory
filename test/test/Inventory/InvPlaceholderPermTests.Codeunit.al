@@ -199,9 +199,6 @@ codeunit 97904 "Inv Placeholder Perm Tests ori"
         LowerPermissions.SetOutsideO365Scope();
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
         LowerPermissions.AddPermissionSet(SetName);
-        if SetName = 'Inv Ph No Reads Test' then
-            // Native journal subscribers read this installed Microsoft module; it grants neither tracking table.
-            LowerPermissions.AddPermissionSet('Sustainability Read');
     end;
 
     local procedure AssertProbes(SetName: Code[20])
