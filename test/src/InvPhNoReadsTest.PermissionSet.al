@@ -7,6 +7,7 @@ using Microsoft.Finance.Dimension;
 using Microsoft.Foundation.AuditCodes;
 using Microsoft.Foundation.NoSeries;
 using System.Security.User;
+using System.Automation;
 using System.Environment.Configuration;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
@@ -36,6 +37,7 @@ permissionset 97910 "Inv Ph No Reads Test"
         tabledata "Sustainability Setup" = R,
         tabledata "Reservation Entry" = r,
         tabledata "Feature Data Update Status" = r,
+        tabledata "Approval Entry" = r,
         tabledata "Currency" = R,
         tabledata "VAT Posting Setup" = R,
         tabledata "Gen. Product Posting Group" = R,
