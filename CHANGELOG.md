@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - placeholder batch refused by Calculate and Implement (#301)
+
+- Test-only: the empty-batch caller grants indirect read of Approval Entry for native journal insertion checks, retaining denied direct tracking reads and the existing Success expectations.
+- `Inventory.CycleCount.Calculate`, `Inventory.PhysInventory.Calculate` and `Inventory.StandardCost.Implement` accept a batch that holds only the blank placeholder line BC leaves after posting (blank Item No., zero quantities and values, no lot/serial/package number, no Reservation Entry or Tracking Specification link) (#301). The placeholder is deleted in the same transaction before the native report runs; `linesCreated`/`lineCount` count only generated lines. Any other line is still refused with `PreconditionFailed`. Without Reservation Entry read, Tracking Specification read or Item Journal Line delete rights a placeholder-only batch is refused with the existing `PermissionDenied` before any write. The existing Item Journal Line write gate applies to every batch, with an early table-specific diagnostic; empty batches avoid only the additional tracking-read checks. StandardCost.Suggest does not advertise Implement-only refusals. Test objects: codeunits 97904, 97905 and 97911, permission sets 97906-97910; permission probes, complete snapshots, native failures, caller rollback and bilingual help are covered. Help and is-IS updated. The permission suite runs with `TestPermissions = Restrictive`; full rights are used only to seed fixtures, then replaced before the effective-permission probes and dispatch.
+
 ### Changed - CI probes Foundation 28.0.20
 
 - `.AL-Go/settings.json` probes the published Foundation release `28.0.20` (package 28.0.20.865, source `9c6c0b0`, build 46674028954, live on AppSource) instead of `28.0.13`. The AppSource gate candidate (`tools/appsource_gate.py`) and the default collision-restore/staging profile `release865` (`tools/stage_foundation_inputs.py`) pin its exact release assets, archive/package hashes, source, build and compiler. `release741` stays an explicit historical profile. All checks stay exact; unknown bytes still fail. App/test Foundation floors stay 28.0.13.0; no AL source changes.

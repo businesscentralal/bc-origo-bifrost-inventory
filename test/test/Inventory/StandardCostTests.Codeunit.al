@@ -3,7 +3,9 @@ namespace Origo.Bifrost.Inventory.Test;
 using Microsoft.Finance.GeneralLedger.Setup;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
+using Microsoft.Inventory.Tracking;
 using Microsoft.Inventory.Ledger;
+using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Costing;
 using Microsoft.Inventory.Setup;
 using Microsoft.Manufacturing.StandardCost;
@@ -234,6 +236,8 @@ codeunit 96982 "Standard Cost Tests ori"
         Line."Journal Template Name" := Batch."Journal Template Name";
         Line."Journal Batch Name" := Batch.Name;
         Line."Line No." := 10000;
+        // #301: a blank zero line is now BC's placeholder; a line with an Item No. is a real line.
+        Line."Item No." := Item."No.";
         Line.Insert(true);
         AssertRefusal(Implement(ImplementRequest(Name, Batch)), 'PreconditionFailed');
         Assert.IsTrue(Line.Get(Batch."Journal Template Name", Batch.Name, 10000), 'Existing line preserved.');
@@ -343,7 +347,15 @@ codeunit 96982 "Standard Cost Tests ori"
         SecondItem: Record Item;
         Worksheet: Record "Standard Cost Worksheet";
         Batch: Record "Item Journal Batch";
+        SKU: Record "Stockkeeping Unit";
+        Line: Record "Item Journal Line";
         Failure: Codeunit "Std. Cost Failure Test ori";
+        Before: Text;
+        WorksheetBefore: Text;
+        SkuBefore: Text;
+        FirstBefore: Text;
+        SecondBefore: Text;
+        OldId: Guid;
         Name: Code[10];
         Response: JsonObject;
     begin
@@ -356,6 +368,18 @@ codeunit 96982 "Standard Cost Tests ori"
         Name := CreateWorksheet();
         AssertSuccess(Suggest(Name, FirstItem."No." + '|' + SecondItem."No.", 1.25));
         CreateBatch(Batch);
+        // Story 301, AC32/AC33 | Time: WorkDate | Risk: rollback after placeholder cleanup.
+        OldId := InsertPlaceholder(Batch, 0);
+        SKU."Item No." := FirstItem."No.";
+        SKU."Standard Cost" := 12;
+        SKU.Insert();
+        Before := Snapshot(Batch);
+        FirstBefore := RecordSnapshot(FirstItem.RecordId);
+        SecondBefore := RecordSnapshot(SecondItem.RecordId);
+        SkuBefore := RecordSnapshot(SKU.RecordId);
+        Worksheet.Get(Name, Worksheet.Type::Item, FirstItem."No.");
+        WorksheetBefore := RecordSnapshot(Worksheet.RecordId);
+        Failure.SetPlaceholder(OldId);
         Failure.SetFailItem(SecondItem."No.");
         BindSubscription(Failure);
         // [WHEN] The native report updates the first item and fails on the second.
@@ -363,12 +387,115 @@ codeunit 96982 "Standard Cost Tests ori"
         UnbindSubscription(Failure);
         // [THEN] The isolated process rolls back both cost and worksheet state.
         AssertRefusal(Response, 'BusinessCentralError');
+        Assert.IsTrue(StrPos(Format(Response), 'Owned standard-cost rollback test failure.') > 0, Format(Response));
+        Assert.IsTrue(Line.GetBySystemId(OldId), 'Old placeholder identity restored.');
+        Assert.AreEqual(Before, Snapshot(Batch), 'Complete journal snapshot restored.');
+        Assert.AreEqual(FirstBefore, RecordSnapshot(FirstItem.RecordId), 'First item snapshot restored.');
+        Assert.AreEqual(SecondBefore, RecordSnapshot(SecondItem.RecordId), 'Second item snapshot restored.');
+        Assert.AreEqual(SkuBefore, RecordSnapshot(SKU.RecordId), 'SKU snapshot restored.');
+        Assert.AreEqual(WorksheetBefore, RecordSnapshot(Worksheet.RecordId), 'Worksheet snapshot restored.');
         FirstItem.Get(FirstItem."No.");
         SecondItem.Get(SecondItem."No.");
         Assert.AreEqual(12, FirstItem."Standard Cost", 'First item update must roll back.');
         Assert.AreEqual(12, SecondItem."Standard Cost", 'Second item stays unchanged.');
         Worksheet.Get(Name, Worksheet.Type::Item, FirstItem."No.");
         Assert.IsFalse(Worksheet.Implemented, 'First worksheet implementation flag must roll back.');
+    end;
+
+    [Test]
+    procedure Scenario_AC36_CostRollback()
+    var
+        Item: Record Item;
+        Worksheet: Record "Standard Cost Worksheet";
+        Batch: Record "Item Journal Batch";
+        Before: Text;
+        ItemBefore: Text;
+        WorksheetBefore: Text;
+        OldId: Guid;
+        Name: Code[10];
+    begin
+        // Story 301, AC36 | Time: first open date | Risk: caller-controlled cost rollback.
+        Initialize();
+        CreateItem(Item);
+        Name := CreateWorksheet();
+        AssertSuccess(Suggest(Name, Item."No.", 1.25));
+        CreateBatch(Batch);
+        OldId := InsertPlaceholder(Batch, 0);
+        Before := Snapshot(Batch);
+        ItemBefore := RecordSnapshot(Item.RecordId);
+        Worksheet.Get(Name, Worksheet.Type::Item, Item."No.");
+        WorksheetBefore := RecordSnapshot(Worksheet.RecordId);
+        Commit();
+        asserterror ImplementThenRollback(ImplementRequest(Name, Batch), OldId, Item."No.", Name);
+        Assert.ExpectedError('Owned caller rollback after successful implementation.');
+        Assert.AreEqual(Before, Snapshot(Batch), 'Complete journal snapshot restored.');
+        Assert.AreEqual(ItemBefore, RecordSnapshot(Item.RecordId), 'Complete item snapshot restored.');
+        Assert.AreEqual(WorksheetBefore, RecordSnapshot(Worksheet.RecordId), 'Complete worksheet snapshot restored.');
+    end;
+
+    local procedure ImplementThenRollback(Req: JsonObject; OldId: Guid; ItemNo: Code[20]; Name: Code[10])
+    var
+        Item: Record Item;
+        Line: Record "Item Journal Line";
+        Worksheet: Record "Standard Cost Worksheet";
+        Response: JsonObject;
+    begin
+        Response := Library.ExecuteType("Message Type ori"::"Inventory.StandardCost.Implement", '', Req, true);
+        AssertSuccess(Response);
+        Assert.IsFalse(Line.GetBySystemId(OldId), 'Placeholder deletion observed before rollback.');
+        Item.Get(ItemNo);
+        Assert.AreEqual(15, Item."Standard Cost", 'Cost update observed before rollback.');
+        Worksheet.Get(Name, Worksheet.Type::Item, ItemNo);
+        Assert.IsTrue(Worksheet.Implemented, 'Worksheet update observed before rollback.');
+        Error('Owned caller rollback after successful implementation.');
+    end;
+
+    local procedure FilterBatch(Batch: Record "Item Journal Batch"; var Line: Record "Item Journal Line")
+    begin
+        Line.Reset();
+        Line.SetRange("Journal Template Name", Batch."Journal Template Name");
+        Line.SetRange("Journal Batch Name", Batch.Name);
+    end;
+
+    local procedure RecordSnapshot(Id: RecordId) Result: Text
+    var
+        Ref: RecordRef;
+        Field: FieldRef;
+        Row: JsonObject;
+        Index: Integer;
+    begin
+        Ref.Get(Id);
+        for Index := 1 to Ref.FieldCount() do begin
+            Field := Ref.FieldIndex(Index);
+            if Field.Class = FieldClass::Normal then
+                Row.Add(Format(Field.Number, 0, 9), Format(Field.Value, 0, 9));
+        end;
+        Row.WriteTo(Result);
+    end;
+
+    local procedure Snapshot(Batch: Record "Item Journal Batch") Result: Text
+    var
+        Line: Record "Item Journal Line";
+        Ref: RecordRef;
+        Field: FieldRef;
+        Rows: JsonArray;
+        Row: JsonObject;
+        Index: Integer;
+    begin
+        FilterBatch(Batch, Line);
+        if Line.FindSet() then
+            repeat
+                Clear(Row);
+                Ref.GetTable(Line);
+                for Index := 1 to Ref.FieldCount() do begin
+                    Field := Ref.FieldIndex(Index);
+                    if Field.Class = FieldClass::Normal then
+                        Row.Add(Format(Field.Number, 0, 9), Format(Field.Value, 0, 9));
+                end;
+                Row.Add('systemId', Format(Line.SystemId, 0, 4));
+                Rows.Add(Row);
+            until Line.Next() = 0;
+        Rows.WriteTo(Result);
     end;
 
     local procedure TypeNameParts(TypeName: Text): Integer
@@ -462,6 +589,124 @@ codeunit 96982 "Standard Cost Tests ori"
     begin
         Commit();
         exit(Library.ExecuteType("Message Type ori"::"Inventory.StandardCost.Suggest", '', Request, false));
+    end;
+
+    /// <summary>#301 AC07-AC09: a revaluation batch with only BC's placeholder line is implemented, the placeholder is removed and lineCount counts generated lines only.</summary>
+    [Test]
+    procedure Scenario_AC07_AC09_PlaceholderOnlyBatch_Implements()
+    var
+        Item: Record Item;
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        Name: Code[10];
+        Response: JsonObject;
+        OldId: Guid;
+    begin
+        Initialize();
+        CreateItem(Item);
+        CreateStock(Item);
+        Name := CreateWorksheet();
+        AssertSuccess(Suggest(Name, Item."No.", 1.25));
+        CreateBatch(Batch);
+        OldId := InsertPlaceholder(Batch, 0);
+        Response := Implement(ImplementRequest(Name, Batch));
+        AssertSuccess(Response);
+        Line.SetRange("Journal Template Name", Batch."Journal Template Name");
+        Line.SetRange("Journal Batch Name", Batch.Name);
+        Assert.AreEqual(Line.Count(), IntValue(Response, 'lineCount'), 'Only generated lines are counted.');
+        Line.SetRange(SystemId, OldId);
+        Assert.IsTrue(Line.IsEmpty(), 'The placeholder is gone.');
+    end;
+
+    /// <summary>#301 AC12, AC14, AC18: a real line, a revalued value or a tracking link keeps the refusal and nothing is deleted.</summary>
+    [Test]
+    procedure Scenario_AC12_AC14_AC18_NonPlaceholderLines_AreRefused()
+    var
+        Item: Record Item;
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        Name: Code[10];
+        Kind: Integer;
+        Count: Integer;
+    begin
+        Initialize();
+        CreateItem(Item);
+        CreateStock(Item);
+        Name := CreateWorksheet();
+        AssertSuccess(Suggest(Name, Item."No.", 1.25));
+        for Kind := 1 to 3 do begin
+            CreateBatch(Batch);
+            InsertPlaceholder(Batch, Kind);
+            Line.SetRange("Journal Template Name", Batch."Journal Template Name");
+            Line.SetRange("Journal Batch Name", Batch.Name);
+            Count := Line.Count();
+            AssertRefusal(Implement(ImplementRequest(Name, Batch)), 'PreconditionFailed');
+            Assert.AreEqual(Count, Line.Count(), 'No line was deleted.');
+        end;
+    end;
+
+    /// <summary>#301 AC38: an empty worksheet on a placeholder-only batch keeps the placeholder.</summary>
+    [Test]
+    procedure Scenario_AC38_EmptyWorksheet_KeepsPlaceholder()
+    var
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        OldId: Guid;
+    begin
+        Initialize();
+        CreateBatch(Batch);
+        OldId := InsertPlaceholder(Batch, 0);
+        AssertRefusal(Implement(ImplementRequest(CreateWorksheet(), Batch)), 'PreconditionFailed');
+        Line.SetRange(SystemId, OldId);
+        Assert.IsFalse(Line.IsEmpty(), 'The placeholder is kept.');
+    end;
+
+    local procedure InsertPlaceholder(Batch: Record "Item Journal Batch"; Kind: Integer): Guid
+    var
+        Line: Record "Item Journal Line";
+        Reservation: Record "Reservation Entry";
+        EntryNo: Integer;
+    begin
+        Line.Init();
+        Line."Journal Template Name" := Batch."Journal Template Name";
+        Line."Journal Batch Name" := Batch.Name;
+        Line."Line No." := 10000;
+        Line."Document No." := 'PH1';
+        case Kind of
+            1:
+                Line."Item No." := Item301No();
+            2:
+                Line."Unit Cost (Revalued)" := 5;
+        end;
+        Line.Insert();
+        if Kind = 3 then begin
+            if Reservation.FindLast() then;
+            EntryNo := Reservation."Entry No." + 1;
+            Clear(Reservation);
+            Reservation.Init();
+            Reservation."Entry No." := EntryNo;
+            Reservation.Positive := true;
+            Reservation.SetSource(Database::"Item Journal Line", Line."Entry Type".AsInteger(), Line."Journal Template Name", Line."Line No.", Line."Journal Batch Name", 0);
+            Reservation."Reservation Status" := Reservation."Reservation Status"::Prospect;
+            Reservation.Insert();
+        end;
+        exit(Line.SystemId);
+    end;
+
+    local procedure Item301No(): Code[20]
+    var
+        Item: Record Item;
+    begin
+        Item.FindFirst();
+        exit(Item."No.");
+    end;
+
+    local procedure IntValue(Response: JsonObject; KeyName: Text): Integer
+    var
+        Token: JsonToken;
+    begin
+        Response.Get(KeyName, Token);
+        exit(Token.AsValue().AsInteger());
     end;
 
     local procedure Implement(Request: JsonObject): JsonObject

@@ -255,14 +255,19 @@ codeunit 10076840 "Inventory Native Journal ori"
         DocumentNo: Code[20];
         IncludeZero: Boolean;
         IncludeNoTransactions: Boolean;
+        BatchState: Integer;
+        MissingRight: Text;
     begin
         Request := Argument.GetRequestJson();
         CheckParameters(Argument, Request, 'Calculate', false);
         Line.LockTable();
         if not Resolve(Argument, "Item Journal Template Type"::"Phys. Inventory", Batch, Line) then
             exit;
-        if not Line.IsEmpty() then
+        BatchState := ClassifyPlaceholderBatch(Line, MissingRight);
+        if BatchState = 2 then
             RaiseRefusal(Argument, "Bifrost Error Code ori"::PreconditionFailed, NonemptyErr, 'batchName', Batch.Name, EmptyBatchLbl);
+        if BatchState = 3 then
+            RaiseRefusal(Argument, "Bifrost Error Code ori"::PermissionDenied, MissingRight, 'batchName', Batch.Name, EmptyBatchLbl);
         if not Reader.TryReadDate(Argument, Request, 'postingDate', true, PostingDate) then
             exit;
         DocumentNo := CopyStr(ReadText(Request, 'documentNo', Argument, 20), 1, 20);
@@ -276,6 +281,8 @@ codeunit 10076840 "Inventory Native Journal ori"
             Item.SetFilter("Location Filter", ReadText(Request, 'locationCode', Argument, 2048));
         if Request.Contains('variantCode') then
             Item.SetFilter("Variant Filter", ReadText(Request, 'variantCode', Argument, 2048));
+        if BatchState = 1 then
+            DeletePlaceholderLines(Line);
         Line."Journal Template Name" := Batch."Journal Template Name";
         Line."Journal Batch Name" := Batch.Name;
         CalculateInventory.SetItemJnlLine(Line);
@@ -307,14 +314,19 @@ codeunit 10076840 "Inventory Native Journal ori"
         LocationFilter: Text;
         VariantFilter: Text;
         Counted: Integer;
+        BatchState: Integer;
+        MissingRight: Text;
     begin
         Request := Argument.GetRequestJson();
         CheckParameters(Argument, Request, 'CycleCount', false);
         Line.LockTable();
         if not Resolve(Argument, "Item Journal Template Type"::"Phys. Inventory", Batch, Line) then
             exit;
-        if not Line.IsEmpty() then
+        BatchState := ClassifyPlaceholderBatch(Line, MissingRight);
+        if BatchState = 2 then
             RaiseRefusal(Argument, "Bifrost Error Code ori"::PreconditionFailed, NonemptyErr, 'batchName', Batch.Name, EmptyBatchLbl);
+        if BatchState = 3 then
+            RaiseRefusal(Argument, "Bifrost Error Code ori"::PermissionDenied, MissingRight, 'batchName', Batch.Name, EmptyBatchLbl);
         if not Reader.TryReadDate(Argument, Request, 'postingDate', true, PostingDate) then
             exit;
         DocumentNo := CopyStr(ReadText(Request, 'documentNo', Argument, 20), 1, 20);
@@ -336,6 +348,8 @@ codeunit 10076840 "Inventory Native Journal ori"
                         RaiseCycleRefusal(Argument, "Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(CycleNoPeriodErr, Item."No."), 'itemNo', Item."No.", CycleNoPeriodLbl, CycleNoPeriodNextLbl);
                 until Item.Next() = 0;
         end;
+        if BatchState = 1 then
+            DeletePlaceholderLines(Line);
         Clear(Item);
         if ItemFilter <> '' then
             Item.SetFilter("No.", ItemFilter);
@@ -821,6 +835,92 @@ codeunit 10076840 "Inventory Native Journal ori"
             FilterText += Format(SelectedLine."Line No.", 0, 9);
         end;
         Line.SetFilter("Line No.", FilterText);
+    end;
+
+    /// <summary>Reports the existing journal write requirement before the generic operation gate, without inferring which write right is missing.</summary>
+    procedure AssertJournalWritePermission(var Argument: Record "Message Argument ori"): Boolean
+    var
+        Line: Record "Item Journal Line";
+        WriteDeniedLbl: Label 'The caller has no write permission on the %1 table.', Comment = '%1 = table name. is-IS=Notandinn hefur ekki skrifheimild á töfluna %1.';
+        WriteNextLbl: Label 'Ask an administrator for the existing Item Journal Line insert, modify and delete permissions required by this operation.', Comment = 'is-IS=Biddu kerfisstjóra um þær stofnunar-, breytinga- og eyðingarheimildir á Item Journal Line sem aðgerðin krefst.';
+    begin
+        if Line.WritePermission() then
+            exit(true);
+        Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(WriteDeniedLbl, Line.TableCaption()), '', '', '', WriteNextLbl);
+        exit(false);
+    end;
+
+    /// <summary>Classifies a journal batch for the calculate message types: 0 = empty, 1 = only BC's post-posting placeholder lines (safe to delete), 2 = holds a real or tracking-linked line, 3 = a safety right is missing (MissingRightText names it). Reads Reservation Entry and Tracking Specification only for a placeholder-only batch, and never writes.</summary>
+    procedure ClassifyPlaceholderBatch(var Line: Record "Item Journal Line"; var MissingRightText: Text): Integer
+    var
+        Probe: Record "Item Journal Line";
+        Reservation: Record "Reservation Entry";
+        Specification: Record "Tracking Specification";
+        ReadDeniedLbl: Label 'The caller has no read permission on the %1 table.', Comment = '%1 = table name. is-IS=Notandinn hefur ekki lesheimild á töfluna %1.';
+        WriteDeniedLbl: Label 'The caller has no write permission on the %1 table.', Comment = '%1 = table name. is-IS=Notandinn hefur ekki skrifheimild á töfluna %1.';
+    begin
+        Probe.CopyFilters(Line);
+        if Probe.IsEmpty() then
+            exit(0);
+        if Probe.FindSet() then
+            repeat
+                if not IsPlaceholderValues(Probe) then
+                    exit(2);
+            until Probe.Next() = 0;
+        // The safety reads must be possible before any row is judged unlinked; an unverifiable check refuses.
+        if not Reservation.ReadPermission() then begin
+            MissingRightText := StrSubstNo(ReadDeniedLbl, Reservation.TableCaption());
+            exit(3);
+        end;
+        if not Specification.ReadPermission() then begin
+            MissingRightText := StrSubstNo(ReadDeniedLbl, Specification.TableCaption());
+            exit(3);
+        end;
+        if not Probe.WritePermission() then begin
+            MissingRightText := StrSubstNo(WriteDeniedLbl, Probe.TableCaption());
+            exit(3);
+        end;
+        Probe.FindSet();
+        repeat
+            if IsTrackingLinked(Probe) then
+                exit(2);
+        until Probe.Next() = 0;
+        exit(1);
+    end;
+
+    /// <summary>Deletes the verified placeholder lines of a batch; call only after ClassifyPlaceholderBatch returned 1.</summary>
+    procedure DeletePlaceholderLines(var Line: Record "Item Journal Line")
+    var
+        Doomed: Record "Item Journal Line";
+    begin
+        Doomed.CopyFilters(Line);
+        Doomed.DeleteAll(true);
+    end;
+
+    local procedure IsPlaceholderValues(var Line: Record "Item Journal Line"): Boolean
+    begin
+        if Line."Item No." <> '' then
+            exit(false);
+        if (Line.Quantity <> 0) or (Line."Qty. (Calculated)" <> 0) or (Line."Qty. (Phys. Inventory)" <> 0) then
+            exit(false);
+        if (Line."Unit Cost (Revalued)" <> 0) or (Line."Inventory Value (Revalued)" <> 0) then
+            exit(false);
+        if (Line."Lot No." <> '') or (Line."Serial No." <> '') or (Line."Package No." <> '') then
+            exit(false);
+        exit((Line."New Lot No." = '') and (Line."New Serial No." = '') and (Line."New Package No." = ''));
+    end;
+
+    local procedure IsTrackingLinked(var Line: Record "Item Journal Line"): Boolean
+    var
+        Reservation: Record "Reservation Entry";
+        Specification: Record "Tracking Specification";
+    begin
+        Line.SetReservEntrySourceFilters(Reservation, false);
+        if not Reservation.IsEmpty() then
+            exit(true);
+        Specification.SetSourceFilter(Database::"Item Journal Line", Line."Entry Type".AsInteger(), Line."Journal Template Name", Line."Line No.", false);
+        Specification.SetSourceFilter(Line."Journal Batch Name", 0);
+        exit(not Specification.IsEmpty());
     end;
 
     local procedure ExcludeEmptyPhysicalLines(var Line: Record "Item Journal Line")
