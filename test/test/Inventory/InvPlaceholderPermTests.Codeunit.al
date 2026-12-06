@@ -16,7 +16,7 @@ using System.TestLibraries.Utilities;
 codeunit 97904 "Inv Placeholder Perm Tests ori"
 {
     Subtype = Test;
-    TestPermissions = Disabled;
+    TestPermissions = Restrictive;
 
     var
         Assert: Codeunit "Library Assert";
@@ -225,6 +225,8 @@ codeunit 97904 "Inv Placeholder Perm Tests ori"
         SuggestReq: JsonObject;
         Response: JsonObject;
     begin
+        // Seed with full fixture rights; Lower replaces them before every permission probe.
+        LowerPermissions.SetOutsideO365Scope();
         if MessageType <> "Message Type ori"::"Inventory.StandardCost.Implement" then begin
             CreateCountedStock(Item, WorkDate());
             CreatePhysicalBatch(Batch);
