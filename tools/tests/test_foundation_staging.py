@@ -293,8 +293,8 @@ class Candidate530(unittest.TestCase):
             S.validate(self.root / 'stage/selection.json', self.request['context'], arrays['installApps'], arrays['installTestApps'])
 
 
-class Release865(Candidate530):
-    profile = 'release865'
+class Release896(Candidate530):
+    profile = 'release896'
 
     def test_current_release_and_manifests_agree(self):
         root = Path(__file__).parents[2]

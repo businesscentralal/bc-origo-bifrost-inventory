@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed - CI probes Foundation 28.0.22
+
+- `.AL-Go/settings.json` probes the published Foundation release `28.0.22` (package 28.0.22.896, source `9c79c86`, CI/CD run 47902459757, released 07.12.2026) instead of `28.0.20`. The AppSource gate approves exactly that package: `FOUNDATION_CANDIDATE` in `tools/appsource_gate.py` and the staging profile `release896` in `tools/stage_foundation_inputs.py` pin the package and archive SHA256 values, source commit, build URL and compiler version 18.1.47.61384. Architect post-release probe switch (Gunnar, 07.12.2026); the app.json Foundation floors are unchanged.
+
 ### Fixed - placeholder batch refused by Calculate and Implement (#301)
 
 - Test-only: the empty-batch caller grants indirect read of Approval Entry for native journal insertion checks, retaining denied direct tracking reads and the existing Success expectations.
