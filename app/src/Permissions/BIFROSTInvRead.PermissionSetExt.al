@@ -12,6 +12,7 @@ permissionsetextension 10076835 "BIFROST InvRead ori" extends "BIFROST Read ori"
     IncludedPermissionSets = "BIFROST InvAttrRead ori";
 
     Permissions =
+        codeunit "Inventory App Status ori" = X,
         table "Inventory Valuation Buffer ori" = X,
         codeunit "Valuation Get Impl ori" = X,
         codeunit "Transfer Posting Setup ori" = X,

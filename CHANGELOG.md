@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed - app setup status (#307)
+
+- Requires Bifrost Foundation 28.0.22.0. Help.Apps.Get reads Inventory domain switches and reports readiness, a setup action and detail notes without changing setup. Optional domains may stay off. New codeunit 10076957 `Inventory App Status ori`; test codeunit 97912 `Inventory App Status Tests ori`.
+
+
 ### Fixed - placeholder batch refused by Calculate and Implement (#301)
 
 - Test-only: the empty-batch caller grants indirect read of Approval Entry for native journal insertion checks, retaining denied direct tracking reads and the existing Success expectations.
