@@ -1,0 +1,16 @@
+{
+  "issue": 307,
+  "objects": [
+    {
+      "type": "codeunit",
+      "id": 10076957,
+      "name": "Inventory App Status ori"
+    },
+    {
+      "type": "codeunit",
+      "id": 97912,
+      "name": "Inventory App Status Tests ori",
+      "test": true
+    }
+  ]
+}

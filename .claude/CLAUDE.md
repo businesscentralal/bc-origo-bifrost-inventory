@@ -180,3 +180,8 @@ README "Objects" lists every object with its ID. In short:
 
 - Codeunit 10076952 `Inv. Doc Confirm ori` implements `Msg Confirm ori` for the irreversible inventory types. 10076880 stays unused: it was `Phys. Invt. Calc Impl ori` and was deleted. Checked main `9ea4f60` before allocation. 10076952 was free in source.
 - Test codeunit 97903 `Inv. Confirm Order Tests ori` in the 97900 block. 97900–97902 are already used.
+
+## Issue 307 object claims (Andvari, 07.12.2026)
+
+- Codeunit 10076957 `Inventory App Status ori`: dedicated Help.Apps.Get subscriber.
+- Test codeunit 97912 `Inventory App Status Tests ori`: bilingual Dispatcher status regressions.
