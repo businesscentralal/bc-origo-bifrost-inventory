@@ -33,16 +33,16 @@ BUILD_URL = f'https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/ac
 MAX_FILES = 128
 MAX_BYTES = 128 * 1024 * 1024
 
-DEFAULT_PROFILE = 'release865'
+DEFAULT_PROFILE = 'release896'
 PROFILES = {
-    'release865': dict(source=FOUNDATION_CANDIDATE['sourceCommit'], run=46674028954, attempt=1,
+    'release896': dict(source=FOUNDATION_CANDIDATE['sourceCommit'], run=47902459757, attempt=1,
         releaseTag=FOUNDATION_CANDIDATE['releaseTag'],
         artifacts={
             'Apps': (FOUNDATION_CANDIDATE['releaseAssetId'], FOUNDATION_CANDIDATE['archiveSha256']),
-            'TestApps': (818726069, 'f55845ef11fe0688550b93f7fd14fd1e65324f56d54b89754eb3d45496d257bd'),
+            'TestApps': (847389839, '44f8ad202e5d75ff39b893e3d6bb9f940a6f6aa0460633ecb0ed4d55211dde14'),
         },
         identity=FOUNDATION_CANDIDATE['identity'], pin=FOUNDATION_CANDIDATE['sha256'],
-        testPin='b99ef111f8fee5027f1e84320a733450e3ecb3c4c2de6869383d49f4c24ab507',
+        testPin='4c8b24047ddc9c8d3e17ffa17c3ede7e7625e21106b927825cd7f56c77226ce3',
         buildUrl=FOUNDATION_CANDIDATE['buildUrl']),
     # Historical release 28.0.13 (package 28.0.13.741); explicit input only, never the default.
     'release741': dict(source='4458b145846907595b32a1866e5d3e262ca7e8b5', run=44188373403, attempt=2,

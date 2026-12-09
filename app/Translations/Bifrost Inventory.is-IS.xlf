@@ -2403,6 +2403,30 @@
           <note from="Developer" annotates="general" priority="2">%1 = permission set name, is-IS=Bókun hafnað: vantar '%1' heimildasett.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inv. Posting Gate ori - Method AssertCanPost - NamedType PostingDeniedErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1078444909 - Method 589592733 - NamedType 3968366530" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose the inventory domains to use</source>
+          <target>Veldu birgðasviðin sem á að nota</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu birgðasviðin sem á að nota</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory App Status ori - Method GetAppStatus - NamedType ChooseDomainsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1078444909 - Method 589592733 - NamedType 648729261" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open Inventory Setup and enable the domains your company needs. Suggest Setup can help you choose.</source>
+          <target>Opnaðu Uppsetningu birgða og virkjaðu sviðin sem fyrirtækið þarf. Tillaga að uppsetningu getur hjálpað þér að velja.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu Uppsetningu birgða og virkjaðu sviðin sem fyrirtækið þarf. Tillaga að uppsetningu getur hjálpað þér að velja.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory App Status ori - Method GetAppStatus - NamedType OpenSetupTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1078444909 - Method 589592733 - NamedType 4038577051" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the available inventory message types with Help.MessageTypes.Get.</source>
+          <target>Lestu tiltækar birgðaskilaboðategundir með Help.MessageTypes.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu tiltækar birgðaskilaboðategundir með Help.MessageTypes.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory App Status ori - Method GetAppStatus - NamedType ReadTypesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1078444909 - Method 589592733 - NamedType 2246931335" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enable only the domains you need. Other domains can stay off; posting also needs the BIFROST InvPost ori permission set.</source>
+          <target>Virkjaðu aðeins sviðin sem þú þarft. Önnur svið mega vera óvirk; bókun þarf einnig heimildasafnið BIFROST InvPost ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Virkjaðu aðeins sviðin sem þú þarft. Önnur svið mega vera óvirk; bókun þarf einnig heimildasafnið BIFROST InvPost ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory App Status ori - Method GetAppStatus - NamedType OptionalDomainsTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 3621259247" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item %1 is blocked. Set allowBlocked=true only when the blocked-item change is intended.</source>
           <target>Vara %1 er lokuð. Stilltu allowBlocked=true aðeins ef breyting á lokaðri vöru er fyrirhuguð.</target>
