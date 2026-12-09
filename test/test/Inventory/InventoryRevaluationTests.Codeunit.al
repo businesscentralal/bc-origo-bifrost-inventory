@@ -26,6 +26,19 @@ codeunit 96941 "Inventory Revaluation Tests"
         LibraryCosting: Codeunit "Library - Costing";
         Revaluation: Codeunit "Inventory Native Journal ori";
 
+    /// <summary>Issue 306 AC2/AC3: the Icelandic dispatcher preview preserves the native rollback guarantees.</summary>
+    [Test]
+    procedure PreviewRollbackIcelandic()
+    var
+        SavedLanguage: Integer;
+    begin
+        // Story 306 AC2/AC3 | Time: WorkDate | Risk: Outbound routing persists native preview changes.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Scenario_AC05_Preview_RollsBackNativeLedgerChanges();
+        GlobalLanguage(SavedLanguage);
+    end;
+
     /// <summary>Native preview captures revaluation value entries and preserves journal/ledger rows exactly.</summary>
     [Test]
     procedure Scenario_AC05_Preview_RollsBackNativeLedgerChanges()
@@ -37,6 +50,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         GLEntry: Record "G/L Entry";
         Register: Record "Item Register";
         TempArgument: Record "Message Argument ori" temporary;
+        DispatcherHelper: Codeunit "Assembly Order Test Helper";
         Request: JsonObject;
         Response: JsonObject;
         Token: JsonToken;
@@ -50,8 +64,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         RegistersBefore := Register.Count();
         InitArgument(TempArgument, Batch, Request);
         Commit();
-        Revaluation.PreviewRevaluation(TempArgument);
-        Response := TempArgument.GetResponseJson();
+        DispatcherHelper.ProcessMessage("Message Type ori"::"Inventory.Revaluation.PreviewPost", TempArgument.Subject, Request, Response);
         ContractLibrary.AssertResponseContract("Message Type ori"::"Inventory.Revaluation.PreviewPost", Response);
         Response.Get('status', Token);
         Assert.AreEqual('Success', Token.AsValue().AsText(), 'Native posting preview succeeds.');

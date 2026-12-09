@@ -32,7 +32,7 @@ codeunit 10076885 "Phys. Inv. Preview Impl ori" implements "Msg Interface ori", 
     /// <summary>Physical inventory requests use inbound dispatch.</summary>
     procedure GetMessageDirection(): Enum "Msg Direction ori"
     begin
-        exit("Msg Direction ori"::Inbound);
+        exit("Msg Direction ori"::Outbound);
     end;
     /// <summary>Preserves native permissions, company and license checks.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
@@ -247,12 +247,15 @@ codeunit 10076885 "Phys. Inv. Preview Impl ori" implements "Msg Interface ori", 
 
     /// <summary>Returns the notes chapter of the contract.</summary>
     procedure GetNotes(var Notes: Text): Boolean
+    var
+        ReadPathNotesLbl: Label 'PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.', Comment = 'is-IS=PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.';
     begin
         Notes := 'Runs the standard posting preview of the journal lines and rolls it back, so no ledger entry, item register or journal change is kept. rollback is true in every Success answer. ' +
             'The type needs the item posting permission (Item Posting Gate), like Inventory.PhysInventory.Post; without it the call is refused with PermissionDenied. ' +
             'The whole batch is previewed, or only the lines in lineSystemIds. preview lists the captured entries per table; totals carries totalDebitLCY and totalCreditLCY and carries balanced only when G/L entries were captured. ' +
             'A batch without lines is refused with PreconditionFailed. A preview that would create nothing is answered NothingToPreview. An error that the preview raises is answered with code BusinessCentralError and Business Central''s own text. ' +
             'Each selected line must be a valid physical inventory line (item set and not blocked, adjustment entry type, Direct Cost value entry type, no item charge); otherwise the call fails with BusinessCentralError. Use Inventory.PhysInventory.Check for a list of line problems.';
+        Notes += ' ' + ReadPathNotesLbl;
         exit(true);
     end;
 }

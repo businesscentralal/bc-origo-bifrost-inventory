@@ -59,14 +59,14 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.TransferOrder.Ship` | Inbound | Ship specified `qtyToShip` values on selected transfer lines; returns `postedShipmentNo` |
 | `Inventory.TransferOrder.Receive` | Inbound | Receive specified `qtyToReceive` values on selected transfer lines; returns `postedReceiptNo` |
 | `Inventory.TransferOrder.Post` | Inbound | Post a transfer order (Ship or Receive). A Receive that completes the order returns Success with `postedReceiptNo` and `orderDeleted: true` |
-| `Inventory.TransferOrder.PreviewPost` | Inbound | Preview posting a transfer order |
+| `Inventory.TransferOrder.PreviewPost` | Outbound | Preview posting a transfer order |
 | `Inventory.TransferOrder.Statistics` | Inbound | Read transfer order statistics |
 | `Inventory.AssemblyOrder.Create` | Inbound | Create an assembly order |
 | `Inventory.AssemblyOrder.RefreshLines` | Inbound | Refresh assembly order lines |
 | `Inventory.AssemblyOrder.Release` | Inbound | Release an assembly order |
 | `Inventory.AssemblyOrder.Reopen` | Inbound | Reopen an assembly order |
 | `Inventory.AssemblyOrder.Post` | Inbound | Post an assembly order |
-| `Inventory.AssemblyOrder.PreviewPost` | Inbound | Preview posting an assembly order |
+| `Inventory.AssemblyOrder.PreviewPost` | Outbound | Preview posting an assembly order |
 | `Inventory.AssemblyOrder.Statistics` | Inbound | Read assembly order statistics |
 | `Inventory.AssemblyToOrder.Get` | Outbound | Read the assemble-to-order assembly order linked to a sales line, with its lines |
 | `Inventory.AssemblyBOM.Get` | Outbound | Read the assembly BOM components of an item, optionally exploded through all levels |
@@ -87,7 +87,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.ItemApplication.Unapply` | Inbound | Unapply applications linked to itemLedgerEntryNo through Item Jnl.-Post Line; legacy entryNo selects one application |
 | `Inventory.ItemApplication.Reapply` | Inbound | Reapply outboundEntryNo to inboundEntryNo for an exact positive base quantity; legacy selectors remain supported |
 | `Inventory.Reclassification.Check` | Outbound | Check a reclassification journal batch |
-| `Inventory.Reclassification.PreviewPost` | Inbound | Preview a reclassification journal batch without posting |
+| `Inventory.Reclassification.PreviewPost` | Outbound | Preview a reclassification journal batch without posting |
 | `Inventory.Reclassification.Post` | Inbound | Post a reclassification journal batch |
 | `Inventory.Period.Get` | Outbound | Read inventory periods |
 | `Inventory.Period.Close` | Inbound | Close inventory periods through an ending date |
@@ -100,7 +100,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Sales.SalesInvoice.GetShipmentLines` | Inbound | Pull posted, not invoiced sales shipment lines into an open sales invoice (`shipmentNos` or `allShipments`), as the Get Shipment Lines action does; refuses another bill-to customer with `InvalidLine` and lists skipped lines |
 | `Sales.ReturnOrder.CreateFromPosted` | Inbound | Create a sales return order or credit memo, or fill an open one, from posted invoice or shipment lines with quantities, as Get Posted Document Lines to Reverse does; item lines get Appl.-from Item Entry; refuses too large a quantity and lines of another customer with `InvalidLine` |
 | `Inventory.Revaluation.Calculate` | Inbound | Calculate remaining quantity and inventory value |
-| `Inventory.Revaluation.PreviewPost` | Inbound | Preview posting a revaluation journal batch; nothing is kept |
+| `Inventory.Revaluation.PreviewPost` | Outbound | Preview posting a revaluation journal batch; nothing is kept |
 | `Inventory.Revaluation.Post` | Inbound | Post a revaluation journal batch through Item Jnl.-Post Batch |
 | `Inventory.Reservation.Get` | Outbound | Read reservation entries |
 | `Inventory.Reservation.Create` | Inbound | Reserve supply for a sales, purchase, transfer, assembly, service, production or item journal source (`sourceType`, `sourceSubtype`, `sourceNo`, `sourceLineNo`, `quantity`) through Reservation Management; optional lot/serial/package filters or `itemLedgerEntryNo` select supply; returns `entryNo` |
@@ -115,7 +115,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.PhysInventory.RecordCount` | Inbound | Record counted quantities for several journal lines; an omitted `qtyCounted` leaves the line uncounted, an explicit 0 records zero |
 | `Inventory.PhysInventory.Record` | Inbound | Record a counted quantity on one physical inventory line (single-line form of RecordCount) |
 | `Inventory.PhysInventory.Check` | Outbound | Check a physical inventory batch and list errors and warnings without posting |
-| `Inventory.PhysInventory.PreviewPost` | Inbound | Preview posting a physical inventory batch; nothing is kept |
+| `Inventory.PhysInventory.PreviewPost` | Outbound | Preview posting a physical inventory batch; nothing is kept |
 | `Inventory.PhysInventory.Post` | Inbound | Post a physical inventory journal batch and return the item register and ledger entry ranges. An empty batch is `PreconditionFailed` |
 | `Inventory.PhysInventoryOrder.Create` | Inbound | Create a native physical inventory order with calculated expected quantities and one recording; requires an explicit `itemNoFilter` |
 | `Inventory.PhysInventoryOrder.Finish` | Inbound | Write recording counts, finish all open recordings and finish the order to calculate differences; nothing is posted |
