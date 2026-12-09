@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Tests - assembly description help contract (#300)
+
+- Existing test codeunit 96908 now checks the registered `Inventory.AssemblyOrder.Create` description help in 1033 and 1039: the 100-character limit and item-description default for omitted or empty input. No new object IDs or user-facing text.
+
 ### Changed - PreviewPost uses the read path (#306)
 
 - Contract change: `Inventory.TransferOrder.PreviewPost`, `Inventory.AssemblyOrder.PreviewPost`, `Inventory.Revaluation.PreviewPost`, `Inventory.PhysInventory.PreviewPost` and `Inventory.Reclassification.PreviewPost` are now Outbound (previously Inbound). Callers must route these requests through the read path. Effect remains `read`, previews roll back all business changes, and chargeability is unchanged. Help notes document the migration. New test codeunit 97913 `Inv. 306 Preview Tests ori` covers bilingual dispatcher discovery, refusal and read-path behaviour.

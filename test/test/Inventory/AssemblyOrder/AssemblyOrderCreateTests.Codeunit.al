@@ -87,6 +87,58 @@ codeunit 96908 "Assembly Order Create Tests"
     end;
 
 
+    /// <summary>Issue 300 AC07: English contract help documents the description limit and defaults.</summary>
+    [Test]
+    procedure Scenario_AC07_DescriptionHelp1033()
+    begin
+        // Story #300 AC07 | Time: None | Risk: Help contract regression.
+        AssertDescriptionHelp(1033);
+    end;
+
+    /// <summary>Issue 300 AC07: Icelandic requests retain the canonical description parameter help.</summary>
+    [Test]
+    procedure Scenario_AC07_DescriptionHelp1039()
+    begin
+        // Story #300 AC07 | Time: None | Risk: Help contract regression.
+        AssertDescriptionHelp(1039);
+    end;
+
+    local procedure AssertDescriptionHelp(LanguageId: Integer)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        Parameters: JsonArray;
+        Parameter: JsonToken;
+        Token: JsonToken;
+        Description: Text;
+        PreviousLanguage: Integer;
+        ContractFound: Boolean;
+        DescriptionFound: Boolean;
+    begin
+        // Pure help contract: exercise the same registered reader used by MCP, without creating records.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        ContractFound := ContractMgt.GetContract("Message Type ori"::"Inventory.AssemblyOrder.Create", Contract);
+        GlobalLanguage(PreviousLanguage);
+
+        Assert.IsTrue(ContractFound, 'Assembly Order Create must publish a help contract.');
+        Assert.IsTrue(Contract.Get('parameters', Token), 'The parameters chapter must exist.');
+        Parameters := Token.AsArray();
+        foreach Parameter in Parameters do begin
+            Assert.IsTrue(Parameter.AsObject().Get('name', Token), 'Every parameter must have a name.');
+            if Token.AsValue().AsText() = 'description' then begin
+                DescriptionFound := true;
+                Assert.IsTrue(Parameter.AsObject().Get('description', Token), 'The description parameter must have help.');
+                Description := Token.AsValue().AsText();
+                // Structured chapters are canonical English for both LCIDs (Foundation #777/#1239).
+                Assert.IsTrue(Description.Contains('at most 100 characters'), 'Description help must state the 100-character limit.');
+                Assert.IsTrue(Description.Contains('When omitted or empty'), 'Description help must cover both omission and empty input.');
+                Assert.IsTrue(Description.Contains('defaults to the item description'), 'Description help must state the item-description default.');
+            end;
+        end;
+        Assert.IsTrue(DescriptionFound, 'Assembly Order Create must declare the description parameter.');
+    end;
+
     /// <summary>Issue 300 AC01/02: custom text survives every refresh mode in the response and stored header.</summary>
     [Test]
     [HandlerFunctions('MessageHandler')]
