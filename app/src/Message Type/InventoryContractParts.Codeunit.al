@@ -175,7 +175,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Parameters.Add(ContractMgt.Parameter('locationCode', 'string', false, 'Location code.'));
                     Parameters.Add(ContractMgt.Parameter('binCode', 'string', false, 'Bin code.'));
                     Parameters.Add(ContractMgt.Parameter('unitOfMeasureCode', 'string', false, 'Unit of measure code.'));
-                    Parameters.Add(ContractMgt.Parameter('description', 'string', false, 'Assembly order description.'));
+                    Parameters.Add(ContractMgt.Parameter('description', 'string', false, 'Assembly order description, at most 100 characters. When omitted or empty, defaults to the item description.'));
                     Parameters.Add(ContractMgt.Parameter('postingDate', 'string', false, 'Posting date in YYYY-MM-DD format; WorkDate when omitted.'));
                     Parameters.Add(ContractMgt.Parameter('dueDate', 'string', false, 'Due date in YYYY-MM-DD format.'));
                     Parameters.Add(ContractMgt.Parameter('startingDate', 'string', false, 'Starting date in YYYY-MM-DD format.'));
