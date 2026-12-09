@@ -29,7 +29,7 @@ codeunit 10076885 "Phys. Inv. Preview Impl ori" implements "Msg Interface ori", 
         exit(Database::"Item Journal Batch");
     end;
 
-    /// <summary>Physical inventory requests use inbound dispatch.</summary>
+    /// <summary>Physical inventory posting previews use Outbound read dispatch.</summary>
     procedure GetMessageDirection(): Enum "Msg Direction ori"
     begin
         exit("Msg Direction ori"::Outbound);

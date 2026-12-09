@@ -29,7 +29,7 @@ codeunit 10076864 "Reval Preview Impl ori" implements "Msg Interface ori", "Msg 
         exit(Database::"Item Journal Batch");
     end;
 
-    /// <summary>Revaluation requests use inbound dispatch.</summary>
+    /// <summary>Revaluation posting previews use Outbound read dispatch.</summary>
     procedure GetMessageDirection(): Enum "Msg Direction ori"
     begin
         exit("Msg Direction ori"::Outbound);
