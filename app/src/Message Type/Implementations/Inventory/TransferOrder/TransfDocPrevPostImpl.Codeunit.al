@@ -140,7 +140,7 @@ codeunit 10076901 "Transf Doc Prev. Post Impl ori" implements "Msg Interface ori
 
     procedure GetMessageDirection() MessageDirection: Enum "Msg Direction ori"
     begin
-        exit(Enum::"Msg Direction ori"::Inbound);
+        exit(Enum::"Msg Direction ori"::Outbound);
     end;
 
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")

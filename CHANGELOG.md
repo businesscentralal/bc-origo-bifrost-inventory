@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed - PreviewPost uses the read path (#306)
+
+- Contract change: `Inventory.TransferOrder.PreviewPost`, `Inventory.AssemblyOrder.PreviewPost`, `Inventory.Revaluation.PreviewPost`, `Inventory.PhysInventory.PreviewPost` and `Inventory.Reclassification.PreviewPost` are now Outbound (previously Inbound). Callers must route these requests through the read path. Effect remains `read`, previews roll back all business changes, and chargeability is unchanged. Help notes document the migration. New test codeunit 97913 `Inv. 306 Preview Tests ori` covers bilingual dispatcher discovery, refusal and read-path behaviour.
+
 ### Changed - app setup status (#307)
 
 - Requires Bifrost Foundation 28.0.22.0. Help.Apps.Get reads Inventory domain switches and reports readiness, a setup action and detail notes without changing setup. Optional domains may stay off. New codeunit 10076957 `Inventory App Status ori`; test codeunit 97912 `Inventory App Status Tests ori`.

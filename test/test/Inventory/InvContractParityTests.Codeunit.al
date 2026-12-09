@@ -156,7 +156,7 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
 
     /// <summary>
     /// The direction matches the effect: plain reads are Outbound, changes are Inbound (or Both when a type is used
-    /// both ways), and the types that run a request but only read (previews, checks, tests, statistics) stay Inbound.
+    /// both ways), and the types that run a request but only read (checks, tests, statistics) stay Inbound; PreviewPost types are Outbound.
     /// A direction is never narrowed: Both is always accepted for a changing type.
     /// </summary>
     [Test]
@@ -741,18 +741,13 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
         exit(Enum::"Message Type ori".Names().Get(Enum::"Message Type ori".Ordinals().IndexOf(MessageType.AsInteger())));
     end;
 
-    /// <summary>Types that run as an Inbound request but only read: previews, checks, tests and statistics.</summary>
+    /// <summary>Types that run as an Inbound request but only read: checks, tests and statistics.</summary>
     local procedure ReadRequestTypes() Names: List of [Text]
     begin
-        Names.Add('Inventory.AssemblyOrder.PreviewPost');
         Names.Add('Inventory.AssemblyOrder.Statistics');
         Names.Add('Inventory.CostToGL.Test');
         Names.Add('Inventory.PhysInventory.Check');
-        Names.Add('Inventory.PhysInventory.PreviewPost');
         Names.Add('Inventory.Reclassification.Check');
-        Names.Add('Inventory.Reclassification.PreviewPost');
-        Names.Add('Inventory.Revaluation.PreviewPost');
-        Names.Add('Inventory.TransferOrder.PreviewPost');
         Names.Add('Inventory.TransferOrder.Statistics');
         Names.Add('Inventory.Transfer.UndoReceipt');
     end;

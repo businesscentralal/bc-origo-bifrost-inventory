@@ -46,7 +46,7 @@ codeunit 10076889 "Reclass Preview Impl ori" implements "Msg Interface ori", "Ms
 
     procedure GetMessageDirection(): Enum "Msg Direction ori"
     begin
-        exit(Enum::"Msg Direction ori"::Inbound);
+        exit(Enum::"Msg Direction ori"::Outbound);
     end;
 
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
@@ -291,11 +291,14 @@ codeunit 10076889 "Reclass Preview Impl ori" implements "Msg Interface ori", "Ms
     end;
 
     procedure GetNotes(var Notes: Text): Boolean
+    var
+        ReadPathNotesLbl: Label 'PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.', Comment = 'is-IS=PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.';
     begin
         Notes := 'Runs native posting preview for one existing nonempty Transfer journal batch. Posting validation errors are returned instead of a successful line listing. ' +
             'Successful answers retain lineCount and lines and add preview, totals, entryCount and glEntryCount from captured entries. rollback is true only after native preview succeeds. ' +
             'Preview does not commit the caller transaction or persist journal, item, value or G/L entry changes. The posting permission Inv. Posting Gate and native posting permissions remain required because native posting is executed under rollback. ' +
             'Inventory.Reclassification.Check validates the selected lines with the standard item journal line check; it needs read permission and reports readiness, errors and warnings. Use PreviewPost before the separate Post operation.';
+        Notes += ' ' + ReadPathNotesLbl;
         exit(true);
     end;
 }

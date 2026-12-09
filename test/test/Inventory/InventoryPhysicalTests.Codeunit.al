@@ -399,6 +399,19 @@ codeunit 96944 "Inventory Physical Tests"
         Assert.AreEqual('Ready', Token.AsValue().AsText(), 'A real unchanged physical count remains postable.');
     end;
 
+    /// <summary>Issue 306 AC2/AC3: the Icelandic dispatcher preview preserves the native rollback guarantees.</summary>
+    [Test]
+    procedure PreviewRollbackIcelandic()
+    var
+        SavedLanguage: Integer;
+    begin
+        // Story 306 AC2/AC3 | Time: WorkDate | Risk: Outbound routing persists native preview changes.
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        Scenario_AC05_Preview_RollsBackPhysicalEntries();
+        GlobalLanguage(SavedLanguage);
+    end;
+
     /// <summary>Native preview captures physical adjustment entries and rolls back all ledgers and journal modifications.</summary>
     [Test]
     procedure Scenario_AC05_Preview_RollsBackPhysicalEntries()
@@ -409,6 +422,7 @@ codeunit 96944 "Inventory Physical Tests"
         Entries: Record "Item Ledger Entry";
         PhysicalEntries: Record "Phys. Inventory Ledger Entry";
         TempArgument: Record "Message Argument ori" temporary;
+        DispatcherHelper: Codeunit "Assembly Order Test Helper";
         Request: JsonObject;
         Response: JsonObject;
         Token: JsonToken;
@@ -426,8 +440,7 @@ codeunit 96944 "Inventory Physical Tests"
         Clear(Request);
         InitArgument(TempArgument, Batch, Request);
         Commit();
-        Journal.Preview(TempArgument, "Item Journal Template Type"::"Phys. Inventory");
-        Response := TempArgument.GetResponseJson();
+        DispatcherHelper.ProcessMessage("Message Type ori"::"Inventory.PhysInventory.PreviewPost", TempArgument.Subject, Request, Response);
         ContractLibrary.AssertResponseContract("Message Type ori"::"Inventory.PhysInventory.PreviewPost", Response);
         Response.Get('status', Token);
         Assert.AreEqual('Success', Token.AsValue().AsText(), 'Native physical preview succeeds.');
