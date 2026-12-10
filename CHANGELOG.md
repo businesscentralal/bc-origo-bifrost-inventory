@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### CI - bounded Alpaca readiness wait (#315)
+
+- Port of iceland#394. The Alpaca v2.11 container wait no longer hangs when Test reconnects to the container Default already started. A live app-info answer skips the replayed log, which does not contain `Ready for connections!`. Otherwise Test fails after 10 minutes (5 with no new log line) and Default after 20 minutes (10 with no new log line), with a clear message. CI tooling only; no AL, message type, page or docs change. No new object IDs.
+
 ### Tests - assembly description help contract (#300)
 
 - Existing test codeunit 96908 now checks the registered `Inventory.AssemblyOrder.Create` description help in 1033 and 1039: the 100-character limit and item-description default for omitted or empty input. No new object IDs or user-facing text.
