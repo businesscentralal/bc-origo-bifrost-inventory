@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### CI - Runtime Package skips unsupported BC majors (#317)
+
+- `.github/workflows/RuntimePackage.yaml` matches core main `19d3bfc1` (blob `085327b7f69f9b51b31253b98f50495d79b30cd2`). A BC major below `app.json` application is skipped with a step-summary line and no package job, instead of failing that major. Inventory `application` is 28.0, so bc28 and bc29 both still run. Refs OrigoSoftwareSolutions/bc-origo-bifrost-core#1832. No AL, message type, page or object-ID change. No docs impact.
+
 ### CI - bounded Alpaca readiness wait (#315)
 
 - Port of iceland#394. The Alpaca v2.11 container wait no longer hangs when Test reconnects to the container Default already started. A live app-info answer skips the replayed log, which does not contain `Ready for connections!`. Otherwise Test fails after 10 minutes (5 with no new log line) and Default after 20 minutes (10 with no new log line), with a clear message. CI tooling only; no AL, message type, page or docs change. No new object IDs.
