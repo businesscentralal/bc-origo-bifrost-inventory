@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed - Inventory Setup under Setup in the Bifröst menu bar (#319)
+
+- Requires Bifrost Foundation 28.0.26.0 (`app/app.json`, `test/app.json`; was 28.0.22.0), the release that adds the Setup group (`Category_Setup`) to the Bifröst page (OrigoSoftwareSolutions/bc-origo-bifrost-core#1878). Page extension 10077001 `Bifrost Inventory Setup ori` adds `actionref(BifrostInventorySetup_Promoted; BifrostInventorySetup)` to `Category_Setup`, so **Inventory Setup** shows under **Setup** in the menu bar of the Bifröst page, after Bifrost Setup. The action `BifrostInventorySetup` keeps its name, caption, tooltip and target page and stays in Related after Bifrost Setup. No permission, visibility rule, table, field or message type change. No new object IDs.
+
 ### CI - Runtime Package skips unsupported BC majors (#317)
 
 - `.github/workflows/RuntimePackage.yaml` matches core main `19d3bfc1` (blob `085327b7f69f9b51b31253b98f50495d79b30cd2`). A BC major below `app.json` application is skipped with a step-summary line and no package job, instead of failing that major. Inventory `application` is 28.0, so bc28 and bc29 both still run. Refs OrigoSoftwareSolutions/bc-origo-bifrost-core#1832. No AL, message type, page or object-ID change. No docs impact.

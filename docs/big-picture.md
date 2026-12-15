@@ -16,7 +16,7 @@ physical inventory, reclassification, availability, charges, costing and invento
 - Delete types such as a tracking delete. UNVERIFIED (from architect memory, 05.11.2026; inventory#37 on a card).
 
 ## Neighbours and ownership
-- Depends on Foundation 28.0.19 (app.json). Assembly and transfer types moved here from Foundation (core#170 /
+- Depends on Foundation 28.0.26 (app.json). Assembly and transfer types moved here from Foundation (core#170 /
   inventory#20): the Foundation removal merged and deployed before this app's PR merged. UNVERIFIED (from architect memory, 29.09.2026).
 
 ## Standing design rules
