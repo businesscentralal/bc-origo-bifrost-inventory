@@ -17,7 +17,7 @@
   Inventory Setup page/table. It must stay assignable: nothing else grants posting, and the
   permission-coverage guard needs an assignable set for the setup page. No Foundation `Setup ori`
   tabledata grants.
-- Foundation floor 28.0.19.0 (`app/app.json`, `test/app.json`); CI probes released Foundation `28.0.22`
+- Foundation floor 28.0.26.0 (`app/app.json`, `test/app.json`); CI probes released Foundation `28.0.22`
   (package 28.0.22.896, `.AL-Go/settings.json`, pinned in `tools/appsource_gate.py`);
   `application` floor 28.3.0.0. CodeCop, UICop and AppSourceCop run on app and test app with
   `failOn: warning`.
