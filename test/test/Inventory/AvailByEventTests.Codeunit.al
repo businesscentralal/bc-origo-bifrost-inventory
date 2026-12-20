@@ -359,9 +359,9 @@ codeunit 96990 "Avail. By Event Tests ori"
     procedure Scenario_AC02_DirectImplCall_WithoutLicensedCaller_RefusesAndWritesNothing()
     var
         TempArgument: Record "Message Argument ori" temporary;
-        Impl: Codeunit "Avail. By Event Impl ori";
         Item: Record Item;
         ItemLedgerEntry: Record "Item Ledger Entry";
+        Impl: Codeunit "Avail. By Event Impl ori";
         EntryCountBefore: Integer;
         OriginalLanguage: Integer;
     begin
