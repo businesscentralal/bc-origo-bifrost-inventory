@@ -247,6 +247,7 @@ codeunit 10076940 "Avail. By Event Impl ori" implements "Msg Interface ori", "Ms
         FromDate: Date;
         ToDate: Date;
     begin
+        Argument.AssertIsLicensed();
         if not CanRead() then begin
             Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, PermissionErr, '', '', '', PermissionNextStepLbl);
             exit;

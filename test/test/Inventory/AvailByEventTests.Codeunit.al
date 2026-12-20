@@ -4,6 +4,7 @@ using Microsoft.Foundation.NoSeries;
 using Microsoft.Inventory.Availability;
 using Microsoft.Inventory.BOM;
 using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Ledger;
 using Microsoft.Inventory.Location;
 using Microsoft.Purchases.Document;
 using Microsoft.Sales.Document;
@@ -23,6 +24,7 @@ codeunit 96990 "Avail. By Event Tests ori"
         LibraryInventory: Codeunit "Library - Inventory";
         LibraryPurchase: Codeunit "Library - Purchase";
         LibrarySales: Codeunit "Library - Sales";
+        LicenseErr: Label 'This operation requires a valid license.', Locked = true;
 
     /// <summary>AC01 SupplyAndDemand ReturnSignedTimeline.</summary>
     [Test]
@@ -305,6 +307,7 @@ codeunit 96990 "Avail. By Event Tests ori"
     procedure Scenario_AC04_BilingualHelpAndRefusals_AreLocalized()
     var
         Impl: Codeunit "Avail. By Event Impl ori";
+        AssemblyHelper: Codeunit "Assembly Order Test Helper";
         EnDescription: Text;
         EnOverview: Text;
         IsOverview: Text;
@@ -318,12 +321,12 @@ codeunit 96990 "Avail. By Event Tests ori"
         GlobalLanguage(1033);
         EnDescription := Impl.GetDescription();
         Impl.GetOverview(EnOverview);
-        EnResponse := ExecuteDirect(Request('MISSING-104', CalcDate('<+10D>', WorkDate()), CalcDate('<+10D>', WorkDate())));
+        AssemblyHelper.ProcessMessage("Message Type ori"::"Inventory.AvailabilityByEvent.Get", '', Request('MISSING-104', CalcDate('<+10D>', WorkDate()), CalcDate('<+10D>', WorkDate())), EnResponse);
         GlobalLanguage(1039);
         Assert.AreNotEqual(EnDescription, Impl.GetDescription(), 'Catalogue text is translated.');
         Impl.GetOverview(IsOverview);
         Assert.AreNotEqual(EnOverview, IsOverview, 'Overview is translated.');
-        IsResponse := ExecuteDirect(Request('MISSING-104', CalcDate('<+10D>', WorkDate()), CalcDate('<+10D>', WorkDate())));
+        AssemblyHelper.ProcessMessage("Message Type ori"::"Inventory.AvailabilityByEvent.Get", '', Request('MISSING-104', CalcDate('<+10D>', WorkDate()), CalcDate('<+10D>', WorkDate())), IsResponse);
         AssertRefusal(EnResponse, 'RecordNotFound');
         AssertRefusal(IsResponse, 'RecordNotFound');
         Assert.AreNotEqual(TextValue(EnResponse, 'nextStep'), TextValue(IsResponse, 'nextStep'), 'Recovery text is translated.');
@@ -351,6 +354,34 @@ codeunit 96990 "Avail. By Event Tests ori"
         Assert.AreEqual('false', TextValue(Effect, 'writes'), 'No business writes.');
     end;
 
+    /// <summary>AC1/AC2 DirectImplCall WithoutLicensedCaller RefusesAndWritesNothing.</summary>
+    [Test]
+    procedure Scenario_AC02_DirectImplCall_WithoutLicensedCaller_RefusesAndWritesNothing()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Impl: Codeunit "Avail. By Event Impl ori";
+        Item: Record Item;
+        ItemLedgerEntry: Record "Item Ledger Entry";
+        EntryCountBefore: Integer;
+        OriginalLanguage: Integer;
+    begin
+        // Story #322, AC1/AC2 | Time: relative to WorkDate | Risk: None
+        Initialize();
+        LibraryInventory.CreateItem(Item);
+        EntryCountBefore := ItemLedgerEntry.Count();
+        TempArgument.Init();
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Insert(true);
+        TempArgument.SetRequestJson(Request(Item."No.", CalcDate('<+10D>', WorkDate()), CalcDate('<+10D>', WorkDate())));
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        asserterror Impl.ExecuteBifrostTask(TempArgument);
+        Assert.ExpectedError(LicenseErr);
+        GlobalLanguage(OriginalLanguage);
+        Assert.AreEqual(EntryCountBefore, ItemLedgerEntry.Count(), 'No entry is written.');
+        Assert.AreEqual(0, TempArgument.GetResponseJson().Keys().Count(), 'Nothing is sent.');
+    end;
+
     local procedure Initialize()
     var
         Setup: Record "Inventory Setup ori";
@@ -371,19 +402,6 @@ codeunit 96990 "Avail. By Event Tests ori"
     local procedure Execute(Payload: JsonObject): JsonObject
     begin
         exit(Library.ExecuteType("Message Type ori"::"Inventory.AvailabilityByEvent.Get", '', Payload, false));
-    end;
-
-    local procedure ExecuteDirect(Payload: JsonObject) Response: JsonObject
-    var
-        TempArgument: Record "Message Argument ori" temporary;
-        Impl: Codeunit "Avail. By Event Impl ori";
-    begin
-        TempArgument.Init();
-        TempArgument.Version := "Message Version ori"::"1.0";
-        TempArgument.Insert(true);
-        TempArgument.SetRequestJson(Payload);
-        Impl.ExecuteBifrostTask(TempArgument);
-        Response := TempArgument.GetResponseJson();
     end;
 
     local procedure EventArray(Response: JsonObject): JsonArray
