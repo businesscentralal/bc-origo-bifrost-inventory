@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed - Inventory does not require outbound HTTP (#324)
+
+- `Inventory Registration ori` calls the five-parameter `AddApp` with Http Required = false. Checked on main `0d5051d`: no `HttpClient`, `HttpRequestMessage` or `HttpResponseMessage` variable exists in `app/src`, and `InitializeEvaluationSandboxHttpForApp` is not called. The only HttpClient text is the NAV App Setting field "Allow HttpClient Requests", read in `Setup/InventoryWizardMgt.Codeunit.al` and `Setup/InventorySetupWizard.Page.al`. Foundation licensing calls do not count. No new object IDs. No docs impact.
+- Foundation dependency 28.0.26.0 in `app/app.json` and `test/app.json`. `.AL-Go/settings.json` probes Foundation release 28.0.26 and keeps `release_status` = release. The AppSource gate stays on published package 28.0.22.896 until release 28.0.26 exists; no guessed build pin.
+- Codeunit 96920 `Inventory Setup Wizard Tests`: `Registration_HttpNotRequired_EN` and `Registration_HttpNotRequired_IS` raise `OnRegisterApps` through `App Registry ori` and assert the Inventory row has Http Required = false, in 1033 and 1039.
+
 ### Fixed - Caller guard on Inventory.AvailabilityByEvent.Get (#322)
 
 `Avail. By Event Impl ori` calls `Argument.AssertIsLicensed()` first in `ExecuteBifrostTask`; a direct call without a licensed caller is refused. No new objects.

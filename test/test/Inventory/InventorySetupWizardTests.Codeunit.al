@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Inventory.Test;
 
+using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
 using System.Apps;
 using System.Environment.Configuration;
@@ -28,6 +29,18 @@ codeunit 96920 "Inventory Setup Wizard Tests"
     procedure Registration_IsIncomplete_IS()
     begin
         CheckRegistration(1039);
+    end;
+
+    [Test]
+    procedure Registration_HttpNotRequired_EN()
+    begin
+        CheckHttpNotRequired(1033);
+    end;
+
+    [Test]
+    procedure Registration_HttpNotRequired_IS()
+    begin
+        CheckHttpNotRequired(1039);
     end;
 
     [Test]
@@ -214,6 +227,22 @@ codeunit 96920 "Inventory Setup Wizard Tests"
         Registration.Register();
         Assert.IsTrue(GuidedExperience.Exists(Enum::"Guided Experience Type"::"Assisted Setup", ObjectType::Page, Page::"Inventory Setup Wizard ori"), 'Wizard registered.');
         Assert.IsTrue(GuidedExperience.AssistedSetupExistsAndIsNotComplete(ObjectType::Page, Page::"Inventory Setup Wizard ori"), 'Registration cannot mark completion.');
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure CheckHttpNotRequired(LanguageId: Integer)
+    var
+        TempApps: Record "Registered App ori" temporary;
+        AppRegistry: Codeunit "App Registry ori";
+        InventoryApp: ModuleInfo;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Assert.IsTrue(NavApp.GetModuleInfo('02701c94-c962-4825-92c7-ef9f70311a2b', InventoryApp), 'Inventory is installed.');
+        AppRegistry.GetApps(TempApps);
+        Assert.IsTrue(TempApps.Get(InventoryApp.Id()), 'Inventory is registered.');
+        Assert.IsFalse(TempApps."Http Required", 'Inventory does not require outbound HTTP.');
         GlobalLanguage(PreviousLanguage);
     end;
 
