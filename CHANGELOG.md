@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Tests - physical inventory tests run in any session language (#326)
+
+- Test codeunit 96944 checks the wrong-template, nonempty-batch and unsupported-parameter refusals by code, parameter and rejected value instead of English text, and the invalid second count line in the session language. Every test starts in the language of the test session, so a failed test no longer changes the language of the next one. No product change and no new object IDs.
+
 ### Fixed - Caller guard on Inventory.AvailabilityByEvent.Get (#322)
 
 `Avail. By Event Impl ori` calls `Argument.AssertIsLicensed()` first in `ExecuteBifrostTask`; a direct call without a licensed caller is refused. No new objects.
