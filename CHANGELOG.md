@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Tests - physical inventory tests run in any session language (#326)
+
+- Test codeunit 96944 checks the wrong-template, nonempty-batch and unsupported-parameter refusals by code, parameter and rejected value instead of English text, and the invalid second count line in the session language. Every test starts in the language of the test session, so a failed test no longer changes the language of the next one. No product change and no new object IDs.
 ### Changed - Inventory does not require outbound HTTP (#324)
 
 - `Inventory Registration ori` calls the five-parameter `AddApp` with Http Required = false. Checked on main `0d5051d`: no `HttpClient`, `HttpRequestMessage` or `HttpResponseMessage` variable exists in `app/src`, and `InitializeEvaluationSandboxHttpForApp` is not called. The only HttpClient text is the NAV App Setting field "Allow HttpClient Requests", read in `Setup/InventoryWizardMgt.Codeunit.al` and `Setup/InventorySetupWizard.Page.al`. Foundation licensing calls do not count. No new object IDs. No docs impact.
