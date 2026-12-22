@@ -22,11 +22,13 @@ codeunit 96944 "Inventory Physical Tests"
         ContractLibrary: Codeunit "Inventory Test Library ori";
         LibraryInventory: Codeunit "Library - Inventory";
         Journal: Codeunit "Inventory Native Journal ori";
+        SessionLanguageId: Integer;
 
     [Test]
     [HandlerFunctions('CostPostMessageHandler')]
     procedure CostToGL_PostsSelectedItemOnly()
     begin
+        InitializeLanguage();
         VerifyCostToGLPosting(false);
     end;
 
@@ -34,6 +36,7 @@ codeunit 96944 "Inventory Physical Tests"
     [HandlerFunctions('CostPostMessageHandler')]
     procedure CostToGL_AppliesDateAndItemFilters()
     begin
+        InitializeLanguage();
         VerifyCostToGLPosting(true);
     end;
 
@@ -48,6 +51,7 @@ codeunit 96944 "Inventory Physical Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         // The posting date filter is a real pending-entry selection: a date range without entries posts nothing.
         CreateStock(Item);
         Request.Add('itemNoFilter', Item."No.");
@@ -70,6 +74,7 @@ codeunit 96944 "Inventory Physical Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         CreateStock(Item);
         Request.Add('itemNoFilter', Item."No.");
         Request.Add('documentNoFilter', 'X');
@@ -96,6 +101,7 @@ codeunit 96944 "Inventory Physical Tests"
         Name: Text;
         EntryCount: Integer;
     begin
+        InitializeLanguage();
         CreateStock(Item);
         EntryCount := ValueEntry.Count();
         Names.Add('postingDate');
@@ -123,6 +129,7 @@ codeunit 96944 "Inventory Physical Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         Request.Add('itemNoFilter', '1000');
         Request.Add('itemCategoryFilter', 'X');
         Helper.ProcessMessage("Message Type ori"::"Inventory.AdjustCost.Run", Request, Response);
@@ -140,6 +147,7 @@ codeunit 96944 "Inventory Physical Tests"
         Token: JsonToken;
         ResponseText: Text;
     begin
+        InitializeLanguage();
         CreateStock(Item);
         Request.Add('itemNoFilter', Item."No.");
         Helper.ProcessMessage("Message Type ori"::"Inventory.AdjustCost.Run", Request, Response);
@@ -209,36 +217,42 @@ codeunit 96944 "Inventory Physical Tests"
     [Test]
     procedure ReclassPost_RejectsItemTemplate_1033()
     begin
+        InitializeLanguage();
         VerifyWrongReclassTemplate("Item Journal Template Type"::Item, 1033);
     end;
 
     [Test]
     procedure ReclassPost_RejectsItemTemplate_1039()
     begin
+        InitializeLanguage();
         VerifyWrongReclassTemplate("Item Journal Template Type"::Item, 1039);
     end;
 
     [Test]
     procedure ReclassPost_RejectsPhysicalTemplate_1033()
     begin
+        InitializeLanguage();
         VerifyWrongReclassTemplate("Item Journal Template Type"::"Phys. Inventory", 1033);
     end;
 
     [Test]
     procedure ReclassPost_RejectsPhysicalTemplate_1039()
     begin
+        InitializeLanguage();
         VerifyWrongReclassTemplate("Item Journal Template Type"::"Phys. Inventory", 1039);
     end;
 
     [Test]
     procedure ReclassPost_RejectsRevaluationTemplate_1033()
     begin
+        InitializeLanguage();
         VerifyWrongReclassTemplate("Item Journal Template Type"::Revaluation, 1033);
     end;
 
     [Test]
     procedure ReclassPost_RejectsRevaluationTemplate_1039()
     begin
+        InitializeLanguage();
         VerifyWrongReclassTemplate("Item Journal Template Type"::Revaluation, 1039);
     end;
 
@@ -257,6 +271,7 @@ codeunit 96944 "Inventory Physical Tests"
         Token: JsonToken;
         BeforeCount: Integer;
     begin
+        InitializeLanguage();
         CreateStock(Item);
         CreateStock(OtherItem);
         CreateBatch(Batch, "Item Journal Template Type"::"Phys. Inventory");
@@ -277,7 +292,7 @@ codeunit 96944 "Inventory Physical Tests"
         Assert.AreEqual(1, Token.AsValue().AsInteger(), 'Actual inserted count returned.');
         Commit();
         asserterror Journal.Calculate(TempArgument);
-        Assert.ExpectedError('empty physical');
+        AssertRaisedRefusal(TempArgument, 'PreconditionFailed', 'batchName', Batch.Name);
         Assert.AreEqual(1, Line.Count(), 'Repeat cannot append duplicate count lines.');
     end;
 
@@ -293,6 +308,7 @@ codeunit 96944 "Inventory Physical Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         // [GIVEN] Stock and an empty physical inventory batch.
         CreateStock(Item);
         CreateBatch(Batch, "Item Journal Template Type"::"Phys. Inventory");
@@ -326,6 +342,7 @@ codeunit 96944 "Inventory Physical Tests"
         Token: JsonToken;
         BeforeQuantity: Decimal;
     begin
+        InitializeLanguage();
         CreatePhysical(Item, Batch, Line);
         BeforeQuantity := Line."Qty. (Phys. Inventory)";
         Count.Add('lineNo', Line."Line No.");
@@ -387,6 +404,7 @@ codeunit 96944 "Inventory Physical Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         CreatePhysical(Item, Batch, Line);
         AddCount(Request, Line.SystemId, 10);
         InitArgument(TempArgument, Batch, Request);
@@ -405,16 +423,23 @@ codeunit 96944 "Inventory Physical Tests"
     var
         SavedLanguage: Integer;
     begin
+        InitializeLanguage();
         // Story 306 AC2/AC3 | Time: WorkDate | Risk: Outbound routing persists native preview changes.
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1039);
-        Scenario_AC05_Preview_RollsBackPhysicalEntries();
+        VerifyPreviewRollback();
         GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Native preview captures physical adjustment entries and rolls back all ledgers and journal modifications.</summary>
     [Test]
     procedure Scenario_AC05_Preview_RollsBackPhysicalEntries()
+    begin
+        InitializeLanguage();
+        VerifyPreviewRollback();
+    end;
+
+    local procedure VerifyPreviewRollback()
     var
         Item: Record Item;
         Batch: Record "Item Journal Batch";
@@ -468,6 +493,7 @@ codeunit 96944 "Inventory Physical Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         CreatePhysical(Item, Batch, Line);
         AddCount(Request, Line.SystemId, 8);
         InitArgument(TempArgument, Batch, Request);
@@ -496,24 +522,28 @@ codeunit 96944 "Inventory Physical Tests"
     [Test]
     procedure PhysicalPost_IgnoresOnlyEmptyLine_EN()
     begin
+        InitializeLanguage();
         VerifyEmptyPhysicalLine(1033, false);
     end;
 
     [Test]
     procedure PhysicalPost_IgnoresOnlyEmptyLine_IS()
     begin
+        InitializeLanguage();
         VerifyEmptyPhysicalLine(1039, false);
     end;
 
     [Test]
     procedure PhysicalPost_RejectsNonemptyMissingItem_EN()
     begin
+        InitializeLanguage();
         VerifyEmptyPhysicalLine(1033, true);
     end;
 
     [Test]
     procedure PhysicalPost_RejectsNonemptyMissingItem_IS()
     begin
+        InitializeLanguage();
         VerifyEmptyPhysicalLine(1039, true);
     end;
 
@@ -573,23 +603,28 @@ codeunit 96944 "Inventory Physical Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateBatch(Batch, "Item Journal Template Type"::Item);
         InitArgument(TempArgument, Batch, Request);
         Commit();
         asserterror Journal.Calculate(TempArgument);
-        Assert.ExpectedError('physical inventory journal template');
+        AssertRaisedRefusal(TempArgument, 'InvalidParameter', 'templateName', Batch."Journal Template Name");
+        InitArgument(TempArgument, Batch, Request);
         Commit();
         asserterror Journal.RecordCount(TempArgument);
-        Assert.ExpectedError('physical inventory journal template');
+        AssertRaisedRefusal(TempArgument, 'InvalidParameter', 'templateName', Batch."Journal Template Name");
+        InitArgument(TempArgument, Batch, Request);
         Commit();
         asserterror Journal.Check(TempArgument, "Item Journal Template Type"::"Phys. Inventory");
-        Assert.ExpectedError('physical inventory journal template');
+        AssertRaisedRefusal(TempArgument, 'InvalidParameter', 'templateName', Batch."Journal Template Name");
+        InitArgument(TempArgument, Batch, Request);
         Commit();
         asserterror Journal.Preview(TempArgument, "Item Journal Template Type"::"Phys. Inventory");
-        Assert.ExpectedError('physical inventory journal template');
+        AssertRaisedRefusal(TempArgument, 'InvalidParameter', 'templateName', Batch."Journal Template Name");
+        InitArgument(TempArgument, Batch, Request);
         Commit();
         asserterror Journal.Post(TempArgument, "Item Journal Template Type"::"Phys. Inventory");
-        Assert.ExpectedError('physical inventory journal template');
+        AssertRaisedRefusal(TempArgument, 'InvalidParameter', 'templateName', Batch."Journal Template Name");
     end;
 
     /// <summary>An invalid second count rolls back rather than preserving the first requested change.</summary>
@@ -606,6 +641,7 @@ codeunit 96944 "Inventory Physical Tests"
         Counts: JsonArray;
         BeforeQuantity: Decimal;
     begin
+        InitializeLanguage();
         CreatePhysical(Item, Batch, Line);
         BeforeQuantity := Line."Qty. (Phys. Inventory)";
         Count.Add('lineNo', Line."Line No.");
@@ -620,7 +656,7 @@ codeunit 96944 "Inventory Physical Tests"
         Process.SetOperation('RecordCount');
         Commit();
         Assert.IsTrue(Process.Run(TempArgument), 'Missing second line is a coded refusal.');
-        AssertCountRefusal(TempArgument, 'counts[2].lineNo', '999999', 1033);
+        AssertCountRefusal(TempArgument, 'counts[2].lineNo', '999999', GlobalLanguage());
         Line.Get(Line."Journal Template Name", Line."Journal Batch Name", Line."Line No.");
         Assert.AreEqual(BeforeQuantity, Line."Qty. (Phys. Inventory)", 'First line untouched.');
     end;
@@ -628,24 +664,28 @@ codeunit 96944 "Inventory Physical Tests"
     [Test]
     procedure RecordCount_MissingLine_1033()
     begin
+        InitializeLanguage();
         MissingCountLine(1033, false);
     end;
 
     [Test]
     procedure RecordCount_MissingLine_1039()
     begin
+        InitializeLanguage();
         MissingCountLine(1039, false);
     end;
 
     [Test]
     procedure RecordCount_ForeignBatchLine_1033()
     begin
+        InitializeLanguage();
         MissingCountLine(1033, true);
     end;
 
     [Test]
     procedure RecordCount_ForeignBatchLine_1039()
     begin
+        InitializeLanguage();
         MissingCountLine(1039, true);
     end;
 
@@ -731,6 +771,7 @@ codeunit 96944 "Inventory Physical Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreatePhysical(Item, Batch, Line);
         Request.Add('lineNo', Line."Line No.");
         Request.Add('quantity', 6);
@@ -754,6 +795,7 @@ codeunit 96944 "Inventory Physical Tests"
         Count: JsonObject;
         Counts: JsonArray;
     begin
+        InitializeLanguage();
         CreatePhysical(Item, Batch, Line);
         Count.Add('lineNo', Line."Line No.");
         Count.Add('qtyCounted', -1);
@@ -789,6 +831,7 @@ codeunit 96944 "Inventory Physical Tests"
         Request: JsonObject;
         BeforeQuantity: Decimal;
     begin
+        InitializeLanguage();
         CreatePhysical(Item, Batch, Line);
         BeforeQuantity := Line."Qty. (Phys. Inventory)";
         AddCount(Request, Line.SystemId, 3);
@@ -817,6 +860,7 @@ codeunit 96944 "Inventory Physical Tests"
         Request: JsonObject;
         BeforeEntries: Integer;
     begin
+        InitializeLanguage();
         // Issue #6 AC01 / #27 | Time: WorkDate replaces illustrative date | Risk: Help example omits input.
         CreateStock(Item);
         CreateBatch(Batch, "Item Journal Template Type"::"Phys. Inventory");
@@ -850,6 +894,7 @@ codeunit 96944 "Inventory Physical Tests"
         Token: JsonToken;
         BeforeEntries: Integer;
     begin
+        InitializeLanguage();
         // Issue #6 AC02 / #27 | Time: native owned stock uses WorkDate | Risk: example drops explicit zero.
         CreatePhysical(Item, Batch, Line);
         Request := HelpExampleData("Message Type ori"::"Inventory.PhysInventory.RecordCount", 0);
@@ -884,6 +929,7 @@ codeunit 96944 "Inventory Physical Tests"
         BeforeEntries: Integer;
         BeforeCount: Decimal;
     begin
+        InitializeLanguage();
         // Issue #6 AC02 / #27 | Time: WorkDate | Risk: union Help silently broadens canonical input.
         CreatePhysical(Item, Batch, Line);
         Request := HelpExampleData("Message Type ori"::"Inventory.PhysInventory.Record", 1);
@@ -894,7 +940,7 @@ codeunit 96944 "Inventory Physical Tests"
         BeforeEntries := Entries.Count();
         Commit();
         asserterror Journal.RecordCount(TempArgument);
-        Assert.ExpectedError('Unsupported journal parameter');
+        AssertRaisedRefusal(TempArgument, 'InvalidParameter', 'quantity', JsonText(Request, 'quantity'));
         Line.Get(Line."Journal Template Name", Line."Journal Batch Name", Line."Line No.");
         Assert.AreEqual(BeforeCount, Line."Qty. (Phys. Inventory)", 'Wrong message type does not modify the count.');
         TempArgument.Type := "Message Type ori"::"Inventory.PhysInventory.Record";
@@ -922,6 +968,7 @@ codeunit 96944 "Inventory Physical Tests"
     [Test]
     procedure Scenario_AC01_AC02_AC03_Templates_EN()
     begin
+        InitializeLanguage();
         // Story #154, AC01–AC03 | Time: WorkDate for owned stock only | Risk: None
         CheckPhysicalTemplates(1033);
     end;
@@ -930,6 +977,7 @@ codeunit 96944 "Inventory Physical Tests"
     [Test]
     procedure Scenario_AC01_AC02_AC03_Templates_IS()
     begin
+        InitializeLanguage();
         // Story #154, AC01–AC03 | Time: WorkDate for owned stock only | Risk: None
         CheckPhysicalTemplates(1039);
     end;
@@ -938,6 +986,7 @@ codeunit 96944 "Inventory Physical Tests"
     [Test]
     procedure Scenario_AC01_AC02_AC03_Selectors_EN()
     begin
+        InitializeLanguage();
         // Story #154, AC01–AC03 | Time: WorkDate for owned stock only | Risk: None
         CheckPhysicalSelectors(1033);
     end;
@@ -946,6 +995,7 @@ codeunit 96944 "Inventory Physical Tests"
     [Test]
     procedure Scenario_AC01_AC02_AC03_Selectors_IS()
     begin
+        InitializeLanguage();
         // Story #154, AC01–AC03 | Time: WorkDate for owned stock only | Risk: None
         CheckPhysicalSelectors(1039);
     end;
@@ -954,6 +1004,7 @@ codeunit 96944 "Inventory Physical Tests"
     [Test]
     procedure Scenario_AC01_AC02_AC03_Counts_EN()
     begin
+        InitializeLanguage();
         // Story #154, AC01–AC03 | Time: WorkDate for owned stock only | Risk: None
         CheckPhysicalCounts(1033);
     end;
@@ -962,6 +1013,7 @@ codeunit 96944 "Inventory Physical Tests"
     [Test]
     procedure Scenario_AC01_AC02_AC03_Counts_IS()
     begin
+        InitializeLanguage();
         // Story #154, AC01–AC03 | Time: WorkDate for owned stock only | Risk: None
         CheckPhysicalCounts(1039);
     end;
@@ -1253,6 +1305,31 @@ codeunit 96944 "Inventory Physical Tests"
             if JsonText(ErrorEntry.AsObject(), 'code') = ErrorCode then
                 Found := true;
         Assert.IsTrue(Found, 'Help names the actual runtime code.');
+    end;
+
+    local procedure AssertRaisedRefusal(var TempArgument: Record "Message Argument ori" temporary; ErrorCode: Text; Parameter: Text; Received: Text)
+    var
+        Errors: JsonArray;
+        Token: JsonToken;
+        Refusal: JsonObject;
+    begin
+        // The structured refusal is the same in every session language; its text is translated.
+        Errors := TempArgument.GetCollectedErrorsJson();
+        Assert.AreEqual(1, Errors.Count(), 'Exactly one refusal is raised.');
+        Errors.Get(0, Token);
+        Refusal := Token.AsObject();
+        Assert.AreEqual(ErrorCode, JsonText(Refusal, 'code'), 'Stable refusal code.');
+        Assert.AreEqual(Parameter, JsonText(Refusal, 'parameter'), 'Refused parameter.');
+        Assert.AreEqual(Received, JsonText(Refusal, 'received'), 'Refused value.');
+        Assert.ExpectedError(JsonText(Refusal, 'error'));
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 
     local procedure CreatePhysical(var Item: Record Item; var Batch: Record "Item Journal Batch"; var Line: Record "Item Journal Line")
