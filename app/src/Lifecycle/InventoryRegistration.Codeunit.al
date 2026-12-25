@@ -19,6 +19,7 @@ codeunit 10076845 "Inventory Registration ori"
         AppInfo: ModuleInfo;
     begin
         NavApp.GetCurrentModuleInfo(AppInfo);
-        AppRegistry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, 250), Page::"Inventory Setup ori");
+        // no HttpClient in app/src; the HttpClient matches are only the NAV App Setting field "Allow HttpClient Requests" read in Setup/InventoryWizardMgt.Codeunit.al and Setup/InventorySetupWizard.Page.al; Foundation licensing calls do not count
+        AppRegistry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, 250), Page::"Inventory Setup ori", false);
     end;
 }
