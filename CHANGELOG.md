@@ -18,6 +18,7 @@ The **Setup Wizard** action on Inventory Setup is now "Uppsetningarleiðsögn" i
 
 - Foundation dependency 28.0.26.0 in `app/app.json` and `test/app.json`. `.AL-Go/settings.json` probes the exact core build 1.0.23.1014 (`release_status` = latestBuild), and the AppSource gate approves only its package 28.0.26.1014. Before the next Inventory release both go back to the published Foundation release.
 - Foundation 28.0.26 adds the Setup group (`Category_Setup`) to the Bifröst page (OrigoSoftwareSolutions/bc-origo-bifrost-core#1878). Page extension 10077001 `Bifrost Inventory Setup ori` adds `actionref(BifrostInventorySetup_Promoted; BifrostInventorySetup)` to `Category_Setup`, so **Inventory Setup** shows under **Setup** in the menu bar of the Bifröst page, after Bifrost Setup. The action `BifrostInventorySetup` keeps its name, caption, tooltip and target page and stays in Related after Bifrost Setup. No permission, visibility rule, table, field or message type change. No new object IDs.
+- Test codeunit 97910 `Bifrost Related Setup Test ori`: three tests open the Bifröst page with BIFROST Full ori, BIFROST Read ori and BIFROST LicAdm ori. The first two see the action and open Inventory Setup. The third is refused Inventory Setup and does not get the action.
 
 ### CI - Runtime Package skips unsupported BC majors (#317)
 
