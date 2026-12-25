@@ -70,14 +70,14 @@ MEASURED_PACKAGE_PROFILES = {
 }
 FOUNDATION_CANDIDATE = {
     "identity": {"id": "7505e808-6e52-4b96-a328-82573391297a", "publisher": "Origo",
-                 "name": "Bifrost Foundation", "version": "28.0.22.896"},
-    "sha256": "db779acb70cdb2b29289b7c0c3d13b446b7918b3f7204f781c9792be69678331",
-    "sourceCommit": "9c79c86da18d9540cdd31edafdf1babc9e07e633",
-    "buildUrl": "https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/47902459757",
-    "compilerVersion": "18.1.47.61384",
-    "releaseTag": "28.0.22",
-    "releaseAssetId": 847389984,
-    "archiveSha256": "75a5c59cf39fef4b87561ce95f90b0cfda15a97f33ef06bbb010512326870b88",
+                 "name": "Bifrost Foundation", "version": "28.0.26.1014"},
+    "sha256": "c815f9f48befe8d9d291ae6c40b8621184eda56904d4e1c5ddc9960d33fc57e8",
+    "sourceCommit": "6d0734b9d795d7d03fd4037c161e1f0613358f77",
+    "buildUrl": "https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/51797103294",
+    "compilerVersion": "18.1.49.35371",
+    "buildVersion": "1.0.23.1014",
+    "artifactId": 17855397332,
+    "archiveSha256": "a2c806d9280743d4245d29b614b42053341dc0a7e3b1f44974f6e3b71a0051df",
 }
 SYMBOL_POLICIES = {
     "appCache": {"packages": 128, "bytes": 512 * 1024 * 1024},
@@ -410,13 +410,13 @@ def check_package(info, expected, mode, app_type, friend, source_commit=None):
 
 
 def check_foundation_candidate(info):
-    """Exact published release content, not Windows signature acceptance."""
+    """Exact approved core build content, not Windows signature acceptance."""
     for key in ("identity", "sha256", "sourceCommit", "buildUrl", "compilerVersion"):
         require(info[key] == FOUNDATION_CANDIDATE[key], "Unapproved Foundation candidate " + key)
     require(info["friends"] == [] and info["signatureTailBytes"] > 0,
             "Foundation candidate friend/signature-content mismatch")
-    return {"candidate": "release896", "releaseTag": FOUNDATION_CANDIDATE["releaseTag"],
-            "releaseAssetId": FOUNDATION_CANDIDATE["releaseAssetId"],
+    return {"candidate": "build1014", "buildVersion": FOUNDATION_CANDIDATE["buildVersion"],
+            "artifactId": FOUNDATION_CANDIDATE["artifactId"],
             "archiveSha256": FOUNDATION_CANDIDATE["archiveSha256"], "signatureTrustVerified": False,
             "runnerInputEqualityVerified": False}
 

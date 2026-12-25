@@ -1,31 +1,33 @@
-## Current Foundation release profile (1 December 2026)
+## Current Foundation build profile (25 December 2026)
 
-Production compilation and collision restoration use **release896**, the published
-Foundation release `28.0.22` (app `28.0.22.896`, released 07.12.2026; AppSource go-live requested), probed by `.AL-Go/settings.json`.
-The app and test manifests keep their Foundation floor `28.0.13.0`; the probed
-release may be newer than that floor, never older. The exact package/source/build/compiler
+Production compilation and collision restoration use **build1014**, the green core `main`
+build `1.0.23.1014` (app `28.0.26.1014`), probed by `.AL-Go/settings.json` with
+`release_status` `latestBuild` and that exact version, so it does not follow a moving `main`.
+The app and test manifests keep their Foundation floor `28.0.26.0`; the probed
+build may be newer than that floor, never older. The exact package/source/build/compiler
 pins are in `appsource_gate.FOUNDATION_CANDIDATE`; staging shares those production pins.
-Apps release asset `847389984` has archive SHA256
-`75a5c59cf39fef4b87561ce95f90b0cfda15a97f33ef06bbb010512326870b88`
-(signed package SHA256 `db779acb70cdb2b29289b7c0c3d13b446b7918b3f7204f781c9792be69678331`, no friends);
-TestApps asset `847389839` has SHA256
-`44f8ad202e5d75ff39b893e3d6bb9f940a6f6aa0460633ecb0ed4d55211dde14`
-(collision package SHA256 `4c8b24047ddc9c8d3e17ffa17c3ede7e7625e21106b927825cd7f56c77226ce3`,
+Apps artifact `17855397332` has archive SHA256
+`a2c806d9280743d4245d29b614b42053341dc0a7e3b1f44974f6e3b71a0051df`
+(signed package SHA256 `c815f9f48befe8d9d291ae6c40b8621184eda56904d4e1c5ddc9960d33fc57e8`, no friends);
+TestApps artifact `17858741260` has SHA256
+`cf66bc8c475750d0a8544515200be58d3c8cefb04af677066b549270912e2a6a`
+(collision package SHA256 `8d11a292cb41b0bffced40a48750fd819e5b3fccf989210093de2636e2bc9d79`,
 with the Foundation test friend).
-Source is `9c79c86da18d9540cdd31edafdf1babc9e07e633` (tag `28.0.22`), build `47902459757` (CI/CD #896, attempt 1),
-compiler `18.1.47.61384`. The release asset digests equal the build's Apps/TestApps artifact digests
-(artifacts `16099136793` / `16100913273`).
-Only the exact known TestApps collision can be replaced, using the immutable
-release asset endpoint and verified archive/package hashes. Unknown inputs fail
+Source is `6d0734b9d795d7d03fd4037c161e1f0613358f77`, build `51797103294` (CI/CD #1014, attempt 2),
+compiler `18.1.49.35371`. Both artifacts expire on 25 March 2027. Before this app is released
+the probe and the pins go back to a published Foundation release
+(OrigoSoftwareSolutions/bc-origo-bifrost-core#1880).
+Only the exact known TestApps collision can be replaced, using the exact workflow
+artifact endpoint and verified archive/package hashes. Unknown inputs fail
 before download or mutation. The compiler still requires zero friend grants and
 signature content; this is not a Windows trust verdict.
 
-`release741` (Foundation release `28.0.13`), `release617` (Foundation release `28.0.8`), `controlled523` and `candidate530` remain
+`release896` (Foundation release `28.0.22`), `release741` (Foundation release `28.0.13`), `release617` (Foundation release `28.0.8`), `controlled523` and `candidate530` remain
 explicit historical regression profiles; none can satisfy the current compiler gate.
 Historical notes below describe their original evidence, not the current production
-default. Set `APPSOURCE_GATE_FOUNDATION_CANDIDATE` to the exact release896 Apps package when
-running the compiler-gate regressions. Release-profile tests require
-`FOUNDATION_RELEASE_ARTIFACTS` with the current release `Apps.zip` and `TestApps.zip`.
+default. Set `APPSOURCE_GATE_FOUNDATION_CANDIDATE` to the exact build1014 Apps package when
+running the compiler-gate regressions. Current-profile tests require
+`FOUNDATION_RELEASE_ARTIFACTS` with the build1014 `Apps.zip` and `TestApps.zip`.
 
 ---
 

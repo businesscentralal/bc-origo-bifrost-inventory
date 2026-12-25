@@ -9,10 +9,11 @@ The **Setup Wizard** action on Inventory Setup is now "Uppsetningarleiðsögn" i
 ### Tests - physical inventory tests run in any session language (#326)
 
 - Test codeunit 96944 checks the wrong-template, nonempty-batch and unsupported-parameter refusals by code, parameter and rejected value instead of English text, and the invalid second count line in the session language. Every test starts in the language of the test session, so a failed test no longer changes the language of the next one. No product change and no new object IDs.
+
 ### Changed - Inventory does not require outbound HTTP (#324)
 
 - `Inventory Registration ori` calls the five-parameter `AddApp` with Http Required = false. Checked on main `0d5051d`: no `HttpClient`, `HttpRequestMessage` or `HttpResponseMessage` variable exists in `app/src`, and `InitializeEvaluationSandboxHttpForApp` is not called. The only HttpClient text is the NAV App Setting field "Allow HttpClient Requests", read in `Setup/InventoryWizardMgt.Codeunit.al` and `Setup/InventorySetupWizard.Page.al`. Foundation licensing calls do not count. No new object IDs. No docs impact.
-- Foundation dependency 28.0.26.0 in `app/app.json` and `test/app.json`. `.AL-Go/settings.json` probes Foundation release 28.0.26 and keeps `release_status` = release. The AppSource gate stays on published package 28.0.22.896 until release 28.0.26 exists; no guessed build pin.
+- Foundation dependency 28.0.26.0 in `app/app.json` and `test/app.json`. `.AL-Go/settings.json` probes the exact core build 1.0.23.1014 (`release_status` = latestBuild), and the AppSource gate approves only its package 28.0.26.1014. Before the next Inventory release both go back to the published Foundation release.
 - Codeunit 96920 `Inventory Setup Wizard Tests`: `Registration_HttpNotRequired_EN` and `Registration_HttpNotRequired_IS` raise `OnRegisterApps` through `App Registry ori` and assert the Inventory row has Http Required = false, in 1033 and 1039.
 
 ### Fixed - Caller guard on Inventory.AvailabilityByEvent.Get (#322)
