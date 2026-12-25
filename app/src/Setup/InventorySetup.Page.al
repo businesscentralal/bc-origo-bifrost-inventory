@@ -123,7 +123,7 @@ page 10076835 "Inventory Setup ori"
             }
             action(SetupWizard)
             {
-                Caption = 'Setup Wizard', Comment = 'is-IS=Uppsetningarhjálp';
+                Caption = 'Setup Wizard', Comment = 'is-IS=Uppsetningarleiðsögn';
                 ToolTip = 'Opens the guided setup for Bifrost Inventory.', Comment = 'is-IS=Opnar leiðsagða uppsetningu Bifröst birgða.';
                 Image = Setup;
                 RunObject = page "Inventory Setup Wizard ori";

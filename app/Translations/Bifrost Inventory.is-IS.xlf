@@ -16763,8 +16763,8 @@
         </trans-unit>
         <trans-unit id="Page 88444387 - Action 672734192 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Setup Wizard</source>
-          <target>Uppsetningarhjálp</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetningarhjálp</note>
+          <target>Uppsetningarleiðsögn</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetningarleiðsögn</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup ori - Action SetupWizard - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 88444387 - Action 1443336613 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
