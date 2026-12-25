@@ -13,9 +13,11 @@ The **Setup Wizard** action on Inventory Setup is now "Uppsetningarleiðsögn" i
 ### Fixed - Caller guard on Inventory.AvailabilityByEvent.Get (#322)
 
 `Avail. By Event Impl ori` calls `Argument.AssertIsLicensed()` first in `ExecuteBifrostTask`; a direct call without a licensed caller is refused. No new objects.
+
 ### Changed - Inventory Setup under Setup in the Bifröst menu bar (#319)
 
-- Requires Bifrost Foundation 28.0.26.0 (`app/app.json`, `test/app.json`; was 28.0.22.0), the release that adds the Setup group (`Category_Setup`) to the Bifröst page (OrigoSoftwareSolutions/bc-origo-bifrost-core#1878). Page extension 10077001 `Bifrost Inventory Setup ori` adds `actionref(BifrostInventorySetup_Promoted; BifrostInventorySetup)` to `Category_Setup`, so **Inventory Setup** shows under **Setup** in the menu bar of the Bifröst page, after Bifrost Setup. The action `BifrostInventorySetup` keeps its name, caption, tooltip and target page and stays in Related after Bifrost Setup. No permission, visibility rule, table, field or message type change. No new object IDs.
+- Foundation dependency 28.0.26.0 in `app/app.json` and `test/app.json`. `.AL-Go/settings.json` probes the exact core build 1.0.23.1014 (`release_status` = latestBuild), and the AppSource gate approves only its package 28.0.26.1014. Before the next Inventory release both go back to the published Foundation release.
+- Foundation 28.0.26 adds the Setup group (`Category_Setup`) to the Bifröst page (OrigoSoftwareSolutions/bc-origo-bifrost-core#1878). Page extension 10077001 `Bifrost Inventory Setup ori` adds `actionref(BifrostInventorySetup_Promoted; BifrostInventorySetup)` to `Category_Setup`, so **Inventory Setup** shows under **Setup** in the menu bar of the Bifröst page, after Bifrost Setup. The action `BifrostInventorySetup` keeps its name, caption, tooltip and target page and stays in Related after Bifrost Setup. No permission, visibility rule, table, field or message type change. No new object IDs.
 
 ### CI - Runtime Package skips unsupported BC majors (#317)
 

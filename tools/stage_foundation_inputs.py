@@ -33,17 +33,28 @@ BUILD_URL = f'https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/ac
 MAX_FILES = 128
 MAX_BYTES = 128 * 1024 * 1024
 
-DEFAULT_PROFILE = 'release896'
+DEFAULT_PROFILE = 'build1014'
 PROFILES = {
-    'release896': dict(source=FOUNDATION_CANDIDATE['sourceCommit'], run=47902459757, attempt=1,
-        releaseTag=FOUNDATION_CANDIDATE['releaseTag'],
+    # Core main build 1.0.23.1014 (package 28.0.26.1014), workflow artifacts of one exact run.
+    'build1014': dict(source=FOUNDATION_CANDIDATE['sourceCommit'], run=51797103294, attempt=2,
         artifacts={
-            'Apps': (FOUNDATION_CANDIDATE['releaseAssetId'], FOUNDATION_CANDIDATE['archiveSha256']),
-            'TestApps': (847389839, '44f8ad202e5d75ff39b893e3d6bb9f940a6f6aa0460633ecb0ed4d55211dde14'),
+            'Apps': (FOUNDATION_CANDIDATE['artifactId'], FOUNDATION_CANDIDATE['archiveSha256']),
+            'TestApps': (17858741260, 'cf66bc8c475750d0a8544515200be58d3c8cefb04af677066b549270912e2a6a'),
         },
         identity=FOUNDATION_CANDIDATE['identity'], pin=FOUNDATION_CANDIDATE['sha256'],
-        testPin='4c8b24047ddc9c8d3e17ffa17c3ede7e7625e21106b927825cd7f56c77226ce3',
+        testPin='8d11a292cb41b0bffced40a48750fd819e5b3fccf989210093de2636e2bc9d79',
         buildUrl=FOUNDATION_CANDIDATE['buildUrl']),
+    # Historical release 28.0.22 (package 28.0.22.896); explicit input only, never the default.
+    'release896': dict(source='9c79c86da18d9540cdd31edafdf1babc9e07e633', run=47902459757, attempt=1,
+        releaseTag='28.0.22',
+        artifacts={
+            'Apps': (847389984, '75a5c59cf39fef4b87561ce95f90b0cfda15a97f33ef06bbb010512326870b88'),
+            'TestApps': (847389839, '44f8ad202e5d75ff39b893e3d6bb9f940a6f6aa0460633ecb0ed4d55211dde14'),
+        },
+        identity=dict(id=FOUNDATION, publisher='Origo', name='Bifrost Foundation', version='28.0.22.896'),
+        pin='db779acb70cdb2b29289b7c0c3d13b446b7918b3f7204f781c9792be69678331',
+        testPin='4c8b24047ddc9c8d3e17ffa17c3ede7e7625e21106b927825cd7f56c77226ce3',
+        buildUrl='https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/actions/runs/47902459757'),
     # Historical release 28.0.13 (package 28.0.13.741); explicit input only, never the default.
     'release741': dict(source='4458b145846907595b32a1866e5d3e262ca7e8b5', run=44188373403, attempt=2,
         releaseTag='28.0.13',

@@ -249,7 +249,7 @@ class Candidate530(unittest.TestCase):
             artifacts[kind] = dict(archive=str(archive), provenance=dict(repository='OrigoSoftwareSolutions/bc-origo-bifrost-core',
                 sourceSha=self.config['source'], run=self.config['run'], attempt=self.config['attempt'],
                 artifactId=artifact, archiveSha256=sha, expired=False, conclusion='success'))
-            if self.profile == S.DEFAULT_PROFILE:
+            if self.config.get('releaseTag'):
                 provenance = artifacts[kind]['provenance']
                 provenance.pop('expired')
                 provenance['releaseTag'] = self.config['releaseTag']
@@ -293,37 +293,48 @@ class Candidate530(unittest.TestCase):
             S.validate(self.root / 'stage/selection.json', self.request['context'], arrays['installApps'], arrays['installTestApps'])
 
 
-class Release896(Candidate530):
-    profile = 'release896'
+class Build1014(Candidate530):
+    profile = 'build1014'
 
-    def test_current_release_and_manifests_agree(self):
+    def test_current_build_and_manifests_agree(self):
         root = Path(__file__).parents[2]
         settings = json.loads((root / '.AL-Go/settings.json').read_text())
         dependency = next(p for p in settings['appDependencyProbingPaths'] if 'bc-origo-bifrost-core' in p['repo'])
-        self.assertEqual(self.config['releaseTag'], dependency['version'])
-        self.assertEqual('release', dependency['release_status'])
-        release = tuple(map(int, self.config['identity']['version'].split('.')))
+        self.assertEqual(G.FOUNDATION_CANDIDATE['buildVersion'], dependency['version'])
+        self.assertEqual('latestBuild', dependency['release_status'])
+        build = tuple(map(int, self.config['identity']['version'].split('.')))
         for project in ('app', 'test'):
             manifest = json.loads((root / project / 'app.json').read_text())
             foundation = next(d for d in manifest['dependencies'] if d['id'] == S.FOUNDATION)
-            # The manifest floor may trail the probed release; it must name the same app and not exceed it.
+            # The manifest floor may trail the probed build; it must name the same app and not exceed it.
             self.assertEqual({k: self.config['identity'][k] for k in ('id', 'publisher', 'name')},
                              {k: foundation[k] for k in ('id', 'publisher', 'name')})
-            self.assertLessEqual(tuple(map(int, foundation['version'].split('.'))), release)
+            self.assertLessEqual(tuple(map(int, foundation['version'].split('.'))), build)
 
-    def test_release_asset_provenance_cannot_be_substituted(self):
-        for key, value in [('releaseTag', '28.0.13'), ('releaseAssetId', 1), ('archiveSha256', '0' * 64)]:
+    def test_build_artifact_provenance_cannot_be_substituted(self):
+        for key, value in [('run', 1), ('attempt', 1), ('artifactId', 1), ('expired', True), ('archiveSha256', '0' * 64)]:
             request = copy.deepcopy(self.request)
             request['artifacts']['Apps']['provenance'][key] = value
             with self.subTest(key=key), self.assertRaises(G.GateError):
                 S.stage(request, self.root / key)
             self.assertFalse((self.root / key).exists())
 
-
+    def test_historical_release_provenance_cannot_be_substituted(self):
+        config = S.PROFILES['release896']
+        asset, sha = config['artifacts']['Apps']
+        provenance = dict(repository='OrigoSoftwareSolutions/bc-origo-bifrost-core', sourceSha=config['source'],
+                          run=config['run'], attempt=config['attempt'], releaseTag=config['releaseTag'],
+                          releaseAssetId=asset, archiveSha256=sha, conclusion='success')
+        missing = self.root / 'missing.zip'
+        with self.assertRaisesRegex(G.GateError, 'artifact archive'):
+            S.provenance_check('Apps', provenance, missing, 'release896')
+        for key, value in [('releaseTag', '28.0.13'), ('releaseAssetId', 1), ('archiveSha256', '0' * 64)]:
+            with self.subTest(key=key), self.assertRaisesRegex(G.GateError, 'provenance'):
+                S.provenance_check('Apps', dict(provenance, **{key: value}), missing, 'release896')
 
 
 class ReleaseRestore(unittest.TestCase):
-    def test_real_testapps_collision_restores_only_exact_released_apps(self):
+    def test_real_testapps_collision_restores_only_exact_approved_apps(self):
         inputs = Path(os.environ['FOUNDATION_RELEASE_ARTIFACTS'])
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

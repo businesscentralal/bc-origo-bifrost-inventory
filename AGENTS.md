@@ -17,8 +17,9 @@
   Inventory Setup page/table. It must stay assignable: nothing else grants posting, and the
   permission-coverage guard needs an assignable set for the setup page. No Foundation `Setup ori`
   tabledata grants.
-- Foundation floor 28.0.26.0 (`app/app.json`, `test/app.json`); CI probes released Foundation `28.0.22`
-  (package 28.0.22.896, `.AL-Go/settings.json`, pinned in `tools/appsource_gate.py`);
+- Foundation dependency 28.0.26.0 (`app/app.json`, `test/app.json`); CI probes the exact core build `1.0.23.1014`
+  (`.AL-Go/settings.json`, `release_status` latestBuild), and `tools/appsource_gate.py` pins its package
+  28.0.26.1014. Before this app's own release both go back to the published Foundation release.
   `application` floor 28.3.0.0. CodeCop, UICop and AppSourceCop run on app and test app with
   `failOn: warning`.
 - Context-sensitive help: `contextSensitiveHelpUrl` `https://docs.bifrost.origo.is/{0}/help/inventory/`;
