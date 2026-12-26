@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
+
+- Every call with `lineNos` failed with the platform text "Unable to convert from ... NavJsonToken to ... NavJsonValue", because `Req. Worksheet Engine ori` read a list as a single value. The call now carries out exactly the named lines and leaves the other accepted lines on the worksheet. `lineNos: null` works as if it was left out; an empty list is refused with `InvalidParameter`, and an object or a list with text with `InvalidParameterFormat`. Foundation refuses an object that has keys first, with `UnknownParameter`.
+- A list or an object sent for a text parameter of `Inventory.PlanningWorksheet.CarryOut` or `Inventory.PlanningWorksheet.Calculate` is refused with `InvalidParameterFormat` instead of the same platform text.
+- Test codeunit 96965 covers one and several lines, null, the refusals in 1033 and 1039, with and without `subject`, and a caller without SUPER. No new object IDs.
+
 ### Fixed - Inventory.AssemblyOrder.Create keeps the sent values when it refreshes the lines (#333)
 
 - With `refreshLines` omitted or `true`, `Assembly Order Create Impl ori` (10076854) validated `Item No.` again to rebuild the lines. Business Central then calculated `quantityToAssemble` and `startingDate` again, so a part quantity became the full quantity. The refresh now rebuilds only the component lines from the BOM (`Assembly Line Management`.`UpdateAssemblyLines`, the same call that `Item No.` makes). The header keeps the same values as with `refreshLines: false`; this also covers `endingDate`, `unitOfMeasureCode` and `binCode`. Omitted fields keep their Business Central defaults.
