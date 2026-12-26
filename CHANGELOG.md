@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.AssemblyOrder.Create keeps the sent values when it refreshes the lines (#333)
+
+- With `refreshLines` omitted or `true`, `Assembly Order Create Impl ori` (10076854) validated `Item No.` again to rebuild the lines. Business Central then calculated `quantityToAssemble` and `startingDate` again, so a part quantity became the full quantity. The refresh now rebuilds only the component lines from the BOM (`Assembly Line Management`.`UpdateAssemblyLines`, the same call that `Item No.` makes). The header keeps the same values as with `refreshLines: false`; this also covers `endingDate`, `unitOfMeasureCode` and `binCode`. Omitted fields keep their Business Central defaults.
+- Test codeunit 96908 covers omitted, true and false `refreshLines` with sent and omitted values, the component line, the unit of measure, refusals and a restricted caller. No new object IDs.
+
 ### Fixed - Icelandic caption of the Setup Wizard action (#328)
 
 The **Setup Wizard** action on Inventory Setup is now "Uppsetningarleiðsögn" in Icelandic, the same word as in the other Bifröst apps (also in the README). No new objects.
