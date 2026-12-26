@@ -3489,6 +3489,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu rakningarnúmer og jákvætt magn; raðnúmer krefst einnar grunneiningar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Tracking Write ori - Method ReadTrackingEntry - NamedType InvalidTrackingErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1433149776 - Method 3048193053 - NamedType 2082616583" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The requested tracking quantity is %1 base units, but only %2 base units on this line are open for new tracking.</source>
+          <target>Umbeðið rakningarmagn er %1 grunneiningar, en aðeins %2 grunneiningar á þessari línu eru opnar fyrir nýja rakningu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested quantity, %2 = available quantity, is-IS=Umbeðið rakningarmagn er %1 grunneiningar, en aðeins %2 grunneiningar á þessari línu eru opnar fyrir nýja rakningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Tracking Write ori - Method RespondWithExcessQuantity - NamedType ExcessQuantityErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1433149776 - Method 3048193053 - NamedType 2152158489" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A total of at most %1 base units.</source>
+          <target>Samtals að hámarki %1 grunneiningar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = available quantity, is-IS=Samtals að hámarki %1 grunneiningar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Tracking Write ori - Method RespondWithExcessQuantity - NamedType ExcessExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1433149776 - Method 3048193053 - NamedType 4271633864" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send at most the open base quantity. If pending tracking takes up the line, read it with Inventory.Tracking.Get and remove it with Inventory.Tracking.Delete first.</source>
+          <target>Sendu í mesta lagi opna grunnmagnið. Ef óbókuð rakning tekur upp línuna skaltu lesa hana með Inventory.Tracking.Get og fjarlægja hana fyrst með Inventory.Tracking.Delete.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu í mesta lagi opna grunnmagnið. Ef óbókuð rakning tekur upp línuna skaltu lesa hana með Inventory.Tracking.Get og fjarlægja hana fyrst með Inventory.Tracking.Delete.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Tracking Write ori - Method RespondWithExcessQuantity - NamedType ExcessNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1433149776 - Method 3159801328 - NamedType 1895760259" size-unit="char" translate="yes" xml:space="preserve">
           <source>At most 200 tracking entries.</source>
           <target>Að hámarki 200 rakningarfærslur.</target>
