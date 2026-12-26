@@ -3663,12 +3663,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=vörujöfnun, jafnaðar færslur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 886104080 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send itemNo or itemLedgerEntryNo. Optional locationCode and variantCode are exact filters on the selected ledger entry; empty strings select blank codes. Applications recorded under or linked to a matching entry are returned once, with both joined entries. Missing matches return an empty list. Use itemLedgerEntryNo to unapply linked real applications, or entryNo for one legacy application. Native read permissions and the Item Application domain are required.</source>
-          <target>Sendu itemNo eða itemLedgerEntryNo. Valfrjáls locationCode og variantCode eru nákvæmar síur á valinni vörufærslu; tómir strengir velja auða kóða. Jafnanir skráðar á eða tengdar samsvarandi færslu koma einu sinni fyrir ásamt báðum tengdum færslum. Ef ekkert passar fæst tómur listi. Notaðu itemLedgerEntryNo til að afturkalla tengdar raunverulegar jafnanir eða entryNo fyrir eina eldri jöfnun. Lesheimildir og virkt vörujöfnunarsvið eru nauðsynleg.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu itemNo eða itemLedgerEntryNo. Valfrjáls locationCode og variantCode eru nákvæmar síur á valinni vörufærslu; tómir strengir velja auða kóða. Jafnanir skráðar á eða tengdar samsvarandi færslu koma einu sinni fyrir ásamt báðum tengdum færslum. Ef ekkert passar fæst tómur listi. Notaðu itemLedgerEntryNo til að afturkalla tengdar raunverulegar jafnanir eða entryNo fyrir eina eldri jöfnun. Lesheimildir og virkt vörujöfnunarsvið eru nauðsynleg.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method GetNotes - NamedType NotesLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 886104080 - Method 3615801952 - NamedType 1454121626" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item number. Send itemNo or itemLedgerEntryNo; when both are sent they must both match.</source>
           <target>Vörunúmer. Sendu itemNo eða itemLedgerEntryNo; ef bæði eru send verða bæði að passa.</target>
@@ -3704,6 +3698,60 @@
           <target>Les jöfnunarfærslur. Afturköllun og endurjöfnun eru aðskildar tegundir.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Les jöfnunarfærslur. Afturköllun og endurjöfnun eru aðskildar tegundir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 480658730 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item ledger entry %1 was not found.</source>
+          <target>Vörufærsla %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = entry number, is-IS=Vörufærsla %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method AssertEntryExists - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 480658730 - NamedType 4120398360" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the Entry No. of an existing item ledger entry</source>
+          <target>færslunúmer vörufærslu sem er til</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=færslunúmer vörufærslu sem er til</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method AssertEntryExists - NamedType ExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 480658730 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send itemNo to list the applications of the item, or read the entry number from table Item Ledger Entry with Data.Records.Get.</source>
+          <target>Sendu itemNo til að fá jafnanir vörunnar, eða lestu færslunúmerið úr töflunni Item Ledger Entry með Data.Records.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu itemNo til að fá jafnanir vörunnar, eða lestu færslunúmerið úr töflunni Item Ledger Entry með Data.Records.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method AssertEntryExists - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 2604798985 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item %1 does not exist.</source>
+          <target>Vara %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number, is-IS=Vara %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method AssertItemExists - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 2604798985 - NamedType 4120398360" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the number of an existing item</source>
+          <target>númer vöru sem er til</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=númer vöru sem er til</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method AssertItemExists - NamedType ExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 2604798985 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the item number with Data.Records.Get on table Item.</source>
+          <target>Athugaðu vörunúmerið með Data.Records.Get á töflunni Item.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu vörunúmerið með Data.Records.Get á töflunni Item.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method AssertItemExists - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 2604798985 - NamedType 2685541316" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have permission to read table %1.</source>
+          <target>Þú hefur ekki heimild til að lesa töfluna %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table caption, is-IS=Þú hefur ekki heimild til að lesa töfluna %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method AssertItemExists - NamedType ReadDeniedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 2604798985 - NamedType 2706124578" size-unit="char" translate="yes" xml:space="preserve">
+          <source>read permission on table %1</source>
+          <target>lesheimild á töfluna %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table caption, is-IS=lesheimild á töfluna %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method AssertItemExists - NamedType ReadExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 2604798985 - NamedType 225315183" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Request read permission on table %1 from an administrator.</source>
+          <target>Biddu stjórnanda um lesheimild á töfluna %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table caption, is-IS=Biddu stjórnanda um lesheimild á töfluna %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method AssertItemExists - NamedType ReadNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1671683899 - Method 3081222034 - NamedType 1473162410" size-unit="char" translate="yes" xml:space="preserve">
           <source>Business Central cannot apply the exact requested quantity to the selected entries.</source>
