@@ -179,11 +179,15 @@ codeunit 10076837 "Inventory Card Write ori"
                     begin
                         Request.Get(ParameterName, Token);
                         Token.WriteTo(Serialized);
-                        if not Token.IsValue() or not Serialized.StartsWith('"') then
-                            Error(IdentifierErr, ParameterName);
-                        if Token.AsValue().AsText().Trim() = '' then
-                            Error(IdentifierErr, ParameterName);
-                        HasSelection := true;
+                        if Token.IsValue() and Serialized.StartsWith('"') then begin
+                            if Token.AsValue().AsText().Trim() = '' then
+                                Error(IdentifierErr, ParameterName);
+                            HasSelection := true;
+                        end else
+                            // CheckItemKeys has accepted the request, so another selection picks the item and a
+                            // non-text SystemId key is not read (#335 ruling 5). null stays refused.
+                            if (ParameterName in ['itemNo', 'tableView']) or (Serialized = 'null') then
+                                Error(IdentifierErr, ParameterName);
                     end;
                 'unitPrice', 'allowBlocked':
                     ;

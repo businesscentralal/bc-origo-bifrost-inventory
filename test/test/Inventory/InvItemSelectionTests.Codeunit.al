@@ -128,10 +128,41 @@ codeunit 97920 "Inv Item Selection Tests ori"
         Request.Add('id', Format(Item.SystemId, 0, 4));
         AssertSelects(Item, '', Request);
         Clear(Request);
-        Item.SetRange("No.", Item."No.");
-        Request.Add('tableView', Item.GetView(true));
+        // Built by hand: GetView writes translated field names, or field numbers, and neither is accepted.
+        Request.Add('tableView', 'WHERE(No.=FILTER(' + Item."No." + '))');
         Request.Add('recordSystemId', 123);
         AssertSelects(Item, '', Request);
+    end;
+
+    [Test]
+    procedure NonTextKey_BesideItemNo_EveryType_IsNotRead()
+    var
+        Item: Record Item;
+        MessageType: Enum "Message Type ori";
+        BadValue: JsonToken;
+        BadValues: JsonArray;
+        Request: JsonObject;
+        Expected: Text;
+        KeyName: Text;
+    begin
+        // #335 ruling 5: each non-text shape beside a valid itemNo answers as itemNo alone does.
+        Initialize();
+        Library.EnsureInventoryItem(Item);
+        BadValues.ReadFrom('[123, true, {"a":1}, ["x"]]');
+        foreach MessageType in Types() do begin
+            Request := BaseRequest(MessageType);
+            Request.Add('itemNo', Item."No.");
+            Expected := Outcome(Library.ExecuteType(MessageType, '', Request, false));
+            if MessageType = "Message Type ori"::"Inventory.Price.Update" then
+                Assert.AreEqual('Success||', Expected, 'itemNo alone updates the price.');
+            foreach KeyName in Keys() do
+                foreach BadValue in BadValues do begin
+                    Request := BaseRequest(MessageType);
+                    Request.Add('itemNo', Item."No.");
+                    Request.Add(KeyName, BadValue.Clone());
+                    Assert.AreEqual(Expected, Outcome(Library.ExecuteType(MessageType, '', Request, false)), Format(MessageType) + ' ' + KeyName);
+                end;
+        end;
     end;
 
     [Test]
@@ -349,6 +380,11 @@ codeunit 97920 "Inv Item Selection Tests ori"
         Assert.AreEqual(Code, TextOf(Response, 'code'), Context);
         Assert.AreEqual(Parameter, TextOf(Response, 'parameter'), Context);
         Assert.IsFalse(Response.Contains('items'), 'A refusal returns no items: ' + Context);
+    end;
+
+    local procedure Outcome(Response: JsonObject): Text
+    begin
+        exit(StrSubstNo('%1|%2|%3', TextOf(Response, 'status'), TextOf(Response, 'code'), TextOf(Response, 'parameter')));
     end;
 
     local procedure TextOf(Object: JsonObject; Name: Text): Text

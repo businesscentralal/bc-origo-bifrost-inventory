@@ -6,6 +6,7 @@
 
 - Behaviour change: calls with a malformed selection, which used to return or change other items, are now refused. Affected types: Inventory.AgedInventory.Get, Cost.Get, Cost.Update, Price.Update, Attribute.Get/Create/Update, Tracking.Get, TrackingInfo.Get and TrackingAvailability.Get.
 - `itemId`, `id`, `systemId` and `recordSystemId` take a GUID. Any other value (text, number, boolean, object, array, all-zero GUID) answers `InvalidParameterFormat`, unless the request also has a valid selection. null and "" count as not sent.
+- Price.Update also accepts a valid selection beside a SystemId key that is a number, boolean, object or array; it used to answer `BusinessCentralError`.
 - Attribute.Create and Attribute.Update without an item selection answer `MissingParameter` for `itemNo`.
 - Attribute.Get refuses an `attributeNames` or `attributeIds` filter it cannot read, naming the entry, for example `attributeNames[2]`.
 - The help of the affected types describes the rule; the Attribute types now say the SystemId keys take a GUID. No new object IDs. No docs impact.
