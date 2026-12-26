@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed - English only count help on four posting and undo types (#344)
+
+- The help for `Inventory.TransferOrder.Post`, `Inventory.Transfer.UndoShipment`, `Inventory.Assembly.UndoPost` and `Inventory.Reclassification.Post` had Icelandic text inside the English sentence about `expectedCount`. The sentence is now English only in both languages, in `effect.changes` and in the `expectedCount` description of `Inventory.Reclassification.Post`. The four labels are locked. No behaviour changes and no new object IDs.
+
 ### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
 
 - Every call with `lineNos` failed with the platform text "Unable to convert from ... NavJsonToken to ... NavJsonValue", because `Req. Worksheet Engine ori` read a list as a single value. The call now carries out exactly the named lines and leaves the other accepted lines on the worksheet. `lineNos: null` works as if it was left out; an empty list is refused with `InvalidParameter`, and an object or a list with text with `InvalidParameterFormat`. Foundation refuses an object that has keys first, with `UnknownParameter`.
