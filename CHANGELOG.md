@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.AssemblyOrder.RefreshLines changes only the component lines (#334)
+
+- `Asm. Order RefreshLn Impl ori` (10076850) validated `Item No.` again to rebuild the lines. Business Central then reset the description, unit of measure and `quantityToAssemble` of the order and could recalculate its dates, bin and dimensions. The type now rebuilds only the component lines from the current BOM; the header values stay as the user left them.
+- Released orders, assemble-to-order orders and blocked parent items are refused as before. The request and response are unchanged.
+- Help chapters and `docs/inventory.md` describe the component-only effect. Tests in codeunit 96906. No new object IDs.
+
 ### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
 
 - Every call with `lineNos` failed with the platform text "Unable to convert from ... NavJsonToken to ... NavJsonValue", because `Req. Worksheet Engine ori` read a list as a single value. The call now carries out exactly the named lines and leaves the other accepted lines on the worksheet. `lineNos: null` works as if it was left out; an empty list is refused with `InvalidParameter`, and an object or a list with text with `InvalidParameterFormat`. Foundation refuses an object that has keys first, with `UnknownParameter`.
