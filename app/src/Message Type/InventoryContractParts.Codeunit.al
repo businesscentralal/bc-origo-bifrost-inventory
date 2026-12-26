@@ -1299,16 +1299,25 @@ codeunit 10076919 "Inventory Contract Parts ori"
 
     /// <summary>
     /// True when the request names an item selection: the subject, or data.itemNo, an Item SystemId key or data.tableView.
-    /// A key that is absent, null or an empty string is not sent (#335).
+    /// A key that is absent, null or an empty string is not sent, and neither is a blank itemNo (#335).
     /// </summary>
     /// <param name="Argument">The message argument whose Subject is read.</param>
     /// <param name="Request">The data object.</param>
     /// <returns>True when something that selects items was sent.</returns>
     procedure HasItemSelection(var Argument: Record "Message Argument ori"; Request: JsonObject): Boolean
+    var
+        Token: JsonToken;
     begin
         if DelChr(Argument.Subject, '<>', ' ') <> '' then
             exit(true);
-        exit(HasSelectionKey(Request) or IsSent(Request, 'itemNo'));
+        if HasSelectionKey(Request) then
+            exit(true);
+        if not IsSent(Request, 'itemNo') then
+            exit(false);
+        Request.Get('itemNo', Token);
+        if not Token.IsValue() then
+            exit(true);
+        exit(DelChr(Token.AsValue().AsText(), '<>', ' ') <> '');
     end;
 
     /// <summary>True when an Item SystemId key or data.tableView was sent, so Foundation's item lookup selects.</summary>
