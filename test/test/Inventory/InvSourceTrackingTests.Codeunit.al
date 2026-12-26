@@ -903,6 +903,8 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
         LowerPermissions.AddPermissionSet('BIFROST API ori');
         LowerPermissions.AddPermissionSet('D365 BASIC');
+        // The purchase set alone cannot write reservation entries, which the native permission gate requires.
+        LowerPermissions.AddPermissionSet('D365 TEAM MEMBER');
         LowerPermissions.AddPermissionSet('D365 PURCH DOC, EDIT');
         // [WHEN] The caller asks for too much and then for the open quantity.
         Refused := AssignPublic(SourceObject(Line), 'LOT-B', '', 7, 1033);
@@ -1146,7 +1148,7 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
     local procedure AssertExcess(Response: JsonObject; ParameterName: Text; OpenQuantity: Decimal)
     begin
         AssertStatus(Response, 'Error');
-        Assert.AreEqual('InvalidParameter', ReadText(Response, 'code'), 'The excess is a coded refusal.');
+        Assert.AreEqual('InvalidParameter', ReadText(Response, 'code'), 'The excess is a coded refusal: ' + ReadText(Response, 'error'));
         Assert.AreEqual(ParameterName, ReadText(Response, 'parameter'), 'The refusal names the parameter that was sent.');
         Assert.IsTrue(ReadText(Response, 'error').Contains(' ' + Format(OpenQuantity) + ' '), ReadText(Response, 'error'));
         Assert.AreNotEqual('', ReadText(Response, 'nextStep'), 'The refusal has a next step.');
