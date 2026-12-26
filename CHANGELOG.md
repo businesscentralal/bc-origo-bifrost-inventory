@@ -9,10 +9,21 @@
 - This replaces the decision of 23.10.2026 on #159 AC2 (see the 2026-10-23 entry below), for this message type only (Gunnar, 26.12.2026). The help notes, effect and error chapters say that a failed call changes nothing.
 - Test codeunit 96909: the two tests that expected the kept quantity are replaced by a posting date that is not allowed and failures late in the posting, in 1033 and 1039, for open and released orders with item tracking, plus a too large quantity, a part posting and a restricted caller. Test codeunit 96938 injects the failure at the end of the posting. `BIFROST InvWrite ori` includes the new codeunit.
 
+### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
+
+- Every call with `lineNos` failed with the platform text "Unable to convert from ... NavJsonToken to ... NavJsonValue", because `Req. Worksheet Engine ori` read a list as a single value. The call now carries out exactly the named lines and leaves the other accepted lines on the worksheet. `lineNos: null` works as if it was left out; an empty list is refused with `InvalidParameter`, and an object or a list with text with `InvalidParameterFormat`. Foundation refuses an object that has keys first, with `UnknownParameter`.
+- A list or an object sent for a text parameter of `Inventory.PlanningWorksheet.CarryOut` or `Inventory.PlanningWorksheet.Calculate` is refused with `InvalidParameterFormat` instead of the same platform text.
+- Test codeunit 96965 covers one and several lines, null, the refusals in 1033 and 1039, with and without `subject`, and a caller without SUPER. No new object IDs.
+
 ### Fixed - Inventory.AssemblyOrder.Create keeps the sent values when it refreshes the lines (#333)
 
 - With `refreshLines` omitted or `true`, `Assembly Order Create Impl ori` (10076854) validated `Item No.` again to rebuild the lines. Business Central then calculated `quantityToAssemble` and `startingDate` again, so a part quantity became the full quantity. The refresh now rebuilds only the component lines from the BOM (`Assembly Line Management`.`UpdateAssemblyLines`, the same call that `Item No.` makes). The header keeps the same values as with `refreshLines: false`; this also covers `endingDate`, `unitOfMeasureCode` and `binCode`. Omitted fields keep their Business Central defaults.
 - Test codeunit 96908 covers omitted, true and false `refreshLines` with sent and omitted values, the component line, the unit of measure, refusals and a restricted caller. No new object IDs.
+### Fixed - next lot on a partly posted line (#330)
+
+- `Inventory.Tracking.Assign` gives the next lot, serial or package number on a partly received or shipped line its whole quantity to handle and to invoice. The posted quantity of the line was copied to every new row, so the request was refused or the tracking could not be posted. Purchase, sales, transfer and assembly sources are covered.
+- A request for more than the open base quantity is refused with `InvalidParameter` before any write, and the text names the open quantity in base units. Open is what is not posted and has no pending tracking; the current Qty. to Receive or Qty. to Ship does not limit it. All entries of one request count together. Before, the native error came back as `BusinessCentralError`.
+- Tests in codeunit 96974 run the public type and the public posting types. No new object IDs.
 
 ### Fixed - Icelandic caption of the Setup Wizard action (#328)
 

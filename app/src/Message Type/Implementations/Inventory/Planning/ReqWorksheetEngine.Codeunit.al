@@ -687,8 +687,10 @@ codeunit 10076946 "Req. Worksheet Engine ori"
         HasLineFilter := false;
         if not Request.Get('lineNos', Token) then
             exit(true);
-        if Token.IsValue() and Token.AsValue().IsNull() then
-            exit(true);
+        // AL evaluates both sides of "and", so AsValue() must not run on a list or an object.
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(true);
         if not Token.IsArray() then begin
             Token.WriteTo(Serialized);
             Answer(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, LinesFormatErr, 'lineNos', Serialized, LinesExpectedLbl, LinesNextLbl);
@@ -722,8 +724,10 @@ codeunit 10076946 "Req. Worksheet Engine ori"
         Value := '';
         if not Request.Get(Name, Token) then
             exit(true);
-        if Token.IsValue() and Token.AsValue().IsNull() then
-            exit(true);
+        // AL evaluates both sides of "and", so AsValue() must not run on a list or an object.
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(true);
         if not Token.IsValue() then begin
             Token.WriteTo(Serialized);
             Answer(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(OptFormatErr, Name), Name, Serialized, TextExpectedLbl, StrSubstNo(OptNextLbl, Name, MaxLength));

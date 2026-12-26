@@ -238,10 +238,15 @@ codeunit 96965 "Plan Wksh Tests ori"
 
     local procedure CreateNewSuggestion(var ReqLine: Record "Requisition Line"; Item: Record Item)
     begin
+        CreateNewSuggestion(ReqLine, Item, 10000);
+    end;
+
+    local procedure CreateNewSuggestion(var ReqLine: Record "Requisition Line"; Item: Record Item; LineNo: Integer)
+    begin
         ReqLine.Init();
         ReqLine."Worksheet Template Name" := 'XP117T';
         ReqLine."Journal Batch Name" := 'XP117W';
-        ReqLine."Line No." := 10000;
+        ReqLine."Line No." := LineNo;
         ReqLine.Insert(true);
         ReqLine.Validate(Type, ReqLine.Type::Item);
         ReqLine.Validate("No.", Item."No.");
@@ -560,6 +565,275 @@ codeunit 96965 "Plan Wksh Tests ori"
         AssertRefusal(Response, 'RecordNotFound');
         CleanupFixtures();
         Commit();
+    end;
+
+    [Test]
+    procedure Issue331_CarryOut_OneLineNo_ConsumesOnlyThatLine()
+    var
+        Items: List of [Code[20]];
+        Request: JsonObject;
+        Response: JsonObject;
+        LanguageId: Integer;
+    begin
+        // [SCENARIO] Issue331 AC1 | Time: none | Risk: a line that was not named must stay on the worksheet.
+        foreach LanguageId in SupportedLanguages() do begin
+            Items := CreateThreeSuggestions();
+            Request.ReadFrom('{"lineNos":[20000]}');
+            Response := DispatchInLanguage("Message Type ori"::"Inventory.PlanningWorksheet.CarryOut", 'XP117T|XP117W', Request, LanguageId);
+            AssertCarriedOut(Response, 1);
+            AssertLineState(10000, Items.Get(1), false);
+            AssertLineState(20000, Items.Get(2), true);
+            AssertLineState(30000, Items.Get(3), false);
+        end;
+        CleanupFixtures();
+        Commit();
+    end;
+
+    [Test]
+    procedure Issue331_CarryOut_SeveralLineNos_ConsumesOnlyThoseLines()
+    var
+        Items: List of [Code[20]];
+        Request: JsonObject;
+        Response: JsonObject;
+        LanguageId: Integer;
+    begin
+        // [SCENARIO] Issue331 AC1 | Time: none | Risk: the line between the named lines must stay; the worksheet is named in data, without subject.
+        foreach LanguageId in SupportedLanguages() do begin
+            Items := CreateThreeSuggestions();
+            Request.ReadFrom('{"templateName":"XP117T","worksheetName":"XP117W","lineNos":[30000,10000]}');
+            Response := DispatchInLanguage("Message Type ori"::"Inventory.PlanningWorksheet.CarryOut", '', Request, LanguageId);
+            AssertCarriedOut(Response, 2);
+            AssertLineState(10000, Items.Get(1), true);
+            AssertLineState(20000, Items.Get(2), false);
+            AssertLineState(30000, Items.Get(3), true);
+        end;
+        CleanupFixtures();
+        Commit();
+    end;
+
+    [Test]
+    procedure Issue331_CarryOut_NullLineNos_ConsumesEveryAcceptedLine()
+    var
+        Items: List of [Code[20]];
+        Request: JsonObject;
+        Response: JsonObject;
+        LanguageId: Integer;
+    begin
+        // [SCENARIO] Issue331 AC2 | Time: none | Risk: null must behave as an omitted parameter.
+        foreach LanguageId in SupportedLanguages() do begin
+            Items := CreateThreeSuggestions();
+            Request.ReadFrom('{"lineNos":null}');
+            Response := DispatchInLanguage("Message Type ori"::"Inventory.PlanningWorksheet.CarryOut", 'XP117T|XP117W', Request, LanguageId);
+            AssertCarriedOut(Response, 3);
+            AssertLineState(10000, Items.Get(1), true);
+            AssertLineState(20000, Items.Get(2), true);
+            AssertLineState(30000, Items.Get(3), true);
+        end;
+        CleanupFixtures();
+        Commit();
+    end;
+
+    [Test]
+    procedure Issue331_CarryOut_InvalidLineNos_RefusedBeforeWrite()
+    var
+        Items: List of [Code[20]];
+        ListErrors: Dictionary of [Integer, Text];
+        NumberErrors: Dictionary of [Integer, Text];
+        EmptyErrors: Dictionary of [Integer, Text];
+    begin
+        // [SCENARIO] Issue331 AC2 | Time: none | Risk: an invalid list must not carry out any line, not even a valid one in the same list.
+        EmptyErrors.Add(1033, 'lineNos must list at least one line number.');
+        EmptyErrors.Add(1039, 'lineNos verður að telja upp að minnsta kosti eitt línunúmer.');
+        ListErrors.Add(1033, 'lineNos must be a list of JSON integers.');
+        ListErrors.Add(1039, 'lineNos verður að vera listi af JSON-heiltölum.');
+        NumberErrors.Add(1033, 'Each line number must be a positive JSON integer.');
+        NumberErrors.Add(1039, 'Hvert línunúmer verður að vera jákvæð JSON-heiltala.');
+        Items := CreateThreeSuggestions();
+
+        VerifyRefusedValue('lineNos', '[]', 'InvalidParameter', EmptyErrors);
+        VerifyRefusedValue('lineNos', '{}', 'InvalidParameterFormat', ListErrors);
+        VerifyUndeclaredLineNosKey();
+        VerifyRefusedValue('lineNos', '10000', 'InvalidParameterFormat', ListErrors);
+        VerifyRefusedValue('lineNos', '[[10000]]', 'InvalidParameterFormat', ListErrors);
+        VerifyRefusedValue('lineNos', '["abc"]', 'InvalidParameterFormat', NumberErrors);
+        VerifyRefusedValue('lineNos', '[10000,"20000"]', 'InvalidParameterFormat', NumberErrors);
+        VerifyRefusedValue('lineNos', '[10000,null]', 'InvalidParameterFormat', NumberErrors);
+        VerifyRefusedValue('lineNos', '[0]', 'InvalidParameterFormat', NumberErrors);
+        VerifyRefusedValue('lineNos', '[1.5]', 'InvalidParameterFormat', NumberErrors);
+
+        AssertLineState(10000, Items.Get(1), false);
+        AssertLineState(20000, Items.Get(2), false);
+        AssertLineState(30000, Items.Get(3), false);
+        CleanupFixtures();
+        Commit();
+    end;
+
+    [Test]
+    procedure Issue331_CarryOut_UnknownLineNo_RefusesWholeSelection()
+    var
+        Items: List of [Code[20]];
+        Errors: Dictionary of [Integer, Text];
+    begin
+        // [SCENARIO] Issue331 AC1 | Time: none | Risk: a valid line named together with an unknown line must stay.
+        Errors.Add(1033, 'The line number is not on this planning worksheet.');
+        Errors.Add(1039, 'Línunúmerið er ekki á þessari áætlunarkeyrslu.');
+        Items := CreateThreeSuggestions();
+        VerifyRefusedValue('lineNos', '[10000,99999]', 'RecordNotFound', Errors);
+        AssertLineState(10000, Items.Get(1), false);
+        CleanupFixtures();
+        Commit();
+    end;
+
+    [Test]
+    procedure Issue331_CarryOut_TextParameterAsListOrObject_InvalidParameterFormat()
+    var
+        Items: List of [Code[20]];
+        Errors: Dictionary of [Integer, Text];
+        ParameterName: Text;
+    begin
+        // [SCENARIO] Issue331 AC3 and issue353 | Time: none | Risk: a malformed worksheet name must not carry out the worksheet named by subject.
+        Items := CreateThreeSuggestions();
+        foreach ParameterName in 'templateName,worksheetName'.Split(',') do begin
+            Clear(Errors);
+            Errors.Add(1033, ParameterName + ' must be text.');
+            Errors.Add(1039, ParameterName + ' verður að vera texti.');
+            VerifyRefusedValue(ParameterName, '["XP117T"]', 'InvalidParameterFormat', Errors);
+            VerifyRefusedValue(ParameterName, '{"a":1}', 'InvalidParameterFormat', Errors);
+        end;
+        AssertLineState(10000, Items.Get(1), false);
+        AssertLineState(20000, Items.Get(2), false);
+        AssertLineState(30000, Items.Get(3), false);
+        CleanupFixtures();
+        Commit();
+    end;
+
+    [Test]
+    procedure Issue331_CarryOut_RestrictedCaller_ConsumesOnlyNamedLine()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Items: List of [Code[20]];
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // [SCENARIO] Issue331 AC1 | Time: none | Risk: a caller with Bifrost Full Access and the native business user permissions, not SUPER.
+        Items := CreateThreeSuggestions();
+        Request.ReadFrom('{"lineNos":[20000]}');
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        Response := Library.ExecuteType("Message Type ori"::"Inventory.PlanningWorksheet.CarryOut", 'XP117T|XP117W', Request, false);
+        LowerPermissions.SetOutsideO365Scope();
+        AssertCarriedOut(Response, 1);
+        AssertLineState(10000, Items.Get(1), false);
+        AssertLineState(20000, Items.Get(2), true);
+        AssertLineState(30000, Items.Get(3), false);
+        CleanupFixtures();
+        Commit();
+    end;
+
+    local procedure SupportedLanguages() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    /// <summary>Creates a clean planning worksheet with accepted New purchase lines 10000, 20000 and 30000, each with its own item and vendor.</summary>
+    local procedure CreateThreeSuggestions() Items: List of [Code[20]]
+    var
+        Item: Record Item;
+        ReqLine: Record "Requisition Line";
+        LineIndex: Integer;
+    begin
+        CleanupFixtures();
+        Commit();
+        EnablePlanning();
+        CreatePlanningWorksheet();
+        for LineIndex := 1 to 3 do begin
+            Clear(Item);
+            CreatePurchaseItem(Item);
+            CreateNewSuggestion(ReqLine, Item, LineIndex * 10000);
+            Items.Add(Item."No.");
+        end;
+        Commit();
+    end;
+
+    /// <summary>Sends one parameter value in both languages, with the worksheet named in subject and, where possible, in data.</summary>
+    local procedure VerifyRefusedValue(ParameterName: Text; ValueJson: Text; ExpectedCode: Text; ExpectedErrors: Dictionary of [Integer, Text])
+    var
+        Request: JsonObject;
+        Value: JsonToken;
+        LanguageId: Integer;
+    begin
+        Value.ReadFrom(ValueJson);
+        foreach LanguageId in SupportedLanguages() do begin
+            Clear(Request);
+            Request.Add(ParameterName, Value);
+            VerifyRefusedRequest(Request, 'XP117T|XP117W', LanguageId, ParameterName, ExpectedCode, ExpectedErrors.Get(LanguageId));
+            if ParameterName <> 'templateName' then
+                Request.Add('templateName', 'XP117T');
+            if ParameterName <> 'worksheetName' then
+                Request.Add('worksheetName', 'XP117W');
+            VerifyRefusedRequest(Request, '', LanguageId, ParameterName, ExpectedCode, ExpectedErrors.Get(LanguageId));
+        end;
+    end;
+
+    /// <summary>Foundation refuses an object with a key before this app reads it, because the contract declares no key under lineNos.</summary>
+    local procedure VerifyUndeclaredLineNosKey()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        LanguageId: Integer;
+    begin
+        Request.ReadFrom('{"lineNos":{"a":1}}');
+        foreach LanguageId in SupportedLanguages() do begin
+            Response := DispatchInLanguage("Message Type ori"::"Inventory.PlanningWorksheet.CarryOut", 'XP117T|XP117W', Request, LanguageId);
+            AssertRefusal(Response, 'UnknownParameter');
+            Assert.AreEqual('lineNos.a', TextValue(Response, 'parameter'), 'The undeclared key is named.');
+        end;
+    end;
+
+    local procedure VerifyRefusedRequest(Request: JsonObject; Subject: Text[250]; LanguageId: Integer; ParameterName: Text; ExpectedCode: Text; ExpectedError: Text)
+    var
+        Response: JsonObject;
+        ResponseText: Text;
+    begin
+        Response := DispatchInLanguage("Message Type ori"::"Inventory.PlanningWorksheet.CarryOut", Subject, Request, LanguageId);
+        Response.WriteTo(ResponseText);
+        AssertRefusal(Response, ExpectedCode);
+        Assert.AreEqual(ExpectedError, TextValue(Response, 'error'), ResponseText);
+        Assert.AreEqual(ParameterName, TextValue(Response, 'parameter'), ResponseText);
+    end;
+
+    /// <summary>Each fixture line has its own vendor, so the answer lists one purchase order per consumed line.</summary>
+    local procedure AssertCarriedOut(Response: JsonObject; ExpectedLines: Integer)
+    var
+        Orders: JsonToken;
+        ResponseText: Text;
+    begin
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', TextValue(Response, 'status'), ResponseText);
+        Assert.AreEqual(ExpectedLines, IntegerValue(Response, 'linesConsumed'), ResponseText);
+        Assert.IsTrue(Response.Get('orders', Orders), ResponseText);
+        Assert.AreEqual(ExpectedLines, Orders.AsArray().Count(), ResponseText);
+    end;
+
+    local procedure AssertLineState(LineNo: Integer; ItemNo: Code[20]; Consumed: Boolean)
+    var
+        ReqLine: Record "Requisition Line";
+        PurchLine: Record "Purchase Line";
+    begin
+        PurchLine.SetRange("Document Type", PurchLine."Document Type"::Order);
+        PurchLine.SetRange(Type, PurchLine.Type::Item);
+        PurchLine.SetRange("No.", ItemNo);
+        if Consumed then begin
+            Assert.IsFalse(ReqLine.Get('XP117T', 'XP117W', LineNo), 'The named line is consumed.');
+            Assert.AreEqual(1, PurchLine.Count(), 'The named line has one purchase line.');
+            PurchLine.FindFirst();
+            Assert.AreEqual(2, PurchLine.Quantity, 'The suggested quantity is ordered.');
+            exit;
+        end;
+        Assert.IsTrue(ReqLine.Get('XP117T', 'XP117W', LineNo), 'The line stays on the worksheet.');
+        Assert.IsTrue(ReqLine."Accept Action Message", 'The line stays accepted.');
+        Assert.IsTrue(PurchLine.IsEmpty(), 'The line has no purchase line.');
     end;
 
     local procedure AssertRefusal(Response: JsonObject; ExpectedCode: Text)
