@@ -264,8 +264,10 @@ codeunit 96908 "Assembly Order Create Tests"
             FieldAccess.New();
             FieldAccess."Table No.".SetValue(Database::"Assembly Header");
             FieldAccess."Field No.".SetValue(Header.FieldNo("Item No."));
-        end;
-        PreviousRestriction := FieldAccess."Restriction Type".Value();
+            // A new row starts as Both. Restore it to None, so the next tests can write the field.
+            PreviousRestriction := 'None';
+        end else
+            PreviousRestriction := FieldAccess."Restriction Type".Value();
         FieldAccess."Restriction Type".SetValue('Write');
         FieldAccess.Close();
         Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
@@ -277,6 +279,197 @@ codeunit 96908 "Assembly Order Create Tests"
         FieldAccess."Restriction Type".SetValue(PreviousRestriction);
         FieldAccess.Close();
         AssertRefusal(Response, 'PermissionDenied', 'itemNo', ParentItem."No.");
+    end;
+
+    /// <summary>Issue 333: the sent part quantity and starting date survive every refresh mode, and the BOM lines are rebuilt.</summary>
+    [Test]
+    [HandlerFunctions('KeepOtherDatesHandler')]
+    procedure Issue333_SentValues_SurviveEveryRefreshMode()
+    var
+        Header: Record "Assembly Header";
+        RefreshMode: Integer;
+    begin
+        // [SCENARIO] quantityToAssemble 2.5 and startingDate are stored and answered as sent, for omitted, true and false refreshLines.
+        for RefreshMode := 0 to 2 do begin
+            CreateIssue333Order(RefreshMode, true, true, Header);
+            Assert.AreEqual(2.5, Header."Quantity to Assemble", 'Sent quantity to assemble.');
+            Assert.AreEqual(DMY2Date(21, 10, 2026), Header."Starting Date", 'Sent starting date.');
+            Assert.AreEqual(DMY2Date(24, 10, 2026), Header."Ending Date", 'Sent ending date.');
+            Assert.AreEqual(DMY2Date(25, 10, 2026), Header."Due Date", 'Sent due date.');
+        end;
+    end;
+
+    /// <summary>Issue 333: a field that is left out keeps the Business Central default while the other sent field is kept.</summary>
+    [Test]
+    [HandlerFunctions('KeepOtherDatesHandler')]
+    procedure Issue333_OmittedQuantityToAssemble_IsFullQuantity()
+    var
+        Header: Record "Assembly Header";
+        RefreshMode: Integer;
+    begin
+        for RefreshMode := 0 to 2 do begin
+            CreateIssue333Order(RefreshMode, false, true, Header);
+            Assert.AreEqual(4, Header."Quantity to Assemble", 'Default quantity to assemble is the order quantity.');
+            Assert.AreEqual(DMY2Date(21, 10, 2026), Header."Starting Date", 'Sent starting date.');
+        end;
+    end;
+
+    /// <summary>Issue 333: without a starting date Business Central calculates it from the ending date.</summary>
+    [Test]
+    procedure Issue333_OmittedStartingDate_IsCalculated()
+    var
+        Header: Record "Assembly Header";
+        RefreshMode: Integer;
+    begin
+        for RefreshMode := 0 to 2 do begin
+            CreateIssue333Order(RefreshMode, true, false, Header);
+            Assert.AreEqual(2.5, Header."Quantity to Assemble", 'Sent quantity to assemble.');
+            Assert.AreEqual(Header.CalcStartDateFromEndDate(Header."Ending Date"), Header."Starting Date", 'Default starting date.');
+
+            CreateIssue333Order(RefreshMode, false, false, Header);
+            Assert.AreEqual(4, Header."Quantity to Assemble", 'Default quantity to assemble is the order quantity.');
+            Assert.AreEqual(Header.CalcStartDateFromEndDate(Header."Ending Date"), Header."Starting Date", 'Default starting date.');
+        end;
+    end;
+
+    /// <summary>Issue 333: zero is not applied, as documented (used only when greater than zero).</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Issue333_ZeroQuantityToAssemble_IsNotApplied()
+    var
+        ParentItem, ComponentItem : Record Item;
+        Header: Record "Assembly Header";
+        Request, Response : JsonObject;
+    begin
+        CreateDescriptionFixture(ParentItem, ComponentItem, Request);
+        Request.Add('quantityToAssemble', 0);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
+        AssertSuccess(Response);
+        Header.Get(Header."Document Type"::Order, GetResponseText(Response, 'documentNo'));
+        Assert.AreEqual(4, Header."Quantity to Assemble", 'Zero keeps the default.');
+    end;
+
+    /// <summary>Issue 333: the refresh keeps the sent unit of measure and builds the lines for that unit.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Issue333_SentUnitOfMeasure_SurvivesRefresh()
+    var
+        ParentItem, ComponentItem : Record Item;
+        Header: Record "Assembly Header";
+        ItemUnitOfMeasure: Record "Item Unit of Measure";
+        Line: Record "Assembly Line";
+        LibraryInventory: Codeunit "Library - Inventory";
+        Request, Response : JsonObject;
+    begin
+        CreateDescriptionFixture(ParentItem, ComponentItem, Request);
+        LibraryInventory.CreateItemUnitOfMeasureCode(ItemUnitOfMeasure, ParentItem."No.", 2);
+        Request.Add('unitOfMeasureCode', ItemUnitOfMeasure.Code);
+        Request.Add('quantityToAssemble', 2.5);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
+        AssertSuccess(Response);
+        Assert.AreEqual(ItemUnitOfMeasure.Code, GetResponseText(Response, 'unitOfMeasureCode'), 'Answered unit.');
+        Header.Get(Header."Document Type"::Order, GetResponseText(Response, 'documentNo'));
+        Assert.AreEqual(ItemUnitOfMeasure.Code, Header."Unit of Measure Code", 'Stored unit.');
+        Assert.AreEqual(2.5, Header."Quantity to Assemble", 'Sent quantity to assemble.');
+        Line.SetRange("Document Type", Header."Document Type");
+        Line.SetRange("Document No.", Header."No.");
+        Assert.AreEqual(1, Line.Count(), 'One component line.');
+        Line.FindFirst();
+        Assert.AreEqual(8, Line.Quantity, 'Four units of two base units each.');
+    end;
+
+    /// <summary>Issue 333: values in the wrong format are refused and no order is created.</summary>
+    [Test]
+    procedure Issue333_InvalidValues_AreRefused()
+    var
+        ParentItem, ComponentItem : Record Item;
+        Request, Response : JsonObject;
+    begin
+        CreateDescriptionFixture(ParentItem, ComponentItem, Request);
+        Request.Add('quantityToAssemble', 'two');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
+        AssertRefusal(Response, 'InvalidParameterFormat', 'quantityToAssemble', ParentItem."No.");
+
+        Clear(Response);
+        Request.Replace('quantityToAssemble', 2.5);
+        Request.Add('startingDate', '21.10.2026');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
+        AssertRefusal(Response, 'InvalidParameterFormat', 'startingDate', ParentItem."No.");
+    end;
+
+    /// <summary>Issue 333: a caller with Bifrost Full Access and the native business user permissions, not SUPER, gets the sent values.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Issue333_RestrictedCaller_KeepsSentQuantity()
+    var
+        ParentItem, ComponentItem : Record Item;
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Request, Response : JsonObject;
+    begin
+        CreateDescriptionFixture(ParentItem, ComponentItem, Request);
+        Request.Add('quantityToAssemble', 2.5);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
+        LowerPermissions.SetOutsideO365Scope();
+        AssertSuccess(Response);
+        Assert.AreEqual(2.5, GetResponseDecimal(Response, 'quantityToAssemble'), 'Sent quantity to assemble.');
+        Assert.AreEqual(1, GetResponseDecimal(Response, 'lineCount'), 'The BOM line is created.');
+    end;
+
+    local procedure CreateIssue333Order(RefreshMode: Integer; SendQuantityToAssemble: Boolean; SendStartingDate: Boolean; var Header: Record "Assembly Header")
+    var
+        ParentItem, ComponentItem : Record Item;
+        Line: Record "Assembly Line";
+        Request, Response : JsonObject;
+        PreviousWorkDate: Date;
+    begin
+        // Time: the work date is the posting date of the reproduction, so no component is due before the work date.
+        CreateDescriptionFixture(ParentItem, ComponentItem, Request);
+        Request.Add('postingDate', '2026-10-20');
+        Request.Add('endingDate', '2026-10-24');
+        Request.Add('dueDate', '2026-10-25');
+        if SendStartingDate then
+            Request.Add('startingDate', '2026-10-21');
+        if SendQuantityToAssemble then
+            Request.Add('quantityToAssemble', 2.5);
+        AddRefreshMode(Request, RefreshMode);
+        PreviousWorkDate := WorkDate();
+        WorkDate(DMY2Date(20, 10, 2026));
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
+        WorkDate(PreviousWorkDate);
+
+        AssertSuccess(Response);
+        Header.Get(Header."Document Type"::Order, GetResponseText(Response, 'documentNo'));
+        Assert.AreEqual(Header."Quantity to Assemble", GetResponseDecimal(Response, 'quantityToAssemble'), 'Answered and stored quantity to assemble.');
+        Assert.AreEqual(Format(Header."Starting Date", 0, 9), GetResponseText(Response, 'startingDate'), 'Answered and stored starting date.');
+        Assert.AreEqual(4, Header.Quantity, 'Order quantity.');
+        Line.SetRange("Document Type", Header."Document Type");
+        Line.SetRange("Document No.", Header."No.");
+        Assert.AreEqual(1, Line.Count(), 'One component line.');
+        Line.FindFirst();
+        Assert.AreEqual(ComponentItem."No.", Line."No.", 'Component of the BOM.');
+        Assert.AreEqual(4, Line.Quantity, 'Component quantity for the whole order.');
+        Assert.AreEqual(1, Line."Quantity per", 'Quantity per of the BOM.');
+        Assert.AreEqual(ComponentItem."Base Unit of Measure", Line."Unit of Measure Code", 'Component base unit.');
+        Assert.AreEqual(Header."Quantity to Assemble", Line."Quantity to Consume", 'The component is consumed for the quantity to assemble.');
+        Assert.AreEqual(Header."Starting Date", Line."Due Date", 'The component is due on the starting date.');
+    end;
+
+    local procedure GetResponseDecimal(Response: JsonObject; PropertyName: Text): Decimal
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Response.Get(PropertyName, Token), 'Response property missing: ' + PropertyName);
+        exit(Token.AsValue().AsDecimal());
+    end;
+
+    local procedure AssertSuccess(Response: JsonObject)
+    var
+        ResponseText: Text;
+    begin
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', GetResponseText(Response, 'status'), ResponseText);
     end;
 
     local procedure VerifyDescription(Description: Text; IncludeDescription: Boolean; RefreshMode: Integer)
@@ -364,5 +557,12 @@ codeunit 96908 "Assembly Order Create Tests"
     procedure MessageHandler(Message: Text[1024])
     begin
         // Swallow BC base-app informational messages (e.g. due-date warning on assembly lines).
+    end;
+
+    [ConfirmHandler]
+    procedure KeepOtherDatesHandler(Question: Text[1024]; var Reply: Boolean)
+    begin
+        // The starting date asks to move the ending and due date. The service call keeps both.
+        Reply := false;
     end;
 }

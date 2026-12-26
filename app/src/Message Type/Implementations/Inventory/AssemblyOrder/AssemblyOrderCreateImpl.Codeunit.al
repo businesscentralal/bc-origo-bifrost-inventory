@@ -145,6 +145,7 @@ codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori
         AssemblyHeader: Record "Assembly Header";
         Item: Record Item;
         Location: Record Location;
+        AssemblyLineManagement: Codeunit "Assembly Line Management";
         DomainGate: Codeunit "Inventory Domain Gate ori";
         RequestValueReader: Codeunit "Request Value Reader ori";
         Parts: Codeunit "Inventory Contract Parts ori";
@@ -238,7 +239,8 @@ codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori
             AssemblyHeader.Validate("Quantity to Assemble", QuantityToAssemble);
         AssemblyHeader.Modify(true);
         if RefreshLines then begin
-            AssemblyHeader.Validate("Item No.", AssemblyHeader."Item No.");
+            // Rebuild the lines only. Validating "Item No." again would recalculate the dates, unit, bin and quantity to assemble.
+            AssemblyLineManagement.UpdateAssemblyLines(AssemblyHeader, AssemblyHeader, AssemblyHeader.FieldNo("Item No."), true, 0, AssemblyHeader.FieldNo("Item No."));
             AssemblyHeader.Modify(true);
         end;
         if Description <> '' then begin

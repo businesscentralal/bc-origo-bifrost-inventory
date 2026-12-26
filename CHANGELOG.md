@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.AssemblyOrder.Create keeps the sent values when it refreshes the lines (#333)
+
+- With `refreshLines` omitted or `true`, `Assembly Order Create Impl ori` (10076854) validated `Item No.` again to rebuild the lines. Business Central then calculated `quantityToAssemble` and `startingDate` again, so a part quantity became the full quantity. The refresh now rebuilds only the component lines from the BOM (`Assembly Line Management`.`UpdateAssemblyLines`, the same call that `Item No.` makes). The header keeps the same values as with `refreshLines: false`; this also covers `endingDate`, `unitOfMeasureCode` and `binCode`. Omitted fields keep their Business Central defaults.
+- Test codeunit 96908 covers omitted, true and false `refreshLines` with sent and omitted values, the component line, the unit of measure, refusals and a restricted caller. No new object IDs.
 ### Fixed - next lot on a partly posted line (#330)
 
 - `Inventory.Tracking.Assign` gives the next lot, serial or package number on a partly received or shipped line its whole quantity to handle and to invoice. The posted quantity of the line was copied to every new row, so the request was refused or the tracking could not be posted. Purchase, sales, transfer and assembly sources are covered.
