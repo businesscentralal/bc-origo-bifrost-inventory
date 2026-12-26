@@ -822,6 +822,8 @@ codeunit 10076844 "Item Attribute Resolve ori"
                     NameFilter.Add(Elem.AsValue().AsText());
             end;
         end;
+        if NameFilter.Count() > 0 then
+            exit;
         if RequestJson.Get('attributeIds', Token) and Token.IsArray() then begin
             Arr := Token.AsArray();
             for i := 0 to Arr.Count() - 1 do begin

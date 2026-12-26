@@ -200,6 +200,9 @@ codeunit 97920 "Inv Item Selection Tests ori"
         Library.EnsureInventoryItem(Item);
         Requests.Add('{"attributeNames":null,"attributeIds":[]}');
         Requests.Add('{"attributeNames":["No such attribute"],"attributeIds":"abc"}');
+        Requests.Add('{"attributeNames":["No such attribute"],"attributeIds":["abc"]}');
+        Requests.Add('{"attributeNames":["No such attribute"],"attributeIds":[null,true,1.5,2147483648,{},[]]}');
+        Requests.Add('{"attributeNames":[],"attributeIds":[2147483647]}');
         Requests.Add('{"attributeIds":[2147483647]}');
         foreach RequestText in Requests do begin
             Clear(Request);
