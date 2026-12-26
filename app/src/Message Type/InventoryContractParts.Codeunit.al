@@ -102,7 +102,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
             Target.Add(ContractMgt.TargetEntry('subject', 'guid', 'The SystemId of the Item.'));
             Target.Add(ContractMgt.TargetEntry('subject', 'item no.', 'The No. of the Item.'));
             Target.Add(ContractMgt.TargetEntry('data.itemNo', 'item no.', 'The Item No. to read or change.'));
-            Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid or item no.', 'Additional Item identifiers accepted by the resolver.'));
+            Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid', 'The SystemId of the Item. A value that is not a GUID is refused unless the request also has a valid selection; send an item number as data.itemNo.'));
             Target.Add(ContractMgt.TargetEntry('data.tableView', 'table view', 'An Item table view used to resolve one or more Items. Inventory.Attribute.Get returns every Item it resolves to; Create and Update write to the first one.'));
             exit;
         end;
@@ -125,8 +125,8 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Item.Attribute.Get', 'Inventory.Attribute.Get':
                 begin
                     Parameters.Add(ContractMgt.Parameter('includeUnassigned', 'boolean', false, 'Include defined attributes with no value assigned to the item. Default false.'));
-                    Parameters.Add(ContractMgt.Parameter('attributeNames', 'array', false, 'Array of attribute names; only attributes with exactly these names are returned. When attributeIds is sent as well, only attributeNames is applied.'));
-                    Parameters.Add(ContractMgt.Parameter('attributeIds', 'array', false, 'Array of numeric attribute ids; only these attributes are returned. Ignored when attributeNames is sent.'));
+                    Parameters.Add(ContractMgt.Parameter('attributeNames', 'array', false, 'Array of attribute names; only attributes with exactly these names are returned. When attributeIds is sent as well, only attributeNames is applied. A value that is not an array of non-blank names is refused with InvalidParameterFormat.'));
+                    Parameters.Add(ContractMgt.Parameter('attributeIds', 'array', false, 'Array of numeric attribute ids; only these attributes are returned. Ignored when attributeNames is sent. An entry that is not a whole number, or a value that is not an array, is refused with InvalidParameterFormat.'));
                 end;
             'Item.Attribute.Create', 'Inventory.Attribute.Create':
                 begin
@@ -1295,6 +1295,121 @@ codeunit 10076919 "Inventory Contract Parts ori"
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, ItemNoRequiredErr, ItemNoRequiredWhenTxt, ItemNoNextStepTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictErr, ConflictWhenTxt, ConflictNextStepTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, ItemNoFormatErr, ItemNoFormatWhenTxt, ItemNoFormatNextStepTxt));
+    end;
+
+    /// <summary>
+    /// True when the request names an item selection: the subject, or data.itemNo, an Item SystemId key or data.tableView.
+    /// A key that is absent, null or an empty string is not sent (#335).
+    /// </summary>
+    /// <param name="Argument">The message argument whose Subject is read.</param>
+    /// <param name="Request">The data object.</param>
+    /// <returns>True when something that selects items was sent.</returns>
+    procedure HasItemSelection(var Argument: Record "Message Argument ori"; Request: JsonObject): Boolean
+    begin
+        if DelChr(Argument.Subject, '<>', ' ') <> '' then
+            exit(true);
+        exit(HasSelectionKey(Request) or IsSent(Request, 'itemNo'));
+    end;
+
+    /// <summary>True when an Item SystemId key or data.tableView was sent, so Foundation's item lookup selects.</summary>
+    /// <param name="Request">The data object.</param>
+    /// <returns>True when one of those keys was sent.</returns>
+    procedure HasSelectionKey(Request: JsonObject): Boolean
+    var
+        KeyName: Text;
+    begin
+        foreach KeyName in ItemIdKeys() do
+            if IsSent(Request, KeyName) then
+                exit(true);
+        exit(IsSent(Request, 'tableView'));
+    end;
+
+    /// <summary>
+    /// Refuses a malformed Item SystemId key before Foundation's item lookup, which skips it and would then select
+    /// every item (#335). A malformed key is accepted when another selection in the request is valid, because that
+    /// selection is the one the lookup uses.
+    /// </summary>
+    /// <param name="Argument">The message argument; receives the refusal.</param>
+    /// <param name="Request">The data object.</param>
+    /// <param name="Collect">True to add the refusal to the collected errors instead of answering at once.</param>
+    /// <returns>False when the call is refused.</returns>
+    procedure CheckItemKeys(var Argument: Record "Message Argument ori"; Request: JsonObject; Collect: Boolean): Boolean
+    var
+        Token: JsonToken;
+        KeyName: Text;
+        BadKey: Text;
+        Received: Text;
+        KeyErr: Label '%1 must be the SystemId (GUID) of an item.', Comment = '%1 = request key; is-IS=%1 verður að vera SystemId (GUID) vöru.';
+        KeyExpectedLbl: Label 'the SystemId (GUID) of an item', Comment = 'is-IS=SystemId (GUID) vöru';
+        KeyNextStepLbl: Label 'Send the SystemId of the item in data.%1, or send an item number as data.itemNo.', Comment = '%1 = request key; is-IS=Sendu SystemId vörunnar í data.%1, eða sendu vörunúmer sem data.itemNo.';
+    begin
+        foreach KeyName in ItemIdKeys() do
+            if IsSent(Request, KeyName) then
+                if IsItemIdValue(Request, KeyName) then
+                    exit(true)
+                else
+                    if BadKey = '' then
+                        BadKey := KeyName;
+        if BadKey = '' then
+            exit(true);
+        if DelChr(Argument.Subject, '<>', ' ') <> '' then
+            exit(true);
+        if IsTextValue(Request, 'itemNo') or IsTextValue(Request, 'tableView') then
+            exit(true);
+        Request.Get(BadKey, Token);
+        Token.WriteTo(Received);
+        if Collect then
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(KeyErr, BadKey), BadKey, Received, KeyExpectedLbl, StrSubstNo(KeyNextStepLbl, BadKey))
+        else
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(KeyErr, BadKey), BadKey, Received, KeyExpectedLbl, StrSubstNo(KeyNextStepLbl, BadKey));
+        exit(false);
+    end;
+
+    local procedure ItemIdKeys() Keys: List of [Text]
+    begin
+        Keys.Add('itemId');
+        Keys.Add('id');
+        Keys.Add('systemId');
+        Keys.Add('recordSystemId');
+    end;
+
+    local procedure IsSent(Request: JsonObject; KeyName: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if not Request.Get(KeyName, Token) then
+            exit(false);
+        if not Token.IsValue() then
+            exit(true);
+        if Token.AsValue().IsNull() then
+            exit(false);
+        exit(Token.AsValue().AsText() <> '');
+    end;
+
+    /// <summary>A non-blank value that is not an object or an array. An item number may be sent as a JSON number.</summary>
+    local procedure IsTextValue(Request: JsonObject; KeyName: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if not IsSent(Request, KeyName) then
+            exit(false);
+        Request.Get(KeyName, Token);
+        if not Token.IsValue() then
+            exit(false);
+        exit(DelChr(Token.AsValue().AsText(), '<>', ' ') <> '');
+    end;
+
+    local procedure IsItemIdValue(Request: JsonObject; KeyName: Text): Boolean
+    var
+        Token: JsonToken;
+        SystemId: Guid;
+    begin
+        Request.Get(KeyName, Token);
+        if not Token.IsValue() then
+            exit(false);
+        if not Evaluate(SystemId, Token.AsValue().AsText()) then
+            exit(false);
+        exit(not IsNullGuid(SystemId));
     end;
 
     /// <summary>

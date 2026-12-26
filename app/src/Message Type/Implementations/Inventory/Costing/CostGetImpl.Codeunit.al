@@ -56,7 +56,7 @@ codeunit 10076860 "Cost Get Impl ori" implements "Msg Interface ori", "Msg Disco
         Target.Add(ContractMgt.TargetEntry('subject', 'guid', 'The SystemId of the Item.'));
         Target.Add(ContractMgt.TargetEntry('subject', 'item no.', 'The No. of the Item.'));
         Target.Add(ContractMgt.TargetEntry('data.itemNo', 'item no.', 'The No. of the Item; used when subject is empty.'));
-        Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid', 'The SystemId of the Item; any one of the four keys.'));
+        Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid', 'The SystemId of the Item; any one of the four keys. A value that is not a GUID is refused with InvalidParameterFormat unless the request also has a valid selection; send an item number as data.itemNo.'));
         Target.Add(ContractMgt.TargetEntry('data.tableView', 'table view', 'An Item table view that selects the item it can select several items, and the answer then lists them in items.'));
         exit(true);
     end;

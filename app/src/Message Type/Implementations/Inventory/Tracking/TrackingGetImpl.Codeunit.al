@@ -86,7 +86,7 @@ codeunit 10076900 "Tracking Get Impl ori" implements "Msg Interface ori", "Msg D
         Target.Add(ContractMgt.TargetEntry('subject', 'guid', 'The SystemId of a Sales Line, Purchase Line or Transfer Line selects that source; any other SystemId is read as the SystemId of the Item.'));
         Target.Add(ContractMgt.TargetEntry('subject', 'item no.', 'The No. of the Item; it takes precedence over the item identifiers in data.'));
         Target.Add(ContractMgt.TargetEntry('data.itemNo', 'item no.', 'The No. of the Item, used when subject is blank.'));
-        Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid', 'The SystemId of the Item, tried in this order after itemNo.'));
+        Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid', 'The SystemId of the Item, tried in this order after itemNo. A value that is not a GUID is refused with InvalidParameterFormat unless the request also has a valid selection; send an item number as data.itemNo.'));
         Target.Add(ContractMgt.TargetEntry('data.tableView', 'table view', 'An Item table view; the first matching item is read, so filter to one item for an exact selection.'));
         exit(true);
     end;

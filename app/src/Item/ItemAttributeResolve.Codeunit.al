@@ -366,11 +366,24 @@ codeunit 10076844 "Item Attribute Resolve ori"
     procedure ResolveSingleItem(var Argument: Record "Message Argument ori"; var Item: Record Item): Boolean
     var
         DocumentLookup: Codeunit "Document Lookup ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
+        Request: JsonObject;
+        NoSelectionErr: Label 'itemNo is required: name one item.', Comment = 'is-IS=itemNo er nauðsynlegt: tilgreindu eina vöru.';
+        NoSelectionExpectedLbl: Label 'data.itemNo, subject, an item SystemId key or data.tableView', Comment = 'is-IS=data.itemNo, subject, SystemId-lykill vöru eða data.tableView';
+        NoSelectionNextLbl: Label 'Send the item number as data.itemNo or subject.', Comment = 'is-IS=Sendu vörunúmerið sem data.itemNo eða subject.';
         ItemExpectedLbl: Label 'an existing item', Comment = 'is-IS=fyrirliggjandi vara';
         ItemNextLbl: Label 'Send an item identifier or filter matching an existing item.', Comment = 'is-IS=Sendu vöruauðkenni eða síu sem passar við fyrirliggjandi vöru.';
     begin
         Item.Reset();
         Item.SetLoadFields("No.", SystemId, Blocked, Type);
+        Request := Argument.GetRequestJson();
+        if not ContractParts.CheckItemKeys(Argument, Request, false) then
+            exit(false);
+        // Without a selection Foundation's item range is every item, and the first one would be used (#335).
+        if not ContractParts.HasItemSelection(Argument, Request) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, NoSelectionErr, 'itemNo', '', NoSelectionExpectedLbl, NoSelectionNextLbl);
+            exit(false);
+        end;
         if not DocumentLookup.FindItemRange(Argument, Item) then
             exit(false);
         if not Item.FindFirst() then begin
@@ -721,6 +734,75 @@ codeunit 10076844 "Item Attribute Resolve ori"
             if TryParseType(TypeText, Probe) then
                 if ItemAttribute.Type <> Probe.Type then
                     Error(AttributeTypeMismatchErr, ItemAttribute.Name, TypeName(ItemAttribute), TypeText);
+    end;
+
+    /// <summary>
+    /// Refuses an attribute filter that cannot be read, which would otherwise be ignored and return every attribute (#335).
+    /// attributeNames wins over attributeIds, so only the filter that is used is checked. Absent, null and [] are no filter.
+    /// </summary>
+    /// <param name="Argument">The message argument; receives the refusal.</param>
+    /// <param name="RequestJson">The data object.</param>
+    /// <returns>False when the call is refused.</returns>
+    procedure CheckGetFilters(var Argument: Record "Message Argument ori"; RequestJson: JsonObject): Boolean
+    var
+        Token: JsonToken;
+        NamesExpectedLbl: Label 'an array of attribute names', Comment = 'is-IS=fylki eigindaheita';
+        NamesNextLbl: Label 'Send attributeNames as an array of non-blank names, e.g. ["Color"], or leave it out.', Comment = 'is-IS=Sendu attributeNames sem fylki heita sem eru ekki auð, t.d. ["Color"], eða slepptu því.';
+        IdsExpectedLbl: Label 'an array of whole-number attribute ids', Comment = 'is-IS=fylki auðkenna eiginda sem heiltölur';
+        IdsNextLbl: Label 'Send attributeIds as an array of whole numbers, e.g. [1], or leave it out.', Comment = 'is-IS=Sendu attributeIds sem fylki heiltalna, t.d. [1], eða slepptu því.';
+    begin
+        if RequestJson.Get('attributeNames', Token) then
+            if not IsNoFilter(Token) then
+                exit(CheckFilterEntries(Argument, Token, 'attributeNames', false, NamesExpectedLbl, NamesNextLbl));
+        if RequestJson.Get('attributeIds', Token) then
+            if not IsNoFilter(Token) then
+                exit(CheckFilterEntries(Argument, Token, 'attributeIds', true, IdsExpectedLbl, IdsNextLbl));
+        exit(true);
+    end;
+
+    local procedure IsNoFilter(Token: JsonToken): Boolean
+    begin
+        if Token.IsArray() then
+            exit(Token.AsArray().Count() = 0);
+        if Token.IsValue() then
+            exit(Token.AsValue().IsNull());
+        exit(false);
+    end;
+
+    local procedure CheckFilterEntries(var Argument: Record "Message Argument ori"; Token: JsonToken; KeyName: Text; WholeNumbers: Boolean; Expected: Text; NextStep: Text): Boolean
+    var
+        Entry: JsonToken;
+        Index: Integer;
+        Serialized: Text;
+        FilterErr: Label '%1 has a value that cannot be read as an attribute filter.', Comment = '%1 = request key; is-IS=%1 hefur gildi sem ekki er hægt að lesa sem eigindasíu.';
+    begin
+        if not Token.IsArray() then begin
+            Token.WriteTo(Serialized);
+            exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FilterErr, KeyName), KeyName, Serialized, Expected, NextStep));
+        end;
+        foreach Entry in Token.AsArray() do begin
+            Index += 1;
+            if not IsFilterEntry(Entry, WholeNumbers) then begin
+                Entry.WriteTo(Serialized);
+                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FilterErr, KeyName), KeyName + '[' + Format(Index, 0, 9) + ']', Serialized, Expected, NextStep));
+            end;
+        end;
+        exit(true);
+    end;
+
+    local procedure IsFilterEntry(Entry: JsonToken; WholeNumber: Boolean): Boolean
+    var
+        Serialized: Text;
+        Number: Decimal;
+    begin
+        if not Entry.IsValue() then
+            exit(false);
+        Entry.WriteTo(Serialized);
+        if not WholeNumber then
+            exit(Serialized.StartsWith('"') and (DelChr(Entry.AsValue().AsText(), '<>', ' ') <> ''));
+        if not Evaluate(Number, Serialized, 9) then
+            exit(false);
+        exit((Number = Round(Number, 1)) and (Abs(Number) <= 2147483647));
     end;
 
     /// <summary>Parses attributeNames / attributeIds filters from Get request.</summary>

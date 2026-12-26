@@ -2703,6 +2703,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu vörunúmerið sem texta í data.itemNo.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method AddItemNoSubjectErrors - NamedType ItemNoFormatNextStepTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1115573132 - Method 3892780217 - NamedType 3720241846" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 must be the SystemId (GUID) of an item.</source>
+          <target>%1 verður að vera SystemId (GUID) vöru.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=%1 verður að vera SystemId (GUID) vöru.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method CheckItemKeys - NamedType KeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1115573132 - Method 3892780217 - NamedType 215947293" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the SystemId (GUID) of an item</source>
+          <target>SystemId (GUID) vöru</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=SystemId (GUID) vöru</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method CheckItemKeys - NamedType KeyExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1115573132 - Method 3892780217 - NamedType 3342748556" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the SystemId of the item in data.%1, or send an item number as data.itemNo.</source>
+          <target>Sendu SystemId vörunnar í data.%1, eða sendu vörunúmer sem data.itemNo.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=Sendu SystemId vörunnar í data.%1, eða sendu vörunúmer sem data.itemNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method CheckItemKeys - NamedType KeyNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1115573132 - Method 3880825549 - NamedType 3932376842" size-unit="char" translate="yes" xml:space="preserve">
           <source>Ask an administrator for the documented Inventory role and native table permissions, including Inv. Posting Gate for posting preview.</source>
           <target>Biddu stjórnanda um skjalfest birgðahlutverk og heimildir að stöðluðum töflum, þar á meðal Bókunarhlið birgða fyrir bókunarforskoðun.</target>
@@ -4184,6 +4202,54 @@
           <target>Gildi er nauðsynlegt fyrir eigindina "%1".</target>
           <note from="Developer" annotates="general" priority="2">%1 = Attribute name||is-IS=Gildi er nauðsynlegt fyrir eigindina "%1".</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - NamedType ValueRequiredErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 3760551944 - NamedType 199971095" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 has a value that cannot be read as an attribute filter.</source>
+          <target>%1 hefur gildi sem ekki er hægt að lesa sem eigindasíu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=%1 hefur gildi sem ekki er hægt að lesa sem eigindasíu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method CheckFilterEntries - NamedType FilterErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 1078548621 - NamedType 514740836" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an array of attribute names</source>
+          <target>fylki eigindaheita</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=fylki eigindaheita</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method CheckGetFilters - NamedType NamesExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 1078548621 - NamedType 3590959555" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send attributeNames as an array of non-blank names, e.g. ["Color"], or leave it out.</source>
+          <target>Sendu attributeNames sem fylki heita sem eru ekki auð, t.d. ["Color"], eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu attributeNames sem fylki heita sem eru ekki auð, t.d. ["Color"], eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method CheckGetFilters - NamedType NamesNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 1078548621 - NamedType 1088650654" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an array of whole-number attribute ids</source>
+          <target>fylki auðkenna eiginda sem heiltölur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=fylki auðkenna eiginda sem heiltölur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method CheckGetFilters - NamedType IdsExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 1078548621 - NamedType 572313485" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send attributeIds as an array of whole numbers, e.g. [1], or leave it out.</source>
+          <target>Sendu attributeIds sem fylki heiltalna, t.d. [1], eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu attributeIds sem fylki heiltalna, t.d. [1], eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method CheckGetFilters - NamedType IdsNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 2269396757 - NamedType 3910568712" size-unit="char" translate="yes" xml:space="preserve">
+          <source>itemNo is required: name one item.</source>
+          <target>itemNo er nauðsynlegt: tilgreindu eina vöru.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=itemNo er nauðsynlegt: tilgreindu eina vöru.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method ResolveSingleItem - NamedType NoSelectionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 2269396757 - NamedType 1633371167" size-unit="char" translate="yes" xml:space="preserve">
+          <source>data.itemNo, subject, an item SystemId key or data.tableView</source>
+          <target>data.itemNo, subject, SystemId-lykill vöru eða data.tableView</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=data.itemNo, subject, SystemId-lykill vöru eða data.tableView</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method ResolveSingleItem - NamedType NoSelectionExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 2269396757 - NamedType 549574064" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the item number as data.itemNo or subject.</source>
+          <target>Sendu vörunúmerið sem data.itemNo eða subject.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu vörunúmerið sem data.itemNo eða subject.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method ResolveSingleItem - NamedType NoSelectionNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2673034515 - Method 2269396757 - NamedType 611807707" size-unit="char" translate="yes" xml:space="preserve">
           <source>an existing item</source>

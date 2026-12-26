@@ -45,6 +45,8 @@ codeunit 10076839 "Inventory Cost Read ori"
         then
             exit;
         if UsesFoundationSelection(Argument, Request) then begin
+            if not ContractParts.CheckItemKeys(Argument, Request, false) then
+                exit;
             if not Lookup.FindItemRange(Argument, Item) then
                 exit;
         end else begin
@@ -79,12 +81,13 @@ codeunit 10076839 "Inventory Cost Read ori"
     /// <summary>A SystemId subject or a SystemId/tableView key selects through Foundation's item lookup; otherwise the call names one item number.</summary>
     local procedure UsesFoundationSelection(var Argument: Record "Message Argument ori"; Request: JsonObject): Boolean
     var
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         SubjectId: Guid;
     begin
         if Argument.Subject <> '' then
             if Evaluate(SubjectId, Argument.Subject) then
                 exit(true);
-        exit(Request.Contains('itemId') or Request.Contains('id') or Request.Contains('systemId') or Request.Contains('recordSystemId') or Request.Contains('tableView'));
+        exit(ContractParts.HasSelectionKey(Request));
     end;
 
     [TryFunction]

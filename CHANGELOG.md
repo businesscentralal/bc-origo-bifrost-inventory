@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Fixed - a malformed item selection is refused instead of answering for other items (#335)
+
+- Behaviour change: calls with a malformed selection, which used to return or change other items, are now refused. Affected types: Inventory.AgedInventory.Get, Cost.Get, Cost.Update, Price.Update, Attribute.Get/Create/Update, Tracking.Get, TrackingInfo.Get and TrackingAvailability.Get.
+- `itemId`, `id`, `systemId` and `recordSystemId` take a GUID. Any other value (text, number, boolean, object, array, all-zero GUID) answers `InvalidParameterFormat`, unless the request also has a valid selection. null and "" count as not sent.
+- Attribute.Create and Attribute.Update without an item selection answer `MissingParameter` for `itemNo`.
+- Attribute.Get refuses an `attributeNames` or `attributeIds` filter it cannot read, naming the entry, for example `attributeNames[2]`.
+- The help of the affected types describes the rule; the Attribute types now say the SystemId keys take a GUID. No new object IDs. No docs impact.
+
 ### Fixed - Icelandic caption of the Setup Wizard action (#328)
 
 The **Setup Wizard** action on Inventory Setup is now "Uppsetningarleiðsögn" in Icelandic, the same word as in the other Bifröst apps (also in the README). No new objects.
@@ -538,7 +546,7 @@ The **Setup Wizard** action on Inventory Setup is now "Uppsetningarleiðsögn" i
 
 ### Fixed (2026-11-06) - Issue 152 review amendments
 
-- `Inventory.Tracking.Get` (codeunit 10076900) and `Inventory.Tracking.Availability.Get` help no longer mention a `quantity` input, and `Inventory.TransferOrder.Statistics` (codeunit 10076905) no longer promises a reservation state that the response does not have; the `Transfer Order Stats Impl ori` description label and its is-IS translation are corrected.
+- `Inventory.Tracking.Get` (codeunit 10076900) and `Inventory.TrackingAvailability.Get` help no longer mention a `quantity` input, and `Inventory.TransferOrder.Statistics` (codeunit 10076905) no longer promises a reservation state that the response does not have; the `Transfer Order Stats Impl ori` description label and its is-IS translation are corrected.
 - `effect.permissionSet` again holds one assignable permission set ID (`BIFROST Full ori` or `BIFROST Read ori`) on every Inventory type, the same shape as Foundation. The help-text guard (96970 `NotesAndOverview_NameNoAlObjects`) exempts that single structured field; captions such as Inv. Posting Gate stay in the error and notes text.
 
 ### Fixed (2026-11-06) - compose coded refusals with the current parent (#148, #155)

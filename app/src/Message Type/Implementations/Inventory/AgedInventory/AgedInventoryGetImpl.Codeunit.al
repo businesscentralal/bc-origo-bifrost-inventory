@@ -66,7 +66,7 @@ codeunit 10076948 "Aged Inventory Get Impl ori" implements "Msg Interface ori", 
         Target.Add(ContractMgt.TargetEntry('subject', 'guid', 'The SystemId of the Item.'));
         Target.Add(ContractMgt.TargetEntry('subject', 'item no.', 'The No. of the Item.'));
         Target.Add(ContractMgt.TargetEntry('data.itemNo', 'item no.', 'The No. of the Item; used when subject is empty.'));
-        Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid', 'The SystemId of the Item; any one of the four keys.'));
+        Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid', 'The SystemId of the Item; any one of the four keys. A value that is not a GUID is refused with InvalidParameterFormat unless the request also has a valid selection; send an item number as data.itemNo.'));
         Target.Add(ContractMgt.TargetEntry('data.tableView', 'table view', 'An Item table view that selects the items to read.'));
         exit(true);
     end;
@@ -291,7 +291,10 @@ codeunit 10076948 "Aged Inventory Get Impl ori" implements "Msg Interface ori", 
         NotFoundNextStepLbl: Label 'Check the item number, then send it as data.itemNo or subject, or leave it out to read every item.', Comment = 'is-IS=Athugaðu vörunúmerið og sendu það sem data.itemNo eða subject, eða slepptu því til að lesa allar vörur.';
     begin
         if UsesFoundationSelection(Argument, Request) then
-            exit(Lookup.FindItemRange(Argument, Item));
+            if ContractParts.CheckItemKeys(Argument, Request, false) then
+                exit(Lookup.FindItemRange(Argument, Item))
+            else
+                exit(false);
         if not ContractParts.TryResolveItemNo(Argument, Request, false, ItemNo) then
             exit(false);
         if ItemNo = '' then
@@ -306,12 +309,13 @@ codeunit 10076948 "Aged Inventory Get Impl ori" implements "Msg Interface ori", 
 
     local procedure UsesFoundationSelection(var Argument: Record "Message Argument ori"; Request: JsonObject): Boolean
     var
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         SubjectId: Guid;
     begin
         if Argument.Subject <> '' then
             if Evaluate(SubjectId, Argument.Subject) then
                 exit(true);
-        exit(Request.Contains('itemId') or Request.Contains('id') or Request.Contains('systemId') or Request.Contains('recordSystemId') or Request.Contains('tableView'));
+        exit(ContractParts.HasSelectionKey(Request));
     end;
 
     local procedure RespondAges(var Argument: Record "Message Argument ori"; var Item: Record Item; LocationFilter: Text; VariantCode: Text; HasVariant: Boolean; CategoryFilter: Text; EndingDate: Date; PeriodLength: Integer; Skip: Integer; Take: Integer)
