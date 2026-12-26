@@ -106,6 +106,8 @@ codeunit 10076925 "Inventory Tracking Write ori"
         Entry: JsonToken;
         ItemNo: Text;
         Count: Integer;
+        AssignableQuantity: Decimal;
+        RequestedQuantity: Decimal;
         ItemMismatchErr: Label 'itemNo does not match the selected source line.', Comment = 'is-IS=itemNo passar ekki við valda upprunalínu.';
         SelectSourceTxt: Label 'Use the item on the selected source line.', Comment = 'is-IS=Notaðu vöruna á valdri upprunalínu.';
         InvalidSourceErr: Label 'Tracking requires a sales, purchase, transfer, assembly or item journal source.', Comment = 'is-IS=Vörurakning krefst sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókarlínu.';
@@ -141,6 +143,10 @@ codeunit 10076925 "Inventory Tracking Write ori"
                 Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, InvalidEntriesErr, 'entries', Format(Token), 'array', TrackingNextStepLbl);
                 exit;
             end;
+            AssignableQuantity := GetAssignableQuantity(SourceRef, Direction, SourceSpecification);
+            // The native page copies every new row from this record. What is already posted belongs to earlier tracking, not to the new rows.
+            SourceSpecification."Quantity Handled (Base)" := 0;
+            SourceSpecification."Quantity Invoiced (Base)" := 0;
             foreach Entry in Entries do begin
                 if not Entry.IsObject() then begin
                     Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, InvalidEntriesErr, 'entries', Format(Entry), 'object', TrackingNextStepLbl);
@@ -152,6 +158,11 @@ codeunit 10076925 "Inventory Tracking Write ori"
                 if not ReadTrackingEntry(Argument, Entry.AsObject(), TempTrackingSpecification) then
                     exit;
                 TempTrackingSpecification.Insert();
+                RequestedQuantity += TempTrackingSpecification."Quantity (Base)";
+            end;
+            if RequestedQuantity > AssignableQuantity then begin
+                RespondWithExcessQuantity(Argument, Request.Contains('entries'), RequestedQuantity, AssignableQuantity);
+                exit;
             end;
             TrackingLines.RegisterItemTrackingLines(SourceSpecification, WorkDate(), TempTrackingSpecification);
             if Count = 1 then begin
@@ -182,6 +193,54 @@ codeunit 10076925 "Inventory Tracking Write ori"
             Response.Add('entriesAssigned', Count);
         Argument.SetResponseJson(Response);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    /// <summary>Returns the base quantity of the source that is neither posted nor covered by pending tracking in the selected direction.</summary>
+    local procedure GetAssignableQuantity(SourceRef: RecordRef; Direction: Enum "Transfer Direction"; SourceSpecification: Record "Tracking Specification"): Decimal
+    var
+        ReservationEntry: Record "Reservation Entry";
+        PendingQuantity: Decimal;
+    begin
+        ReservationEntry.TransferFields(SourceSpecification);
+        ReservationEntry.SetPointerFilter();
+        PendingQuantity := SumPendingTracking(ReservationEntry);
+        if (SourceRef.Number = Database::"Transfer Line") and (Direction = Direction::Inbound) then begin
+            // Shipped tracking that waits for receipt belongs to derived transfer lines.
+            ReservationEntry.Reset();
+            ReservationEntry.SetSourceFilter(SourceSpecification."Source Type", SourceSpecification."Source Subtype", SourceSpecification."Source ID", -1, false);
+            ReservationEntry.SetSourceFilter('', SourceSpecification."Source Ref. No.");
+            PendingQuantity += SumPendingTracking(ReservationEntry);
+        end;
+        // Demand entries are negative in the reservation table, while the source quantities are not.
+        exit(Abs(SourceSpecification."Quantity (Base)" - SourceSpecification."Quantity Handled (Base)") - Abs(PendingQuantity));
+    end;
+
+    local procedure SumPendingTracking(var ReservationEntry: Record "Reservation Entry") PendingQuantity: Decimal
+    begin
+        ReservationEntry.ReadIsolation(IsolationLevel::UpdLock);
+        ReservationEntry.SetLoadFields("Quantity (Base)", "Lot No.", "Serial No.", "Package No.");
+        if ReservationEntry.FindSet() then
+            repeat
+                if ReservationEntry.TrackingExists() then
+                    PendingQuantity += ReservationEntry."Quantity (Base)";
+            until ReservationEntry.Next() = 0;
+    end;
+
+    local procedure RespondWithExcessQuantity(var Argument: Record "Message Argument ori"; HasEntries: Boolean; RequestedQuantity: Decimal; AssignableQuantity: Decimal)
+    var
+        ParameterName: Text;
+        ExcessQuantityErr: Label 'The requested tracking quantity is %1 base units, but only %2 base units on this line are open for new tracking.', Comment = '%1 = requested quantity, %2 = available quantity, is-IS=Umbeðið rakningarmagn er %1 grunneiningar, en aðeins %2 grunneiningar á þessari línu eru opnar fyrir nýja rakningu.';
+        ExcessExpectedLbl: Label 'A total of at most %1 base units.', Comment = '%1 = available quantity, is-IS=Samtals að hámarki %1 grunneiningar.';
+        ExcessNextStepLbl: Label 'Send at most the open base quantity. If pending tracking takes up the line, read it with Inventory.Tracking.Get and remove it with Inventory.Tracking.Delete first.', Comment = 'is-IS=Sendu í mesta lagi opna grunnmagnið. Ef óbókuð rakning tekur upp línuna skaltu lesa hana með Inventory.Tracking.Get og fjarlægja hana fyrst með Inventory.Tracking.Delete.';
+    begin
+        ParameterName := 'quantity';
+        if HasEntries then
+            ParameterName := 'entries';
+        if AssignableQuantity < 0 then
+            AssignableQuantity := 0;
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter,
+          StrSubstNo(ExcessQuantityErr, RequestedQuantity, AssignableQuantity), ParameterName, Format(RequestedQuantity, 0, 9),
+          StrSubstNo(ExcessExpectedLbl, AssignableQuantity), ExcessNextStepLbl);
     end;
 
     local procedure ReadTrackingEntry(var Argument: Record "Message Argument ori"; Entry: JsonObject; var Specification: Record "Tracking Specification"): Boolean

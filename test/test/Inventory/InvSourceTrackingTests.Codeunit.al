@@ -24,6 +24,8 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
         Assert: Codeunit "Library Assert";
         LibraryInventory: Codeunit "Library - Inventory";
         LibraryPurchase: Codeunit "Library - Purchase";
+        LibraryUtility: Codeunit "Library - Utility";
+        TestLibrary: Codeunit "Inventory Test Library ori";
 
     /// <summary>Assignment belongs to the source line and never inserts a persistent tracking specification.</summary>
     [Test]
@@ -700,6 +702,484 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
         LibrarySales.CreateSalesLine(Line, Header, Line.Type::Item, PurchaseLine."No.", 10);
 
         AssertTrackingRoundTrip(GenericSource('SalesLine', Line.SystemId), Database::"Sales Line", Line."Document No.", Line."Line No.", false);
+    end;
+
+    /// <summary>The next lot on a partly received purchase line keeps the whole requested quantity to handle and to invoice.</summary>
+    [Test]
+    procedure Scenario330_AC01_PurchaseNextLotAfterPartialReceipt()
+    begin
+        // Story #330, AC1 | Time: WorkDate through fixture | Risk: None
+        AssertPurchaseNextLot(3, 1033);
+        AssertPurchaseNextLot(6, 1033);
+        AssertPurchaseNextLot(3, 1039);
+        AssertPurchaseNextLot(6, 1039);
+    end;
+
+    local procedure AssertPurchaseNextLot(Quantity: Decimal; LanguageId: Integer)
+    var
+        Line: Record "Purchase Line";
+        Entry: Record "Reservation Entry";
+    begin
+        // [GIVEN] 4 of 10 pieces assigned and received as LOT-A, with no pending tracking.
+        CreatePurchaseLine(Line, false);
+        ReceivePart(Line, 'LOT-A', '', 4);
+        FilterSourceEntries(Line, Entry);
+        Assert.IsTrue(Entry.IsEmpty(), 'No tracking is pending after the first receipt.');
+        // [WHEN] The next lot is assigned through the public type.
+        AssertStatus(AssignPublic(SourceObject(Line), 'LOT-B', '', Quantity, LanguageId), 'Success');
+        // [THEN] The pending tracking can be handled and invoiced in full.
+        AssertPendingLot(Entry, 'LOT-B', Quantity, Quantity);
+        // [THEN] The purchase order receives exactly that quantity in one posting.
+        ReceiveCurrentTracking(Line, Quantity);
+        Assert.AreEqual(4, LedgerQuantity(Line."No.", 'LOT-A', ''), 'The first receipt is unchanged.');
+        Assert.AreEqual(Quantity, LedgerQuantity(Line."No.", 'LOT-B', ''), 'The next lot is received in one posting.');
+    end;
+
+    /// <summary>A serial number can follow a posted one, and the lot of the posted receipt can be used again.</summary>
+    [Test]
+    procedure Scenario330_AC01_SerialAndSameLotAfterPartialReceipt()
+    var
+        Line: Record "Purchase Line";
+        Entry: Record "Reservation Entry";
+    begin
+        // Story #330, AC1 | Time: WorkDate through fixture | Risk: None
+        CreatePurchaseLine(Line, true);
+        ReceivePart(Line, '', 'SERIAL-A', 1);
+        AssertStatus(AssignPublic(SourceObject(Line), '', 'SERIAL-B', 1, 1033), 'Success');
+        FilterSourceEntries(Line, Entry);
+        Entry.FindFirst();
+        Assert.AreEqual(1, Entry."Qty. to Handle (Base)", 'The next serial number can be handled.');
+        Assert.AreEqual(1, Entry."Qty. to Invoice (Base)", 'The next serial number can be invoiced.');
+
+        CreatePurchaseLine(Line, false);
+        ReceivePart(Line, 'LOT-A', '', 4);
+        AssertStatus(AssignPublic(SourceObject(Line), 'LOT-A', '', 6, 1033), 'Success');
+        FilterSourceEntries(Line, Entry);
+        AssertPendingLot(Entry, 'LOT-A', 6, 6);
+    end;
+
+    /// <summary>The next lot on a partly shipped sales line is shipped in full by Sales.Document.Post.</summary>
+    [Test]
+    procedure Scenario330_AC03_SalesNextLotAfterPartialShipment()
+    var
+        PurchaseLine: Record "Purchase Line";
+        Header: Record "Sales Header";
+        Line: Record "Sales Line";
+        Entry: Record "Reservation Entry";
+        LibrarySales: Codeunit "Library - Sales";
+        Request: JsonObject;
+    begin
+        // Story #330, AC3 | Time: WorkDate through fixture | Risk: None
+        // [GIVEN] Self-posted LOT-A and LOT-B stock, and a sales line with 2 of 10 shipped as LOT-A.
+        CreatePurchaseLine(PurchaseLine, false);
+        ReceivePart(PurchaseLine, 'LOT-A', '', 4);
+        ReceivePart(PurchaseLine, 'LOT-B', '', 6);
+        LibrarySales.CreateSalesHeader(Header, Header."Document Type"::Order, '');
+        LibrarySales.CreateSalesLine(Line, Header, Line.Type::Item, PurchaseLine."No.", 10);
+        AssertStatus(AssignPublic(GenericSource('SalesLine', Line.SystemId), 'LOT-A', '', 2, 1033), 'Success');
+        Line.Validate("Qty. to Ship", 2);
+        Line.Modify(true);
+        LibrarySales.PostSalesDocument(Header, true, false);
+        // [WHEN] 4 pieces of the next lot are assigned.
+        AssertStatus(AssignPublic(GenericSource('SalesLine', Line.SystemId), 'LOT-B', '', 4, 1039), 'Success');
+        // [THEN] The demand entry is negative and covers all 4 pieces.
+        FilterEntries(Entry, Database::"Sales Line", Line."Document Type".AsInteger(), Line."Document No.", Line."Line No.");
+        AssertPendingLot(Entry, 'LOT-B', -4, -4);
+        // [THEN] The public posting type ships exactly these 4 pieces.
+        Line.Get(Line."Document Type", Line."Document No.", Line."Line No.");
+        Line.Validate("Qty. to Ship", 4);
+        Line.Modify(true);
+        Request.Add('orderNo', Header."No.");
+        Request.Add('ship', true);
+        Request.Add('invoice', false);
+        AssertStatus(TestLibrary.ExecuteType("Message Type ori"::"Sales.Document.Post", '', Request, false), 'Success');
+        Line.Get(Line."Document Type", Line."Document No.", Line."Line No.");
+        Assert.AreEqual(6, Line."Quantity Shipped", 'Both shipments are posted.');
+        Assert.AreEqual(2, LedgerQuantity(PurchaseLine."No.", 'LOT-A', ''), 'The first shipment is unchanged.');
+        Assert.AreEqual(2, LedgerQuantity(PurchaseLine."No.", 'LOT-B', ''), 'All 4 pieces of the next lot are shipped.');
+    end;
+
+    /// <summary>The next lot on a partly shipped transfer line gets the whole quantity and is shipped in one posting.</summary>
+    [Test]
+    procedure Scenario330_AC03_TransferNextLotAfterPartialShipment()
+    var
+        Line: Record "Transfer Line";
+        Entry: Record "Reservation Entry";
+    begin
+        // Story #330, AC3 | Time: WorkDate through fixture | Risk: None
+        CreatePartlyShippedTransfer(Line);
+        AssertStatus(AssignPublic(TransferSource(Line, 'Outbound'), 'LOT-B', '', 3, 1033), 'Success');
+        FilterEntries(Entry, Database::"Transfer Line", 0, Line."Document No.", Line."Line No.");
+        AssertPendingLot(Entry, 'LOT-B', -3, 0);
+
+        CreatePartlyShippedTransfer(Line);
+        AssertStatus(AssignPublic(TransferSource(Line, 'Outbound'), 'LOT-B', '', 6, 1039), 'Success');
+        FilterEntries(Entry, Database::"Transfer Line", 0, Line."Document No.", Line."Line No.");
+        AssertPendingLot(Entry, 'LOT-B', -6, 0);
+        PostTransfer(Line, true, 6);
+        Line.Get(Line."Document No.", Line."Line No.");
+        Assert.AreEqual(10, Line."Quantity Shipped", 'The rest of the line is shipped in one posting.');
+        Assert.AreEqual(0, LedgerQuantity(Line."Item No.", 'LOT-B', Line."Transfer-from Code"), 'The next lot left the sending location.');
+        Assert.AreEqual(6, LedgerQuantity(Line."Item No.", 'LOT-B', Line."In-Transit Code"), 'The next lot is in transit.');
+    end;
+
+    /// <summary>After a partial receipt the unshipped balance takes the next lot, and the rest is received with the shipped lots.</summary>
+    [Test]
+    procedure Scenario330_AC03_TransferNextLotAfterPartialReceipt()
+    var
+        Line: Record "Transfer Line";
+        Entry: Record "Reservation Entry";
+        ToCode: Code[10];
+        ItemNo: Code[20];
+    begin
+        // Story #330, AC3 | Time: WorkDate through fixture | Risk: None
+        // [GIVEN] 4 of 10 shipped as LOT-A and 2 of these received.
+        CreatePartlyShippedTransfer(Line);
+        ToCode := Line."Transfer-to Code";
+        ItemNo := Line."Item No.";
+        PostTransfer(Line, false, 2);
+        Assert.AreEqual(2, LedgerQuantity(ItemNo, 'LOT-A', ToCode), 'Fixture received 2 pieces.');
+        // [WHEN] The next lot is assigned to the unshipped balance and shipped.
+        AssertStatus(AssignPublic(TransferSource(Line, 'Outbound'), 'LOT-B', '', 6, 1033), 'Success');
+        FilterEntries(Entry, Database::"Transfer Line", 0, Line."Document No.", Line."Line No.");
+        AssertPendingLot(Entry, 'LOT-B', -6, 0);
+        PostTransfer(Line, true, 6);
+        // [THEN] The derived inbound tracking holds the shipped lots that are not received.
+        Assert.AreEqual(2, DerivedInboundQuantity(Line, 'LOT-A'), 'LOT-A still to receive.');
+        Assert.AreEqual(6, DerivedInboundQuantity(Line, 'LOT-B'), 'LOT-B still to receive.');
+        Assert.AreEqual(2, LedgerQuantity(ItemNo, 'LOT-A', ToCode), 'The first receipt is unchanged.');
+        // [THEN] The rest is received with lot continuity.
+        PostTransfer(Line, false, 8);
+        Assert.AreEqual(4, LedgerQuantity(ItemNo, 'LOT-A', ToCode), 'All of LOT-A is received.');
+        Assert.AreEqual(6, LedgerQuantity(ItemNo, 'LOT-B', ToCode), 'All of LOT-B is received.');
+    end;
+
+    /// <summary>The open quantity limits the sum of all entries, in both languages, and a refusal changes nothing.</summary>
+    [Test]
+    procedure Scenario330_AC04_PurchaseCapacityIsExact()
+    var
+        Line: Record "Purchase Line";
+        Entry: Record "Reservation Entry";
+    begin
+        // Story #330, AC4 | Time: WorkDate through fixture | Risk: None
+        // [GIVEN] 4 of 10 received, and a current posting quantity below the open quantity.
+        CreatePurchaseLine(Line, false);
+        ReceivePart(Line, 'LOT-A', '', 4);
+        Line.Validate("Qty. to Receive", 1);
+        Line.Modify(true);
+        FilterSourceEntries(Line, Entry);
+        // [THEN] One smallest unit more than the open quantity is refused, alone or as a sum.
+        AssertExcess(AssignPublic(SourceObject(Line), 'LOT-B', '', 6.00001, 1033), 'entries', 6);
+        AssertExcess(AssignPublic(SourceObject(Line), 'LOT-B', '', 6.00001, 1039), 'entries', 6);
+        AssertExcess(AssignTwoLots(SourceObject(Line), 'LOT-B', 3, 'LOT-C', 3.00001), 'entries', 6);
+        AssertExcess(AssignTwoLots(SourceObject(Line), 'LOT-B', 3, 'LOT-B', 4), 'entries', 6);
+        Assert.IsTrue(Entry.IsEmpty(), 'A refused request writes no tracking.');
+        // [THEN] Pending tracking counts, and the same lot adds up to exactly the open quantity.
+        AssertStatus(AssignPublic(SourceObject(Line), 'LOT-B', '', 2, 1033), 'Success');
+        AssertExcess(AssignPublic(SourceObject(Line), 'LOT-B', '', 5, 1033), 'entries', 4);
+        AssertPendingLot(Entry, 'LOT-B', 2, 2);
+        AssertStatus(AssignPublic(SourceObject(Line), 'LOT-B', '', 4, 1033), 'Success');
+        AssertPendingLot(Entry, 'LOT-B', 6, 6);
+        AssertExcess(AssignTopLevel(SourceObject(Line), 'LOT-C', 1), 'quantity', 0);
+        Line.Get(Line."Document Type", Line."Document No.", Line."Line No.");
+        Assert.AreEqual(1, Line."Qty. to Receive", 'Assignment does not change the posting quantity.');
+        Assert.AreEqual(10, Line.Quantity, 'Assignment does not change the line quantity.');
+    end;
+
+    /// <summary>A caller with the Bifrost set and native purchase permissions gets both the assignment and the coded refusal.</summary>
+    [Test]
+    procedure Scenario330_AC04_RestrictedPermissions()
+    var
+        Line: Record "Purchase Line";
+        Entry: Record "Reservation Entry";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Refused: JsonObject;
+        Assigned: JsonObject;
+    begin
+        // Story #330, AC4 | Time: WorkDate through fixture | Risk: None
+        // [GIVEN] A partly received line, then a caller without SUPER.
+        CreatePurchaseLine(Line, false);
+        ReceivePart(Line, 'LOT-A', '', 4);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('BIFROST API ori');
+        LowerPermissions.AddPermissionSet('D365 BASIC');
+        LowerPermissions.AddPermissionSet('D365 PURCH DOC, EDIT');
+        // [WHEN] The caller asks for too much and then for the open quantity.
+        Refused := AssignPublic(SourceObject(Line), 'LOT-B', '', 7, 1033);
+        Assigned := AssignPublic(SourceObject(Line), 'LOT-B', '', 6, 1033);
+        LowerPermissions.SetOutsideO365Scope();
+        // [THEN] The refusal is the capacity refusal, and the open quantity is assigned.
+        AssertExcess(Refused, 'entries', 6);
+        AssertStatus(Assigned, 'Success');
+        FilterSourceEntries(Line, Entry);
+        AssertPendingLot(Entry, 'LOT-B', 6, 6);
+    end;
+
+    /// <summary>The refusal text is in the language of the request.</summary>
+    [Test]
+    procedure Scenario330_AC04_RefusalIsLocalized()
+    var
+        Line: Record "Purchase Line";
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        // Story #330, AC4 | Time: WorkDate through fixture | Risk: None
+        CreatePurchaseLine(Line, false);
+        ReceivePart(Line, 'LOT-A', '', 4);
+        English := AssignPublic(SourceObject(Line), 'LOT-B', '', 7, 1033);
+        Icelandic := AssignPublic(SourceObject(Line), 'LOT-B', '', 7, 1039);
+        AssertExcess(English, 'entries', 6);
+        AssertExcess(Icelandic, 'entries', 6);
+        Assert.IsTrue(ReadText(English, 'error').Contains('6 base units'), ReadText(English, 'error'));
+        Assert.IsTrue(ReadText(Icelandic, 'error').Contains('6 grunneiningar'), ReadText(Icelandic, 'error'));
+        Assert.AreNotEqual(ReadText(English, 'nextStep'), ReadText(Icelandic, 'nextStep'), 'The next step is translated.');
+    end;
+
+    /// <summary>The limit is in base units when the document line uses another unit, also after the first receipt is invoiced.</summary>
+    [Test]
+    procedure Scenario330_AC04_OtherUnitAndInvoicedReceipt()
+    var
+        Line: Record "Purchase Line";
+        Entry: Record "Reservation Entry";
+        ItemUnit: Record "Item Unit of Measure";
+        Header: Record "Purchase Header";
+    begin
+        // Story #330, AC4 | Time: WorkDate through fixture | Risk: None
+        // [GIVEN] 5 boxes of 4 pieces, with 2 boxes received and invoiced.
+        CreatePurchaseLine(Line, false);
+        LibraryInventory.CreateItemUnitOfMeasureCode(ItemUnit, Line."No.", 4);
+        Line.Validate("Unit of Measure Code", ItemUnit.Code);
+        Line.Validate(Quantity, 5);
+        Line.Modify(true);
+        AssertStatus(AssignPublic(SourceObject(Line), 'LOT-A', '', 8, 1033), 'Success');
+        Line.Validate("Qty. to Receive", 2);
+        Line.Modify(true);
+        Header.Get(Line."Document Type", Line."Document No.");
+        Header.Validate("Vendor Invoice No.", LibraryUtility.GenerateGUID());
+        Header.Modify(true);
+        LibraryPurchase.PostPurchaseDocument(Header, true, true);
+        Line.Get(Line."Document Type", Line."Document No.", Line."Line No.");
+        Assert.AreEqual(8, Line."Qty. Invoiced (Base)", 'Fixture invoiced the first receipt.');
+        // [THEN] 12 base units are open, not 3 and not 20.
+        FilterSourceEntries(Line, Entry);
+        AssertExcess(AssignPublic(SourceObject(Line), 'LOT-B', '', 12.00001, 1033), 'entries', 12);
+        Assert.IsTrue(Entry.IsEmpty(), 'A refused request writes no tracking.');
+        AssertStatus(AssignPublic(SourceObject(Line), 'LOT-B', '', 12, 1033), 'Success');
+        AssertPendingLot(Entry, 'LOT-B', 12, 12);
+    end;
+
+    /// <summary>The open quantity limits sales shipments and both directions of a transfer.</summary>
+    [Test]
+    procedure Scenario330_AC04_SalesAndTransferCapacity()
+    var
+        PurchaseLine: Record "Purchase Line";
+        Header: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        TransferLine: Record "Transfer Line";
+        Entry: Record "Reservation Entry";
+        LibrarySales: Codeunit "Library - Sales";
+    begin
+        // Story #330, AC4 | Time: WorkDate through fixture | Risk: None
+        CreatePurchaseLine(PurchaseLine, false);
+        ReceivePart(PurchaseLine, 'LOT-A', '', 10);
+        LibrarySales.CreateSalesHeader(Header, Header."Document Type"::Order, '');
+        LibrarySales.CreateSalesLine(SalesLine, Header, SalesLine.Type::Item, PurchaseLine."No.", 10);
+        AssertStatus(AssignPublic(GenericSource('SalesLine', SalesLine.SystemId), 'LOT-A', '', 2, 1033), 'Success');
+        SalesLine.Validate("Qty. to Ship", 2);
+        SalesLine.Modify(true);
+        LibrarySales.PostSalesDocument(Header, true, false);
+        AssertExcess(AssignPublic(GenericSource('SalesLine', SalesLine.SystemId), 'LOT-A', '', 9, 1039), 'entries', 8);
+        AssertStatus(AssignPublic(GenericSource('SalesLine', SalesLine.SystemId), 'LOT-A', '', 3, 1033), 'Success');
+        AssertExcess(AssignPublic(GenericSource('SalesLine', SalesLine.SystemId), 'LOT-A', '', 6, 1033), 'entries', 5);
+
+        CreatePartlyShippedTransfer(TransferLine);
+        AssertExcess(AssignPublic(TransferSource(TransferLine, 'Outbound'), 'LOT-B', '', 7, 1033), 'entries', 6);
+        FilterEntries(Entry, Database::"Transfer Line", 0, TransferLine."Document No.", TransferLine."Line No.");
+        Assert.IsTrue(Entry.IsEmpty(), 'A refused request writes no transfer tracking.');
+        AssertStatus(AssignPublic(TransferSource(TransferLine, 'Outbound'), 'LOT-B', '', 6, 1033), 'Success');
+        // The shipped lot and the lot assigned for shipment already cover the whole receipt.
+        AssertExcess(AssignPublic(TransferSource(TransferLine, 'Inbound'), 'LOT-C', '', 1, 1039), 'entries', 0);
+    end;
+
+    local procedure ReceivePart(var Line: Record "Purchase Line"; LotNo: Text; SerialNo: Text; Quantity: Decimal)
+    begin
+        AssertStatus(AssignPublic(SourceObject(Line), LotNo, SerialNo, Quantity, 1033), 'Success');
+        ReceiveCurrentTracking(Line, Quantity);
+    end;
+
+    local procedure ReceiveCurrentTracking(var Line: Record "Purchase Line"; Quantity: Decimal)
+    var
+        Header: Record "Purchase Header";
+    begin
+        Line.Get(Line."Document Type", Line."Document No.", Line."Line No.");
+        Line.Validate("Qty. to Receive", Quantity);
+        Line.Modify(true);
+        Header.Get(Line."Document Type", Line."Document No.");
+        LibraryPurchase.PostPurchaseDocument(Header, true, false);
+        Line.Get(Line."Document Type", Line."Document No.", Line."Line No.");
+    end;
+
+    local procedure CreatePartlyShippedTransfer(var Line: Record "Transfer Line")
+    var
+        PurchaseLine: Record "Purchase Line";
+        Header: Record "Transfer Header";
+        FromLocation: Record Location;
+        ToLocation: Record Location;
+        TransitLocation: Record Location;
+        UnusedItem: Record Item;
+        TransferHelper: Codeunit "Transfer Order Test Helper";
+    begin
+        // 4 pieces of LOT-A and 6 of LOT-B at the sending location, and a transfer of 10 with LOT-A shipped.
+        TestLibrary.EnableTransferOrders();
+        TransferHelper.SetupLocationsAndItem(FromLocation, ToLocation, TransitLocation, UnusedItem, 0);
+        CreatePurchaseLine(PurchaseLine, false);
+        PurchaseLine.Validate("Location Code", FromLocation.Code);
+        PurchaseLine.Validate(Quantity, 10);
+        PurchaseLine.Modify(true);
+        ReceivePart(PurchaseLine, 'LOT-A', '', 4);
+        ReceivePart(PurchaseLine, 'LOT-B', '', 6);
+        TransferHelper.CreateTransferHeader(Header, FromLocation.Code, ToLocation.Code, TransitLocation.Code);
+        TransferHelper.CreateTransferLine(Header, PurchaseLine."No.", 10);
+        Line.Reset();
+        Line.SetRange("Document No.", Header."No.");
+        Line.FindFirst();
+        AssertStatus(AssignPublic(TransferSource(Line, 'Outbound'), 'LOT-A', '', 4, 1033), 'Success');
+        PostTransfer(Line, true, 4);
+        Line.Get(Line."Document No.", Line."Line No.");
+        Assert.AreEqual(4, Line."Quantity Shipped", 'Fixture shipped 4 pieces.');
+    end;
+
+    local procedure PostTransfer(Line: Record "Transfer Line"; Ship: Boolean; Quantity: Decimal)
+    var
+        Request: JsonObject;
+        Row: JsonObject;
+        Rows: JsonArray;
+    begin
+        Row.Add('lineNo', Line."Line No.");
+        if Ship then
+            Row.Add('qtyToShip', Quantity)
+        else
+            Row.Add('qtyToReceive', Quantity);
+        Rows.Add(Row);
+        Request.Add('documentNo', Line."Document No.");
+        Request.Add('lines', Rows);
+        if Ship then
+            AssertStatus(TestLibrary.ExecuteType("Message Type ori"::"Inventory.TransferOrder.Ship", '', Request, false), 'Success')
+        else
+            AssertStatus(TestLibrary.ExecuteType("Message Type ori"::"Inventory.TransferOrder.Receive", '', Request, false), 'Success');
+    end;
+
+    local procedure TransferSource(Line: Record "Transfer Line"; Direction: Text) Source: JsonObject
+    begin
+        Source := GenericSource('TransferLine', Line.SystemId);
+        Source.Add('transferDirection', Direction);
+    end;
+
+    local procedure DerivedInboundQuantity(Line: Record "Transfer Line"; LotNo: Code[50]): Decimal
+    var
+        Entry: Record "Reservation Entry";
+    begin
+        Entry.SetRange("Source Type", Database::"Transfer Line");
+        Entry.SetRange("Source Subtype", 1);
+        Entry.SetRange("Source ID", Line."Document No.");
+        Entry.SetRange("Source Prod. Order Line", Line."Line No.");
+        Entry.SetRange("Lot No.", LotNo);
+        Entry.CalcSums("Quantity (Base)");
+        exit(Entry."Quantity (Base)");
+    end;
+
+    local procedure AssignPublic(Source: JsonObject; LotNo: Text; SerialNo: Text; Quantity: Decimal; LanguageId: Integer) Response: JsonObject
+    var
+        DispatchHelper: Codeunit "Transfer Order Test Helper";
+        Request: JsonObject;
+        Entries: JsonArray;
+    begin
+        Request.Add('source', Source);
+        Entries.Add(TrackingObject(LotNo, SerialNo, Quantity));
+        Request.Add('entries', Entries);
+        // The Foundation dispatcher answers in the language of the request, not of the test session.
+        DispatchHelper.ProcessMessage("Message Type ori"::"Inventory.Tracking.Assign", Request, LanguageId, Response);
+    end;
+
+    local procedure AssignTwoLots(Source: JsonObject; FirstLot: Text; FirstQuantity: Decimal; SecondLot: Text; SecondQuantity: Decimal): JsonObject
+    var
+        Request: JsonObject;
+        Entries: JsonArray;
+    begin
+        Request.Add('source', Source);
+        Entries.Add(TrackingObject(FirstLot, '', FirstQuantity));
+        Entries.Add(TrackingObject(SecondLot, '', SecondQuantity));
+        Request.Add('entries', Entries);
+        exit(TestLibrary.ExecuteType("Message Type ori"::"Inventory.Tracking.Assign", '', Request, false));
+    end;
+
+    local procedure AssignTopLevel(Source: JsonObject; LotNo: Text; Quantity: Decimal): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request := TrackingObject(LotNo, '', Quantity);
+        Request.Add('source', Source);
+        exit(TestLibrary.ExecuteType("Message Type ori"::"Inventory.Tracking.Assign", '', Request, false));
+    end;
+
+    local procedure TrackingObject(LotNo: Text; SerialNo: Text; Quantity: Decimal) Tracking: JsonObject
+    begin
+        if LotNo <> '' then
+            Tracking.Add('lotNo', LotNo);
+        if SerialNo <> '' then
+            Tracking.Add('serialNo', SerialNo);
+        Tracking.Add('quantity', Quantity);
+    end;
+
+    /// <summary>Checks the signed sums of the pending rows for one lot; transfers pass zero to skip the invoice quantity.</summary>
+    local procedure AssertPendingLot(var Entry: Record "Reservation Entry"; LotNo: Code[50]; Quantity: Decimal; QuantityToInvoice: Decimal)
+    begin
+        Entry.SetRange("Lot No.", LotNo);
+        Entry.CalcSums("Quantity (Base)", "Qty. to Handle (Base)", "Qty. to Invoice (Base)");
+        Assert.AreEqual(Quantity, Entry."Quantity (Base)", 'Tracking quantity.');
+        Assert.AreEqual(Quantity, Entry."Qty. to Handle (Base)", 'Quantity to handle.');
+        if QuantityToInvoice <> 0 then
+            Assert.AreEqual(QuantityToInvoice, Entry."Qty. to Invoice (Base)", 'Quantity to invoice.');
+        Entry.SetRange("Lot No.");
+    end;
+
+    local procedure AssertExcess(Response: JsonObject; ParameterName: Text; OpenQuantity: Decimal)
+    begin
+        AssertStatus(Response, 'Error');
+        Assert.AreEqual('InvalidParameter', ReadText(Response, 'code'), 'The excess is a coded refusal.');
+        Assert.AreEqual(ParameterName, ReadText(Response, 'parameter'), 'The refusal names the parameter that was sent.');
+        Assert.IsTrue(ReadText(Response, 'error').Contains(' ' + Format(OpenQuantity) + ' '), ReadText(Response, 'error'));
+        Assert.AreNotEqual('', ReadText(Response, 'nextStep'), 'The refusal has a next step.');
+    end;
+
+    local procedure ReadText(Response: JsonObject; Name: Text): Text
+    var
+        Token: JsonToken;
+        Serialized: Text;
+    begin
+        Response.WriteTo(Serialized);
+        Assert.IsTrue(Response.Get(Name, Token), Name + ': ' + Serialized);
+        exit(Token.AsValue().AsText());
+    end;
+
+    local procedure LedgerQuantity(ItemNo: Code[20]; LotNo: Code[50]; LocationCode: Code[10]): Decimal
+    var
+        Ledger: Record "Item Ledger Entry";
+    begin
+        Ledger.SetRange("Item No.", ItemNo);
+        Ledger.SetRange("Lot No.", LotNo);
+        Ledger.SetRange("Location Code", LocationCode);
+        Ledger.CalcSums(Quantity);
+        exit(Ledger.Quantity);
+    end;
+
+    local procedure FilterEntries(var Entry: Record "Reservation Entry"; SourceType: Integer; SourceSubtype: Integer; SourceId: Code[20]; RefNo: Integer)
+    begin
+        Entry.Reset();
+        Entry.SetRange("Source Type", SourceType);
+        Entry.SetRange("Source Subtype", SourceSubtype);
+        Entry.SetRange("Source ID", SourceId);
+        Entry.SetRange("Source Ref. No.", RefNo);
     end;
 
     local procedure CreatePurchaseLine(var PurchaseLine: Record "Purchase Line"; SerialTracking: Boolean)
