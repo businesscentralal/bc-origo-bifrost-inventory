@@ -186,7 +186,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Inventory.AssemblyOrder.Post':
                 begin
                     Parameters.Add(ContractMgt.Parameter('postingDate', 'string', false, 'Replacement posting date in YYYY-MM-DD format; the date on the order is used when omitted.'));
-                    Parameters.Add(ContractMgt.Parameter('quantityToAssemble', 'number', false, 'Optional quantity to assemble before posting; written to the order and committed before posting, used only when greater than zero.'));
+                    Parameters.Add(ContractMgt.Parameter('quantityToAssemble', 'number', false, 'Optional quantity to assemble, used only when greater than zero. Applied together with posting; a refused or failed call leaves the order unchanged.'));
                     AddExpectedCountParameter(CountUnitAssemblyOrder(), Parameters);
                 end;
             'Inventory.AssemblyOrder.PreviewPost':
