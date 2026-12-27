@@ -121,7 +121,7 @@ codeunit 10076872 "Item Category Set Proc ori"
         ItemAttributeValue: Record "Item Attribute Value";
         Mapping: Record "Item Attribute Value Mapping";
         AncestorValueId: Integer;
-        ValueMissingErr: Label 'The attribute value %1 does not exist.', Comment = '%1 = value, is-IS=Gildi eiginleikans %1 er ekki til.';
+        ValueMissingErr: Label 'The attribute value %1 does not exist.', Comment = '%1 = value, is-IS=Gildi eigindarinnar %1 er ekki til.';
     begin
         FindAttribute(AttributeJson, ItemAttribute);
         if not FindAttributeValue(ItemAttribute, ReadText(AttributeJson, 'value'), ItemAttributeValue) then

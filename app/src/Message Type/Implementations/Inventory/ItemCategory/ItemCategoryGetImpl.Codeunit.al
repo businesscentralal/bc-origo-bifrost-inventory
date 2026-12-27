@@ -47,7 +47,7 @@ codeunit 10076870 "Item Category Get Impl ori" implements "Msg Interface ori", "
     /// <returns>The translated description.</returns>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Reads item categories and their default attributes.', Comment = 'is-IS=Les vöruflokka og sjálfgefna eiginleika þeirra. (vöruflokkur, yfirflokkur, eiginleiki, erft).';
+        DescriptionLbl: Label 'Reads item categories and their default attributes.', Comment = 'is-IS=Les vöruflokka og sjálfgefnar eigindir þeirra. (vöruflokkur, yfirflokkur, eigind, erft).';
     begin
         exit(DescriptionLbl);
     end;
@@ -56,7 +56,7 @@ codeunit 10076870 "Item Category Get Impl ori" implements "Msg Interface ori", "
     /// <returns>The translated keywords.</returns>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'item category, parent, attribute, inherited', Comment = 'is-IS=vöruflokkur, yfirflokkur, eiginleiki, erft';
+        KeywordsLbl: Label 'item category, parent, attribute, inherited', Comment = 'is-IS=vöruflokkur, yfirflokkur, eigind, erft';
     begin
         exit(KeywordsLbl);
     end;
@@ -65,7 +65,7 @@ codeunit 10076870 "Item Category Get Impl ori" implements "Msg Interface ori", "
     /// <returns>The translated selection text.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Show the item category tree and the default attributes on each category.', Comment = 'is-IS=Sýndu vöruflokkatréð og sjálfgefna eiginleika hvers flokks.';
+        SelectionLbl: Label 'Show the item category tree and the default attributes on each category.', Comment = 'is-IS=Sýndu vöruflokkatréð og sjálfgefnar eigindir hvers flokks.';
     begin
         exit(SelectionLbl);
     end;

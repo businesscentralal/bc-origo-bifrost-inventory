@@ -24,21 +24,21 @@ codeunit 10076907 "Transf. Order Release Impl ori" implements "Msg Interface ori
 
     procedure GetDescription() Description: Text[250]
     var
-        DescriptionLbl: Label 'Releases a transfer order, changing its status from Open to Released.', Comment = 'is-IS=Staðfestir millifærslupöntun og breytir stöðu hennar úr Opin í Staðfest. (losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar).';
+        DescriptionLbl: Label 'Releases a transfer order, changing its status from Open to Released.', Comment = 'is-IS=Gefur út millifærslupöntun og breytir stöðu hennar úr Opin í Útgefin. (gefa út millifærslupöntun, losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar).';
     begin
         exit(DescriptionLbl);
     end;
 
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'release transfer order, transfer ready to ship, lock the transfer', Comment = 'is-IS=losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar';
+        KeywordsLbl: Label 'release transfer order, transfer ready to ship, lock the transfer', Comment = 'is-IS=gefa út millifærslupöntun, losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar';
     begin
         exit(KeywordsLbl);
     end;
 
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Releases an open transfer order so it can be posted; use Reopen to edit a released order.', Comment = 'is-IS=Leyfir opna millifærslupöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta leyfðri pöntun.';
+        SelectionDescriptionLbl: Label 'Releases an open transfer order so it can be posted; use Reopen to edit a released order.', Comment = 'is-IS=Gefur út opna millifærslupöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta útgefinni pöntun.';
     begin
         exit(SelectionDescriptionLbl);
     end;

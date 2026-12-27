@@ -19,7 +19,7 @@ page 10076836 "Inventory Setup Wizard ori"
             {
                 Caption = 'Welcome', Comment = 'is-IS=Velkomin';
                 Visible = CurrentStep = 1;
-                InstructionalText = 'Bifrost Inventory adds transfer and assembly orders from creation to posting and undoing posted assemblies; item tracking, reservations and order tracking; availability by period, item references, charges, categories and attributes; physical inventory, reclassification and item application; unit costs and prices, cost adjustment and posting to the general ledger, revaluation and inventory periods. These operations belong to the Inventory domain.', Comment = 'is-IS=Bifröst birgðir bæta við flutnings- og samsetningarpöntunum frá stofnun til bókunar og afturköllun bókaðra samsetninga; vörurakningu, frátektum og pöntunarrakningu; framboði eftir tímabilum, vörutilvísunum, kostnaðaraukum, flokkum og eiginleikum; birgðatalningu, endurflokkun og vörujöfnun; einingarkostnaði og verði, kostnaðarleiðréttingu og bókun í fjárhag, endurmati og birgðatímabilum. Þessar aðgerðir tilheyra birgðasviðinu.';
+                InstructionalText = 'Bifrost Inventory adds transfer and assembly orders from creation to posting and undoing posted assemblies; item tracking, reservations and order tracking; availability by period, item references, charges, categories and attributes; physical inventory, reclassification and item application; unit costs and prices, cost adjustment and posting to the general ledger, revaluation and inventory periods. These operations belong to the Inventory domain.', Comment = 'is-IS=Bifröst birgðir bæta við flutnings- og samsetningarpöntunum frá stofnun til bókunar og afturköllun bókaðra samsetninga; vörurakningu, frátektum og pöntunarrakningu; framboði eftir tímabilum, vörutilvísunum, kostnaðaraukum, flokkum og eigindum; birgðatalningu, endurflokkun og vörujöfnun; einingarkostnaði og verði, kostnaðarleiðréttingu og bókun í fjárhag, endurmati og birgðatímabilum. Þessar aðgerðir tilheyra birgðasviðinu.';
                 group(AccessExplanation)
                 {
                     ShowCaption = false;
@@ -52,7 +52,7 @@ page 10076836 "Inventory Setup Wizard ori"
                 group(AttributeAccess)
                 {
                     ShowCaption = false;
-                    InstructionalText = 'BIFROST InvAttrRead ori permits reading item attributes and is included through BIFROST Read ori. BIFROST InvAttrWrite ori permits changing item attributes and is included through BIFROST Full ori. These two Inventory sets cannot be assigned separately.', Comment = 'is-IS=BIFROST InvAttrRead ori heimilar lestur vörueiginleika og fylgir BIFROST Read ori. BIFROST InvAttrWrite ori heimilar breytingar á vörueiginleikum og fylgir BIFROST Full ori. Ekki er hægt að úthluta þessum tveimur birgðaheimildasamstæðum sérstaklega.';
+                    InstructionalText = 'BIFROST InvAttrRead ori permits reading item attributes and is included through BIFROST Read ori. BIFROST InvAttrWrite ori permits changing item attributes and is included through BIFROST Full ori. These two Inventory sets cannot be assigned separately.', Comment = 'is-IS=BIFROST InvAttrRead ori heimilar lestur vörueiginda og fylgir BIFROST Read ori. BIFROST InvAttrWrite ori heimilar breytingar á vörueigindum og fylgir BIFROST Full ori. Ekki er hægt að úthluta þessum tveimur birgðaheimildasamstæðum sérstaklega.';
                 }
             }
             group(Domains)
@@ -62,7 +62,7 @@ page 10076836 "Inventory Setup Wizard ori"
                 InstructionalText = 'Review the enabled Inventory domains for this company. Domains are off by default and only decide which message types are listed. Choose Suggest Setup to turn on the domains this company can use after you confirm, or open Inventory Setup to change them yourself.', Comment = 'is-IS=Farðu yfir virk birgðasvið þessa fyrirtækis. Svið eru óvirk sjálfgefið og ráða aðeins hvaða skilaboðategundir eru listaðar. Veldu Tillaga að uppsetningu til að virkja svið sem fyrirtækið getur notað eftir að þú staðfestir, eða opnaðu Uppsetningu birgða og breyttu þeim sjálf.';
                 field(Attributes; DomainEnabled[1])
                 {
-                    Caption = 'Attributes', Comment = 'is-IS=Eiginleikar';
+                    Caption = 'Attributes', Comment = 'is-IS=Eigindir';
                     ToolTip = 'Specifies whether this domain is enabled in this company.', Comment = 'is-IS=Tilgreinir hvort þetta svið sé virkt í þessu fyrirtæki.';
                     Editable = false;
                 }

@@ -18,6 +18,25 @@
 - This replaces the decision of 23.10.2026 on #159 AC2 (see the 2026-10-23 entry below), for this message type only (Gunnar, 26.12.2026). The help notes, effect and error chapters and the `quantityToAssemble` parameter say that a failed call changes nothing.
 - Test codeunit 96909: the two tests that expected the kept quantity are replaced by a posting date that is not allowed and failures late in the posting, in 1033 and 1039, for open and released orders with item tracking, plus a too large quantity, a part posting and a restricted caller. Test codeunit 96938 injects the failure at the end of the posting. `BIFROST InvWrite ori` includes the new codeunit.
 
+### Fixed - Inventory.AssemblyOrder.RefreshLines changes only the component lines (#334)
+
+- `Asm. Order RefreshLn Impl ori` (10076850) validated `Item No.` again to rebuild the lines. Business Central then reset the description, unit of measure and `quantityToAssemble` of the order and could recalculate its dates, bin and dimensions. The type now rebuilds only the component lines from the current BOM; the header values stay as the user left them.
+- Released orders, assemble-to-order orders and blocked parent items are refused as before. The request and response are unchanged.
+- Help chapters and `docs/inventory.md` describe the component-only effect. Tests in codeunit 96906. No new object IDs.
+### Tests - one permission refusal test per inventory message type (#343)
+
+- Test codeunit 97914 `Inv. Perm. Refusal Tests` runs 31 message types as a caller who has every right that the type checks except one, and expects `PermissionDenied` with only the standard error fields. `IsEnabled` is false for the same caller while the company switch is on.
+- Test permission sets 97914 `Inv Refuse Read`, 97915 `Inv Refuse Post`, 97916 `Inv Refuse Nonstock`, 97917 `Inv Refuse Exec`, 97918 `Inv Refuse Item` and 97919 `Inv Refuse No Item`. No product change.
+### Fixed - Icelandic words for released orders and item attributes (#342)
+
+- The Icelandic catalogue texts of `Inventory.AssemblyOrder.Release` and `.Reopen` and `Inventory.TransferOrder.Release` and `.Reopen` call the status "Útgefin", the caption that Business Central shows on both orders, instead of "Staðfest" and "leyfð". New search phrases: "gefa út samsetningarpöntun", "gefa út millifærslupöntun", "breyta útgefinni samsetningu" and "breyta útgefinni millifærslu". All earlier phrases are kept.
+- An item attribute is "eigind", the word that Business Central uses, in the catalogue texts and refusals of the attribute and item category types, on Inventory Setup and in the setup wizard. The refusals of `Inventory.Attribute.Create` and `.Update` already said so. Each attribute type keeps one search phrase with "eiginleiki". English texts, codes and behaviour are unchanged.
+- Tests in codeunits 96930, 96956 and 96971 check the full texts in 1033 and 1039. No new object IDs.
+### Fixed - Item attribute dates are always YYYY-MM-DD (#341)
+
+- `Inventory.Attribute.Create` (`value`, `before`), `Inventory.Attribute.Update` (`before`, `after`) and `Inventory.Attribute.Get` (`value`) return a date attribute as `YYYY-MM-DD`. They returned the text that Business Central stores, such as `03/04/26`, which follows the language of the session that created the value. The stored text, empty dates, the other attribute types and the fields of each answer do not change. The response help names the format.
+- Test codeunit 96900 covers first assignment, equal value, overwrite, update and read in 1033 and 1039, empty and unassigned dates, the other attribute types and a caller without SUPER. No new object IDs.
+
 ### Fixed - journal line systemId is returned without braces (#340)
 
 - `result[].systemId` of `Inventory.PhysInventory.RecordCount`, `Inventory.PhysInventory.Record`, `Inventory.PhysInventory.PreviewPost`, `Inventory.PhysInventory.Post` and `Inventory.Reclassification.Post`, and `lines[].systemId` of `Inventory.Reclassification.PreviewPost`, are now 36 characters without braces, the same value that `Data.Records.Get` returns. A caller that compares with the braced form must change. An id with braces is still accepted as input. No new object IDs.
