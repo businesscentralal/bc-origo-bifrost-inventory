@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed - Icelandic words for released orders and item attributes (#342)
+
+- The Icelandic catalogue texts of `Inventory.AssemblyOrder.Release` and `.Reopen` and `Inventory.TransferOrder.Release` and `.Reopen` call the status "Útgefin", the caption that Business Central shows on both orders, instead of "Staðfest" and "leyfð". New search phrases: "gefa út samsetningarpöntun", "gefa út millifærslupöntun", "breyta útgefinni samsetningu" and "breyta útgefinni millifærslu". All earlier phrases are kept.
+- An item attribute is "eigind", the word that Business Central uses, in the catalogue texts and refusals of the attribute and item category types, on Inventory Setup and in the setup wizard. The refusals of `Inventory.Attribute.Create` and `.Update` already said so. Each attribute type keeps one search phrase with "eiginleiki". English texts, codes and behaviour are unchanged.
+- Tests in codeunits 96930, 96956 and 96971 check the full texts in 1033 and 1039. No new object IDs.
+
 ### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
 
 - Every call with `lineNos` failed with the platform text "Unable to convert from ... NavJsonToken to ... NavJsonValue", because `Req. Worksheet Engine ori` read a list as a single value. The call now carries out exactly the named lines and leaves the other accepted lines on the worksheet. `lineNos: null` works as if it was left out; an empty list is refused with `InvalidParameter`, and an object or a list with text with `InvalidParameterFormat`. Foundation refuses an object that has keys first, with `UnknownParameter`.

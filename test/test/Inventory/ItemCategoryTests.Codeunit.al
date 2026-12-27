@@ -355,6 +355,20 @@ codeunit 96956 "Item Category Tests"
     end;
 
     [Test]
+    procedure Scenario_342_AC03_AC04_Set_AttributeRefusals_ENU()
+    begin
+        MissingAttributeRefusal(1033, 'The attribute does not exist.', 'Create the attribute with Inventory.AttributeDefinition.Create first.');
+        BlockedAttributeRefusal(1033, 'The attribute is blocked.', 'Choose an attribute that is not blocked.');
+    end;
+
+    [Test]
+    procedure Scenario_342_AC03_AC04_Set_AttributeRefusals_ISL()
+    begin
+        MissingAttributeRefusal(1039, 'Eigindin er ekki til.', 'Stofnaðu eigindina fyrst með Inventory.AttributeDefinition.Create.');
+        BlockedAttributeRefusal(1039, 'Eigindin er lokuð.', 'Veldu eigind sem er ekki lokuð.');
+    end;
+
+    [Test]
     procedure Set_MissingValue_ReturnsRecordNotFound()
     var
         ItemAttribute: Record "Item Attribute";
@@ -542,6 +556,49 @@ codeunit 96956 "Item Category Tests"
         Library: Codeunit "Inventory Test Library ori";
     begin
         ResponseJson := Library.ExecuteType("Message Type ori"::"Inventory.ItemCategory.Set", '', RequestJson, true);
+    end;
+
+    local procedure MissingAttributeRefusal(LanguageId: Integer; ExpectedError: Text; ExpectedNextStep: Text)
+    begin
+        // Story #342, AC3/AC4 | Time: independent | Risk: refused call; no category is written.
+        EnableItemCategory();
+        AssertAttributeRefusal(LanguageId, 'NO-SUCH-IC342', 'RecordNotFound', ExpectedError, ExpectedNextStep);
+    end;
+
+    local procedure BlockedAttributeRefusal(LanguageId: Integer; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        ItemAttribute: Record "Item Attribute";
+        ValueA: Record "Item Attribute Value";
+        ValueB: Record "Item Attribute Value";
+        Library: Codeunit "Inventory Test Library ori";
+    begin
+        // Story #342, AC3/AC4 | Time: independent | Risk: refused call; the attribute is rolled back with the test.
+        EnableItemCategory();
+        Library.Initialize();
+        Library.CreateOptionAttribute('Blocked', ItemAttribute, ValueA, ValueB);
+        ItemAttribute.Validate(Blocked, true);
+        ItemAttribute.Modify(true);
+        AssertAttributeRefusal(LanguageId, ItemAttribute.Name, 'PreconditionFailed', ExpectedError, ExpectedNextStep);
+    end;
+
+    local procedure AssertAttributeRefusal(LanguageId: Integer; AttributeName: Text; ExpectedCode: Text; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        ItemCategory: Record "Item Category";
+        CategoryCode: Code[20];
+        OriginalLanguage: Integer;
+        ResponseJson: JsonObject;
+        Attributes: JsonArray;
+    begin
+        CategoryCode := NewCode();
+        Attributes.Add(AttributeByName(AttributeName, 'Blue'));
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        ResponseJson := CallSet(CategoryRequest(CategoryCode, 'Refused', '', Attributes));
+        GlobalLanguage(OriginalLanguage);
+        Assert.AreEqual(ExpectedCode, ReadText(ResponseJson, 'code'), 'code');
+        Assert.AreEqual(ExpectedError, ReadText(ResponseJson, 'error'), 'error');
+        Assert.AreEqual(ExpectedNextStep, ReadText(ResponseJson, 'nextStep'), 'nextStep');
+        Assert.IsFalse(ItemCategory.Get(CategoryCode), 'nothing was written');
     end;
 
     local procedure CategoryRequest(CategoryCode: Code[20]; Description: Text; ParentCode: Code[20]; Attributes: JsonArray) RequestJson: JsonObject
