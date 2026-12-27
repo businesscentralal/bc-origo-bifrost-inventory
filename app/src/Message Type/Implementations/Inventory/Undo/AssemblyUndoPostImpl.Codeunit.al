@@ -87,6 +87,7 @@ codeunit 10076909 "Assembly Undo Post Impl ori" implements "Msg Interface ori", 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Assembly domain is turned off for this company.', 'Turn the domain on from the Inventory Setup page, then send the call again.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks Inv. Posting Gate or cannot write Posted Assembly Header records.', 'Assign Inv. Posting Gate, the Bifrost "Full Access" permission set (extended by Inventory write permissions) and a Business Central permission set that can change the posted assembly tables.'));
@@ -95,6 +96,7 @@ codeunit 10076909 "Assembly Undo Post Impl ori" implements "Msg Interface ori", 
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'recreateOrder must be a JSON boolean.', 'Send true or false, or omit recreateOrder.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'Posted assembly %1 was not found.', 'No Posted Assembly Header has that number.', 'Check the number. It is the posted assembly number, not the assembly order number.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The error text of Business Central', 'Business Central refuses the undo, for example when the posted assembly cannot be undone. The answer carries BusinessCentralError and Business Central''s own error text.', 'Read the text, correct the cause in Business Central and send the call again.'));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

@@ -108,6 +108,7 @@ codeunit 10076892 "Reservation Cancel Impl ori" implements "Msg Interface ori", 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'Neither entryNo nor the source line was sent, or sourceNo, sourceLineNo, sourceBatchName (item journal line) or sourceProdOrderLine (production order component) is missing.', 'Send entryNo, or sourceType, sourceNo and sourceLineNo.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The sales source line does not exist.', 'Check sourceSubtype, sourceNo and sourceLineNo.'));
@@ -118,6 +119,7 @@ codeunit 10076892 "Reservation Cancel Impl ori" implements "Msg Interface ori", 
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change reservation entries.', 'Assign the Bifrost "Full Access" permission set (extended by Inventory write permissions) and a Business Central permission set that can change reservation entries.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The native cancellation error text.', 'Business Central refuses the cancellation while it runs; the answer carries its text.', 'Read the error text and correct the reservation it names.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The reservation pair is incomplete or has inconsistent status, identity or base quantity.', 'Inspect both entries and correct their native reservation state.'));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

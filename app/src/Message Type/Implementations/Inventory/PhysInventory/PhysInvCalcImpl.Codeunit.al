@@ -143,6 +143,7 @@ codeunit 10076883 "Phys. Inv. Calc Impl ori" implements "Msg Interface ori", "Ms
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Journal: Codeunit "Inventory Native Journal ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         ReadResLbl: Label 'The caller has no read permission on the Reservation Entry table.', Comment = 'is-IS=Notandinn hefur ekki lesheimild á töfluna Reservation Entry.';
         ReadSpecLbl: Label 'The caller has no read permission on the Tracking Specification table.', Comment = 'is-IS=Notandinn hefur ekki lesheimild á töfluna Tracking Specification.';
         JournalWriteLbl: Label 'The caller has no write permission on the Item Journal Line table.', Comment = 'is-IS=Notandinn hefur ekki skrifheimild á töfluna Item Journal Line.';
@@ -164,6 +165,7 @@ codeunit 10076883 "Phys. Inv. Calc Impl ori" implements "Msg Interface ori", "Ms
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'Parameter documentNo must be nonempty text of at most 20 characters.', 'documentNo is absent, empty, not text or longer than 20 characters.', 'Send a document number of at most 20 characters.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Unsupported journal parameter %1.', 'A key is sent that this type does not read.', 'Remove the key; only the batch selectors and the declared parameters are accepted.'));
         Journal.AddPhysicalBatchErrors(Errors);
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

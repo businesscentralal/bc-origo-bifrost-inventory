@@ -154,6 +154,7 @@ codeunit 10076949 "Plan Wksh Calc Impl ori" implements "Msg Interface ori", "Msg
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         NotFoundWhenLbl: Label 'No planning worksheet matches the template and name, the template is not a planning template, or a requested selector names a missing worksheet.', Comment = 'is-IS=Engin áætlunarkeyrsla passar við sniðið og heitið, sniðið er ekki áætlunarsnið, eða auðkenni nefnir keyrslu sem er ekki til.';
         NotFoundFixLbl: Label 'Send the template and name of an existing planning worksheet.', Comment = 'is-IS=Sendu snið og heiti áætlunarkeyrslu sem er til.';
         MissingWhenLbl: Label 'mode, startingDate or endingDate is absent, or the worksheet is not identified.', Comment = 'is-IS=mode, startingDate eða endingDate vantar, eða keyrslan er ekki auðkennd.';
@@ -180,6 +181,7 @@ codeunit 10076949 "Plan Wksh Calc Impl ori" implements "Msg Interface ori", "Msg
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenLbl, PreconditionFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionWhenLbl, PermissionFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, NativeWhenLbl, NativeFixLbl));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

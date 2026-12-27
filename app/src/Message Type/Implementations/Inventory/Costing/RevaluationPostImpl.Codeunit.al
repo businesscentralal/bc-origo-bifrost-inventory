@@ -120,6 +120,7 @@ codeunit 10076866 "Revaluation Post Impl ori" implements "Msg Interface ori", "M
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Costing domain is turned off in Inventory Setup.', 'Turn on the Costing domain in Inventory Setup.'));
@@ -129,6 +130,7 @@ codeunit 10076866 "Revaluation Post Impl ori" implements "Msg Interface ori", "M
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No revaluation batch matches templateName and batchName.', 'Select an existing owned batch.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The revaluation batch is empty.', 'Calculate the revaluation lines before posting or previewing.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Native validation or posting fails; known validation failures name lineNo and its document.', 'Correct the selected journal line; no failed posting is committed.'));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

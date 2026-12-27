@@ -195,6 +195,7 @@ codeunit 10076882 "Phys. Invt. Record Impl ori" implements "Msg Interface ori", 
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Journal: Codeunit "Inventory Native Journal ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidLine, 'A counts entry names a missing line or a line outside the selected batch.', 'Use a lineNo or systemId from the selected physical inventory batch; nothing is changed.'));
@@ -205,6 +206,7 @@ codeunit 10076882 "Phys. Invt. Record Impl ori" implements "Msg Interface ori", 
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Unsupported journal parameter %1.', 'A key is sent that this type does not read, including a key inside a counts entry, or lineNo and quantity at the top level of Inventory.PhysInventory.RecordCount.', 'Remove the key; Inventory.PhysInventory.RecordCount takes counts only.'));
         Journal.AddPhysicalBatchErrors(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central validation error text', 'A line is not a valid physical inventory line, or Business Central refuses the counted quantity. Every count of the call is rolled back.', 'Correct the line or the quantity named in the text and retry.'));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed - help errors list UnknownParameter for every type that changes data (#384)
+
+- A request with an undeclared key was already refused with `UnknownParameter`, but the help `errors` chapter of 42 Inventory and Purchase types that are not read only did not list the code. Each now lists it once: nothing is executed; remove the key or correct its name. Behaviour is unchanged. No new object IDs.
+
 ### Fixed - a repeated revaluation or reclassification posting says the batch has no lines (#354)
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.

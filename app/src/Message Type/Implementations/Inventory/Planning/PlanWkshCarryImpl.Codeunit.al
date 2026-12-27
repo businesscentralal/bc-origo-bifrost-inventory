@@ -136,6 +136,7 @@ codeunit 10076939 "Plan Wksh Carry Impl ori" implements "Msg Interface ori", "Ms
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         NotFoundWhenLbl: Label 'No planning worksheet matches the template and name, the template is not a planning template, or a line number in lineNos is not on the worksheet.', Comment = 'is-IS=Engin áætlunarkeyrsla passar við sniðið og heitið, sniðið er ekki áætlunarsnið, eða línunúmer í lineNos er ekki á keyrslunni.';
         NotFoundFixLbl: Label 'Send an existing planning worksheet and, when used, line numbers from that worksheet.', Comment = 'is-IS=Sendu áætlunarkeyrslu sem er til og, þegar það er notað, línunúmer af þeirri keyrslu.';
         MissingWhenLbl: Label 'The worksheet is not identified.', Comment = 'is-IS=Keyrslan er ekki auðkennd.';
@@ -162,6 +163,7 @@ codeunit 10076939 "Plan Wksh Carry Impl ori" implements "Msg Interface ori", "Ms
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenLbl, PreconditionFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionWhenLbl, PermissionFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, NativeWhenLbl, NativeFixLbl));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

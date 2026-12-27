@@ -151,6 +151,7 @@ codeunit 10076863 "Cost Update Impl ori" implements "Msg Interface ori", "Msg Di
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The subject, itemNo, SystemId key or tableView matches no item.', 'Supply an existing item.'));
@@ -163,6 +164,7 @@ codeunit 10076863 "Cost Update Impl ori" implements "Msg Interface ori", "Msg Di
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::AmbiguousRecord, 'The selection matches several items.', 'Select exactly one item.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The item is Standard-costed, blocked without opt-in, or expectedCostingMethod differs.', 'Use Inventory.Revaluation.Post for Standard costing; otherwise correct the named guard.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Native cost field validation fails.', 'Inspect the selected item; use lastDirectCost when native unitCost validation refuses an item with entries.'));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

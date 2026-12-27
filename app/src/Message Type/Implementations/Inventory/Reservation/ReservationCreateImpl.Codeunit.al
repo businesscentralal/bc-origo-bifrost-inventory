@@ -180,6 +180,7 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         MissingWhenLbl: Label 'sourceType, sourceNo, sourceLineNo or quantity is missing.', Comment = 'is-IS=sourceType, sourceNo, sourceLineNo eða quantity vantar.';
         MissingFixLbl: Label 'Name the source table, document, line and the quantity to reserve.', Comment = 'is-IS=Tilgreindu upprunatöflu, skjal, línu og magn til frátekningar.';
         NotFoundWhenLbl: Label 'The source line does not exist.', Comment = 'is-IS=Upprunalínan er ekki til.';
@@ -200,6 +201,7 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The native reservation error text.', 'Business Central refuses the reservation while it runs; the answer carries its text.', 'Read the error text and correct the source line or the supply it names.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The sales source item or line cannot be reserved: non-inventory item, Reserve Never, drop shipment, special order or missing shipment date.', 'Correct the source line reservation settings and retry.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The sales source line is closed: its outstanding quantity is 0.', 'Reserve for a line that still has an outstanding quantity.'));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

@@ -110,6 +110,7 @@ codeunit 10076886 "Price Update Impl ori" implements "Msg Interface ori", "Msg D
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'unitPrice is absent, null or empty.', 'Supply the new unit price.'));
@@ -118,6 +119,7 @@ codeunit 10076886 "Price Update Impl ori" implements "Msg Interface ori", "Msg D
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller has no write permission on items.', 'Request the required permission from an administrator.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'unitPrice is not a number, allowBlocked is not a Boolean, or an item SystemId key is not a GUID and no valid selection is sent.', 'Use a JSON number or invariant decimal text for unitPrice, and JSON true or false for allowBlocked. For the item, send its SystemId, or an item number as data.itemNo.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The refusal or validation text of Business Central.', 'No item is selected or several items match, a selection key is null or blank, itemNo or tableView is not text, a key other than the selection keys, unitPrice and allowBlocked is sent, the item is blocked without allowBlocked, Unit Price is restricted for the caller, or Business Central validation fails. The text is returned as it is, with code BusinessCentralError, and nothing is changed.', 'Correct the selection or the request and send it again.'));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

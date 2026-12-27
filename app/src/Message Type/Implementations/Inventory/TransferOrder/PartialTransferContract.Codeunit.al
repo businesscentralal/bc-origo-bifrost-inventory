@@ -103,6 +103,7 @@ codeunit 10077024 "Partial Transfer Contract ori"
     procedure GetErrors(Ship: Boolean) Errors: JsonArray
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidLine, InvalidLbl, InvalidNextLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, LookupLbl, LookupNextLbl));
@@ -115,6 +116,7 @@ codeunit 10077024 "Partial Transfer Contract ori"
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, DirectLbl, DirectNextLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, NoLinesLbl, NoLinesNextLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, NativeLbl, NativeNextLbl));
+        ContractParts.AddUnknownParameterError(Errors);
     end;
 
     /// <summary>Declares actual irreversible posting and the confirmation counting unit.</summary>

@@ -224,6 +224,7 @@ codeunit 10076888 "Reclass Post Impl ori" implements "Msg Interface ori", "Msg D
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         ErrorHelp1Lbl: Label 'The journal template does not exist.', Comment = 'is-IS=Bókarsniðmátið er ekki til.';
         ErrorHelp2Lbl: Label 'Send the name of an existing Transfer journal template.', Comment = 'is-IS=Sendu heiti fyrirliggjandi bókarsniðmáts af gerðinni Transfer.';
         ErrorHelp3Lbl: Label 'The journal template is not of type Transfer.', Comment = 'is-IS=Bókarsniðmátið er ekki af gerðinni Transfer.';
@@ -253,6 +254,7 @@ codeunit 10076888 "Reclass Post Impl ori" implements "Msg Interface ori", "Msg D
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorHelp13Lbl, ErrorHelp14Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, ErrorHelp15Lbl, ErrorHelp16Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorHelp17Lbl, ErrorHelp18Lbl));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 
