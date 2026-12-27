@@ -154,7 +154,7 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
         LineChildren.Add(ContractMgt.ResponseField('no', 'string', 'The No. on the line.'));
         LineChildren.Add(ContractMgt.ResponseField('description', 'string', 'The description of the line.'));
         LineChildren.Add(ContractMgt.ResponseField('quantity', 'decimal', 'The quantity on the line.'));
-        LineChildren.Add(ContractMgt.ResponseField('applFromItemEntryNo', 'integer', 'The Appl.-from Item Entry number set on the line, 0 when the line has no item entry link (lines that are not items).'));
+        LineChildren.Add(ContractMgt.ResponseField('applFromItemEntryNo', 'integer', 'The Appl.-from Item Entry number set on the line, 0 for a line that is not an item and for an item with item tracking, where the link is on the item tracking lines.'));
         LinesField := ContractMgt.ResponseField('lines', 'array', 'The lines this call added, in line order. One posted line can give several lines when it was sold from several item entries.');
         LinesField.Add('children', LineChildren);
         Fields.Add(ContractMgt.ResponseField('status', 'string', 'Success on a successful call; Error responses use the standard error envelope.'));
