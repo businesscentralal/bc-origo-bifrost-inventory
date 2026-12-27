@@ -60,7 +60,9 @@
     Optional app folders containing the exact dependency source used by the candidate.
     Dependency objects resolve helper calls; only the selected app's message types are scanned.
     Retain dependency commit/artifact provenance with the invocation. Missing source is
-    never replaced by a list of assumed keys.
+    never replaced by a list of assumed keys, except for the three lookups of Foundation's
+    "Document Lookup ori" (FindAssemblyHeader, FindTransferHeader, FindItemRange): a call to one of
+    them counts as a read of exactly the keys in $DocumentLookupKeys (#336).
 
 .PARAMETER Explain
     A message type name. Prints the parameters its contract declares, the target keys and the keys the code reads, and
@@ -86,6 +88,14 @@ $ErrorActionPreference = 'Stop'
 # The procedures of "Message Argument ori" that read keys from the request, by name (lower case): the evaluate*, tryevaluate* and
 # apply* readers, the table and date range readers, and FindBankAccReconciliation (systemId, recordSystemId, bankAccountNo, statementNo).
 $script:ArgumentReaders = '^(evaluate|tryevaluate|apply|gettableidfromrequestjson$|getdatetimerangefromrequestjson$|findbankaccreconciliation$)'
+
+# The request keys each public lookup of Foundation's codeunit "Document Lookup ori" reads, by procedure name (lower case).
+# The source of that codeunit is not in this repository. Keep the lists equal to its doc comments (#336).
+$script:DocumentLookupKeys = @{
+    'findassemblyheader' = @('systemId', 'recordSystemId', 'id', 'documentNo', 'assemblyOrderNo', 'no')
+    'findtransferheader' = @('systemId', 'recordSystemId', 'id', 'documentNo', 'transferOrderNo', 'no')
+    'finditemrange'      = @('itemNo', 'itemId', 'id', 'systemId', 'recordSystemId', 'tableView')
+}
 
 # Keys the platform reads for every call or that are not parameters under data.
 $script:NeverParameters = @('data', 'subject', 'type', 'version')
@@ -543,6 +553,21 @@ function Remove-TextStatements([string]$Body) {
     return $Body
 }
 
+# The request keys read by the calls to "Document Lookup ori" in one procedure body (#336). Only a call through a variable
+# of that codeunit counts: a procedure with the same name elsewhere, a comment and a text literal do not.
+function Get-DocumentLookupKeys($Object, [string]$Body) {
+    $keys = New-Object 'System.Collections.Generic.HashSet[string]'
+    $code = [regex]::Replace($Body, "'(?:[^'\n]|'')*'|//[^\n]*", "''")
+    foreach ($call in $callQualified.Matches($code)) {
+        $receiver = $call.Groups[1].Value.ToLowerInvariant()
+        $callee = $call.Groups[2].Value.ToLowerInvariant()
+        if (-not $script:DocumentLookupKeys.ContainsKey($callee)) { continue }
+        if (-not $Object.Variables.ContainsKey($receiver) -or $Object.Variables[$receiver] -notcontains 'Document Lookup ori') { continue }
+        foreach ($key in $script:DocumentLookupKeys[$callee]) { [void]$keys.Add($key) }
+    }
+    return ,$keys
+}
+
 # Every string literal in the code the implementation reaches from ExecuteBifrostTask, after Remove-TextStatements.
 # A Locked = true label in a reached procedure still counts; a translatable label and a message-text call do not (#459).
 # The contract procedures are not reached from there, so a parameter name that is only declared does not count as read.
@@ -553,6 +578,7 @@ function Get-ReachableLiterals($Objects, [string]$Codeunit) {
     foreach ($entry in $seen.Keys) {
         $parts = $entry -split '::', 2
         foreach ($body in $Objects[$parts[0]].Procedures[$parts[1]]) {
+            $literals.UnionWith((Get-DocumentLookupKeys $Objects[$parts[0]] $body))
             $body = Remove-TextStatements $body
             foreach ($m in $stringLiteral.Matches($body)) { [void]$literals.Add($m.Groups[1].Value.Replace("''", "'")) }
             foreach ($m in $keySpec.Matches($body)) {
@@ -1694,6 +1720,7 @@ function Get-ReadKeys($Objects, [string]$Codeunit) {
         $parts = $entry -split '::', 2
         $requestNames = $requestVars[$entry]
         foreach ($body in $Objects[$parts[0]].Procedures[$parts[1]]) {
+            $keys.UnionWith((Get-DocumentLookupKeys $Objects[$parts[0]] $body))
             Add-TypedReaderKeys $Objects $seen $parts[0] $parts[1] $body $requestNames $keys $origins[$entry]
             foreach ($m in $memberRead.Matches($body)) {
                 $proofId = $parts[0]+'::'+$parts[1]+'::'+$m.Index+'::'+$m.Groups['var'].Value.ToLowerInvariant()+'::'+$m.Groups['key'].Value

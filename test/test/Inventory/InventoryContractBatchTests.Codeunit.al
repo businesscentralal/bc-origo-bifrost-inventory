@@ -510,9 +510,9 @@ codeunit 96921 "Inventory Contract Batch Tests"
         Chapters.Add('effect');
         Chapters.Add('metering');
         Chapters.Add('related');
-        if TypeName <> 'Inventory.AttributeDefinition.Create' then
+        if not (TypeName in ['Inventory.AttributeDefinition.Create', 'Inventory.AssemblyOrder.Create']) then
             Chapters.Add('target');
-        if TypeName in ['Inventory.Attribute.Get', 'Inventory.Attribute.Create', 'Inventory.Attribute.Update', 'Inventory.AttributeDefinition.Create', 'Inventory.TransferOrder.Create', 'Inventory.TransferOrder.Post', 'Inventory.TransferOrder.PreviewPost', 'Inventory.AssemblyOrder.Create', 'Inventory.AssemblyOrder.Post', 'Inventory.AssemblyOrder.PreviewPost', 'Inventory.AssemblyToOrder.Get', 'Inventory.AssemblyBOM.Get', 'Inventory.Item.Create', 'Inventory.AvailableToPromise.Get'] then
+        if TypeName in ['Inventory.Attribute.Get', 'Inventory.Attribute.Create', 'Inventory.Attribute.Update', 'Inventory.AttributeDefinition.Create', 'Inventory.TransferOrder.Create', 'Inventory.TransferOrder.Post', 'Inventory.TransferOrder.PreviewPost', 'Inventory.AssemblyOrder.Create', 'Inventory.AssemblyOrder.RefreshLines', 'Inventory.AssemblyOrder.Release', 'Inventory.AssemblyOrder.Reopen', 'Inventory.AssemblyOrder.Statistics', 'Inventory.AssemblyOrder.Post', 'Inventory.AssemblyOrder.PreviewPost', 'Inventory.AssemblyToOrder.Get', 'Inventory.AssemblyBOM.Get', 'Inventory.Item.Create', 'Inventory.AvailableToPromise.Get'] then
             Chapters.Add('parameters');
         if TypeName in ['Inventory.TransferOrder.Create', 'Inventory.TransferOrder.PreviewPost', 'Inventory.AssemblyOrder.Create', 'Inventory.AssemblyOrder.PreviewPost'] then
             Chapters.Add('workflow');
@@ -538,7 +538,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     procedure AttributeGet_RegisteredContract_DeclaresReadChapters()
     begin
         AssertAttributeContract('Inventory.Attribute.Get', Enum::"Message Type ori"::"Inventory.Attribute.Get".AsInteger(),
-            'includeUnassigned:boolean:false,attributeNames:array:false,attributeIds:array:false',
+            'itemNo:string:false,itemId:string:false,id:string:false,systemId:string:false,recordSystemId:string:false,tableView:string:false,includeUnassigned:boolean:false,attributeNames:array:false,attributeIds:array:false',
             'status:string,items:array', 'read', true, 5, 3, 3,
             'Reads attribute definitions and assigned values for one or more Items without changing Business Central data.', '');
     end;
@@ -548,7 +548,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     procedure AttributeCreate_RegisteredContract_DeclaresWriteChapters()
     begin
         AssertAttributeContract('Inventory.Attribute.Create', Enum::"Message Type ori"::"Inventory.Attribute.Create".AsInteger(),
-            'attributes:array:true,allowBlocked:boolean:false', 'status:string,itemNo:string,results:array',
+            'itemNo:string:false,itemId:string:false,id:string:false,systemId:string:false,recordSystemId:string:false,tableView:string:false,attributes:array:true,allowBlocked:boolean:false', 'status:string,itemNo:string,results:array',
             'write', false, 10, 2, 1,
             'Assigns one or more attribute values to an Item. Existing equal mappings are idempotent; set attributes[].overwrite to true or use Inventory.Attribute.Update to change an existing value.',
             'Attribute values are typed according to the definition. Set createValueIfMissing on an attribute object when an Option value may need to be created. Blocked items require allowBlocked.');
@@ -559,7 +559,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     procedure AttributeUpdate_RegisteredContract_DeclaresWriteChapters()
     begin
         AssertAttributeContract('Inventory.Attribute.Update', Enum::"Message Type ori"::"Inventory.Attribute.Update".AsInteger(),
-            'attributes:array:true,allowBlocked:boolean:false', 'status:string,itemNo:string,results:array',
+            'itemNo:string:false,itemId:string:false,id:string:false,systemId:string:false,recordSystemId:string:false,tableView:string:false,attributes:array:true,allowBlocked:boolean:false', 'status:string,itemNo:string,results:array',
             'write', false, 10, 2, 1,
             'Changes existing Item attribute mappings and returns the resulting values. Use Inventory.Attribute.Create when a mapping does not exist.',
             'Update is intentionally limited to mappings that already exist. The operation is isolated through its write process.');

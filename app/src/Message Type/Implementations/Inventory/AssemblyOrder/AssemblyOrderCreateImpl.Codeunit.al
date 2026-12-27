@@ -51,11 +51,8 @@ codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori
     end;
 
     procedure GetTarget(var Target: JsonArray): Boolean
-    var
-        Parts: Codeunit "Inventory Contract Parts ori";
     begin
-        Target := Parts.GetTarget('Inventory.AssemblyOrder.Create');
-        exit(true);
+        exit(false);
     end;
 
     procedure GetParameters(var Parameters: JsonArray): Boolean
