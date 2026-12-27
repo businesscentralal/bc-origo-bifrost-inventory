@@ -3147,6 +3147,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Veldu fyrirliggjandi keyrslu með sniðmáti fyrir talningarbók sem er ekki ítrekunarsniðmát og reyndu aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Native Journal ori - NamedType PhysicalTemplateNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 40274530 - NamedType 3572170619" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reclassification batch %1 %2 has no lines.</source>
+          <target>Endurflokkunarkeyrsla %1 %2 hefur engar línur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = template, %2 = batch, is-IS=Endurflokkunarkeyrsla %1 %2 hefur engar línur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Native Journal ori - NamedType ReclassEmptyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 40274530 - NamedType 946253175" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a nonempty Transfer journal batch that passes native posting</source>
+          <target>millifærslubókarkeyrsla með línum sem stenst hefðbundna bókun</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=millifærslubókarkeyrsla með línum sem stenst hefðbundna bókun</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Native Journal ori - NamedType ReclassExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 40274530 - NamedType 2940544792" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the selected batch and correct the posting error before retrying.</source>
+          <target>Athugaðu valda bókarkeyrslu og leiðréttu bókunarvilluna áður en reynt er aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu valda bókarkeyrslu og leiðréttu bókunarvilluna áður en reynt er aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Native Journal ori - NamedType ReclassNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 40274530 - NamedType 590620199" size-unit="char" translate="yes" xml:space="preserve">
           <source>A native item register for the selected journal.</source>
           <target>Innbyggð vöruskrá fyrir valda bók.</target>
@@ -9674,6 +9692,18 @@
           <target>Skoðaðu pöntunina og skráningar hennar í Business Central. Ljúktu öllum skráningum og pöntuninni fyrir bókun; ekki endurtaka aðgerð sem er lokið.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Skoðaðu pöntunina og skráningar hennar í Business Central. Ljúktu öllum skráningum og pöntuninni fyrir bókun; ekki endurtaka aðgerð sem er lokið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - NamedType StateNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 483258861 - NamedType 1078112912" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No count is recorded on line %2 (item %3) of recording %1. Lines without a recorded count: %4.</source>
+          <target>Engin talning er skráð á línu %2 (vara %3) í skráningu %1. Fjöldi lína án skráðrar talningar: %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = recording number, %2 = line number, %3 = item number, %4 = number of lines; is-IS=Engin talning er skráð á línu %2 (vara %3) í skráningu %1. Fjöldi lína án skráðrar talningar: %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - NamedType UnrecordedLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 483258861 - NamedType 892230378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a count for these lines in counts (0 is a valid count), or mark them as recorded in Business Central.</source>
+          <target>Sendu talningu fyrir þessar línur í counts (0 er gild talning) eða merktu þær sem skráðar í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu talningu fyrir þessar línur í counts (0 er gild talning) eða merktu þær sem skráðar í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - NamedType UnrecordedLineNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 483258861 - Method 2166794465 - NamedType 4030903664" size-unit="char" translate="yes" xml:space="preserve">
           <source>Location %1 was not found.</source>

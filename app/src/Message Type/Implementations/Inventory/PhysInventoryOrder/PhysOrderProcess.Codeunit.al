@@ -25,6 +25,7 @@ codeunit 10076963 "Phys Order Process ori"
         IncludeZero: Boolean;
         IncludeUntransacted: Boolean;
         Counts: JsonArray;
+        CountedLines: List of [Text];
         InvalidInputLbl: Label 'The physical inventory order request contains an invalid value.', Comment = 'is-IS=Beiðnin um birgðatalningarpöntun inniheldur ógilt gildi.';
         InputNextStepLbl: Label 'Use the documented JSON types and lengths. Create needs itemNoFilter; Finish and Post need documentNo. Each count needs recordingNo, lineNo and a nonnegative quantity.', Comment = 'is-IS=Notaðu skjalfestar JSON-gerðir og lengdir. Create þarf itemNoFilter; Finish og Post þurfa documentNo. Hver talning þarf recordingNo, lineNo og magn sem er ekki neikvætt.';
         StateNextStepLbl: Label 'Read the order and its recordings in Business Central. Finish every recording and the order before posting; do not repeat a completed operation.', Comment = 'is-IS=Skoðaðu pöntunina og skráningar hennar í Business Central. Ljúktu öllum skráningum og pöntuninni fyrir bókun; ekki endurtaka aðgerð sem er lokið.';
@@ -32,6 +33,8 @@ codeunit 10076963 "Phys Order Process ori"
         EmptyErr: Label 'The selection contains no physical inventory order lines.', Comment = 'is-IS=Valið inniheldur engar línur birgðatalningarpöntunar.';
         MissingOrderErr: Label 'Physical inventory order %1 was not found.', Comment = '%1 = order number; is-IS=Birgðatalningarpöntun %1 fannst ekki.';
         MissingLineErr: Label 'A count names an unknown, finished or duplicate recording line.', Comment = 'is-IS=Talning vísar í óþekkta eða lokna skráningarlínu eða sömu línu oftar en einu sinni.';
+        UnrecordedLineErr: Label 'No count is recorded on line %2 (item %3) of recording %1. Lines without a recorded count: %4.', Comment = '%1 = recording number, %2 = line number, %3 = item number, %4 = number of lines; is-IS=Engin talning er skráð á línu %2 (vara %3) í skráningu %1. Fjöldi lína án skráðrar talningar: %4.';
+        UnrecordedLineNextStepLbl: Label 'Send a count for these lines in counts (0 is a valid count), or mark them as recorded in Business Central.', Comment = 'is-IS=Sendu talningu fyrir þessar línur í counts (0 er gild talning) eða merktu þær sem skráðar í Business Central.';
         NativeStateErr: Label 'The physical inventory order or recording changed. Nothing was changed by this request.', Comment = 'is-IS=Birgðatalningarpöntunin eða skráningin hefur breyst. Þessi beiðni breytti engu.';
         RestrictedErr: Label 'A physical inventory field required by this operation is restricted for writing.', Comment = 'is-IS=Skrif í birgðatalningarreit sem aðgerðin krefst eru takmörkuð.';
 
@@ -140,7 +143,7 @@ codeunit 10076963 "Phys Order Process ori"
         exit(false);
     end;
 
-    /// <summary>Checks the recording identifiers and every count before native finishing.</summary>
+    /// <summary>Checks the recording identifiers, every count and that no line is left without a count before native finishing.</summary>
     procedure PrepareFinish(var Argument: Record "Message Argument ori"): Boolean
     var
         RecordingLine: Record "Phys. Invt. Record Line";
@@ -151,6 +154,7 @@ codeunit 10076963 "Phys Order Process ori"
             exit(false);
         if Reader.IsFieldWriteRestricted(Database::"Phys. Invt. Record Line", RecordingLine.FieldNo(Quantity)) then
             exit(Refuse(Argument, "Bifrost Error Code ori"::BlockedByWriteGuard, RestrictedErr, 'counts', InputNextStepLbl));
+        Clear(CountedLines);
         Request := Argument.GetRequestJson();
         if Request.Get('counts', Token) then begin
             if not Token.IsArray() then
@@ -161,7 +165,7 @@ codeunit 10076963 "Phys Order Process ori"
             if not ValidateCounts(Argument) then
                 exit(false);
         end;
-        exit(true);
+        exit(CheckLinesRecorded(Argument));
     end;
 
     /// <summary>Validates the order for posting without the expectedCount equality check.</summary>
@@ -229,7 +233,6 @@ codeunit 10076963 "Phys Order Process ori"
         Line: Record "Phys. Invt. Record Line";
         Entry: JsonToken;
         Count: JsonObject;
-        Seen: List of [Text];
         RecordingNo: Integer;
         LineNo: Integer;
         Quantity: Decimal;
@@ -248,10 +251,10 @@ codeunit 10076963 "Phys Order Process ori"
                 exit(false);
             if Quantity < 0 then
                 exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, InvalidInputLbl, 'counts.quantity', InputNextStepLbl));
-            KeyText := Format(RecordingNo, 0, 9) + '|' + Format(LineNo, 0, 9);
-            if Seen.Contains(KeyText) then
+            KeyText := GetLineKey(RecordingNo, LineNo);
+            if CountedLines.Contains(KeyText) then
                 exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidLine, MissingLineErr, 'counts', InputNextStepLbl));
-            Seen.Add(KeyText);
+            CountedLines.Add(KeyText);
             if not Recording.Get(DocumentNo, RecordingNo) then
                 exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidLine, MissingLineErr, 'counts.recordingNo', InputNextStepLbl));
             if (Recording.Status <> Recording.Status::Open) or not Line.Get(DocumentNo, RecordingNo, LineNo) then
@@ -264,6 +267,52 @@ codeunit 10076963 "Phys Order Process ori"
                 exit(false);
         end;
         exit(true);
+    end;
+
+    local procedure CheckLinesRecorded(var Argument: Record "Message Argument ori"): Boolean
+    var
+        Recording: Record "Phys. Invt. Record Header";
+        Line: Record "Phys. Invt. Record Line";
+        FirstRecordingNo: Integer;
+        FirstLineNo: Integer;
+        FirstItemNo: Code[20];
+        MissingCount: Integer;
+    begin
+        Recording.ReadIsolation := IsolationLevel::ReadCommitted;
+        Recording.SetLoadFields("Order No.", "Recording No.");
+        Recording.SetRange("Order No.", DocumentNo);
+        Recording.SetRange(Status, Recording.Status::Open);
+        if not Recording.FindSet() then
+            exit(true);
+        Line.ReadIsolation := IsolationLevel::ReadCommitted;
+        Line.SetLoadFields("Order No.", "Recording No.", "Line No.", "Item No.");
+        Line.SetRange("Order No.", DocumentNo);
+        Line.SetFilter("Item No.", '<>%1', '');
+        Line.SetRange(Recorded, false);
+        repeat
+            Line.SetRange("Recording No.", Recording."Recording No.");
+            if Line.FindSet() then
+                repeat
+                    if not CountedLines.Contains(GetLineKey(Line."Recording No.", Line."Line No.")) then begin
+                        MissingCount += 1;
+                        if MissingCount = 1 then begin
+                            FirstRecordingNo := Line."Recording No.";
+                            FirstLineNo := Line."Line No.";
+                            FirstItemNo := Line."Item No.";
+                        end;
+                    end;
+                until Line.Next() = 0;
+        until Recording.Next() = 0;
+        if MissingCount = 0 then
+            exit(true);
+        exit(Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed,
+            StrSubstNo(UnrecordedLineErr, Format(FirstRecordingNo, 0, 9), Format(FirstLineNo, 0, 9), FirstItemNo, Format(MissingCount, 0, 9)),
+            'counts', UnrecordedLineNextStepLbl));
+    end;
+
+    local procedure GetLineKey(RecordingNo: Integer; LineNo: Integer): Text
+    begin
+        exit(Format(RecordingNo, 0, 9) + '|' + Format(LineNo, 0, 9));
     end;
 
     local procedure CreateOrder(var Header: Record "Phys. Invt. Order Header")
