@@ -154,21 +154,9 @@ codeunit 10076841 "Inventory Tracking Read ori"
     /// <returns>True when Foundation's item selection has something to select by.</returns>
     procedure HasItemSelection(var Argument: Record "Message Argument ori"): Boolean
     var
-        Request: JsonObject;
-        Token: JsonToken;
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
-        if DelChr(Argument.Subject, '<>', ' ') <> '' then
-            exit(true);
-        Request := Argument.GetRequestJson();
-        if Request.Contains('itemId') or Request.Contains('id') or Request.Contains('systemId') or Request.Contains('recordSystemId') or Request.Contains('tableView') then
-            exit(true);
-        if not Request.Get('itemNo', Token) then
-            exit(false);
-        if not Token.IsValue() then
-            exit(true);
-        if Token.AsValue().IsNull() then
-            exit(false);
-        exit(DelChr(Token.AsValue().AsText(), '<>', ' ') <> '');
+        exit(ContractParts.HasItemSelection(Argument, Argument.GetRequestJson()));
     end;
 
     /// <summary>Groups open posted stock by all tracking dimensions and subtracts only its native reserved quantity.</summary>
