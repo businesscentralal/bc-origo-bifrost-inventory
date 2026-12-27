@@ -97,7 +97,7 @@ codeunit 10076863 "Cost Update Impl ori" implements "Msg Interface ori", "Msg Di
         Target.Add(ContractMgt.TargetEntry('subject', 'guid', 'The SystemId of the Item.'));
         Target.Add(ContractMgt.TargetEntry('subject', 'item no.', 'The No. of the Item.'));
         Target.Add(ContractMgt.TargetEntry('data.itemNo', 'item no.', 'The No. of the Item; used when subject is empty.'));
-        Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid', 'The SystemId of the Item; any one of the four keys.'));
+        Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid', 'The SystemId of the Item; any one of the four keys. A value that is not a GUID is refused with InvalidParameterFormat unless the request also has a valid selection; send an item number as data.itemNo.'));
         Target.Add(ContractMgt.TargetEntry('data.tableView', 'table view', 'An Item table view that selects the item it must select exactly one item.'));
         exit(true);
     end;
