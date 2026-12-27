@@ -11,6 +11,15 @@ codeunit 10076888 "Reclass Post Impl ori" implements "Msg Interface ori", "Msg D
 {
     Access = Internal;
 
+    var
+        ConfirmName: Text;
+
+    /// <summary>Returns TEMPLATE|BATCH as resolved by the last successful validation.</summary>
+    procedure GetConfirmName(): Text
+    begin
+        exit(ConfirmName);
+    end;
+
     procedure IsEnabled(): Boolean
     var
         DomainGate: Codeunit "Inventory Domain Gate ori";
@@ -109,6 +118,7 @@ codeunit 10076888 "Reclass Post Impl ori" implements "Msg Interface ori", "Msg D
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(EmptyBatchErr, TemplateName, BatchName), 'journalBatchName', BatchName, BatchExpectedLbl, BatchNextLbl);
             exit(false);
         end;
+        ConfirmName := TemplateName + '|' + BatchName;
         exit(true);
     end;
 

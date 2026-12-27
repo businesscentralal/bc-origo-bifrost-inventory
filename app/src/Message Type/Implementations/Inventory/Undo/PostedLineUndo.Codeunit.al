@@ -142,10 +142,9 @@ codeunit 10077014 "Posted Line Undo ori"
     end;
 
     /// <summary>Checks the posted document and lines before confirmation. Does not undo.</summary>
-    procedure ValidateForConfirm(var Argument: Record "Message Argument ori"; Sales: Boolean): Boolean
+    procedure ValidateForConfirm(var Argument: Record "Message Argument ori"; Sales: Boolean; var DocumentNo: Code[20]): Boolean
     var
         LineNos: List of [Integer];
-        DocumentNo: Code[20];
         HeaderTableNo: Integer;
         PermissionLbl: Label 'Undo requires native posted document write permission and Inv. Posting Gate.', Comment = 'is-IS=Afturköllun krefst innbyggðrar skrifheimildar á bókaða skjalið og Bókunarhlið birgða.';
         PermissionNextLbl: Label 'Ask an administrator to assign Bifrost Full Access, Inv. Posting Gate and the native posted document permissions.', Comment = 'is-IS=Biddu kerfisstjóra um að úthluta fullum Bifröst aðgangi, Bókunarhlið birgða og innbyggðum heimildum á bókaða skjalið.';

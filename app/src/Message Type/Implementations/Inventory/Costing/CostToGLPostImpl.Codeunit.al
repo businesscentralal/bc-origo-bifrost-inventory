@@ -1,5 +1,7 @@
-namespace Origo.Bifrost.Inventory;
+﻿namespace Origo.Bifrost.Inventory;
 
+using Microsoft.Finance.GeneralLedger.Setup;
+using Microsoft.Inventory.Costing;
 using Microsoft.Inventory.Item;
 using Origo.Bifrost;
 
@@ -31,7 +33,122 @@ codeunit 10076861 "Cost To GL Post Impl ori" implements "Msg Interface ori", "Ms
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         RequestJson := Argument.GetRequestJson();
-        exit(CheckUnsupportedParameters(Argument, RequestJson));
+        if not CheckUnsupportedParameters(Argument, RequestJson) then
+            exit(false);
+        exit(CheckFilters(Argument, RequestJson));
+    end;
+
+    /// <summary>Returns the confirmation text for a request that ValidateForConfirm accepted.</summary>
+    procedure GetConfirmSummary(var Argument: Record "Message Argument ori"): Text
+    var
+        Pending: Record "Post Value Entry to G/L";
+        RequestJson: JsonObject;
+        ItemFilter: Text;
+        DateFilter: Text;
+        Filters: Text;
+        AllCountLbl: Label 'G/L posting, all pending value entries: %1', Comment = '%1 = number of entries; is-IS=fjárhagsbókun, allar óbókaðar virðisfærslur: %1';
+        FilteredCountLbl: Label 'G/L posting, pending value entries: %1, %2', Comment = '%1 = number of entries, %2 = parameter names with filters; is-IS=fjárhagsbókun, óbókaðar virðisfærslur: %1, %2';
+        AllLbl: Label 'G/L posting, all pending value entries', Comment = 'is-IS=fjárhagsbókun, allar óbókaðar virðisfærslur';
+        FilteredLbl: Label 'G/L posting, pending value entries, %1', Comment = '%1 = parameter names with filters; is-IS=fjárhagsbókun, óbókaðar virðisfærslur, %1';
+    begin
+        RequestJson := Argument.GetRequestJson();
+        ItemFilter := ReadText(RequestJson, 'itemNoFilter');
+        DateFilter := ReadText(RequestJson, 'postingDateFilter');
+        if ItemFilter <> '' then
+            Filters := 'itemNoFilter ' + ItemFilter;
+        if DateFilter <> '' then begin
+            if Filters <> '' then
+                Filters += ', ';
+            Filters += 'postingDateFilter ' + DateFilter;
+        end;
+        if not Pending.ReadPermission() then begin
+            if Filters = '' then
+                exit(AllLbl);
+            exit(StrSubstNo(FilteredLbl, Filters));
+        end;
+        if ItemFilter <> '' then
+            Pending.SetFilter("Item No.", ItemFilter);
+        if DateFilter <> '' then
+            Pending.SetFilter("Posting Date", DateFilter);
+        if Filters = '' then
+            exit(StrSubstNo(AllCountLbl, Pending.Count()));
+        exit(StrSubstNo(FilteredCountLbl, Pending.Count(), Filters));
+    end;
+
+    local procedure CheckFilters(var Argument: Record "Message Argument ori"; RequestJson: JsonObject): Boolean
+    var
+        ParameterName: Text;
+        Serialized: Text;
+        Token: JsonToken;
+        FormatErr: Label '%1 must be a JSON string.', Comment = '%1 = parameter name; is-IS=%1 verður að vera JSON-strengur.';
+        BadFilterErr: Label '%1 is not a valid Business Central filter: %2', Comment = '%1 = parameter name, %2 = error text; is-IS=%1 er ekki gild Business Central sía: %2';
+        TextExpectedLbl: Label 'A JSON string containing a Business Central filter, or an empty string.', Comment = 'is-IS=JSON-strengur með Business Central-síu eða tómur strengur.';
+        FilterExpectedLbl: Label 'A valid Business Central filter on the item number or posting date.', Comment = 'is-IS=Gild Business Central sía á vörunúmer eða bókunardagsetningu.';
+        NextStepLbl: Label 'Correct the filter and send the request again. Nothing was posted.', Comment = 'is-IS=Leiðréttu síuna og sendu beiðnina aftur. Ekkert var bókað.';
+    begin
+        foreach ParameterName in RequestJson.Keys() do
+            if ParameterName in ['itemNoFilter', 'postingDateFilter'] then begin
+                RequestJson.Get(ParameterName, Token);
+                Token.WriteTo(Serialized);
+                if not Token.IsValue() or not Serialized.StartsWith('"') then begin
+                    Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatErr, ParameterName), CopyStr(ParameterName, 1, 250), Serialized, TextExpectedLbl, NextStepLbl);
+                    exit(false);
+                end;
+                if not TrySetPendingFilter(ParameterName, Token.AsValue().AsText()) then begin
+                    Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(BadFilterErr, ParameterName, GetLastErrorText()), CopyStr(ParameterName, 1, 250), Token.AsValue().AsText(), FilterExpectedLbl, NextStepLbl);
+                    exit(false);
+                end;
+            end;
+        exit(true);
+    end;
+
+    [TryFunction]
+    local procedure TrySetPendingFilter(ParameterName: Text; FilterText: Text)
+    var
+        Pending: Record "Post Value Entry to G/L";
+    begin
+        if FilterText = '' then
+            exit;
+        if ParameterName = 'itemNoFilter' then
+            Pending.SetFilter("Item No.", FilterText)
+        else
+            Pending.SetFilter("Posting Date", FilterText);
+        if Pending.ReadPermission() then
+            if Pending.IsEmpty() then
+                exit;
+    end;
+
+    local procedure AddUnusedJournalWarnings(var Argument: Record "Message Argument ori"; RequestJson: JsonObject)
+    var
+        LedgerSetup: Record "General Ledger Setup";
+        Response: JsonObject;
+        Warnings: JsonArray;
+        Warning: JsonObject;
+        ParameterName: Text;
+        Sent: Text;
+        UnusedLbl: Label '%1 %2 was not used, because General Ledger Setup does not require a journal template.', Comment = '%1 = parameter name, %2 = value sent; is-IS=%1 %2 var ekki notað, þar sem fjárhagsgrunnur krefst ekki bókarsniðmáts.';
+        UnusedNextStepLbl: Label 'Leave out %1. The posting does not use it while General Ledger Setup does not require a journal template.', Comment = '%1 = parameter name; is-IS=Slepptu %1. Bókunin notar það ekki meðan fjárhagsgrunnur krefst ekki bókarsniðmáts.';
+    begin
+        if LedgerSetup.Get() then
+            if LedgerSetup."Journal Templ. Name Mandatory" then
+                exit;
+        foreach ParameterName in RequestJson.Keys() do
+            if ParameterName in ['journalTemplateName', 'journalBatchName'] then begin
+                Sent := ReadText(RequestJson, ParameterName);
+                if Sent <> '' then begin
+                    Clear(Warning);
+                    Warning.Add('code', 'InvalidParameter');
+                    Warning.Add('message', StrSubstNo(UnusedLbl, ParameterName, Sent));
+                    Warning.Add('parameter', ParameterName);
+                    Warning.Add('nextStep', StrSubstNo(UnusedNextStepLbl, ParameterName));
+                    Warnings.Add(Warning);
+                end;
+            end;
+        if Warnings.Count() = 0 then
+            exit;
+        Response := Argument.GetResponseJson();
+        Response.Add('warnings', Warnings);
+        Argument.SetResponseJson(Response);
     end;
 
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
@@ -47,8 +164,11 @@ codeunit 10076861 "Cost To GL Post Impl ori" implements "Msg Interface ori", "Ms
             CopyStr(ReadText(RequestJson, 'journalTemplateName'), 1, 10), CopyStr(ReadText(RequestJson, 'journalBatchName'), 1, 10));
         // Posting is an independent transaction, including when the caller requests Omit Commit.
         Commit();
-        if not Process.Run(Argument) then
+        if not Process.Run(Argument) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), '', '', '', '');
+            exit;
+        end;
+        AddUnusedJournalWarnings(Argument, RequestJson);
     end;
 
     /// <summary>Returns the Item table used by the existing selection contract.</summary>
@@ -162,7 +282,7 @@ codeunit 10076861 "Cost To GL Post Impl ori" implements "Msg Interface ori", "Ms
     procedure GetResponse(var Response: JsonObject): Boolean
     begin
         Clear(Response);
-        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"status","type":"string","description":"Success after native posting completes; inspect the counts for entries not posted."},{"name":"itemNoFilter","type":"string","description":"Applied item filter."},{"name":"postingDateFilter","type":"string","description":"Applied posting date filter."},{"name":"postedValueEntryCount","type":"integer","description":"Selected pending value entries removed by successful native posting."},{"name":"remainingValueEntryCount","type":"integer","description":"Selected pending value entries still not posted; review the native posting setup and entries."},{"name":"posted","type":"boolean","description":"True only when at least one selected pending value entry was posted."}]}');
+        Response.ReadFrom('{"contentType":"text/json","fields":[{"name":"status","type":"string","description":"Success after native posting completes; inspect the counts for entries not posted."},{"name":"itemNoFilter","type":"string","description":"Applied item filter."},{"name":"postingDateFilter","type":"string","description":"Applied posting date filter."},{"name":"postedValueEntryCount","type":"integer","description":"Selected pending value entries removed by successful native posting."},{"name":"remainingValueEntryCount","type":"integer","description":"Selected pending value entries still not posted; review the native posting setup and entries."},{"name":"posted","type":"boolean","description":"True only when at least one selected pending value entry was posted."},{"name":"warnings","type":"array","description":"Present only when journalTemplateName or journalBatchName was sent and not used because General Ledger Setup does not require a journal template. One entry per name with code InvalidParameter, message, parameter and nextStep."}]}');
         exit(true);
     end;
 
@@ -172,7 +292,7 @@ codeunit 10076861 "Cost To GL Post Impl ori" implements "Msg Interface ori", "Ms
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
         Clear(Errors);
-        Errors.ReadFrom('[{"code":"PermissionDenied","when":"The inventory posting token is missing.","fix":"Assign Inv. Posting Gate in addition to native posting permissions."},{"code":"BusinessCentralError","when":"Native posting or selection fails.","fix":"Correct the native setup or selected entries. If journal templates are mandatory, supply journalTemplateName and journalBatchName with a number series."}]');
+        Errors.ReadFrom('[{"code":"InvalidParameterFormat","when":"itemNoFilter or postingDateFilter is not a JSON string.","fix":"Use the reported parameter, expected format and nextStep. Nothing is posted."},{"code":"InvalidParameter","when":"itemNoFilter or postingDateFilter is not a valid Business Central filter.","fix":"Correct the filter and send the request again. Nothing is posted."},{"code":"PermissionDenied","when":"The inventory posting token is missing.","fix":"Assign Inv. Posting Gate in addition to native posting permissions."},{"code":"BusinessCentralError","when":"Native posting or selection fails.","fix":"Correct the native setup or selected entries. If journal templates are mandatory, supply journalTemplateName and journalBatchName with a number series."}]');
         exit(true);
     end;
 
@@ -260,7 +380,7 @@ codeunit 10076861 "Cost To GL Post Impl ori" implements "Msg Interface ori", "Ms
 
     local procedure ConfirmationCountNote(): Text
     var
-        CountNoteLbl: Label 'For named requests, omitting expectedCount returns a confirmation preview only when the company setting Require Irreversible Confirm is enabled. When confirmation is not required, omitting expectedCount runs the operation immediately after normal validation and permission checks. For a named request subject, expectedCount counts the one posting run (1), not the items or value entries selected by the filters. It does not bound the number of entries changed. An unnamed request follows Foundation no-subject confirmation behavior; do not assume that omitting expectedCount previews an unnamed run.', Comment = 'is-IS=Fyrir nafngreindar beiðnir skilar það að sleppa expectedCount aðeins staðfestingarforskoðun þegar fyrirtækisstillingin Require Irreversible Confirm er virk. Þegar staðfestingar er ekki krafist keyrir aðgerðin strax eftir venjulega sannprófun og heimildaathuganir ef expectedCount er sleppt. Fyrir beiðni með nafngreindu subject telur expectedCount eina bókunarkeyrslu (1), ekki vörurnar eða virðisfærslurnar sem síurnar velja. Það takmarkar ekki fjölda færslna sem breytast. Beiðni án subject fylgir staðfestingarhegðun Foundation fyrir ónafngreindar beiðnir; ekki gera ráð fyrir að það að sleppa expectedCount forskoði ónafngreinda keyrslu.';
+        CountNoteLbl: Label 'Omitting expectedCount returns a confirmation preview only when the company setting Require Irreversible Confirm is enabled, with or without a subject. When confirmation is not required, omitting expectedCount runs the operation immediately after normal validation and permission checks. expectedCount counts the one posting run (1), not the items or value entries selected by the filters. It does not bound the number of entries changed. The confirmation text does not show the subject. It names how many pending value entries the filters select (all pending value entries when no filter is sent; the number is left out without read permission on them) and each filter sent. A filter that is not a JSON string or is not a valid filter is refused before confirmation, and nothing is posted. A journalTemplateName or journalBatchName sent while General Ledger Setup does not require a journal template is not used: the posting runs and the Success answer names each one in warnings.', Locked = true;
     begin
         exit(CountNoteLbl);
     end;
