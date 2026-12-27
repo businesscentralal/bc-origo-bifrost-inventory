@@ -2555,8 +2555,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 1949459066" size-unit="char" translate="yes" xml:space="preserve">
           <source>write permission on items</source>
-          <target>skrifheimild á vörur</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=skrifheimild á vörur</note>
+          <target>skrifheimild fyrir vörur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skrifheimild fyrir vörur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType ItemWriteExpectedTok</note>
         </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 1609471633" size-unit="char" translate="yes" xml:space="preserve">
@@ -2591,8 +2591,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 2934711530" size-unit="char" translate="yes" xml:space="preserve">
           <source>Remove the key, or correct its name to one of the supported keys.</source>
-          <target>Fjarlægðu lykilinn, eða leiðréttu heiti hans í einn af studdu lyklunum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lykilinn, eða leiðréttu heiti hans í einn af studdu lyklunum.</note>
+          <target>Fjarlægðu lykilinn, eða leiðréttu heiti hans svo að það sé meðal studdra lykla.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lykilinn, eða leiðréttu heiti hans svo að það sé meðal studdra lykla.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType ParameterNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 1887328963" size-unit="char" translate="yes" xml:space="preserve">

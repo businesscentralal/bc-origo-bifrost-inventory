@@ -461,6 +461,7 @@ codeunit 96939 "Inventory Price Write Tests"
         PreviousLanguage: Integer;
     begin
         ContractLibrary.EnableItemPrice();
+        ClearFieldAccess();
         CreateItem(Item);
         CreateItem(OtherItem);
         OtherItem.Validate(Blocked, true);
@@ -480,6 +481,20 @@ codeunit 96939 "Inventory Price Write Tests"
         VerifyDispatched('', RequestText, 'AmbiguousRecord', 'itemNo', TableView);
         VerifyPrice(Item."No.", 10);
         VerifyPrice(OtherItem."No.", 10);
+    end;
+
+    /// <summary>
+    /// Removes the current user's field restrictions. The page in the restricted-field test leaves a row for all tables
+    /// behind for the rest of this codeunit, and it closes every item field. Test isolation restores the rows.
+    /// </summary>
+    local procedure ClearFieldAccess()
+    var
+        FieldAccess: RecordRef;
+    begin
+        FieldAccess.Open(10077889); // Field Access ori is internal to Foundation.
+        FieldAccess.Field(1).SetRange(UserSecurityId());
+        FieldAccess.DeleteAll(false);
+        FieldAccess.Close();
     end;
 
     local procedure VerifyDispatched(Subject: Text[250]; RequestText: Text; ExpectedCode: Text; ExpectedParameter: Text; ExpectedReceived: Text)

@@ -26,8 +26,8 @@ codeunit 10076837 "Inventory Card Write ori"
         IdentifierExpectedTok: Label 'text that is not empty', Comment = 'is-IS=texti sem er ekki tómur';
         IdentifierNextStepLbl: Label 'Send %1 as text that selects the item, or leave it out and select the item with another key.', Comment = '%1 = parameter name; is-IS=Sendu %1 sem texta sem velur vöruna, eða slepptu því og veldu vöruna með öðrum lykli.';
         PriceKeysTok: Label 'itemNo, itemId, id, systemId, recordSystemId, tableView, unitPrice, allowBlocked', Locked = true;
-        ParameterNextStepLbl: Label 'Remove the key, or correct its name to one of the supported keys.', Comment = 'is-IS=Fjarlægðu lykilinn, eða leiðréttu heiti hans í einn af studdu lyklunum.';
-        ItemWriteExpectedTok: Label 'write permission on items', Comment = 'is-IS=skrifheimild á vörur';
+        ParameterNextStepLbl: Label 'Remove the key, or correct its name to one of the supported keys.', Comment = 'is-IS=Fjarlægðu lykilinn, eða leiðréttu heiti hans svo að það sé meðal studdra lykla.';
+        ItemWriteExpectedTok: Label 'write permission on items', Comment = 'is-IS=skrifheimild fyrir vörur';
         ItemWriteNextStepLbl: Label 'Ask an administrator for a permission set that can change items.', Comment = 'is-IS=Biddu stjórnanda um heimildasamstæðu sem getur breytt vörum.';
         PriceFieldExpectedTok: Label 'write access to the Unit Price field', Comment = 'is-IS=skrifaðgangur að reitnum Einingarverð';
         PriceFieldNextStepLbl: Label 'Ask an administrator to remove the write restriction on the Unit Price field of items for this user.', Comment = 'is-IS=Biddu stjórnanda um að fjarlægja skrifhömlun á reitnum Einingarverð á vörum fyrir þennan notanda.';
