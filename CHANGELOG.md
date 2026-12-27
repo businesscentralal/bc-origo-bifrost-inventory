@@ -4,9 +4,9 @@
 
 ### Fixed - Inventory.TransferOrder.Create refuses two dates that do not fit (#350, #356)
 
-- Behaviour change: when `shipmentDate` and `receiptDate` were both sent and did not fit, the call answered `Success` with another shipment date than the one requested. `Transfer Order Create Impl ori` (10076902) now answers `InvalidParameter` for `receiptDate`. `expected` holds the receipt date that Business Central calculates from the requested shipment date, the shipping time, the warehouse handling times and the calendars. No header and no line is created.
+- Behaviour change: when `shipmentDate` and `receiptDate` were both sent and did not fit, the call answered `Success` with another shipment date than the one requested. `Transfer Order Create Impl ori` (10076902) now answers `InvalidParameter` for `receiptDate`. `expected` holds the receipt date that Business Central calculates from the requested shipment date, the shipping time, the warehouse handling times and the calendars. No header and no line is created; the new codeunit `Transfer Order Create Proc ori` (10076967, in `BIFROST InvWrite ori`) creates the order in one transaction.
 - Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
-- The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913. No new object IDs.
+- The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
 
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
