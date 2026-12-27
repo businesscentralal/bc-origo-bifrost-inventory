@@ -1,5 +1,7 @@
 namespace Origo.Bifrost.Inventory.Test;
 
+using Microsoft.Foundation.Calendar;
+using Microsoft.Foundation.Shipping;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Transfer;
@@ -367,6 +369,299 @@ codeunit 96913 "Transfer Order Create Tests"
         Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Create", RequestJson, ResponseJson);
         LowerPermissions.SetOutsideO365Scope();
         VerifyResponseAndHeader(ResponseJson, true, '');
+    end;
+
+    [Test]
+    procedure Issue350_NoShippingTime_DifferentDates_Refused()
+    begin
+        // [SCENARIO] Issue350 AC1 | Time: 21.12.2026 and 22.12.2026 | Risk: without a route the receipt date is the shipment date, so the later receipt date used to move the shipment date.
+        VerifyPairRefused('', 20261221D, 20261222D, 20261221D);
+    end;
+
+    [Test]
+    procedure Issue356_NoShippingTime_WeekApart_Refused()
+    begin
+        // [SCENARIO] Issue356 AC1 | Time: 07.02.2028 and 14.02.2028 | Risk: the example of the duplicate issue.
+        VerifyPairRefused('', 20280207D, 20280214D, 20280207D);
+    end;
+
+    [Test]
+    procedure Issue350_ShipmentAfterReceipt_Refused()
+    begin
+        // [SCENARIO] Issue350 AC1 | Time: shipment one day after receipt, without and with a shipping time | Risk: an impossible pair used to create an order.
+        VerifyPairRefused('', 20261222D, 20261221D, 20261222D);
+        VerifyPairRefused('<1D>', 20261222D, 20261221D, 20261223D);
+    end;
+
+    [Test]
+    procedure Issue350_ShippingTimeOneDay_SameDay_Refused()
+    begin
+        // [SCENARIO] Issue350 AC1 | Time: both 21.12.2026 with a shipping time of one day | Risk: the expected date must come from the route, not from the request.
+        VerifyPairRefused('<1D>', 20261221D, 20261221D, 20261222D);
+    end;
+
+    [Test]
+    procedure Issue350_PairFits_StoredAsSent()
+    begin
+        // [SCENARIO] Issue350 AC2 | Time: same day without a route, next day with a shipping time of one day | Risk: a pair that fits must not be refused.
+        VerifyPairStored('', 20261221D, 20261221D);
+        VerifyPairStored('<1D>', 20261221D, 20261222D);
+    end;
+
+    [Test]
+    procedure Issue350_PairFitsOnlyBackward_StoredAsSent()
+    var
+        FromLocation, ToLocation, InTransitLocation : Record Location;
+        Item: Record Item;
+        LanguageId: Integer;
+        ResponseJson: JsonObject;
+    begin
+        // [SCENARIO] Issue350 AC2 | Time: receipt on 22.12.2026, a day the receiving location is closed | Risk: forward gives 21.12.2026, only the calculation back from the receipt date gives the requested shipment date.
+        Initialize();
+        foreach LanguageId in SupportedLanguages() do begin
+            Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
+            CloseLocationOn(ToLocation, 20261222D);
+            SendDates(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, Item."No.", 20261221D, 20261222D, LanguageId, ResponseJson);
+            VerifyStoredDates(ResponseJson, 20261221D, 20261222D);
+        end;
+    end;
+
+    [Test]
+    procedure Issue350_SingleDateOrNone_CalculatedAsBefore()
+    var
+        FromLocation, ToLocation, InTransitLocation : Record Location;
+        Item: Record Item;
+        NativeHeader: Record "Transfer Header";
+        LanguageId: Integer;
+        ResponseJson: JsonObject;
+    begin
+        // [SCENARIO] Issue350 AC3 | Time: one date, or none, with a shipping time of one day | Risk: the check must only run when both dates are sent.
+        Initialize();
+        foreach LanguageId in SupportedLanguages() do begin
+            Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
+            CreateRouteWithShippingTime(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, '<1D>');
+
+            SendDates(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, Item."No.", 20261221D, 0D, LanguageId, ResponseJson);
+            VerifyStoredDates(ResponseJson, 20261221D, 20261222D);
+            SendDates(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, Item."No.", 0D, 20261222D, LanguageId, ResponseJson);
+            VerifyStoredDates(ResponseJson, 20261221D, 20261222D);
+
+            Clear(NativeHeader);
+            NativeHeader.Insert(true);
+            NativeHeader.Validate("Transfer-from Code", FromLocation.Code);
+            NativeHeader.Validate("Transfer-to Code", ToLocation.Code);
+            NativeHeader.Validate("In-Transit Code", InTransitLocation.Code);
+            NativeHeader.Validate("Posting Date", WorkDate());
+            SendDates(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, Item."No.", 0D, 0D, LanguageId, ResponseJson);
+            VerifyStoredDates(ResponseJson, NativeHeader."Shipment Date", NativeHeader."Receipt Date");
+        end;
+    end;
+
+    [Test]
+    procedure Issue350_RestrictedCaller_StoresAndRefuses()
+    var
+        FromLocation, ToLocation, InTransitLocation : Record Location;
+        Item: Record Item;
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        StoredJson, RefusedJson : JsonObject;
+    begin
+        // [SCENARIO] Issue350 AC1 AC2 | Time: 21.12.2026 with a shipping time of one day | Risk: a caller with Bifrost Full Access and the native business user permissions, not SUPER.
+        Initialize();
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
+        CreateRouteWithShippingTime(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, '<1D>');
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        SendDates(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, Item."No.", 20261221D, 20261222D, GlobalLanguage(), StoredJson);
+        SendDates(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, Item."No.", 20261221D, 20261224D, GlobalLanguage(), RefusedJson);
+        LowerPermissions.SetOutsideO365Scope();
+        VerifyStoredDates(StoredJson, 20261221D, 20261222D);
+        VerifyDateRefusal(RefusedJson, 20261221D, 20261224D, 20261222D);
+        Assert.AreEqual(1, CountOrders(FromLocation.Code), 'Only the pair that fits created an order');
+    end;
+
+    [Test]
+    procedure Issue350_Help_DescribesDatePair()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        Token, NameToken : JsonToken;
+        EntryText: Text;
+        LanguageId, OriginalLanguage : Integer;
+        ParametersFound, ErrorsFound : Integer;
+    begin
+        // [SCENARIO] Issue350 AC4 | Time: none | Risk: the help said nothing about the calculated date. Help chapters are English in every language.
+        OriginalLanguage := GlobalLanguage();
+        foreach LanguageId in SupportedLanguages() do begin
+            GlobalLanguage(LanguageId);
+            Clear(Contract);
+            Assert.IsTrue(ContractMgt.GetContract("Message Type ori"::"Inventory.TransferOrder.Create", Contract), 'Contract');
+            GlobalLanguage(OriginalLanguage);
+            ParametersFound := 0;
+            ErrorsFound := 0;
+            Contract.Get('parameters', Token);
+            foreach Token in Token.AsArray() do begin
+                Token.AsObject().Get('name', NameToken);
+                if NameToken.AsValue().AsText() in ['shipmentDate', 'receiptDate'] then begin
+                    Token.WriteTo(EntryText);
+                    Assert.IsTrue(EntryText.Contains('Business Central calculates the'), EntryText);
+                    Assert.IsTrue(EntryText.Contains('refused'), EntryText);
+                    ParametersFound += 1;
+                end;
+            end;
+            Contract.Get('errors', Token);
+            foreach Token in Token.AsArray() do begin
+                Token.WriteTo(EntryText);
+                if EntryText.Contains('"InvalidParameter"') and EntryText.Contains('does not fit shipmentDate') then
+                    ErrorsFound += 1;
+            end;
+            Assert.AreEqual(2, ParametersFound, 'Both date parameters describe the calculation');
+            Assert.AreEqual(1, ErrorsFound, 'The errors chapter lists the refusal');
+        end;
+    end;
+
+    /// <summary>Sends a pair that does not fit in both languages and checks the refusal and that no order or line remains.</summary>
+    local procedure VerifyPairRefused(ShippingTime: Text; ShipmentDate: Date; ReceiptDate: Date; ExpectedReceiptDate: Date)
+    var
+        FromLocation, ToLocation, InTransitLocation : Record Location;
+        Item: Record Item;
+        TransferLine: Record "Transfer Line";
+        LanguageId: Integer;
+        ResponseJson: JsonObject;
+    begin
+        Initialize();
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
+        if ShippingTime <> '' then
+            CreateRouteWithShippingTime(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, ShippingTime);
+        foreach LanguageId in SupportedLanguages() do begin
+            SendDates(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, Item."No.", ShipmentDate, ReceiptDate, LanguageId, ResponseJson);
+            VerifyDateRefusal(ResponseJson, ShipmentDate, ReceiptDate, ExpectedReceiptDate);
+            Assert.AreEqual(0, CountOrders(FromLocation.Code), 'No header remains');
+            TransferLine.SetRange("Item No.", Item."No.");
+            Assert.AreEqual(0, TransferLine.Count(), 'No line remains');
+        end;
+    end;
+
+    local procedure VerifyPairStored(ShippingTime: Text; ShipmentDate: Date; ReceiptDate: Date)
+    var
+        FromLocation, ToLocation, InTransitLocation : Record Location;
+        Item: Record Item;
+        LanguageId: Integer;
+        ResponseJson: JsonObject;
+    begin
+        Initialize();
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
+        if ShippingTime <> '' then
+            CreateRouteWithShippingTime(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, ShippingTime);
+        foreach LanguageId in SupportedLanguages() do begin
+            SendDates(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, Item."No.", ShipmentDate, ReceiptDate, LanguageId, ResponseJson);
+            VerifyStoredDates(ResponseJson, ShipmentDate, ReceiptDate);
+        end;
+    end;
+
+    /// <summary>Sends a non-direct order with one line. A blank date is left out of the request.</summary>
+    local procedure SendDates(FromCode: Code[10]; ToCode: Code[10]; InTransitCode: Code[10]; ItemNo: Code[20]; ShipmentDate: Date; ReceiptDate: Date; LanguageId: Integer; var ResponseJson: JsonObject)
+    var
+        RequestJson, LineJson : JsonObject;
+        Lines: JsonArray;
+    begin
+        Clear(ResponseJson);
+        RequestJson := CreateRequest(FromCode, ToCode, InTransitCode, false);
+        if ShipmentDate <> 0D then
+            RequestJson.Add('shipmentDate', Format(ShipmentDate, 0, 9));
+        if ReceiptDate <> 0D then
+            RequestJson.Add('receiptDate', Format(ReceiptDate, 0, 9));
+        LineJson.Add('itemNo', ItemNo);
+        LineJson.Add('quantity', 2.5);
+        Lines.Add(LineJson);
+        RequestJson.Add('lines', Lines);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Create", RequestJson, LanguageId, ResponseJson);
+    end;
+
+    local procedure VerifyDateRefusal(ResponseJson: JsonObject; ShipmentDate: Date; ReceiptDate: Date; ExpectedReceiptDate: Date)
+    var
+        ResponseText: Text;
+    begin
+        ResponseJson.WriteTo(ResponseText);
+        Assert.AreEqual('Error', GetText(ResponseJson, 'status'), ResponseText);
+        Assert.AreEqual('InvalidParameter', GetText(ResponseJson, 'code'), ResponseText);
+        Assert.AreEqual('receiptDate', GetText(ResponseJson, 'parameter'), ResponseText);
+        Assert.AreEqual(Format(ReceiptDate, 0, 9), GetText(ResponseJson, 'received'), ResponseText);
+        Assert.AreEqual(Format(ExpectedReceiptDate, 0, 9), GetText(ResponseJson, 'expected'), ResponseText);
+        Assert.IsTrue(GetText(ResponseJson, 'nextStep').Contains(Format(ExpectedReceiptDate, 0, 9)), ResponseText);
+        Assert.IsTrue(GetText(ResponseJson, 'error').Contains(Format(ShipmentDate, 0, 9)), ResponseText);
+    end;
+
+    /// <summary>Checks the dates in the answer, on the stored header and on its line.</summary>
+    local procedure VerifyStoredDates(ResponseJson: JsonObject; ShipmentDate: Date; ReceiptDate: Date)
+    var
+        TransferHeader: Record "Transfer Header";
+        TransferLine: Record "Transfer Line";
+        ResponseText: Text;
+    begin
+        ResponseJson.WriteTo(ResponseText);
+        Assert.AreEqual('Success', GetText(ResponseJson, 'status'), ResponseText);
+        Assert.AreEqual(Format(ShipmentDate, 0, 9), GetText(ResponseJson, 'shipmentDate'), ResponseText);
+        Assert.AreEqual(Format(ReceiptDate, 0, 9), GetText(ResponseJson, 'receiptDate'), ResponseText);
+        TransferHeader.Get(GetText(ResponseJson, 'documentNo'));
+        Assert.AreEqual(ShipmentDate, TransferHeader."Shipment Date", 'Shipment Date on the header');
+        Assert.AreEqual(ReceiptDate, TransferHeader."Receipt Date", 'Receipt Date on the header');
+        TransferLine.SetRange("Document No.", TransferHeader."No.");
+        TransferLine.FindFirst();
+        Assert.AreEqual(ShipmentDate, TransferLine."Shipment Date", 'Shipment Date on the line');
+        Assert.AreEqual(ReceiptDate, TransferLine."Receipt Date", 'Receipt Date on the line');
+    end;
+
+    local procedure GetText(ResponseJson: JsonObject; Name: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        if ResponseJson.Get(Name, Token) then
+            exit(Token.AsValue().AsText());
+    end;
+
+    local procedure CountOrders(FromCode: Code[10]): Integer
+    var
+        TransferHeader: Record "Transfer Header";
+    begin
+        TransferHeader.SetRange("Transfer-from Code", FromCode);
+        exit(TransferHeader.Count());
+    end;
+
+    /// <summary>Creates a transfer route with a shipping agent service that has the given shipping time and no calendar.</summary>
+    local procedure CreateRouteWithShippingTime(FromCode: Code[10]; ToCode: Code[10]; InTransitCode: Code[10]; ShippingTime: Text)
+    var
+        TransferRoute: Record "Transfer Route";
+        ShippingAgent: Record "Shipping Agent";
+        ShippingAgentServices: Record "Shipping Agent Services";
+    begin
+        // The location code is unique per test, so it also serves as the code of the agent.
+        ShippingAgent.Validate(Code, FromCode);
+        ShippingAgent.Insert(true);
+        ShippingAgentServices.Validate("Shipping Agent Code", ShippingAgent.Code);
+        ShippingAgentServices.Validate(Code, FromCode);
+        Evaluate(ShippingAgentServices."Shipping Time", ShippingTime);
+        ShippingAgentServices.Insert(true);
+        CreateRoute(FromCode, ToCode, InTransitCode, false);
+        TransferRoute.Get(FromCode, ToCode);
+        TransferRoute.Validate("Shipping Agent Code", ShippingAgent.Code);
+        TransferRoute.Validate("Shipping Agent Service Code", ShippingAgentServices.Code);
+        TransferRoute.Modify(true);
+    end;
+
+    local procedure CloseLocationOn(var Location: Record Location; ClosedDate: Date)
+    var
+        BaseCalendar: Record "Base Calendar";
+        BaseCalendarChange: Record "Base Calendar Change";
+    begin
+        BaseCalendar.Validate(Code, Location.Code);
+        BaseCalendar.Insert(true);
+        BaseCalendarChange.Validate("Base Calendar Code", BaseCalendar.Code);
+        BaseCalendarChange.Validate("Recurring System", BaseCalendarChange."Recurring System"::" ");
+        BaseCalendarChange.Validate(Date, ClosedDate);
+        BaseCalendarChange.Validate(Nonworking, true);
+        BaseCalendarChange.Insert(true);
+        Location.Validate("Base Calendar Code", BaseCalendar.Code);
+        Location.Modify(true);
     end;
 
     local procedure SupportedLanguages() Languages: List of [Integer]
