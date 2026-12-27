@@ -218,10 +218,12 @@ codeunit 10076902 "Transfer Order Create Impl ori" implements "Msg Interface ori
         TransferHeader."No." := '';
         TransferHeader.Insert(true);
 
-        if DirectTransfer then
-            TransferHeader.Validate("Direct Transfer", true);
         TransferHeader.Validate("Transfer-from Code", TransferFromCode);
         TransferHeader.Validate("Transfer-to Code", TransferToCode);
+        // The location validations take Direct Transfer and In-Transit Code from the transfer route (BC 29), so the request values are validated after them.
+        // An order that is already non-direct is left alone: validating false again would refuse a receiving location with warehouse handling.
+        if DirectTransfer or TransferHeader."Direct Transfer" then
+            TransferHeader.Validate("Direct Transfer", DirectTransfer);
         if not DirectTransfer then
             TransferHeader.Validate("In-Transit Code", InTransitCode);
         TransferHeader.Validate("Posting Date", PostingDate);

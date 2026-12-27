@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
+
+- On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.
+- The request wins over a transfer route for both `directTransfer` and `inTransitCode`. `directTransfer: false`, or omitted, on a direct route gives a non-direct order with the in-transit code that was sent; before, the order was direct and had an in-transit code.
+- On Business Central 28 a direct order now also gets the shipping agent, service and shipping time of the route and the warehouse handling times of the locations, and its receipt date is calculated from them; a `receiptDate` in the request still decides.
+- Tests in codeunit 96913. No new object IDs.
+
 ### Fixed - English only count help on four posting and undo types (#344)
 
 - The help for `Inventory.TransferOrder.Post`, `Inventory.Transfer.UndoShipment`, `Inventory.Assembly.UndoPost` and `Inventory.Reclassification.Post` had Icelandic text inside the English sentence about `expectedCount`. The sentence is now English only in both languages, in `effect.changes` and in the `expectedCount` description of `Inventory.Reclassification.Post`. The four labels are locked. No behaviour changes and no new object IDs.
