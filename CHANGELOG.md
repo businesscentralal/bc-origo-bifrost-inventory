@@ -6,6 +6,10 @@
 
 - Test-only. Table views are built with English field names, the licence refusal is compared with Foundation's own translated text, and English is set only around the call or contract read whose exact wording is checked. No new object IDs.
 
+### Fixed - journal line systemId is returned without braces (#340)
+
+- `result[].systemId` of `Inventory.PhysInventory.RecordCount`, `Inventory.PhysInventory.Record`, `Inventory.PhysInventory.PreviewPost`, `Inventory.PhysInventory.Post` and `Inventory.Reclassification.Post`, and `lines[].systemId` of `Inventory.Reclassification.PreviewPost`, are now 36 characters without braces, the same value that `Data.Records.Get` returns. A caller that compares with the braced form must change. An id with braces is still accepted as input. No new object IDs.
+
 ### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
 
 - Every call with `lineNos` failed with the platform text "Unable to convert from ... NavJsonToken to ... NavJsonValue", because `Req. Worksheet Engine ori` read a list as a single value. The call now carries out exactly the named lines and leaves the other accepted lines on the worksheet. `lineNos: null` works as if it was left out; an empty list is refused with `InvalidParameter`, and an object or a list with text with `InvalidParameterFormat`. Foundation refuses an object that has keys first, with `UnknownParameter`.

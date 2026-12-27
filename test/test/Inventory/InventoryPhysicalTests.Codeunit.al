@@ -477,6 +477,100 @@ codeunit 96944 "Inventory Physical Tests"
         Assert.AreEqual(8, Line."Qty. (Phys. Inventory)", 'Count preserved after preview.');
     end;
 
+    [Test]
+    procedure LineSystemId_WithoutBraces_1033()
+    begin
+        InitializeLanguage();
+        VerifyLineSystemIdWithoutBraces(1033);
+    end;
+
+    [Test]
+    procedure LineSystemId_WithoutBraces_1039()
+    begin
+        InitializeLanguage();
+        VerifyLineSystemIdWithoutBraces(1039);
+    end;
+
+    local procedure VerifyLineSystemIdWithoutBraces(LanguageId: Integer)
+    var
+        Item: Record Item;
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        DispatcherHelper: Codeunit "Assembly Order Test Helper";
+        Request: JsonObject;
+        Response: JsonObject;
+        Ids: JsonArray;
+        Token: JsonToken;
+        Subject: Text[250];
+        Expected: Text;
+        ReturnedId: Text;
+        OldLanguage: Integer;
+    begin
+        // Story #340 AC1/AC3/AC4 | Risk: a braced id does not match the id that Data.Records.Get returns.
+        OldLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        CreatePhysical(Item, Batch, Line);
+        Subject := Batch."Journal Template Name" + '|' + Batch.Name;
+        Expected := Format(Line.SystemId, 0, 4);
+        Commit();
+
+        // An id with braces is still accepted as input.
+        AddTextCount(Request, Format(Line.SystemId), 0);
+        DispatcherHelper.ProcessMessage("Message Type ori"::"Inventory.PhysInventory.RecordCount", Subject, Request, Response);
+        ReturnedId := AssertLineSystemId(Response, 'result', Expected);
+        Response.Get('result', Token);
+        Token.AsArray().Get(0, Token);
+        Assert.IsTrue(Token.AsObject().GetBoolean('counted'), 'Zero is a submitted count.');
+        Assert.AreEqual(0, Token.AsObject().GetDecimal('after'), 'Zero is written.');
+
+        // The returned id can be sent back.
+        Clear(Request);
+        AddTextCount(Request, ReturnedId, 8);
+        DispatcherHelper.ProcessMessage("Message Type ori"::"Inventory.PhysInventory.Record", Subject, Request, Response);
+        ReturnedId := AssertLineSystemId(Response, 'result', Expected);
+
+        Clear(Request);
+        Ids.Add(ReturnedId);
+        Request.Add('lineSystemIds', Ids);
+        Commit();
+        DispatcherHelper.ProcessMessage("Message Type ori"::"Inventory.PhysInventory.PreviewPost", Subject, Request, Response);
+        AssertLineSystemId(Response, 'result', Expected);
+
+        Clear(Request);
+        Clear(Ids);
+        Ids.Add(Format(Line.SystemId));
+        Request.Add('lineSystemIds', Ids);
+        Commit();
+        DispatcherHelper.ProcessMessage("Message Type ori"::"Inventory.PhysInventory.Post", Subject, Request, Response);
+        AssertLineSystemId(Response, 'result', Expected);
+        GlobalLanguage(OldLanguage);
+    end;
+
+    local procedure AssertLineSystemId(Response: JsonObject; ArrayName: Text; Expected: Text) ReturnedId: Text
+    var
+        Token: JsonToken;
+        ResponseText: Text;
+    begin
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', Response.GetText('status'), ResponseText);
+        Response.Get(ArrayName, Token);
+        Token.AsArray().Get(0, Token);
+        ReturnedId := Token.AsObject().GetText('systemId');
+        Assert.AreEqual(Expected, ReturnedId, ResponseText);
+        Assert.AreEqual(36, StrLen(ReturnedId), 'No braces.');
+    end;
+
+    local procedure AddTextCount(var Request: JsonObject; Id: Text; Quantity: Decimal)
+    var
+        Count: JsonObject;
+        Counts: JsonArray;
+    begin
+        Count.Add('systemId', Id);
+        Count.Add('qtyCounted', Quantity);
+        Counts.Add(Count);
+        Request.Add('counts', Counts);
+    end;
+
     /// <summary>Posting returns ranges of actual item and physical-count entries from the native register.</summary>
     [Test]
     procedure Scenario_AC06_Post_ReturnsBothNativeLedgerRanges()
