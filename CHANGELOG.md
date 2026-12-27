@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.PhysInventoryOrder.Finish names the line without a count (#386)
+
+- A line in an open recording that was not marked as recorded and not in `counts` was answered with `BusinessCentralError` and Business Central's English field text. `Phys Order Process ori` (10076963) now checks this before anything is written and answers `PreconditionFailed` with `parameter` `counts`. The text, in English or Icelandic, names the first recording, line and item and the number of lines without a count; the next step says to send the counts (0 is valid) or mark the lines as recorded.
+- Finished recordings and empty lines are skipped, as in Business Central. Other Business Central errors in the same call are unchanged. The Finish help describes the refusal.
+- Tests in codeunit 96986. No new object IDs.
 ### Fixed - refusals name the parameter and a next step (#347, #362)
 
 - `Inventory.Price.Update` answers its own refusals with their own code instead of `BusinessCentralError`: `MissingParameter` (no item selected), `InvalidParameterFormat` (a selection key is null, blank or not text), `UnknownParameter`, `AmbiguousRecord` (several items), `PreconditionFailed` on `allowBlocked` (blocked item) and `PermissionDenied` (no write permission on items, or a restricted Unit Price field). Errors that Business Central raises keep `BusinessCentralError`. Under Omit Commit these refusals are now an answer, not a raised error; nothing is written before them.
