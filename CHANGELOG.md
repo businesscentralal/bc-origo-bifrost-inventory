@@ -9,6 +9,10 @@
 - This replaces the decision of 23.10.2026 on #159 AC2 (see the 2026-10-23 entry below), for this message type only (Gunnar, 26.12.2026). The help notes, effect and error chapters and the `quantityToAssemble` parameter say that a failed call changes nothing.
 - Test codeunit 96909: the two tests that expected the kept quantity are replaced by a posting date that is not allowed and failures late in the posting, in 1033 and 1039, for open and released orders with item tracking, plus a too large quantity, a part posting and a restricted caller. Test codeunit 96938 injects the failure at the end of the posting. `BIFROST InvWrite ori` includes the new codeunit.
 
+### Fixed - journal line systemId is returned without braces (#340)
+
+- `result[].systemId` of `Inventory.PhysInventory.RecordCount`, `Inventory.PhysInventory.Record`, `Inventory.PhysInventory.PreviewPost`, `Inventory.PhysInventory.Post` and `Inventory.Reclassification.Post`, and `lines[].systemId` of `Inventory.Reclassification.PreviewPost`, are now 36 characters without braces, the same value that `Data.Records.Get` returns. A caller that compares with the braced form must change. An id with braces is still accepted as input. No new object IDs.
+
 ### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
 
 - Every call with `lineNos` failed with the platform text "Unable to convert from ... NavJsonToken to ... NavJsonValue", because `Req. Worksheet Engine ori` read a list as a single value. The call now carries out exactly the named lines and leaves the other accepted lines on the worksheet. `lineNos: null` works as if it was left out; an empty list is refused with `InvalidParameter`, and an object or a list with text with `InvalidParameterFormat`. Foundation refuses an object that has keys first, with `UnknownParameter`.
