@@ -43,6 +43,7 @@ codeunit 96994 "Item Application 40 Tests ori"
         Item: Record Item;
         Inbound: Record "Item Ledger Entry";
         Outbound: Record "Item Ledger Entry";
+        OtherItem: Record Item;
         Request: JsonObject;
         Response: JsonObject;
     begin
@@ -63,10 +64,116 @@ codeunit 96994 "Item Application 40 Tests ori"
         Dispatch("Message Type ori"::"Inventory.ItemApplication.Get", Request, 1033, Response);
         AssertSuccess(Response);
         Assert.AreEqual(1, EntryCount(Response), 'Combined selectors intersect.');
-        Request.Replace('itemNo', 'XMISSING');
+        LibraryInventory.CreateItem(OtherItem);
+        Request.Replace('itemNo', OtherItem."No.");
         Dispatch("Message Type ori"::"Inventory.ItemApplication.Get", Request, 1033, Response);
         AssertSuccess(Response);
         Assert.AreEqual(0, EntryCount(Response), 'An entry from a different item is not returned.');
+    end;
+
+    [Test]
+    procedure RecordNotFound_UnknownEntry_1033And1039()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        EntryNo: Integer;
+        EntryNos: List of [Integer];
+        LanguageId: Integer;
+    begin
+        // Story #338, AC1 | Time: none | Risk: a typing error read as "no application".
+        Initialize();
+        EntryNos.Add(2147483647);
+        EntryNos.Add(0);
+        EntryNos.Add(-1);
+        foreach EntryNo in EntryNos do
+            foreach LanguageId in Languages() do begin
+                Clear(Request);
+                Request.Add('itemLedgerEntryNo', EntryNo);
+                Dispatch("Message Type ori"::"Inventory.ItemApplication.Get", Request, LanguageId, Response);
+                AssertNotFound(Response, 'itemLedgerEntryNo', Format(EntryNo, 0, 9));
+            end;
+    end;
+
+    [Test]
+    procedure RecordNotFound_UnknownItem_1033And1039()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        LanguageId: Integer;
+    begin
+        // Story #338, AC2 | Time: none | Risk: a typing error read as "no application".
+        Initialize();
+        Request.Add('itemNo', 'ZZ338-NO-ITEM');
+        foreach LanguageId in Languages() do begin
+            Dispatch("Message Type ori"::"Inventory.ItemApplication.Get", Request, LanguageId, Response);
+            AssertNotFound(Response, 'itemNo', 'ZZ338-NO-ITEM');
+        end;
+    end;
+
+    [Test]
+    procedure RecordNotFound_BothSelectors_EntryIsCheckedFirst()
+    var
+        Item: Record Item;
+        Inbound: Record "Item Ledger Entry";
+        Outbound: Record "Item Ledger Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // Story #338, AC1/AC2 (ruling Q3) | Time: WorkDate | Risk: None.
+        CreatePair(Item, Inbound, Outbound);
+        Request.Add('itemNo', 'ZZ338-NO-ITEM');
+        Request.Add('itemLedgerEntryNo', 2147483647);
+        Dispatch("Message Type ori"::"Inventory.ItemApplication.Get", Request, 1033, Response);
+        AssertNotFound(Response, 'itemLedgerEntryNo', '2147483647');
+        Request.Replace('itemLedgerEntryNo', Outbound."Entry No.");
+        Dispatch("Message Type ori"::"Inventory.ItemApplication.Get", Request, 1033, Response);
+        AssertNotFound(Response, 'itemNo', 'ZZ338-NO-ITEM');
+    end;
+
+    [Test]
+    procedure ExistingWithoutApplication_AnswersEmptyList()
+    var
+        Item: Record Item;
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        // Story #338, AC3 and AC4 | Time: none | Risk: None.
+        Initialize();
+        LibraryInventory.CreateItem(Item);
+        Request.Add('itemNo', Item."No.");
+        Dispatch("Message Type ori"::"Inventory.ItemApplication.Get", Request, 1039, Response);
+        AssertSuccess(Response);
+        Assert.AreEqual(0, EntryCount(Response), 'An item without entries has no applications.');
+        Response.Get('itemLedgerEntryNo', Token);
+        Assert.AreEqual(0, Token.AsValue().AsInteger(), 'The released field stays and is 0 when only itemNo is sent.');
+    end;
+
+    [Test]
+    procedure ValidSelectors_ReturnTheApplications()
+    var
+        Item: Record Item;
+        Inbound: Record "Item Ledger Entry";
+        Outbound: Record "Item Ledger Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        // Story #338, AC4 and AC5 | Time: WorkDate | Risk: None.
+        CreatePair(Item, Inbound, Outbound);
+        Request.Add('itemNo', LowerCase(Item."No."));
+        Dispatch("Message Type ori"::"Inventory.ItemApplication.Get", Request, 1033, Response);
+        AssertSuccess(Response);
+        Assert.AreEqual(2, EntryCount(Response), 'Inbound and outbound application of the item.');
+        Response.Get('itemLedgerEntryNo', Token);
+        Assert.AreEqual(0, Token.AsValue().AsInteger(), 'No entry number was sent.');
+        Clear(Request);
+        Request.Add('itemLedgerEntryNo', Outbound."Entry No.");
+        Dispatch("Message Type ori"::"Inventory.ItemApplication.Get", Request, 1039, Response);
+        AssertSuccess(Response);
+        Assert.AreEqual(1, EntryCount(Response), 'The application of the outbound entry.');
+        Response.Get('itemLedgerEntryNo', Token);
+        Assert.AreEqual(Outbound."Entry No.", Token.AsValue().AsInteger(), 'The entry number that was asked for.');
     end;
 
     /// <summary>Exercises ac04 signmismatch1033 refuseswithoutmutation.</summary>
@@ -290,6 +397,31 @@ codeunit 96994 "Item Application 40 Tests ori"
         Request.Add('itemLedgerEntryNo', 1);
         Dispatch("Message Type ori"::"Inventory.ItemApplication.Reapply", Request, LanguageId, Response);
         AssertRefusal(Response, 'InvalidParameter');
+    end;
+
+    local procedure Languages() Result: List of [Integer]
+    begin
+        Result.Add(1033);
+        Result.Add(1039);
+    end;
+
+    local procedure AssertNotFound(Response: JsonObject; Parameter: Text; Received: Text)
+    var
+        Token: JsonToken;
+        Name: Text;
+        Names: List of [Text];
+    begin
+        AssertRefusal(Response, 'RecordNotFound');
+        AssertResponseParameter(Response, Parameter);
+        Response.Get('received', Token);
+        Assert.AreEqual(Received, Token.AsValue().AsText(), Format(Response));
+        Names.Add('error');
+        Names.Add('expected');
+        Names.Add('nextStep');
+        foreach Name in Names do begin
+            Assert.IsTrue(Response.Get(Name, Token), Format(Response));
+            Assert.AreNotEqual('', Token.AsValue().AsText(), Format(Response));
+        end;
     end;
 
     local procedure Initialize()

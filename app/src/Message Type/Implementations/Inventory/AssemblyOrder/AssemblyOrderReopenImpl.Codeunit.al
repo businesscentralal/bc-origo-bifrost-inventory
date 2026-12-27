@@ -21,21 +21,21 @@ codeunit 10076856 "Assembly Order Reopen Impl ori" implements "Msg Interface ori
 
     procedure GetDescription() Description: Text[250]
     var
-        DescriptionLbl: Label 'Reopens a released assembly order so it can be edited again (status Released -> Open).', Comment = 'is-IS=Opnar staðfesta samsetningarpöntun aftur svo hægt sé að breyta henni (staða Staðfest -> Opin). (opna samsetningarpöntun aftur, breyta staðfestri samsetningu, aflæsa samsetningarpöntun).';
+        DescriptionLbl: Label 'Reopens a released assembly order so it can be edited again (status Released -> Open).', Comment = 'is-IS=Opnar útgefna samsetningarpöntun aftur svo hægt sé að breyta henni (staða Útgefin -> Opin). (opna samsetningarpöntun aftur, breyta útgefinni samsetningu, breyta staðfestri samsetningu, aflæsa samsetningarpöntun).';
     begin
         exit(DescriptionLbl);
     end;
 
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'reopen assembly order, change released assembly, unlock assembly order', Comment = 'is-IS=opna samsetningarpöntun aftur, breyta staðfestri samsetningu, aflæsa samsetningarpöntun';
+        KeywordsLbl: Label 'reopen assembly order, change released assembly, unlock assembly order', Comment = 'is-IS=opna samsetningarpöntun aftur, breyta útgefinni samsetningu, breyta staðfestri samsetningu, aflæsa samsetningarpöntun';
     begin
         exit(KeywordsLbl);
     end;
 
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Reopens a released assembly order for editing; use Release to prepare it for posting again.', Comment = 'is-IS=Opnar leyfða samsetningarpöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.';
+        SelectionDescriptionLbl: Label 'Reopens a released assembly order for editing; use Release to prepare it for posting again.', Comment = 'is-IS=Opnar útgefna samsetningarpöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.';
     begin
         exit(SelectionDescriptionLbl);
     end;

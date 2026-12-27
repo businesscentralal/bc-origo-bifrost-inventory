@@ -805,17 +805,17 @@ codeunit 96930 "Inventory Item Refusal Tests"
                         Request.Add('type', 'Unknown');
                         ErrorCode := 'InvalidParameter';
                         Expected := Choose(LanguageId, 'Option, Text, Integer, Decimal or Date.', 'Option, Text, Integer, Decimal eða Date.');
-                        NextStep := Choose(LanguageId, 'Send one documented attribute type name in type.', 'Sendu eitt skjalfest heiti gerðar eiginleika í type.');
-                        ErrorText := Choose(LanguageId, 'Unknown attribute type Unknown.', 'Óþekkt gerð eiginleika Unknown.');
+                        NextStep := Choose(LanguageId, 'Send one documented attribute type name in type.', 'Sendu eitt skjalfest heiti gerðar eigindar í type.');
+                        ErrorText := Choose(LanguageId, 'Unknown attribute type Unknown.', 'Óþekkt gerð eigindar Unknown.');
                     end;
                 end;
             4:
                 begin
                     Request.Add('type', 'Option');
                     ErrorCode := 'PreconditionFailed';
-                    Expected := Choose(LanguageId, 'A unique attribute name.', 'Einkvæmt heiti eiginleika.');
-                    NextStep := Choose(LanguageId, 'Read existing attributes and choose a new name or use the existing definition.', 'Lestu eiginleika sem eru til og veldu nýtt heiti eða notaðu fyrirliggjandi skilgreiningu.');
-                    ErrorText := StrSubstNo(Choose(LanguageId, 'Attribute %1 already exists.', 'Eiginleikinn %1 er þegar til.'), Attribute.Name);
+                    Expected := Choose(LanguageId, 'A unique attribute name.', 'Einkvæmt heiti eigindar.');
+                    NextStep := Choose(LanguageId, 'Read existing attributes and choose a new name or use the existing definition.', 'Lestu eigindir sem eru til og veldu nýtt heiti eða notaðu fyrirliggjandi skilgreiningu.');
+                    ErrorText := StrSubstNo(Choose(LanguageId, 'Attribute %1 already exists.', 'Eigindin %1 er þegar til.'), Attribute.Name);
                 end;
         end;
         BeforeCount := Attribute.Count();

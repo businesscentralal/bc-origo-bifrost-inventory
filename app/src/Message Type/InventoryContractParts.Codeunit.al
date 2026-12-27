@@ -472,7 +472,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
         Children.Add(ContractMgt.ResponseField('type', 'string', 'Option, Text, Integer, Decimal or Date.'));
         Children.Add(ContractMgt.ResponseField('unitOfMeasure', 'string', 'Unit of measure of the definition.'));
         Children.Add(ContractMgt.ResponseField('valueId', 'integer', 'Id of the assigned value; 0 when no value is assigned.'));
-        Children.Add(ContractMgt.ResponseField('value', 'string', 'The assigned value as text; empty when none.'));
+        Children.Add(ContractMgt.ResponseField('value', 'string', 'The assigned value as text, a date as YYYY-MM-DD; empty when none.'));
         Children.Add(ContractMgt.ResponseField('numericValue', 'decimal', 'The number for Integer and Decimal attributes with a value; empty text otherwise.'));
         Children.Add(ContractMgt.ResponseField('dateValue', 'string', 'The date in YYYY-MM-DD format for Date attributes with a value; empty text otherwise.'));
     end;
@@ -485,12 +485,12 @@ codeunit 10076919 "Inventory Contract Parts ori"
         Children.Add(ContractMgt.ResponseField('attributeId', 'integer', 'Numeric attribute id.'));
         Children.Add(ContractMgt.ResponseField('valueId', 'integer', 'Id of the value now assigned.'));
         if ForUpdate then begin
-            Children.Add(ContractMgt.ResponseField('before', 'string', 'The value before the change; empty when it could not be read.'));
-            Children.Add(ContractMgt.ResponseField('after', 'string', 'The value after the change.'));
+            Children.Add(ContractMgt.ResponseField('before', 'string', 'The value before the change, a date as YYYY-MM-DD; empty when it could not be read.'));
+            Children.Add(ContractMgt.ResponseField('after', 'string', 'The value after the change, a date as YYYY-MM-DD.'));
         end else begin
-            Children.Add(ContractMgt.ResponseField('value', 'string', 'The value now assigned.'));
+            Children.Add(ContractMgt.ResponseField('value', 'string', 'The value now assigned, a date as YYYY-MM-DD.'));
             Children.Add(ContractMgt.ResponseField('changed', 'boolean', 'False when the item already had this value.'));
-            Children.Add(ContractMgt.ResponseField('before', 'string', 'The replaced value; only when overwrite replaced a different value.'));
+            Children.Add(ContractMgt.ResponseField('before', 'string', 'The replaced value, a date as YYYY-MM-DD; only when overwrite replaced a different value.'));
         end;
     end;
 
@@ -682,7 +682,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 end;
             'Inventory.AssemblyOrder.RefreshLines':
                 begin
-                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own validation error text.', 'Business Central refused to re-validate the Item No. of the order.', 'Read the error text and correct the order.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own validation error text.', 'The order is not Open, it is an assemble-to-order order linked to a sales line, the parent item is blocked, or Business Central refused to rebuild the component lines.', 'Read the error text and correct the order.'));
                     AddDomainErrors(Errors, 'Assembly', 'the caller cannot write Assembly Header records');
                 end;
             'Inventory.AssemblyOrder.Release':
@@ -840,7 +840,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 end;
             'Inventory.AssemblyOrder.RefreshLines':
                 begin
-                    SetEffect(Effect, 'write', 'Re-validates the Item No. of the Assembly Header so Business Central rebuilds the component lines from the BOM of the parent item.', true, 'BIFROST Full ori');
+                    SetEffect(Effect, 'write', 'Deletes the component lines of an Open assembly order and inserts them again from the BOM of the parent item. The order header is not changed by the request.', true, 'BIFROST Full ori');
                     Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
                     Preconditions.Add('The order exists.');
                 end;
@@ -1258,7 +1258,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Inventory.AssemblyOrder.Create':
                 Notes := AssemblyCreateNotesLbl;
             'Inventory.AssemblyOrder.RefreshLines':
-                Notes := 'The call takes no data key besides the order identifier. It re-validates the parent Item No. on the order so Business Central rebuilds the component lines from the BOM; linesBefore and linesAfter show the result. Repeating the call gives the same result.';
+                Notes := 'The call takes no data key besides the order identifier. It rebuilds only the component lines from the current BOM of the parent item; manual changes to component lines are replaced. The header values of the order stay as they are, among them description, quantity, quantity to assemble, variant, unit of measure, location, bin, dates and dimensions. linesBefore and linesAfter are the line counts before and after. Repeating the call gives the same result.';
             'Inventory.AssemblyOrder.Release':
                 Notes := 'Releases an Open assembly order. An order that is already Released is answered with Success and no change, with statusBefore and statusAfter both Released. Business Central''s own release checks apply and a failure is returned as its error text. The order is not posted; use Inventory.AssemblyOrder.Post.';
             'Inventory.AssemblyOrder.Reopen':
