@@ -675,8 +675,10 @@ See [price-list maintenance](docs/price-lists.md) for native sales/purchase fiel
 |---|---|---|
 | 10077034 | Codeunit | `Item Appl. Quantity ori` (scoped native quantity event) |
 | 96994 | Test codeunit | `Item Application 40 Tests ori` |
+| 97921 | Test codeunit | `Item Appl. 338 Perm Tests ori` (#338) |
+| 97921 | Test permission set | `Inv Appl No Item` (#338) |
 
-`Inventory.ItemApplication.Get` accepts `itemNo` or `itemLedgerEntryNo`, plus exact `locationCode` and `variantCode`, and returns each application once with `inboundEntry` and `outboundEntry` projections.
+`Inventory.ItemApplication.Get` accepts `itemNo` or `itemLedgerEntryNo`, plus exact `locationCode` and `variantCode`, and returns each application once with `inboundEntry` and `outboundEntry` projections. An unknown entry number or item is refused with `RecordNotFound`.
 
 See [the item application selectors and quantities](docs/contracts.md#item-application-selectors-and-quantities-40).
 
