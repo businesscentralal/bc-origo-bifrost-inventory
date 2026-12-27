@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed - A permission refusal names the missing permission set and the next step (#368)
+
+- The shared permission check (`Inventory Domain Gate ori`, 10076922) refused with an empty `expected` and `nextStep`. `expected` now names the permission set: `BIFROST Read ori` for reading, `BIFROST Full ori` for writing and `BIFROST InvPost ori` for posting. `nextStep` says what to ask the administrator for; for reading and writing it also names the Business Central table that the caller cannot read or change. A caller who lacks both posting and writing gets the posting set, because posting is checked first. `Inventory.Assembly.UndoPost` and `Inventory.Transfer.UndoShipment` check writing in a separate step before posting, so they name the write set first. The code and the error text are unchanged.
+- `Inventory.AssemblyBOM.Get` and `Inventory.Reservation.AutoReserve` named `BIFROST InvRead ori` and `BIFROST InvWrite ori`, which are permission set extensions and cannot be assigned. They now name `BIFROST Read ori` and `BIFROST Full ori`. The same is corrected in 16 other types with their own check: `Inventory.AssemblyToOrder.Get`, `Inventory.AvailabilityByPeriod.Get`, `Inventory.AvailableToPromise.Get`, `Inventory.Item.Create`, `Inventory.ItemCategory.Get`/`.Set`, `Inventory.ItemCharge.Get`/`.Assign`, `Inventory.ItemReference.Resolve`, `Inventory.ItemUnitOfMeasure.Get`/`.Create`, `Inventory.ItemVariant.Get`/`.Create`, `Inventory.NonstockItem.Create`, `Inventory.OrderTracking.Get` and `Purchase.ReturnOrder.CreateFromPosted`.
+- Tests: new codeunit 97935 `Inv. Perm. Next Step Tests`.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.

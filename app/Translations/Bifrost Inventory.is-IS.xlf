@@ -3003,6 +3003,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Heimild hafnað fyrir þessa birgðaskilaboðategund.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Domain Gate ori - Method AssertEnabled - NamedType PermissionDeniedErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2425877499 - Method 726736690 - NamedType 19541545" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask your administrator for the permission set %1.</source>
+          <target>Biddu kerfisstjóra um heimildasafnið %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = permission set name; is-IS=Biddu kerfisstjóra um heimildasafnið %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Domain Gate ori - Method PermissionNextStep - NamedType PostNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2425877499 - Method 726736690 - NamedType 225315183" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask your administrator for the permission set %1 and for a Business Central permission set that can read the table %2.</source>
+          <target>Biddu kerfisstjóra um heimildasafnið %1 og um Business Central heimildasafn sem getur lesið töfluna %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = permission set name, %2 = table caption; is-IS=Biddu kerfisstjóra um heimildasafnið %1 og um Business Central heimildasafn sem getur lesið töfluna %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Domain Gate ori - Method PermissionNextStep - NamedType ReadNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2425877499 - Method 726736690 - NamedType 3562499966" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask your administrator for the permission set %1 and for a Business Central permission set that can change the table %2.</source>
+          <target>Biddu kerfisstjóra um heimildasafnið %1 og um Business Central heimildasafn sem getur breytt töflunni %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = permission set name, %2 = table caption; is-IS=Biddu kerfisstjóra um heimildasafnið %1 og um Business Central heimildasafn sem getur breytt töflunni %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Domain Gate ori - Method PermissionNextStep - NamedType WriteNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 40274530 - NamedType 3138712269" size-unit="char" translate="yes" xml:space="preserve">
           <source>A parameter listed in the message contract.</source>
           <target>Færibreyta sem er talin upp í samningi skilaboðanna.</target>
