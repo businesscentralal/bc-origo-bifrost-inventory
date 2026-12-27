@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.Price.Update refuses a unit price below zero (#349)
+
+- A negative `unitPrice` answered `Success` and was stored on the Item card, although Business Central declares `MinValue = 0` on the field. The type now answers `Error` with code `InvalidParameter`, parameter `unitPrice`, the value received, expected `>= 0` and a next step, the same as `Inventory.Item.Create`. Nothing is changed. Zero and positive prices are stored as before. Tests in codeunit 96939. No new object IDs.
+
 ### Fixed - English only count help on four posting and undo types (#344)
 
 - The help for `Inventory.TransferOrder.Post`, `Inventory.Transfer.UndoShipment`, `Inventory.Assembly.UndoPost` and `Inventory.Reclassification.Post` had Icelandic text inside the English sentence about `expectedCount`. The sentence is now English only in both languages, in `effect.changes` and in the `expectedCount` description of `Inventory.Reclassification.Post`. The four labels are locked. No behaviour changes and no new object IDs.
