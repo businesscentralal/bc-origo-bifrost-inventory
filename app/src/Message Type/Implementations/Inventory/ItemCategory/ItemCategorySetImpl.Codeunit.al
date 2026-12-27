@@ -183,8 +183,8 @@ codeunit 10076871 "Item Category Set Impl ori" implements "Msg Interface ori", "
         ConflictWhenLbl: Label 'code and systemId, or name and id on one attributes entry, were both sent.', Comment = 'is-IS=code og systemId, eða name og id í sömu færslu í attributes, voru bæði send.';
         ConflictFixLbl: Label 'Send code or systemId, and name or id, not both.', Comment = 'is-IS=Sendu code eða systemId, og name eða id, ekki bæði.';
         LoopWhenLbl: Label 'parentCategory would put the category inside its own subtree.', Comment = 'is-IS=parentCategory myndi setja flokkinn inn í sitt eigið undirtré.';
-        TooLongWhenLbl: Label 'A text is longer than its field, or the Item Category domain is turned off.', Comment = 'is-IS=Texti er lengri en reiturinn hans, eða vöruflokkasviðið er óvirkt.';
-        TooLongFixLbl: Label 'Send a code of at most 20 characters and a description of at most 100, or turn the domain on from the Inventory Setup page.', Comment = 'is-IS=Sendu kóða sem er mest 20 stafir og lýsingu sem er mest 100 stafir, eða kveiktu á sviðinu á síðunni Uppsetning birgða.';
+        TooLongWhenLbl: Label 'A text is longer than its field.', Locked = true;
+        TooLongFixLbl: Label 'Send a code of at most 20 characters and a description of at most 100.', Locked = true;
         PreconditionWhenLbl: Label 'The call asks to delete a category or to move an existing category under another parent.', Comment = 'is-IS=Kallið biður um að eyða flokki eða færa flokk sem er til undir annan yfirflokk.';
         BlockedWhenLbl: Label 'The attribute or the attribute value is blocked.', Comment = 'is-IS=Eiginleikinn eða gildi hans er lokað.';
         BlockedFixLbl: Label 'Choose an attribute and a value that are not blocked.', Comment = 'is-IS=Veldu eiginleika og gildi sem eru ekki lokuð.';

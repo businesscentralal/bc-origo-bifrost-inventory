@@ -114,8 +114,8 @@ codeunit 10076948 "Aged Inventory Get Impl ori" implements "Msg Interface ori", 
         NotFoundErr: Label 'Item {itemNo} was not found.', Comment = 'is-IS=Vara {itemNo} fannst ekki.';
         NotFoundWhenLbl: Label 'The item number, SystemId or tableView matches no item.', Comment = 'is-IS=Vörunúmerið, SystemId eða tableView passar ekki við neina vöru.';
         NotFoundFixLbl: Label 'Check the item number or the selection.', Comment = 'is-IS=Athugaðu vörunúmerið eða valið.';
-        InvalidParameterErr: Label 'A text parameter is not text, or the Costing domain is turned off in Inventory Setup.', Comment = 'is-IS=Textafæribreyta er ekki texti, eða kostnaðarsviðið er slökkt í uppsetningu birgða.';
-        InvalidParameterFixLbl: Label 'Send locationFilter, variantCode and itemCategoryFilter as JSON text, or turn on the Costing domain in Inventory Setup.', Comment = 'is-IS=Sendu locationFilter, variantCode og itemCategoryFilter sem JSON-texta, eða kveiktu á kostnaðarsviðinu í uppsetningu birgða.';
+        InvalidParameterErr: Label 'A text parameter is not text.', Locked = true;
+        InvalidParameterFixLbl: Label 'Send locationFilter, variantCode and itemCategoryFilter as JSON text.', Locked = true;
         FormatErr: Label 'endingDate is not YYYY-MM-DD, or periodLengthDays, skip or take is outside its range.', Comment = 'is-IS=endingDate er ekki YYYY-MM-DD, eða periodLengthDays, skip eða take er utan marka.';
         FormatFixLbl: Label 'Send endingDate as YYYY-MM-DD, periodLengthDays as a whole number from 1 to 3660, skip as 0 or more and take from 1 to 1000.', Comment = 'is-IS=Sendu endingDate á forminu YYYY-MM-DD, periodLengthDays sem heila tölu frá 1 til 3660, skip sem 0 eða hærra og take frá 1 til 1000.';
         PermissionErr: Label 'Native Item or Item Ledger Entry read permission is absent.', Comment = 'is-IS=Heimild til að lesa vörur eða vörufærslur vantar.';
@@ -136,7 +136,6 @@ codeunit 10076948 "Aged Inventory Get Impl ori" implements "Msg Interface ori", 
     var
         Preconditions: JsonArray;
         ChangesLbl: Label 'None. Reads open item ledger entries and their cost.', Comment = 'is-IS=Engin. Les opnar vörufærslur og kostnað þeirra.';
-        CostingPreconditionLbl: Label 'The Costing domain is turned on in Inventory Setup.', Comment = 'is-IS=Kveikt er á kostnaðarsviðinu í uppsetningu birgða.';
         ReadPreconditionLbl: Label 'The caller can read items and item ledger entries.', Comment = 'is-IS=Notandinn getur lesið vörur og vörufærslur.';
     begin
         Clear(Effect);
@@ -146,7 +145,6 @@ codeunit 10076948 "Aged Inventory Get Impl ori" implements "Msg Interface ori", 
         Effect.Add('changes', ChangesLbl);
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', PermissionSetTok);
-        Preconditions.Add(CostingPreconditionLbl);
         Preconditions.Add(ReadPreconditionLbl);
         Effect.Add('preconditions', Preconditions);
         exit(true);

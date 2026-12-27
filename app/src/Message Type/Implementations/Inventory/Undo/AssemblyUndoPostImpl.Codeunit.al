@@ -88,7 +88,6 @@ codeunit 10076909 "Assembly Undo Post Impl ori" implements "Msg Interface ori", 
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Assembly domain is turned off for this company.', 'Turn the domain on from the Inventory Setup page, then send the call again.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks Inv. Posting Gate or cannot write Posted Assembly Header records.', 'Assign Inv. Posting Gate, the Bifrost "Full Access" permission set (extended by Inventory write permissions) and a Business Central permission set that can change the posted assembly tables.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'documentNo is required.', 'documentNo was not sent or is empty.', 'Send documentNo, the number of the posted assembly.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'documentNo is not text.', 'Send a JSON string of at most 20 characters.'));
@@ -163,7 +162,7 @@ codeunit 10076909 "Assembly Undo Post Impl ori" implements "Msg Interface ori", 
 
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Use the posted assembly number in documentNo, not the assembly order number. The Assembly domain, native document write permission and Inv. Posting Gate are required. Native undo commits are suppressed inside one isolated transaction: a failure rolls back reversing entries and the header change. Standalone undo commits its isolated operation; chained Omit Commit calls remain in the caller transaction and propagate native failures. Subject is not used.', Comment = 'is-IS=Notaðu númer bókaðrar samsetningar í documentNo, ekki númer samsetningarpöntunar. Samsetningarsviðið, innbyggð skrifheimild á skjalið og Bókunarhlið birgða eru nauðsynleg. Innbyggðar staðfestingar afturköllunar eru bældar í einni einangraðri færslu: villa afturkallar mótfærslur og breytingu á haus. Sjálfstætt kall staðfestir einangruðu aðgerðina; keðjuð Omit Commit köll haldast í færslu kallandans og láta innbyggðar villur berast áfram. Subject er ekki notað.';
+        NotesLbl: Label 'Use the posted assembly number in documentNo, not the assembly order number. Native document write permission and Inv. Posting Gate are required. Native undo commits are suppressed inside one isolated transaction: a failure rolls back reversing entries and the header change. Standalone undo commits its isolated operation; chained Omit Commit calls remain in the caller transaction and propagate native failures. Subject is not used.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);

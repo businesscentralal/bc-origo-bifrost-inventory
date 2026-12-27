@@ -140,8 +140,8 @@ codeunit 10077000 "Avail. To Promise Impl ori" implements "Msg Interface ori", "
         UnknownFixLbl: Label 'Remove the unknown key. Allowed keys are itemNo, variant, location, quantity, requestedDate and capableToPromise.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru itemNo, variant, location, quantity, requestedDate og capableToPromise.';
         NotFoundWhenLbl: Label 'The item number, variant, or location does not exist.', Comment = 'is-IS=Vörunúmerið, afbrigðið eða staðsetningin er ekki til.';
         NotFoundFixLbl: Label 'Check the item no., variant code and location code.', Comment = 'is-IS=Athugaðu vörunúmerið, afbrigðiskóðann og staðsetningarkóðann.';
-        QuantityWhenLbl: Label 'quantity is 0 or below, or the Availability domain is turned off in Inventory Setup.', Comment = 'is-IS=quantity er 0 eða lægra, eða slökkt er á framboðssviðinu í Uppsetningu birgða.';
-        QuantityFixLbl: Label 'Send a quantity above 0, or turn on the Availability domain.', Comment = 'is-IS=Sendu quantity yfir 0, eða kveiktu á framboðssviðinu.';
+        QuantityWhenLbl: Label 'quantity is 0 or below.', Locked = true;
+        QuantityFixLbl: Label 'Send a quantity above 0.', Locked = true;
         StockWhenLbl: Label 'The item is Service or Non-Inventory, or capableToPromise is true and Order Promising Setup has no template or worksheet.', Comment = 'is-IS=Varan er þjónusta eða ekki birgðavara, eða capableToPromise er true og Uppsetning pöntunarloforða hefur ekkert sniðmát eða vinnublað.';
         StockFixLbl: Label 'Use an inventory item. For capable to promise, fill in Order Promising Template and Order Promising Worksheet on the Order Promising Setup page.', Comment = 'is-IS=Notaðu birgðavöru. Fyrir hægt að lofa skaltu fylla út Sniðmát pöntunarloforða og Vinnublað pöntunarloforða á síðunni Uppsetning pöntunarloforða.';
         PermissionWhenLbl: Label 'The caller cannot read items, variants, locations or company information, or cannot use the order promising worksheet when capableToPromise is true.', Comment = 'is-IS=Kallandinn getur ekki lesið vörur, afbrigði, staðsetningar eða fyrirtækjaupplýsingar, eða getur ekki notað vinnublað pöntunarloforða þegar capableToPromise er true.';
@@ -168,7 +168,6 @@ codeunit 10077000 "Avail. To Promise Impl ori" implements "Msg Interface ori", "
         Effect.Add('changes', 'None is kept. Available to promise only reads. With capableToPromise true, Business Central builds requisition lines in the order promising worksheet to find a date, and the call deletes them again before it answers. No order promising lines, reservations or number series are used.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Read ori');
-        Preconditions.Add('The Availability domain is turned on in Inventory Setup.');
         Preconditions.Add('The caller can read items, item variants, locations and company information.');
         Preconditions.Add('For capableToPromise: Order Promising Setup has a template and a worksheet, and the caller can insert and delete requisition lines.');
         Effect.Add('preconditions', Preconditions);

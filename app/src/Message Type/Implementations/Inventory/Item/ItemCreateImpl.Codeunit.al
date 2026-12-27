@@ -157,8 +157,8 @@ codeunit 10076932 "Item Create Impl ori" implements "Msg Interface ori", "Msg Di
         UnknownWhenLbl: Label 'The request contains a key this type does not read.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund les ekki.';
         NotFoundWhenLbl: Label 'No item template has the code in templateCode.', Comment = 'is-IS=Ekkert vörusniðmát hefur kóðann í templateCode.';
         UnitWhenLbl: Label 'baseUnitOfMeasure names a unit of measure that does not exist.', Comment = 'is-IS=baseUnitOfMeasure nefnir mælieiningu sem er ekki til.';
-        ValueWhenLbl: Label 'A text is longer than its field, unitPrice is below zero, or the Attributes domain is turned off.', Comment = 'is-IS=Texti er lengri en reiturinn hans, unitPrice er undir núlli, eða eiginleikasviðið er óvirkt.';
-        ValueFixLbl: Label 'Send templateCode of at most 20 characters, description of at most 100, baseUnitOfMeasure of at most 10, gtin of at most 14 and unitPrice of zero or more, or turn the domain on from the Inventory Setup page.', Comment = 'is-IS=Sendu templateCode sem er mest 20 stafir, description sem er mest 100, baseUnitOfMeasure sem er mest 10, gtin sem er mest 14 og unitPrice sem er núll eða meira, eða kveiktu á sviðinu á síðunni Uppsetning birgða.';
+        ValueWhenLbl: Label 'A text is longer than its field, unitPrice is below zero.', Locked = true;
+        ValueFixLbl: Label 'Send templateCode of at most 20 characters, description of at most 100, baseUnitOfMeasure of at most 10, gtin of at most 14 and unitPrice of zero or more.', Locked = true;
         PermissionWhenLbl: Label 'The caller cannot create items or their units of measure.', Comment = 'is-IS=Kallandinn getur ekki stofnað vörur eða mælieiningar þeirra.';
         NativeWhenLbl: Label 'Business Central refuses the save itself after the request was checked, for example when no item number series is set up. Nothing is saved.', Comment = 'is-IS=Business Central hafnar vistuninni sjálfri eftir að beiðnin var athuguð, til dæmis þegar engin vörunúmeraröð er uppsett. Ekkert er vistað.';
         NativeFixLbl: Label 'Read the error text, correct the cause in Business Central and send the call again.', Comment = 'is-IS=Lestu villutextann, lagaðu orsökina í Business Central og sendu kallið aftur.';
@@ -255,7 +255,7 @@ codeunit 10076932 "Item Create Impl ori" implements "Msg Interface ori", "Msg Di
     /// <returns>True.</returns>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Each successful call creates a new item, so sending the same request twice gives two items. A refusal creates nothing. The call never changes or deletes an existing item and does not post. The Attributes domain on the Inventory Setup page turns this call on or off. In a chained Omit Commit call, the write remains in the caller transaction and a native failure propagates so the whole chain can roll back.', Comment = 'is-IS=Hvert kall sem tekst stofnar nýja vöru, svo sama beiðni send tvisvar gefur tvær vörur. Höfnun stofnar ekkert. Kallið breytir aldrei né eyðir vöru sem er til og bókar ekki. Eiginleikasviðið á síðunni Uppsetning birgða kveikir og slekkur á þessu kalli. Í keðjuðu Omit Commit kalli helst skrifunin í færslu kallandans og innbyggð villa berst áfram svo hægt sé að afturkalla alla keðjuna.';
+        NotesLbl: Label 'Each successful call creates a new item, so sending the same request twice gives two items. A refusal creates nothing. The call never changes or deletes an existing item and does not post. The domain switch in Inventory Setup only decides whether the type is listed; a call is not refused because of it. In a chained Omit Commit call, the write remains in the caller transaction and a native failure propagates so the whole chain can roll back.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);

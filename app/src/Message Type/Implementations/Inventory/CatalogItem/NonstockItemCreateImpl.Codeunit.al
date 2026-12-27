@@ -138,8 +138,8 @@ codeunit 10077019 "Nonstock Item Create Impl ori" implements "Msg Interface ori"
         FormatFixLbl: Label 'Send entryNo as text.', Comment = 'is-IS=Sendu entryNo sem texta.';
         UnknownWhenLbl: Label 'The request contains a key this type does not read.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund les ekki.';
         UnknownFixLbl: Label 'Remove the unknown key. The only allowed key is entryNo.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn. Eini leyfði lykillinn er entryNo.';
-        TooLongWhenLbl: Label 'entryNo is longer than 20 characters, or the Catalog Items domain is turned off.', Comment = 'is-IS=entryNo er lengra en 20 stafir, eða vörulistavörusviðið er óvirkt.';
-        TooLongFixLbl: Label 'Send an entryNo of at most 20 characters, or turn the domain on from the Inventory Setup page.', Comment = 'is-IS=Sendu entryNo sem er mest 20 stafir, eða kveiktu á sviðinu á síðunni Uppsetning birgða.';
+        TooLongWhenLbl: Label 'entryNo is longer than 20 characters.', Locked = true;
+        TooLongFixLbl: Label 'Send an entryNo of at most 20 characters.', Locked = true;
         NotFoundWhenLbl: Label 'No catalog item has this Entry No.', Comment = 'is-IS=Engin vörulistavara hefur þetta færslunúmer.';
         ConvertedWhenLbl: Label 'The catalog item has already been turned into an item.', Comment = 'is-IS=Vörulistavörunni hefur þegar verið breytt í vöru.';
         SetupWhenLbl: Label 'The catalog item has no vendor, vendor item number, unit of measure or item template, its item template does not exist, the Catalog Item Setup or the item number series is missing, or an item with the number the catalog item would get already exists.', Comment = 'is-IS=Vörulistavöruna vantar lánardrottin, vörunúmer lánardrottins, mælieiningu eða vörusniðmát, vörusniðmát hennar er ekki til, uppsetningu vörulistavara eða númeraröð vöru vantar, eða vara með númerið sem vörulistavaran fengi er þegar til.';

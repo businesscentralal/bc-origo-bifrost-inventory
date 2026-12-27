@@ -113,7 +113,6 @@ codeunit 10076886 "Price Update Impl ori" implements "Msg Interface ori", "Msg D
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'unitPrice is absent, null or empty.', 'Supply the new unit price.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Item Price domain is turned off in Inventory Setup.', 'Turn on the Item Price domain in Inventory Setup.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The subject, itemNo, SystemId key or tableView matches no item.', 'Select an existing item.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller has no write permission on items.', 'Request the required permission from an administrator.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'unitPrice is not a number or allowBlocked is not a Boolean.', 'Use a JSON number or invariant decimal text for unitPrice, and JSON true or false for allowBlocked.'));
@@ -133,7 +132,6 @@ codeunit 10076886 "Price Update Impl ori" implements "Msg Interface ori", "Msg D
         Effect.Add('changes', 'Sets the Unit Price on one Item card. No price list, no cost and no ledger entries are changed. All checks run before the change, and a failure changes nothing. Business Central commits the change when the call finishes; under Omit Commit the commit is left to the caller.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Full ori');
-        Preconditions.Add('The Item Price domain is turned on in Inventory Setup.');
         Preconditions.Add('Exactly one item is selected, and it is not blocked unless allowBlocked is true.');
         Preconditions.Add('The caller can write items and the Unit Price field.');
         Effect.Add('preconditions', Preconditions);
