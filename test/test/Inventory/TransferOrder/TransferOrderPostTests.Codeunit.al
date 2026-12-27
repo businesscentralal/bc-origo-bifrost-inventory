@@ -309,13 +309,13 @@ codeunit 96914 "Transfer Order Post Tests"
                 Clear(Contract);
                 // [WHEN] The registered help contract is composed by Foundation.
                 ContractMgt.GetContract(MessageType, Contract);
-                // [THEN] Effect help names the one-document unit, including in Icelandic.
+                // [THEN] Effect help names the one-document unit. Help stays English at 1039 (#344).
                 Contract.Get('effect', Effect);
                 Effect.AsObject().Get('changes', Changes);
                 Assert.IsTrue(Changes.AsValue().AsText().Contains('expectedCount'), 'Effect names the confirmation count.');
                 Assert.IsTrue(Changes.AsValue().AsText().Contains('1'), 'Count is one order or posted document.');
-                if LanguageId = 1039 then
-                    Assert.IsTrue(Changes.AsValue().AsText().Contains('telur'), 'Count unit is translated into Icelandic.');
+                Assert.IsTrue(Changes.AsValue().AsText().Contains(CountSentence(MessageType)), 'Count unit is the full English sentence at both languages.');
+                Assert.IsFalse(Changes.AsValue().AsText().Contains('is-IS'), 'No translation inside the English text.');
                 Implementation := MessageType;
                 Clear(AppParameters);
                 Assert.IsTrue(Implementation.GetParameters(AppParameters), 'App parameters exist.');
@@ -333,6 +333,82 @@ codeunit 96914 "Transfer Order Post Tests"
             end;
         end;
         GlobalLanguage(PreviousLanguage);
+    end;
+
+    [Test]
+    procedure Issue344_HelpImplementation_CountSentenceIsEnglishOnly()
+    var
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+    begin
+        // Issue #344 AC1 | Time: no date dependency | Risk: a translation inside the source text reads as an extra rule.
+        // [GIVEN] A caller with Bifrost Full Access, not SUPER.
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        // [WHEN][THEN] Help.Implementation.Get answers the same English count sentence at 1033 and 1039.
+        AssertCountHelp(1033);
+        AssertCountHelp(1039);
+        LowerPermissions.SetOutsideO365Scope();
+    end;
+
+    local procedure AssertCountHelp(LanguageId: Integer)
+    var
+        Types: List of [Enum "Message Type ori"];
+        MessageType: Enum "Message Type ori";
+        TypeName: Text;
+        Request: JsonObject;
+        Response: JsonObject;
+        Row: JsonObject;
+        Token: JsonToken;
+        Parameter: JsonToken;
+        Rows: JsonArray;
+        Found: Boolean;
+    begin
+        Types.Add("Message Type ori"::"Inventory.TransferOrder.Post");
+        Types.Add("Message Type ori"::"Inventory.Transfer.UndoShipment");
+        Types.Add("Message Type ori"::"Inventory.Assembly.UndoPost");
+        Types.Add("Message Type ori"::"Inventory.Reclassification.Post");
+        foreach MessageType in Types do begin
+            TypeName := Enum::"Message Type ori".Names().Get(Enum::"Message Type ori".Ordinals().IndexOf(MessageType.AsInteger()));
+            Clear(Request);
+            Clear(Response);
+            Request.Add('lcid', LanguageId);
+            Helper.ProcessMessage("Message Type ori"::"Help.Implementation.Get", CopyStr(TypeName, 1, 250), Request, LanguageId, Response);
+            Assert.IsTrue(Response.Get('result', Token), TypeName + ' help has a result.');
+            Rows := Token.AsArray();
+            Rows.Get(0, Token);
+            Row := Token.AsObject();
+            Row.Get('effect', Token);
+            Token.AsObject().Get('changes', Token);
+            Assert.IsTrue(Token.AsValue().AsText().Contains(CountSentence(MessageType)), TypeName + ' effect.changes has the full English sentence: ' + Token.AsValue().AsText());
+            Assert.IsFalse(Token.AsValue().AsText().Contains('is-IS'), TypeName + ' effect.changes has no translation marker.');
+            Assert.IsFalse(Token.AsValue().AsText().Contains('telur'), TypeName + ' effect.changes has no Icelandic count text.');
+            if MessageType = "Message Type ori"::"Inventory.Reclassification.Post" then begin
+                Found := false;
+                Row.Get('parameters', Token);
+                foreach Parameter in Token.AsArray() do begin
+                    Parameter.AsObject().Get('name', Token);
+                    if Token.AsValue().AsText() = 'expectedCount' then begin
+                        Parameter.AsObject().Get('description', Token);
+                        Assert.AreEqual(CountSentence(MessageType), Token.AsValue().AsText(), 'expectedCount parameter description.');
+                        Found := true;
+                    end;
+                end;
+                Assert.IsTrue(Found, 'expectedCount parameter is described.');
+            end;
+        end;
+    end;
+
+    local procedure CountSentence(MessageType: Enum "Message Type ori"): Text
+    begin
+        case MessageType of
+            "Message Type ori"::"Inventory.TransferOrder.Post":
+                exit('expectedCount counts the one transfer order being posted, always 1, not its lines, resulting documents or ledger entries.');
+            "Message Type ori"::"Inventory.Transfer.UndoShipment":
+                exit('expectedCount counts the one posted transfer shipment document, always 1, not the selected lines or corrective entries. When Bifrost Setup requires confirmation, omit expectedCount to obtain the count without changing data. Otherwise omission executes the operation.');
+            "Message Type ori"::"Inventory.Assembly.UndoPost":
+                exit('expectedCount counts the one posted assembly document, always 1, not its lines or ledger entries. When Bifrost Setup requires confirmation, omit expectedCount to obtain the count without changing data. Otherwise omission executes the operation.');
+            "Message Type ori"::"Inventory.Reclassification.Post":
+                exit('expectedCount counts one journal batch operation, always 1, regardless of the selected line or ledger entry count. It confirms the operation before batch validation. When Bifrost Setup requires confirmation, omit expectedCount to obtain the count without posting. Otherwise omission posts.');
+        end;
     end;
 
     local procedure VerifyReceivedRefusal(LanguageId: Integer)
@@ -604,6 +680,15 @@ codeunit 96914 "Transfer Order Post Tests"
         Assert.IsTrue(ResponseJson.Get('received', StatusToken), 'received missing');
         Assert.AreEqual('ShipReceive', StatusToken.AsValue().AsText(), 'received');
 
+        ResponseJson.WriteTo(ResponseText);
+        if GlobalLanguage() = 1039 then begin
+            Assert.IsTrue(ResponseText.Contains('er ekki tekið'), 'The refusal must say ShipReceive is not accepted.');
+            Assert.IsFalse(ResponseText.Contains('eða \"ShipReceive'), 'The refusal must not list ShipReceive as a valid postingType.');
+        end else begin
+            Assert.IsTrue(ResponseText.Contains('not accepted'), 'The refusal must say ShipReceive is not accepted.');
+            Assert.IsFalse(ResponseText.Contains('or \"ShipReceive'), 'The refusal must not list ShipReceive as a valid postingType.');
+        end;
+
         // The wording is checked on a response made in English; the refused call posts nothing.
         Clear(ResponseJson);
         GlobalLanguage(1033);
@@ -611,7 +696,7 @@ codeunit 96914 "Transfer Order Post Tests"
         GlobalLanguage(SessionLanguageId);
         ResponseJson.WriteTo(ResponseText);
         Assert.IsTrue(ResponseText.Contains('not accepted'), 'The refusal must say ShipReceive is not accepted.');
-        Assert.IsFalse(ResponseText.Contains('or "ShipReceive"'), 'The refusal must not list ShipReceive as a valid postingType.');
+        Assert.IsFalse(ResponseText.Contains('or \"ShipReceive'), 'The refusal must not list ShipReceive as a valid postingType.');
     end;
 
     [Test]

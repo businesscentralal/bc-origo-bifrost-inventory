@@ -15,6 +15,7 @@ codeunit 96961 "Item Create Perm"
 
     var
         Assert: Codeunit "Library Assert";
+        SessionLanguageId: Integer;
 
     [Test]
     procedure WithoutItemWrite_CreateReturnsPermissionDenied()
@@ -24,13 +25,17 @@ codeunit 96961 "Item Create Perm"
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
     begin
+        InitializeLanguage();
         Assert.IsFalse(CreateImpl.IsEnabled(), 'Create should be disabled without write permission');
         TempArgument.Init();
         TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert(true);
         RequestJson.Add('templateCode', 'ANY');
         TempArgument.SetRequestJson(RequestJson);
+        // nextStep wording is checked in English.
+        GlobalLanguage(1033);
         CreateImpl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', ReadText(ResponseJson, 'code'), 'code');
         Assert.AreNotEqual(0, StrPos(ReadText(ResponseJson, 'nextStep'), 'the Bifrost "Full Access" permission set with Inventory write permissions'), ReadText(ResponseJson, 'nextStep'));
@@ -43,5 +48,13 @@ codeunit 96961 "Item Create Perm"
         if ResponseJson.Get(KeyName, Token) and Token.IsValue() then
             exit(Token.AsValue().AsText());
         exit('');
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }

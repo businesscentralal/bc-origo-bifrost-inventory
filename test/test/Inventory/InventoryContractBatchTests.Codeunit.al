@@ -1270,7 +1270,6 @@ codeunit 96921 "Inventory Contract Batch Tests"
         // [GIVEN] Both real mappings and outputs reused across repetitions and mappings.
         Types.Add('Inventory.AdjustCost.Run');
         Types.Add('Inventory.CostToGL.Post');
-        GlobalLanguage(1033);
         foreach TypeName in Types do begin
             MessageType := Enum::"Message Type ori".FromInteger(OrdinalOf(TypeName));
             Implementation := MessageType;
@@ -1278,7 +1277,10 @@ codeunit 96921 "Inventory Contract Batch Tests"
             Contract := MessageType;
             LibraryAssert.AreEqual("Msg Direction ori"::Inbound, Implementation.GetMessageDirection(), 'Both operations are inbound.');
             LibraryAssert.AreEqual(27, Implementation.GetFilterTableNo(), 'Both filter tables are Item.');
+            // The catalogue wording is checked in English; the chapters are read in the session language.
+            GlobalLanguage(1033);
             AssertCostingCatalogue(TypeName, Implementation.GetDescription(), Discovery.GetSelectionDescription(), Discovery.GetKeywords());
+            GlobalLanguage(SessionLanguageId);
             for RepeatRead := 1 to 2 do begin
                 // [WHEN] Every chapter is read with deliberately stale output.
                 ObjectChapter.Add('stale', true);
@@ -1334,7 +1336,6 @@ codeunit 96921 "Inventory Contract Batch Tests"
                 // [THEN] Typed defaults are independently asserted by retained five tests.
             end;
         end;
-        GlobalLanguage(SessionLanguageId);
     end;
 
     local procedure LoadCostingContract(TypeName: Text; var Contract: JsonObject)
