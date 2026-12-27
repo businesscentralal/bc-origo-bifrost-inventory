@@ -150,13 +150,14 @@ codeunit 10076905 "Transfer Order Stats Impl ori" implements "Msg Interface ori"
         TotalGrossWeight: Decimal;
         TotalVolume: Decimal;
         LineCount: Integer;
-        AllowedKeysTok: Label 'documentNo, transferOrderNo, no, systemId, recordSystemId, id', Locked = true;
+        AllowedKeysTok: Label 'documentNo, transferOrderNo, systemId, recordSystemId, id', Locked = true;
+        NoKeyTok: Label 'no', Locked = true;
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::TransferOrders, Database::"Transfer Header", false, false) then
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok + ', ' + NoKeyTok) then
             exit;
         if not DocumentLookup.FindTransferHeader(Argument, TransferHeader) then
             exit;
