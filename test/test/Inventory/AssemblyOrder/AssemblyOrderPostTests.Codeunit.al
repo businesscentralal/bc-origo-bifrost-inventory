@@ -2,9 +2,14 @@ namespace Origo.Bifrost.Inventory.Test;
 
 using Microsoft.Assembly.Document;
 using Microsoft.Assembly.History;
-using Microsoft.Inventory.Ledger;
+using Microsoft.Assembly.Posting;
+using Microsoft.Finance.GeneralLedger.Setup;
 using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Journal;
+using Microsoft.Inventory.Ledger;
+using Microsoft.Inventory.Tracking;
 using Origo.Bifrost;
+using System.Security.User;
 using System.TestLibraries.Utilities;
 
 /// <summary>
@@ -18,62 +23,360 @@ codeunit 96909 "Assembly Order Post Tests"
     var
         Assert: Codeunit "Library Assert";
         Helper: Codeunit "Assembly Order Test Helper";
+        LotTok: Label 'OWN332', Locked = true;
 
+    /// <summary>Issue 332: a posting date that is not allowed is refused and the order stays as it was (en-US).</summary>
     [Test]
     [HandlerFunctions('MessageHandler')]
-    procedure Post_FailureKeepsRequestedQuantity_ENU()
+    procedure Issue332_DateNotAllowed_ChangesNothing_ENU()
     begin
-        VerifyFailedPostKeepsQuantity(1033);
+        VerifyDateRefusal(1033);
     end;
 
+    /// <summary>Issue 332: a posting date that is not allowed is refused and the order stays as it was (is-IS).</summary>
     [Test]
     [HandlerFunctions('MessageHandler')]
-    procedure Post_FailureKeepsRequestedQuantity_ISL()
+    procedure Issue332_DateNotAllowed_ChangesNothing_ISL()
     begin
-        VerifyFailedPostKeepsQuantity(1039);
+        VerifyDateRefusal(1039);
     end;
 
-    local procedure VerifyFailedPostKeepsQuantity(LanguageId: Integer)
+    /// <summary>Issue 332: a failure after native output leaves the order, its lines and its tracking as they were (en-US).</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Issue332_LateFailure_ChangesNothing_ENU()
+    begin
+        VerifyLateFailures(1033);
+    end;
+
+    /// <summary>Issue 332: a failure after native output leaves the order, its lines and its tracking as they were (is-IS).</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Issue332_LateFailure_ChangesNothing_ISL()
+    begin
+        VerifyLateFailures(1039);
+    end;
+
+    /// <summary>Issue 332: a quantity above the order quantity is refused and the order stays as it was.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Issue332_QuantityTooLarge_ChangesNothing()
+    var
+        ParentItem: Record Item;
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        Request: JsonObject;
+        Response: JsonObject;
+        Before: Text;
+    begin
+        // [GIVEN] An order for 4
+        CreateOrder(ParentItem, ComponentItem, Header);
+        Before := Snapshot(Header, ParentItem."No.", ComponentItem."No.");
+        // [WHEN] The call asks for 5
+        Request.Add('documentNo', Header."No.");
+        Request.Add('quantityToAssemble', 5);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, Response);
+        // [THEN] Business Central's validation refuses it and nothing is changed
+        Assert.AreEqual('Error', GetText(Response, 'status'), 'Too large quantity is refused.');
+        Assert.AreEqual('BusinessCentralError', GetText(Response, 'code'), 'Refusal code.');
+        Assert.AreEqual(Before, Snapshot(Header, ParentItem."No.", ComponentItem."No."), 'The refused call changes nothing.');
+    end;
+
+    /// <summary>Issue 332: a sent quantity and posting date still post a part of the order, with its item tracking.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Issue332_PartQuantity_PostsAsBefore()
+    var
+        ParentItem: Record Item;
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+    begin
+        // [GIVEN] A lot-tracked order for 4 with one lot-tracked piece
+        CreateTrackedOrder(ParentItem, ComponentItem, Header);
+        // [WHEN] [THEN] One piece is posted on the sent date
+        PostOnePieceAndVerify(Header, ParentItem."No.");
+    end;
+
+    /// <summary>Issue 332: a caller with the shipped Bifrost sets gets the same rollback and the same success.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Issue332_RestrictedCaller_RollsBackAndPosts()
+    var
+        ParentItem: Record Item;
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+    begin
+        // [GIVEN] A caller with BIFROST Full, BIFROST InvPost and full business rights, but not SUPER
+        LowerPermissions.SetOutsideO365Scope();
+        CreateTrackedOrder(ParentItem, ComponentItem, Header);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('BIFROST InvPost ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        // [WHEN] [THEN] A late failure changes nothing, and the next call posts
+        VerifyLateFailure(Header, ParentItem."No.", ComponentItem."No.", true, false);
+        PostOnePieceAndVerify(Header, ParentItem."No.");
+        LowerPermissions.SetOutsideO365Scope();
+    end;
+
+    local procedure VerifyDateRefusal(LanguageId: Integer)
     var
         ParentItem: Record Item;
         ComponentItem: Record Item;
         Header: Record "Assembly Header";
         PostedHeader: Record "Posted Assembly Header";
-        Entries: Record "Item Ledger Entry";
+        GLSetup: Record "General Ledger Setup";
+        UserSetup: Record "User Setup";
+        AssemblyPost: Codeunit "Assembly-Post";
+        Request: JsonObject;
+        Response: JsonObject;
+        RefusedDate: Date;
+        PreviousFrom: Date;
+        PreviousTo: Date;
+        Before: Text;
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] An order for 4, and posting is only allowed from the work date
+        CreateOrder(ParentItem, ComponentItem, Header);
+        if UserSetup.Get(UserId()) then begin
+            UserSetup."Allow Posting From" := 0D;
+            UserSetup."Allow Posting To" := 0D;
+            UserSetup.Modify(false);
+        end;
+        GLSetup.Get();
+        PreviousFrom := GLSetup."Allow Posting From";
+        PreviousTo := GLSetup."Allow Posting To";
+        GLSetup."Allow Posting From" := WorkDate();
+        GLSetup."Allow Posting To" := 0D;
+        GLSetup.Modify(false);
+        RefusedDate := CalcDate('<-1M>', WorkDate());
+        Before := Snapshot(Header, ParentItem."No.", ComponentItem."No.");
+        // [WHEN] The call asks for 1 on an earlier date
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Request.Add('documentNo', Header."No.");
+        Request.Add('quantityToAssemble', 1);
+        Request.Add('postingDate', Format(RefusedDate, 0, 9));
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, Response);
+        // [THEN] The refusal has the native text, and nothing is changed
+        Assert.AreEqual('Error', GetText(Response, 'status'), 'The date is refused.');
+        Assert.AreEqual('BusinessCentralError', GetText(Response, 'code'), 'Refusal code.');
+        Assert.AreEqual(Before, Snapshot(Header, ParentItem."No.", ComponentItem."No."), 'The refused call changes nothing.');
+        Commit();
+        Header.Get(Header."Document Type", Header."No.");
+        AssemblyPost.SetPostingDate(true, RefusedDate);
+        AssemblyPost.SetSuppressCommit(true);
+        asserterror AssemblyPost.Run(Header);
+        Assert.AreEqual(GetLastErrorText(), GetText(Response, 'error'), 'The refusal keeps the native text.');
+        GlobalLanguage(PreviousLanguage);
+        // [THEN] The next call without a quantity posts all 4
+        GLSetup.Get();
+        GLSetup."Allow Posting From" := PreviousFrom;
+        GLSetup."Allow Posting To" := PreviousTo;
+        GLSetup.Modify(false);
+        Clear(Request);
+        Clear(Response);
+        Request.Add('documentNo', Header."No.");
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, Response);
+        Assert.AreEqual('Success', GetText(Response, 'status'), 'The next posting succeeds.');
+        PostedHeader.SetRange("Order No.", Header."No.");
+        PostedHeader.FindFirst();
+        Assert.AreEqual(4, PostedHeader.Quantity, 'The next posting assembles the whole quantity.');
+    end;
+
+    local procedure VerifyLateFailures(LanguageId: Integer)
+    var
+        ParentItem: Record Item;
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] A lot-tracked order for 4 that is still open, without a posting number
+        CreateTrackedOrder(ParentItem, ComponentItem, Header);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        // [WHEN] [THEN] A failure after output, at the end, and after a commit from another app all change nothing
+        VerifyLateFailure(Header, ParentItem."No.", ComponentItem."No.", false, false);
+        VerifyLateFailure(Header, ParentItem."No.", ComponentItem."No.", true, false);
+        VerifyLateFailure(Header, ParentItem."No.", ComponentItem."No.", true, true);
+        // [WHEN] [THEN] The same holds for a released order
+        Codeunit.Run(Codeunit::"Release Assembly Document", Header);
+        VerifyLateFailure(Header, ParentItem."No.", ComponentItem."No.", true, false);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure VerifyLateFailure(var Header: Record "Assembly Header"; ParentNo: Code[20]; ComponentNo: Code[20]; AtEnd: Boolean; TryCommit: Boolean)
+    var
         Observer: Codeunit "Inventory Cost Write Observer";
         Request: JsonObject;
         Response: JsonObject;
-        Token: JsonToken;
-        BeforeCount: Integer;
-        PreviousLanguage: Integer;
+        Before: Text;
     begin
-        // #159 AC2: the public message deliberately commits the requested quantity before native posting.
-        Helper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
-        Helper.CreateAssemblyOrder(Header, ParentItem."No.", 2);
-        Helper.CreatePositiveAdjustment(ComponentItem."No.", 100);
-        Assert.AreEqual(2, Header."Quantity to Assemble", 'Fixture starts with a different quantity.');
-        Entries.SetFilter("Item No.", '%1|%2', ParentItem."No.", ComponentItem."No.");
-        BeforeCount := Entries.Count();
-        Observer.SetAssemblyPostFailure(Header."No.");
+        Before := Snapshot(Header, ParentNo, ComponentNo);
+        if AtEnd then
+            Observer.SetAssemblyFinalizeFailure(Header."No.", TryCommit)
+        else
+            Observer.SetAssemblyPostFailure(Header."No.");
         BindSubscription(Observer);
         Request.Add('documentNo', Header."No.");
         Request.Add('quantityToAssemble', 1);
-        PreviousLanguage := GlobalLanguage();
-        GlobalLanguage(LanguageId);
+        Request.Add('postingDate', Format(WorkDate() + 1, 0, 9));
         Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, Response);
-        GlobalLanguage(PreviousLanguage);
         UnbindSubscription(Observer);
-
-        Assert.IsTrue(Response.Get('status', Token), 'Failed post returns a result.');
-        Assert.AreEqual('Error', Token.AsValue().AsText(), 'Native posting failure is returned.');
-        Response.Get('error', Token);
-        Assert.AreNotEqual(0, StrPos(Token.AsValue().AsText(), 'Owned assembly posting failure after output.'), 'Failure occurs after native output writes.');
+        Assert.AreEqual('Error', GetText(Response, 'status'), 'The late failure is returned.');
+        Assert.AreEqual('BusinessCentralError', GetText(Response, 'code'), 'Late failure code.');
+        if AtEnd then
+            Assert.AreEqual('Owned assembly posting failure at the end.', GetText(Response, 'error'), 'The failure comes at the end of the posting.')
+        else
+            Assert.AreEqual('Owned assembly posting failure after output.', GetText(Response, 'error'), 'The failure comes after the output is posted.');
+        Assert.AreEqual(Before, Snapshot(Header, ParentNo, ComponentNo), 'The failed call changes nothing.');
         Header.Get(Header."Document Type", Header."No.");
-        Assert.AreEqual(1, Header."Quantity to Assemble", 'Gunnar decision: the pre-post quantity survives failure.');
-        Assert.AreEqual(0, Header."Assembled Quantity", 'Failed native output is rolled back.');
-        Assert.AreEqual(BeforeCount, Entries.Count(), 'Failed posting leaves no new item entries.');
+    end;
+
+    local procedure PostOnePieceAndVerify(var Header: Record "Assembly Header"; ParentNo: Code[20])
+    var
+        PostedHeader: Record "Posted Assembly Header";
+        Entry: Record "Item Ledger Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request.Add('documentNo', Header."No.");
+        Request.Add('quantityToAssemble', 1);
+        Request.Add('postingDate', Format(WorkDate() + 1, 0, 9));
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, Response);
+        Assert.AreEqual('Success', GetText(Response, 'status'), 'The part posts.');
         PostedHeader.SetRange("Order No.", Header."No.");
-        Assert.IsTrue(PostedHeader.IsEmpty(), 'Failed posting leaves no posted assembly header.');
+        PostedHeader.FindFirst();
+        Assert.AreEqual(1, PostedHeader.Count(), 'One posted document.');
+        Assert.AreEqual(PostedHeader."No.", GetText(Response, 'postedDocumentNo'), 'Posted number in the answer.');
+        Assert.AreEqual(Format(WorkDate() + 1, 0, 9), GetText(Response, 'postingDate'), 'Posting date in the answer.');
+        Assert.AreEqual(1, PostedHeader.Quantity, 'Posted quantity.');
+        Assert.AreEqual(WorkDate() + 1, PostedHeader."Posting Date", 'Posted date.');
+        Entry.SetRange("Item No.", ParentNo);
+        Entry.FindFirst();
+        Assert.AreEqual(1, Entry.Quantity, 'Output entry quantity.');
+        Assert.AreEqual(LotTok, Entry."Lot No.", 'Output entry lot.');
+        Header.Get(Header."Document Type", Header."No.");
+        Assert.AreEqual(1, Header."Assembled Quantity", 'Assembled quantity on the order.');
+        Assert.AreEqual(3, Header."Quantity to Assemble", 'Remaining quantity to assemble.');
+    end;
+
+    local procedure CreateOrder(var ParentItem: Record Item; var ComponentItem: Record Item; var Header: Record "Assembly Header")
+    begin
+        Helper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
+        Helper.CreatePositiveAdjustment(ComponentItem."No.", 100);
+        Helper.CreateAssemblyOrder(Header, ParentItem."No.", 4);
+        Header.Get(Header."Document Type", Header."No.");
+        Assert.AreEqual(4, Header."Quantity to Assemble", 'The fixture starts with the whole quantity.');
+    end;
+
+    local procedure CreateTrackedOrder(var ParentItem: Record Item; var ComponentItem: Record Item; var Header: Record "Assembly Header")
+    var
+        TrackingCode: Record "Item Tracking Code";
+        Line: Record "Assembly Line";
+        JournalLine: Record "Item Journal Line";
+        JournalTemplate: Record "Item Journal Template";
+        JournalBatch: Record "Item Journal Batch";
+        LibraryInventory: Codeunit "Library - Inventory";
+    begin
+        Helper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
+        if not TrackingCode.Get(LotTok) then begin
+            TrackingCode.Code := LotTok;
+            TrackingCode.Validate("Lot Specific Tracking", true);
+            TrackingCode.Insert(true);
+        end;
+        ParentItem.Validate("Item Tracking Code", TrackingCode.Code);
+        ParentItem.Modify(true);
+        ComponentItem.Validate("Item Tracking Code", TrackingCode.Code);
+        ComponentItem.Modify(true);
+
+        LibraryInventory.SelectItemJournalTemplateName(JournalTemplate, JournalTemplate.Type::Item);
+        LibraryInventory.SelectItemJournalBatchName(JournalBatch, JournalTemplate.Type::Item, JournalTemplate.Name);
+        LibraryInventory.ClearItemJournal(JournalTemplate, JournalBatch);
+        LibraryInventory.CreateItemJournalLine(
+            JournalLine, JournalTemplate.Name, JournalBatch.Name, "Item Ledger Entry Type"::"Positive Adjmt.", ComponentItem."No.", 100);
+        AddLot(
+            Database::"Item Journal Line", JournalLine."Entry Type".AsInteger(), JournalLine."Journal Template Name", JournalLine."Journal Batch Name",
+            JournalLine."Line No.", ComponentItem."No.", 100);
+        LibraryInventory.PostItemJournalLine(JournalTemplate.Name, JournalBatch.Name);
+
+        Helper.CreateAssemblyOrder(Header, ParentItem."No.", 4);
+        Header.Get(Header."Document Type", Header."No.");
+        AddLot(Database::"Assembly Header", Header."Document Type".AsInteger(), Header."No.", '', 0, ParentItem."No.", 1);
+        Line.SetRange("Document Type", Header."Document Type");
+        Line.SetRange("Document No.", Header."No.");
+        Line.FindFirst();
+        AddLot(Database::"Assembly Line", Line."Document Type".AsInteger(), Line."Document No.", '', Line."Line No.", ComponentItem."No.", 1);
+    end;
+
+    local procedure AddLot(SourceType: Integer; SourceSubtype: Integer; SourceId: Code[20]; BatchName: Code[10]; SourceLineNo: Integer; ItemNo: Code[20]; Quantity: Decimal)
+    var
+        LotEntry: Record "Reservation Entry";
+        CreateReservEntry: Codeunit "Create Reserv. Entry";
+    begin
+        LotEntry."Lot No." := LotTok;
+        CreateReservEntry.CreateReservEntryFor(SourceType, SourceSubtype, SourceId, BatchName, 0, SourceLineNo, 1, Quantity, Quantity, LotEntry);
+        CreateReservEntry.CreateEntry(ItemNo, '', '', '', WorkDate(), WorkDate(), 0, "Reservation Status"::Surplus);
+    end;
+
+    /// <summary>Every stored field of the order, its lines and its tracking, and the entries of the two owned items.</summary>
+    local procedure Snapshot(Header: Record "Assembly Header"; ParentNo: Code[20]; ComponentNo: Code[20]): Text
+    var
+        Line: Record "Assembly Line";
+        TrackingEntry: Record "Reservation Entry";
+        TrackingSpecification: Record "Tracking Specification";
+        PostedHeader: Record "Posted Assembly Header";
+        PostedLine: Record "Posted Assembly Line";
+        Entry: Record "Item Ledger Entry";
+        ValueEntry: Record "Value Entry";
+        Result: TextBuilder;
+    begin
+        Header.SetRecFilter();
+        AppendRows(Header, Result);
+        Line.SetRange("Document Type", Header."Document Type");
+        Line.SetRange("Document No.", Header."No.");
+        AppendRows(Line, Result);
+        TrackingEntry.SetFilter("Item No.", '%1|%2', ParentNo, ComponentNo);
+        AppendRows(TrackingEntry, Result);
+        TrackingSpecification.SetFilter("Item No.", '%1|%2', ParentNo, ComponentNo);
+        AppendRows(TrackingSpecification, Result);
+        PostedHeader.SetRange("Order No.", Header."No.");
+        AppendRows(PostedHeader, Result);
+        PostedLine.SetRange("Order No.", Header."No.");
+        AppendRows(PostedLine, Result);
+        Entry.SetFilter("Item No.", '%1|%2', ParentNo, ComponentNo);
+        AppendRows(Entry, Result);
+        ValueEntry.SetFilter("Item No.", '%1|%2', ParentNo, ComponentNo);
+        AppendRows(ValueEntry, Result);
+        exit(Result.ToText());
+    end;
+
+    local procedure AppendRows(RecordVariant: Variant; var Result: TextBuilder)
+    var
+        RecRef: RecordRef;
+        FldRef: FieldRef;
+        Index: Integer;
+    begin
+        RecRef.GetTable(RecordVariant);
+        Result.AppendLine(StrSubstNo('%1: %2', RecRef.Number(), RecRef.Count()));
+        if not RecRef.FindSet() then
+            exit;
+        repeat
+            for Index := 1 to RecRef.FieldCount() do begin
+                FldRef := RecRef.FieldIndex(Index);
+                if (FldRef.Class() = FieldClass::Normal) and not (FldRef.Type() in [FieldType::Blob, FieldType::Media, FieldType::MediaSet]) then
+                    Result.Append(StrSubstNo('%1=%2;', FldRef.Number(), Format(FldRef.Value(), 0, 9)));
+            end;
+            Result.AppendLine();
+        until RecRef.Next() = 0;
+    end;
+
+    local procedure GetText(Response: JsonObject; PropertyName: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Response.Get(PropertyName, Token), 'Missing in the answer: ' + PropertyName);
+        exit(Token.AsValue().AsText());
     end;
 
     [Test]

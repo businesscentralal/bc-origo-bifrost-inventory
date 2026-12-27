@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
+
+- On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.
+- The request wins over a transfer route for both `directTransfer` and `inTransitCode`. `directTransfer: false`, or omitted, on a direct route gives a non-direct order with the in-transit code that was sent; before, the order was direct and had an in-transit code.
+- On Business Central 28 a direct order now also gets the shipping agent, service and shipping time of the route and the warehouse handling times of the locations, and its receipt date is calculated from them; a `receiptDate` in the request still decides.
+- Tests in codeunit 96913. No new object IDs.
+
 ### Fixed - English only count help on four posting and undo types (#344)
 
 - The help for `Inventory.TransferOrder.Post`, `Inventory.Transfer.UndoShipment`, `Inventory.Assembly.UndoPost` and `Inventory.Reclassification.Post` had Icelandic text inside the English sentence about `expectedCount`. The sentence is now English only in both languages, in `effect.changes` and in the `expectedCount` description of `Inventory.Reclassification.Post`. The four labels are locked. No behaviour changes and no new object IDs.
@@ -19,6 +26,12 @@
 - Attribute.Create and Attribute.Update without an item selection answer `MissingParameter` for `itemNo`.
 - Attribute.Get refuses an `attributeNames` or `attributeIds` filter it cannot read, naming the entry, for example `attributeNames[2]`.
 - The help of the affected types describes the rule; the Attribute types now say the SystemId keys take a GUID. No new object IDs. No docs impact.
+### Fixed - a failed Inventory.AssemblyOrder.Post changes nothing on the order (#332)
+
+- A refused or failed `Inventory.AssemblyOrder.Post` kept the sent `quantityToAssemble` on the order, because `Assembly Order Post Impl ori` (10076855) stored and committed it before the posting. A failure after the posting had started also kept the posting date and the posting number. The new codeunit `Assembly Order Post Proc ori` (10076958) now changes and posts the order in one transaction. After a failed call the order header, its lines and its item tracking are as they were before the call, and there are no posting entries. A number already taken from a number series is not given back.
+- The refusal keeps its code `BusinessCentralError` and Business Central's own text. A successful posting works as before: it commits and ignores Omit Commit. A `quantityToAssemble` above the remaining quantity is now answered with the same code instead of an unhandled error.
+- This replaces the decision of 23.10.2026 on #159 AC2 (see the 2026-10-23 entry below), for this message type only (Gunnar, 26.12.2026). The help notes, effect and error chapters and the `quantityToAssemble` parameter say that a failed call changes nothing.
+- Test codeunit 96909: the two tests that expected the kept quantity are replaced by a posting date that is not allowed and failures late in the posting, in 1033 and 1039, for open and released orders with item tracking, plus a too large quantity, a part posting and a restricted caller. Test codeunit 96938 injects the failure at the end of the posting. `BIFROST InvWrite ori` includes the new codeunit.
 
 ### Fixed - Inventory.AssemblyOrder.RefreshLines changes only the component lines (#334)
 
@@ -42,6 +55,13 @@
 ### Fixed - journal line systemId is returned without braces (#340)
 
 - `result[].systemId` of `Inventory.PhysInventory.RecordCount`, `Inventory.PhysInventory.Record`, `Inventory.PhysInventory.PreviewPost`, `Inventory.PhysInventory.Post` and `Inventory.Reclassification.Post`, and `lines[].systemId` of `Inventory.Reclassification.PreviewPost`, are now 36 characters without braces, the same value that `Data.Records.Get` returns. A caller that compares with the braced form must change. An id with braces is still accepted as input. No new object IDs.
+### Fixed - confirmation text names what will be posted (#339)
+
+- `Inventory.PhysInventory.Post`, `Inventory.Revaluation.Post` and `Inventory.Reclassification.Post` name the resolved `TEMPLATE|BATCH` in full, also when the batch is sent in `data` or as a SystemId. `Sales.Shipment.Undo`, `Purchase.Receipt.Undo` and `Inventory.PhysInventoryOrder.Post` name the document number. Before, the text could say `record ` with no name, or cut a long one.
+- `Inventory.AdjustCost.Run` and `Inventory.CostToGL.Post` name the number of selected items or pending value entries and the filters that are applied. The subject is not shown.
+- `Inventory.AdjustCost.Run` refuses a filter longer than 250 characters instead of cutting it. `Inventory.CostToGL.Post` refuses an `itemNoFilter` or `postingDateFilter` that is not a JSON string or not a valid filter; before, a list was treated as no filter.
+- `Inventory.CostToGL.Post` adds a `warnings` array to the Success answer when `journalTemplateName` or `journalBatchName` is sent and General Ledger Setup does not require a journal template.
+- Help of the two costing types is corrected; the changed help-only text is English. Tests in codeunit 97903. No new object IDs.
 
 ### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
 

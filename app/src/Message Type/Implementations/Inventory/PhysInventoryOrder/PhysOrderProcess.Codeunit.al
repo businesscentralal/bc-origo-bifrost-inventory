@@ -151,6 +151,12 @@ codeunit 10076963 "Phys Order Process ori"
         exit(PrepareDocument(Argument, 'Post'));
     end;
 
+    /// <summary>Returns the order number resolved by the last validation, from data or the subject.</summary>
+    procedure GetDocumentNo(): Code[20]
+    begin
+        exit(DocumentNo);
+    end;
+
     /// <summary>Validates the one-order posting selector and any explicit confirmation count.</summary>
     procedure PreparePost(var Argument: Record "Message Argument ori"): Boolean
     var

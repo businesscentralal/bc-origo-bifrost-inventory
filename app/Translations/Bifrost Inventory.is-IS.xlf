@@ -183,12 +183,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Afbrigðiskóði</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Inventory Valuation Buffer ori - Field Variant Code - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Codeunit 4011415181 - Method 3936688048 - NamedType 2880659275" size-unit="char" translate="yes" xml:space="preserve">
-          <source>For named requests, omitting expectedCount returns a confirmation preview only when the company setting Require Irreversible Confirm is enabled. When confirmation is not required, omitting expectedCount runs the operation immediately after normal validation and permission checks. For a named request subject, expectedCount counts the one cost adjustment run (1), not the items or value entries selected by the filters. It does not bound the number of entries changed. An unnamed request follows Foundation no-subject confirmation behavior; do not assume that omitting expectedCount previews an unnamed run.</source>
-          <target>Fyrir nafngreindar beiðnir skilar það að sleppa expectedCount aðeins staðfestingarforskoðun þegar fyrirtækisstillingin Require Irreversible Confirm er virk. Þegar staðfestingar er ekki krafist keyrir aðgerðin strax eftir venjulega sannprófun og heimildaathuganir ef expectedCount er sleppt. Fyrir beiðni með nafngreindu subject telur expectedCount eina kostnaðarleiðréttingarkeyrslu (1), ekki vörurnar eða virðisfærslurnar sem síurnar velja. Það takmarkar ekki fjölda færslna sem breytast. Beiðni án subject fylgir staðfestingarhegðun Foundation fyrir ónafngreindar beiðnir; ekki gera ráð fyrir að það að sleppa expectedCount forskoði ónafngreinda keyrslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrir nafngreindar beiðnir skilar það að sleppa expectedCount aðeins staðfestingarforskoðun þegar fyrirtækisstillingin Require Irreversible Confirm er virk. Þegar staðfestingar er ekki krafist keyrir aðgerðin strax eftir venjulega sannprófun og heimildaathuganir ef expectedCount er sleppt. Fyrir beiðni með nafngreindu subject telur expectedCount eina kostnaðarleiðréttingarkeyrslu (1), ekki vörurnar eða virðisfærslurnar sem síurnar velja. Það takmarkar ekki fjölda færslna sem breytast. Beiðni án subject fylgir staðfestingarhegðun Foundation fyrir ónafngreindar beiðnir; ekki gera ráð fyrir að það að sleppa expectedCount forskoði ónafngreinda keyrslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Adjust Cost Run Impl ori - Method ConfirmationCountNote - NamedType CountNoteLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 4011415181 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Adjusts item costs with an optional item or category filter and an explicit postToGL option.</source>
           <target>Leiðréttir vörukostnað með valkvæðri vöru- eða flokkssíu og skýru postToGL-vali. (leiðrétta kostnað, leiðrétting vörufærslu, bóka á fjárhag, kostnaðarleiðrétting).</target>
@@ -243,6 +237,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu síuna og sendu beiðnina aftur. Engu var breytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Adjust Cost Run Process ori - Method CheckSelection - NamedType FilterNextStepTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2089623868 - Method 2812565778 - NamedType 3255873965" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 is longer than 250 characters.</source>
+          <target>%1 er lengri en 250 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name; is-IS=%1 er lengri en 250 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Adjust Cost Run Process ori - Method CheckSelection - NamedType TooLongErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2089623868 - Method 2812565778 - NamedType 122645532" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A Business Central filter of at most 250 characters.</source>
+          <target>Business Central sía sem er að hámarki 250 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Business Central sía sem er að hámarki 250 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Adjust Cost Run Process ori - Method CheckSelection - NamedType TooLongExpectedTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2089623868 - Method 3928184963 - NamedType 1668614503" size-unit="char" translate="yes" xml:space="preserve">
           <source>The parameter is not supported by this operation.</source>
           <target>Færibreytan er ekki studd af þessari aðgerð.</target>
@@ -260,6 +266,18 @@
           <target>Fjarlægðu óstuddu færibreytuna og sendu beiðnina aftur. Ekkert var keyrt.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óstuddu færibreytuna og sendu beiðnina aftur. Ekkert var keyrt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Adjust Cost Run Process ori - Method CheckUnsupportedParameters - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2089623868 - Method 1023923298 - NamedType 1220876695" size-unit="char" translate="yes" xml:space="preserve">
+          <source>cost adjustment, all items: %1, postToGL %2</source>
+          <target>kostnaðarleiðrétting, allar vörur: %1, postToGL %2</target>
+          <note from="Developer" annotates="general" priority="2">%1 = number of items, %2 = true or false; is-IS=kostnaðarleiðrétting, allar vörur: %1, postToGL %2</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Adjust Cost Run Process ori - Method ConfirmSummary - NamedType AllItemsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2089623868 - Method 1023923298 - NamedType 1539723085" size-unit="char" translate="yes" xml:space="preserve">
+          <source>cost adjustment, items: %1, %2 %3, postToGL %4</source>
+          <target>kostnaðarleiðrétting, vörur: %1, %2 %3, postToGL %4</target>
+          <note from="Developer" annotates="general" priority="2">%1 = number of items, %2 = parameter name, %3 = filter, %4 = true or false; is-IS=kostnaðarleiðrétting, vörur: %1, %2 %3, postToGL %4</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Adjust Cost Run Process ori - Method ConfirmSummary - NamedType FilteredLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2089623868 - Method 350505121 - NamedType 1294467649" size-unit="char" translate="yes" xml:space="preserve">
           <source>Valid costing setup and one item or category filter.</source>
@@ -2193,6 +2211,48 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Vörunúmer. Subject er sama vörunúmer þegar lykillinn er ekki sendur; ólík vörunúmer í subject og itemNo er hafnað. Nauðsynlegt nema SystemId eða tableView velji vörurnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost Get Impl ori - Method GetParameters - NamedType ItemNoDescriptionTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1727056033 - Method 2569123615 - NamedType 3529843946" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 %2 was not used, because General Ledger Setup does not require a journal template.</source>
+          <target>%1 %2 var ekki notað, þar sem fjárhagsgrunnur krefst ekki bókarsniðmáts.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name, %2 = value sent; is-IS=%1 %2 var ekki notað, þar sem fjárhagsgrunnur krefst ekki bókarsniðmáts.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method AddUnusedJournalWarnings - NamedType UnusedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1727056033 - Method 2569123615 - NamedType 987026861" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave out %1. The posting does not use it while General Ledger Setup does not require a journal template.</source>
+          <target>Slepptu %1. Bókunin notar það ekki meðan fjárhagsgrunnur krefst ekki bókarsniðmáts.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name; is-IS=Slepptu %1. Bókunin notar það ekki meðan fjárhagsgrunnur krefst ekki bókarsniðmáts.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method AddUnusedJournalWarnings - NamedType UnusedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1727056033 - Method 1673206391 - NamedType 1468028954" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 must be a JSON string.</source>
+          <target>%1 verður að vera JSON-strengur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name; is-IS=%1 verður að vera JSON-strengur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method CheckFilters - NamedType FormatErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1727056033 - Method 1673206391 - NamedType 2854723982" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 is not a valid Business Central filter: %2</source>
+          <target>%1 er ekki gild Business Central sía: %2</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name, %2 = error text; is-IS=%1 er ekki gild Business Central sía: %2</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method CheckFilters - NamedType BadFilterErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1727056033 - Method 1673206391 - NamedType 1879669363" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A JSON string containing a Business Central filter, or an empty string.</source>
+          <target>JSON-strengur með Business Central-síu eða tómur strengur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-strengur með Business Central-síu eða tómur strengur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method CheckFilters - NamedType TextExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1727056033 - Method 1673206391 - NamedType 633023824" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A valid Business Central filter on the item number or posting date.</source>
+          <target>Gild Business Central sía á vörunúmer eða bókunardagsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gild Business Central sía á vörunúmer eða bókunardagsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method CheckFilters - NamedType FilterExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1727056033 - Method 1673206391 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the filter and send the request again. Nothing was posted.</source>
+          <target>Leiðréttu síuna og sendu beiðnina aftur. Ekkert var bókað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu síuna og sendu beiðnina aftur. Ekkert var bókað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method CheckFilters - NamedType NextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1727056033 - Method 3928184963 - NamedType 1668614503" size-unit="char" translate="yes" xml:space="preserve">
           <source>The parameter is not supported by this operation.</source>
           <target>Færibreytan er ekki studd af þessari aðgerð.</target>
@@ -2211,11 +2271,29 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óstuddu færibreytuna og sendu beiðnina aftur. Ekkert var keyrt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method CheckUnsupportedParameters - NamedType NextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1727056033 - Method 3936688048 - NamedType 2880659275" size-unit="char" translate="yes" xml:space="preserve">
-          <source>For named requests, omitting expectedCount returns a confirmation preview only when the company setting Require Irreversible Confirm is enabled. When confirmation is not required, omitting expectedCount runs the operation immediately after normal validation and permission checks. For a named request subject, expectedCount counts the one posting run (1), not the items or value entries selected by the filters. It does not bound the number of entries changed. An unnamed request follows Foundation no-subject confirmation behavior; do not assume that omitting expectedCount previews an unnamed run.</source>
-          <target>Fyrir nafngreindar beiðnir skilar það að sleppa expectedCount aðeins staðfestingarforskoðun þegar fyrirtækisstillingin Require Irreversible Confirm er virk. Þegar staðfestingar er ekki krafist keyrir aðgerðin strax eftir venjulega sannprófun og heimildaathuganir ef expectedCount er sleppt. Fyrir beiðni með nafngreindu subject telur expectedCount eina bókunarkeyrslu (1), ekki vörurnar eða virðisfærslurnar sem síurnar velja. Það takmarkar ekki fjölda færslna sem breytast. Beiðni án subject fylgir staðfestingarhegðun Foundation fyrir ónafngreindar beiðnir; ekki gera ráð fyrir að það að sleppa expectedCount forskoði ónafngreinda keyrslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrir nafngreindar beiðnir skilar það að sleppa expectedCount aðeins staðfestingarforskoðun þegar fyrirtækisstillingin Require Irreversible Confirm er virk. Þegar staðfestingar er ekki krafist keyrir aðgerðin strax eftir venjulega sannprófun og heimildaathuganir ef expectedCount er sleppt. Fyrir beiðni með nafngreindu subject telur expectedCount eina bókunarkeyrslu (1), ekki vörurnar eða virðisfærslurnar sem síurnar velja. Það takmarkar ekki fjölda færslna sem breytast. Beiðni án subject fylgir staðfestingarhegðun Foundation fyrir ónafngreindar beiðnir; ekki gera ráð fyrir að það að sleppa expectedCount forskoði ónafngreinda keyrslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method ConfirmationCountNote - NamedType CountNoteLbl</note>
+        <trans-unit id="Codeunit 1727056033 - Method 2387791540 - NamedType 2995553132" size-unit="char" translate="yes" xml:space="preserve">
+          <source>G/L posting, all pending value entries: %1</source>
+          <target>fjárhagsbókun, allar óbókaðar virðisfærslur: %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = number of entries; is-IS=fjárhagsbókun, allar óbókaðar virðisfærslur: %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method GetConfirmSummary - NamedType AllCountLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1727056033 - Method 2387791540 - NamedType 3795031124" size-unit="char" translate="yes" xml:space="preserve">
+          <source>G/L posting, pending value entries: %1, %2</source>
+          <target>fjárhagsbókun, óbókaðar virðisfærslur: %1, %2</target>
+          <note from="Developer" annotates="general" priority="2">%1 = number of entries, %2 = parameter names with filters; is-IS=fjárhagsbókun, óbókaðar virðisfærslur: %1, %2</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method GetConfirmSummary - NamedType FilteredCountLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1727056033 - Method 2387791540 - NamedType 2356613893" size-unit="char" translate="yes" xml:space="preserve">
+          <source>G/L posting, all pending value entries</source>
+          <target>fjárhagsbókun, allar óbókaðar virðisfærslur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=fjárhagsbókun, allar óbókaðar virðisfærslur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method GetConfirmSummary - NamedType AllLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1727056033 - Method 2387791540 - NamedType 1539723085" size-unit="char" translate="yes" xml:space="preserve">
+          <source>G/L posting, pending value entries, %1</source>
+          <target>fjárhagsbókun, óbókaðar virðisfærslur, %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter names with filters; is-IS=fjárhagsbókun, óbókaðar virðisfærslur, %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost To GL Post Impl ori - Method GetConfirmSummary - NamedType FilteredLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1727056033 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Posts selected pending inventory costs to G/L per entry and returns actual posted and remaining counts.</source>
@@ -2504,12 +2582,6 @@
           <target>Stofnar samsetningarpöntun fyrir yfirvöru og endurnýjar valfrjálst íhlutalínur úr uppskrift hennar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnar samsetningarpöntun fyrir yfirvöru og endurnýjar valfrjálst íhlutalínur úr uppskrift hennar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType AssemblyCreateOverviewLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1115573132 - NamedType 1153550289" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Requires Inv. Posting Gate in addition to the Bifrost "Full Access" permission set. Optional postingDate replaces the posting date, and quantityToAssemble (used only when greater than zero) is written to the order before posting. The call commits: it commits the transaction before posting starts and Omit Commit is not honoured, so a quantityToAssemble change is kept even when the posting then fails. Use Inventory.AssemblyOrder.PreviewPost first to see the entries.</source>
-          <target>Krefst heimildasafnsins „Bókunarhlið birgða“ auk „Aðgangur að öllum hlutum“ í Bifröst. Valfrjáls postingDate kemur í stað bókunardagsetningar og quantityToAssemble (notað aðeins þegar það er stærra en núll) er vistað á pöntuninni fyrir bókun. Kallið vistar breytingar: það vistar færslu áður en bókun hefst og Omit Commit er ekki virt, svo breyting á quantityToAssemble helst þótt bókunin mistakist. Notaðu Inventory.AssemblyOrder.PreviewPost fyrst til að sjá færslurnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Krefst heimildasafnsins „Bókunarhlið birgða“ auk „Aðgangur að öllum hlutum“ í Bifröst. Valfrjáls postingDate kemur í stað bókunardagsetningar og quantityToAssemble (notað aðeins þegar það er stærra en núll) er vistað á pöntuninni fyrir bókun. Kallið vistar breytingar: það vistar færslu áður en bókun hefst og Omit Commit er ekki virt, svo breyting á quantityToAssemble helst þótt bókunin mistakist. Notaðu Inventory.AssemblyOrder.PreviewPost fyrst til að sjá færslurnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType AssemblyPostNotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1115573132 - NamedType 3670094209" size-unit="char" translate="yes" xml:space="preserve">
           <source>Posts an Assembly Order and returns the posted document number.</source>
