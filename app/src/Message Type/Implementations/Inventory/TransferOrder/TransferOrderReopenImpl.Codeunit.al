@@ -21,21 +21,21 @@ codeunit 10076904 "Transfer Order Reopen Impl ori" implements "Msg Interface ori
 
     procedure GetDescription() Description: Text[250]
     var
-        DescriptionLbl: Label 'Reopens a transfer order, changing its status from Released to Open.', Comment = 'is-IS=Opnar millifærslupöntun aftur og breytir stöðu hennar úr Staðfest í Opin. (opna millifærslupöntun aftur, breyta staðfestri millifærslu, aflæsa millifærslu).';
+        DescriptionLbl: Label 'Reopens a transfer order, changing its status from Released to Open.', Comment = 'is-IS=Opnar millifærslupöntun aftur og breytir stöðu hennar úr Útgefin í Opin. (opna millifærslupöntun aftur, breyta útgefinni millifærslu, breyta staðfestri millifærslu, aflæsa millifærslu).';
     begin
         exit(DescriptionLbl);
     end;
 
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'reopen transfer order, change released transfer, unlock transfer', Comment = 'is-IS=opna millifærslupöntun aftur, breyta staðfestri millifærslu, aflæsa millifærslu';
+        KeywordsLbl: Label 'reopen transfer order, change released transfer, unlock transfer', Comment = 'is-IS=opna millifærslupöntun aftur, breyta útgefinni millifærslu, breyta staðfestri millifærslu, aflæsa millifærslu';
     begin
         exit(KeywordsLbl);
     end;
 
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Reopens a released transfer order for editing; use Release to prepare it for posting again.', Comment = 'is-IS=Opnar leyfða millifærslupöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.';
+        SelectionDescriptionLbl: Label 'Reopens a released transfer order for editing; use Release to prepare it for posting again.', Comment = 'is-IS=Opnar útgefna millifærslupöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.';
     begin
         exit(SelectionDescriptionLbl);
     end;
