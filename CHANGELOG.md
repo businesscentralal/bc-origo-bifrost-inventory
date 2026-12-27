@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Tests - permission refusal of the release test package M11 types (#351, #357)
+
+- One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.
+- New test codeunit 97922 and test permission sets 97922-97934. No product change.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.
