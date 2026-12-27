@@ -157,7 +157,7 @@ codeunit 10076932 "Item Create Impl ori" implements "Msg Interface ori", "Msg Di
         UnknownWhenLbl: Label 'The request contains a key this type does not read.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund les ekki.';
         NotFoundWhenLbl: Label 'No item template has the code in templateCode.', Comment = 'is-IS=Ekkert vörusniðmát hefur kóðann í templateCode.';
         UnitWhenLbl: Label 'baseUnitOfMeasure names a unit of measure that does not exist.', Comment = 'is-IS=baseUnitOfMeasure nefnir mælieiningu sem er ekki til.';
-        ValueWhenLbl: Label 'A text is longer than its field, unitPrice is below zero.', Locked = true;
+        ValueWhenLbl: Label 'A text is longer than its field, or unitPrice is below zero.', Locked = true;
         ValueFixLbl: Label 'Send templateCode of at most 20 characters, description of at most 100, baseUnitOfMeasure of at most 10, gtin of at most 14 and unitPrice of zero or more.', Locked = true;
         PermissionWhenLbl: Label 'The caller cannot create items or their units of measure.', Comment = 'is-IS=Kallandinn getur ekki stofnað vörur eða mælieiningar þeirra.';
         NativeWhenLbl: Label 'Business Central refuses the save itself after the request was checked, for example when no item number series is set up. Nothing is saved.', Comment = 'is-IS=Business Central hafnar vistuninni sjálfri eftir að beiðnin var athuguð, til dæmis þegar engin vörunúmeraröð er uppsett. Ekkert er vistað.';
