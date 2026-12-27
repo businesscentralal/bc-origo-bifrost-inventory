@@ -144,6 +144,7 @@ codeunit 10076916 "Item Attribute Get Impl ori" implements "Msg Interface ori", 
         DomainGate: Codeunit "Inventory Domain Gate ori";
         DocumentLookup: Codeunit "Document Lookup ori";
         Resolve: Codeunit "Item Attribute Resolve ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         ItemsArray: JsonArray;
@@ -160,10 +161,14 @@ codeunit 10076916 "Item Attribute Get Impl ori" implements "Msg Interface ori", 
 
         Item.Reset();
         Item.SetLoadFields("No.", SystemId, Blocked, Type);
+        RequestJson := Argument.GetRequestJson();
+        if not ContractParts.CheckItemKeys(Argument, RequestJson, false) then
+            exit;
+        if not Resolve.CheckGetFilters(Argument, RequestJson) then
+            exit;
         if not DocumentLookup.FindItemRange(Argument, Item) then
             exit;
 
-        RequestJson := Argument.GetRequestJson();
         Resolve.ParseGetFilters(RequestJson, NameFilter, IdFilter, IncludeUnassigned);
 
         if Item.FindSet() then
