@@ -241,7 +241,7 @@ codeunit 10076910 "Transfer Undo Shpt Impl ori" implements "Msg Interface ori", 
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         RequestJson := Argument.GetRequestJson();
-        if not Parts.TryReadDocumentNo(Argument, RequestJson, 'documentNo', MissingDocErr, ShipmentExpectedTok, SendShipmentNoLbl, ReceivedNo) then
+        if not Parts.TryReadDocumentNo(RequestJson, 'documentNo', Argument, MissingDocErr, ShipmentExpectedTok, SendShipmentNoLbl, ReceivedNo) then
             exit(false);
         DocumentNo := CopyStr(DelChr(ReceivedNo, '<>', ' '), 1, MaxStrLen(DocumentNo));
         // Default isolation: an update lock taken while confirming is still held when the undo runs in the same transaction.

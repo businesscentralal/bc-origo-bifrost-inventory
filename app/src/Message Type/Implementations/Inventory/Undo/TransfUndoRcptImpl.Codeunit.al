@@ -180,7 +180,7 @@ codeunit 10076911 "Transf Undo Rcpt Impl ori" implements "Msg Interface ori", "M
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         RequestJson := Argument.GetRequestJson();
-        if not Parts.TryReadDocumentNo(Argument, RequestJson, 'documentNo', MissingDocErr, ReceiptExpectedTok, SendReceiptNoLbl, ReceivedNo) then
+        if not Parts.TryReadDocumentNo(RequestJson, 'documentNo', Argument, MissingDocErr, ReceiptExpectedTok, SendReceiptNoLbl, ReceivedNo) then
             exit;
         DocumentNo := CopyStr(DelChr(ReceivedNo, '<>', ' '), 1, MaxStrLen(DocumentNo));
         if not ReceiptHeader.Get(DocumentNo) then begin

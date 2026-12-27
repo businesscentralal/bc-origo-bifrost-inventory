@@ -1483,15 +1483,15 @@ codeunit 10076919 "Inventory Contract Parts ori"
     /// Reads the required number of a posted document. Absent, null or blank answers MissingParameter; an array, an
     /// object or a Boolean answers InvalidParameterFormat. A JSON number is read as text.
     /// </summary>
-    /// <param name="Argument">The message argument; receives the refusal.</param>
     /// <param name="Request">The data object.</param>
     /// <param name="Name">The request key.</param>
+    /// <param name="Argument">The message argument; receives the refusal.</param>
     /// <param name="MissingText">The error text when no value is sent.</param>
     /// <param name="Expected">What the refusal reports as expected.</param>
     /// <param name="NextStep">The next step of both refusals.</param>
     /// <param name="DocumentNo">The value as it was sent, before it is cut to the length of a document number.</param>
     /// <returns>False when the call is refused.</returns>
-    procedure TryReadDocumentNo(var Argument: Record "Message Argument ori"; Request: JsonObject; Name: Text; MissingText: Text; Expected: Text; NextStep: Text; var DocumentNo: Text): Boolean
+    procedure TryReadDocumentNo(Request: JsonObject; Name: Text; var Argument: Record "Message Argument ori"; MissingText: Text; Expected: Text; NextStep: Text; var DocumentNo: Text): Boolean
     var
         Token: JsonToken;
         Received: Text;
