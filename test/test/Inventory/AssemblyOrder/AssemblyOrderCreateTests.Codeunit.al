@@ -453,6 +453,29 @@ codeunit 96908 "Assembly Order Create Tests"
         Assert.IsFalse(Response.Contains('warnings'), 'An error answer has no warnings field.');
     end;
 
+    /// <summary>Issue 369: the due date text stays when Foundation adds its own warning for an unknown request key.</summary>
+    [Test]
+    procedure Issue369_UnknownKey_KeepsDueDateWarning()
+    var
+        ParentItem, ComponentItem : Record Item;
+        Request, Response : JsonObject;
+        Token: JsonToken;
+    begin
+        CreateDescriptionFixture(ParentItem, ComponentItem, Request);
+        Request.Add('dueDate', Format(WorkDate(), 0, 9));
+        Request.Add('unknownKey369', 'x');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
+        AssertSuccess(Response);
+        Assert.AreEqual(2, GetWarnings(Response).Count(), 'The due date text and the Foundation warning.');
+        GetWarnings(Response).Get(0, Token);
+        Assert.IsTrue(Token.IsValue(), 'The due date warning is a text.');
+        Assert.IsTrue(Token.AsValue().AsText().Contains(Format(WorkDate(), 0, 9)), Token.AsValue().AsText());
+        GetWarnings(Response).Get(1, Token);
+        Assert.IsTrue(Token.IsObject(), 'The Foundation warning is an object.');
+        Token.AsObject().Get('parameter', Token);
+        Assert.AreEqual('unknownKey369', Token.AsValue().AsText(), 'The unknown key is named.');
+    end;
+
     /// <summary>Issue 369: the help lists the field warnings, in English for both languages.</summary>
     [Test]
     procedure Issue369_Help_ListsWarnings()

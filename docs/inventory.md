@@ -57,7 +57,7 @@ Icelandic translations are in `app/Translations/Bifrost Inventory.is-IS.xlf`. So
 {"status":"Success","documentNo":"AO000456","warnings":["The due date 2028-01-26 is before the work date 2028-01-27 on one or more component lines."]}
 ```
 
-The order and its lines are stored as usual. Business Central's own message box is not shown.
+The order and its lines are stored as usual. Business Central's own message box is not shown. When the request carries a key the type does not know, Bifrost Foundation adds its `UnknownParameter` object to the same array, after the text.
 
 `description` accepts up to 100 characters. A nonempty value is stored on the assembly order and returned unchanged, whether `refreshLines` is omitted, `true` or `false`. Posting carries it to the posted assembly header. An omitted or empty description uses the item's description. Component lines still follow the item's BOM when refreshed.
 

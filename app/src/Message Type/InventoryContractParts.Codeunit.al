@@ -230,7 +230,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
         Field: JsonObject;
-        AssemblyWarningsLbl: Label 'Array of texts for the user, always present and empty when there is nothing to tell. One text when a component line is due before the work date; it names the due date and the work date as YYYY-MM-DD. The call has succeeded and the lines are stored.', Locked = true;
+        AssemblyWarningsLbl: Label 'Array of texts for the user, always present and empty when there is nothing to tell. One text when a component line is due before the work date; it names the due date and the work date as YYYY-MM-DD. The call has succeeded and the lines are stored. When the request carried a key the type does not declare, Foundation adds an object with code (UnknownParameter), message, parameter, nextStep and severity after the text.', Locked = true;
     begin
         Response.Add('contentType', 'text/json');
         case MessageType of
