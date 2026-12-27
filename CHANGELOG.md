@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - the help of Inventory.Reclassification.Post lists every field of the answer (#359)
+
+- The response help now also lists `templateName`, `batchName`, `fromEntryNo`, `toEntryNo`, `fromPhysInventoryEntryNo` and `toPhysInventoryEntryNo`, and the 15 fields of a `result` row as child fields. Both example answers show the full set. The answer itself is unchanged.
+- Tests in codeunit 96978 post one batch and compare the answer with the help in both directions. No new object IDs.
+
 ### Fixed - a repeated revaluation or reclassification posting says the batch has no lines (#354)
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.
