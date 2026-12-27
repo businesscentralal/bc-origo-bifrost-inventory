@@ -232,19 +232,22 @@ codeunit 10076919 "Inventory Contract Parts ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         NoSelectionText: Text;
         TableViewText: Text;
+        ReadNoSelectionTxt: Label 'Without any of them every item that is not blocked is returned.', Locked = true;
+        ReadTableViewTxt: Label 'Every item it selects is returned.', Locked = true;
+        WriteNoSelectionTxt: Label 'Without any of them the call is refused with MissingParameter.', Locked = true;
+        WriteTableViewTxt: Label 'The values are written to the first item it selects.', Locked = true;
     begin
+        NoSelectionText := ReadNoSelectionTxt;
+        TableViewText := ReadTableViewTxt;
         if ForWrite then begin
-            NoSelectionText := 'Without any of them the call is refused with MissingParameter.';
-            TableViewText := 'The values are written to the first item it selects.';
-        end else begin
-            NoSelectionText := 'Without any of them every item that is not blocked is returned.';
-            TableViewText := 'Every item it selects is returned.';
+            NoSelectionText := WriteNoSelectionTxt;
+            TableViewText := WriteTableViewTxt;
         end;
-        Parameters.Add(ContractMgt.Parameter('itemNo', 'string', false, 'The item number. Not used when subject is sent. One selection applies, the first that is sent in the order subject, itemNo, itemId, id, systemId, recordSystemId, tableView. ' + NoSelectionText));
-        Parameters.Add(ContractMgt.Parameter('itemId', 'string', false, 'The SystemId (GUID) of the item. Not used when subject or itemNo is sent. A value that is not a GUID is refused with InvalidParameterFormat, unless the request also has a valid selection.'));
-        Parameters.Add(ContractMgt.Parameter('id', 'string', false, 'Alias of itemId. Not used when subject, itemNo or itemId is sent.'));
-        Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'Alias of itemId. Not used when subject, itemNo, itemId or id is sent.'));
-        Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'Alias of itemId. Not used when subject, itemNo, itemId, id or systemId is sent.'));
+        Parameters.Add(ContractMgt.Parameter('itemNo', 'string', false, 'The item number. Not used when subject is sent. One selection applies, the first valid one in the order subject, itemNo, itemId, id, systemId, recordSystemId, tableView. ' + NoSelectionText));
+        Parameters.Add(ContractMgt.Parameter('itemId', 'string', false, 'The SystemId (GUID) of the item. Not used when subject or itemNo is sent. A value that is not a GUID, or is all zeros, is refused with InvalidParameterFormat, unless the request also has a valid selection.'));
+        Parameters.Add(ContractMgt.Parameter('id', 'string', false, 'Alias of itemId. Not used when subject, itemNo or a valid itemId is sent.'));
+        Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'Alias of itemId. Not used when subject, itemNo or a valid itemId or id is sent.'));
+        Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'Alias of itemId. Not used when subject, itemNo or a valid itemId, id or systemId is sent.'));
         Parameters.Add(ContractMgt.Parameter('tableView', 'string', false, 'An Item table view. Not used when subject or another item key selects the item. ' + TableViewText));
     end;
 
