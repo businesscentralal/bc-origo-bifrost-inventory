@@ -13,6 +13,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
     Access = Internal;
 
     var
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         ReferenceNoKeyTok: Label 'referenceNo', Locked = true;
         ReferenceTypeKeyTok: Label 'referenceType', Locked = true;
         ReferenceTypeNoKeyTok: Label 'referenceTypeNo', Locked = true;
@@ -23,6 +24,8 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         DateExpectedTok: Label 'date', Locked = true;
         ArrayExpectedTok: Label 'array', Locked = true;
         PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        EntryPath: Text;
+        EntryReferenceNo: Text;
 
     procedure IsEnabled(): Boolean
     var
@@ -169,7 +172,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         FormatFixLbl: Label 'Send referenceNo as text, date as a date, and references as an array.', Comment = 'is-IS=Sendu referenceNo sem texta, date sem dagsetningu og references sem fylki.';
         UnknownWhenLbl: Label 'The request contains a key this type does not read.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund les ekki.';
         UnknownFixLbl: Label 'Remove the unknown key. Allowed keys are referenceNo, referenceType, referenceTypeNo, date and references.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru referenceNo, referenceType, referenceTypeNo, date og references.';
-        NotFoundWhenLbl: Label 'No reference, item number, or GTIN matched.', Comment = 'is-IS=Engin tilvísun, vörunúmer eða GTIN fannst.';
+        NotFoundWhenLbl: Label 'No reference, item number, or GTIN matched. In a list, parameter names the entry, for example references[2], and no results are returned.', Locked = true;
         NotFoundFixLbl: Label 'Check the barcode, or add the reference in BC (Item References).', Comment = 'is-IS=Athugaðu strikamerkið, eða bættu tilvísuninni við í BC (vörutilvísanir).';
         ConflictWhenLbl: Label 'references was sent together with referenceNo, referenceType, referenceTypeNo or date.', Comment = 'is-IS=references var sent ásamt referenceNo, referenceType, referenceTypeNo eða date.';
         ConflictFixLbl: Label 'Send either referenceNo with its optional keys at the top level, or references; inside references each entry carries its own keys.', Comment = 'is-IS=Sendu annaðhvort referenceNo með valkvæðu lyklunum sínum á efsta stigi, eða references; í references ber hver færsla sína eigin lykla.';
@@ -264,7 +267,12 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         ReferenceToken: JsonToken;
         ReferenceNo: Text;
         HasReferences: Boolean;
+        EntryIndex: Integer;
+        EntryErr: Label 'The entry is not an object.', Comment = 'is-IS=Færslan er ekki hlutur.';
+        EntryExpectedLbl: Label 'an object with referenceNo', Comment = 'is-IS=hlutur með referenceNo';
+        EntryNextStepLbl: Label 'Send each entry of references as an object, for example {"referenceNo":"1000"}.', Comment = 'is-IS=Sendu hverja færslu í references sem hlut, til dæmis {"referenceNo":"1000"}.';
     begin
+        ClearEntry();
         if not AssertCanRead(Argument) then
             exit;
         Argument.AssertIsLicensed();
@@ -285,12 +293,14 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
             if not RequestJson.Get(ReferencesKeyTok, ReferencesToken) then
                 exit;
             if not ReferencesToken.IsArray() then begin
-                RespondFormat(Argument, ReferencesKeyTok, '', ArrayExpectedTok);
+                RespondFormat(Argument, ReferencesKeyTok, ContractParts.ReceivedText(ReferencesToken), ArrayExpectedTok);
                 exit;
             end;
             foreach ReferenceToken in ReferencesToken.AsArray() do begin
+                EntryIndex += 1;
+                SetEntry(EntryIndex, ReferenceToken);
                 if not ReferenceToken.IsObject() then begin
-                    RespondFormat(Argument, ReferencesKeyTok, '', ArrayExpectedTok);
+                    Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, EntryErr, '', ContractParts.ReceivedText(ReferenceToken), EntryExpectedLbl, EntryNextStepLbl);
                     exit;
                 end;
                 Clear(ResultJson);
@@ -341,7 +351,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
     begin
         foreach KeyName in RequestJson.Keys() do
             if not (KeyName in [ReferenceNoKeyTok, ReferenceTypeKeyTok, ReferenceTypeNoKeyTok, DateKeyTok, ReferencesKeyTok]) then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::UnknownParameter, UnknownKeyErr, KeyName, KeyName, AllowedKeysTok, UnknownNextStepLbl);
+                Refuse(Argument, "Bifrost Error Code ori"::UnknownParameter, UnknownKeyErr, KeyName, KeyName, AllowedKeysTok, UnknownNextStepLbl);
                 exit(false);
             end;
         exit(true);
@@ -367,7 +377,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         if IsNullToken(Token) then
             exit(ReadText(Argument, RequestJson, ReferenceNoKeyTok, false, Ignored));
         if not Token.IsArray() then begin
-            RespondFormat(Argument, ReferencesKeyTok, '', ArrayExpectedTok);
+            RespondFormat(Argument, ReferencesKeyTok, ContractParts.ReceivedText(Token), ArrayExpectedTok);
             exit(false);
         end;
         HasReferences := true;
@@ -424,11 +434,11 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         if not ParseDateText(Argument, DateText, AsOfDate) then
             exit(false);
         if BlankOrBarcode and (ReferenceTypeNo <> '') then begin
-            RespondBarcodeTypeNo(Argument);
+            RespondBarcodeTypeNo(Argument, ReferenceTypeNo);
             exit(false);
         end;
         if FindReferences(ItemReference, ReferenceNo, ReferenceType, TypeSpecified, BlankOrBarcode, CopyStr(ReferenceTypeNo, 1, 20), AsOfDate, DateText <> '') then
-            exit(AnswerReferences(Argument, ItemReference, ResultJson));
+            exit(AnswerReferences(Argument, ItemReference, ReferenceNo, ResultJson));
         exit(AnswerItemOrGtin(Argument, ReferenceNo, ResultJson));
     end;
 
@@ -453,12 +463,10 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         exit(not ItemReference.IsEmpty());
     end;
 
-    local procedure AnswerReferences(var Argument: Record "Message Argument ori"; var ItemReference: Record "Item Reference"; var ResultJson: JsonObject): Boolean
+    local procedure AnswerReferences(var Argument: Record "Message Argument ori"; var ItemReference: Record "Item Reference"; ReferenceNo: Text; var ResultJson: JsonObject): Boolean
     var
         Item: Record Item;
         ItemNos: List of [Code[20]];
-        AmbiguousErr: Label 'Several items match this reference.', Comment = 'is-IS=Nokkrar vörur passa við þessa tilvísun.';
-        AmbiguousNextStepLbl: Label 'Pass referenceType and referenceTypeNo to narrow it.', Comment = 'is-IS=Sendu referenceType og referenceTypeNo til að þrengja leitina.';
     begin
         if ItemReference.FindSet() then
             repeat
@@ -466,13 +474,13 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
                     ItemNos.Add(ItemReference."Item No.");
             until ItemReference.Next() = 0;
         if ItemNos.Count() > 1 then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::AmbiguousRecord, AmbiguousErr, ReferenceNoKeyTok, '', '', AmbiguousNextStepLbl);
+            RespondAmbiguous(Argument, ReferenceNo);
             exit(false);
         end;
         ItemReference.FindFirst();
         Item.SetLoadFields("No.", Description, Blocked, "Base Unit of Measure", GTIN);
         if not Item.Get(ItemReference."Item No.") then
-            exit(AnswerNotFound(Argument));
+            exit(AnswerNotFound(Argument, ReferenceNo));
         WriteResult(ResultJson, Item, 'reference', ItemReference, true);
         exit(true);
     end;
@@ -484,20 +492,18 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         EmptyReference: Record "Item Reference";
         FoundByNo: Boolean;
         GtinCount: Integer;
-        AmbiguousErr: Label 'Several items match this reference.', Comment = 'is-IS=Nokkrar vörur passa við þessa tilvísun.';
-        AmbiguousNextStepLbl: Label 'Pass referenceType and referenceTypeNo to narrow it.', Comment = 'is-IS=Sendu referenceType og referenceTypeNo til að þrengja leitina.';
     begin
         ItemByNo.SetLoadFields("No.", Description, Blocked, "Base Unit of Measure", GTIN);
         FoundByNo := ItemByNo.Get(CopyStr(ReferenceNo, 1, MaxStrLen(ItemByNo."No.")));
         GtinCount := CountGtin(ReferenceNo, ItemByGtin);
         if GtinCount > 1 then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::AmbiguousRecord, AmbiguousErr, ReferenceNoKeyTok, ReferenceNo, '', AmbiguousNextStepLbl);
+            RespondAmbiguous(Argument, ReferenceNo);
             exit(false);
         end;
         if FoundByNo and (GtinCount = 1) then
             ItemByGtin.FindFirst();
         if FoundByNo and (GtinCount = 1) and (ItemByNo."No." <> ItemByGtin."No.") then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::AmbiguousRecord, AmbiguousErr, ReferenceNoKeyTok, ReferenceNo, '', AmbiguousNextStepLbl);
+            RespondAmbiguous(Argument, ReferenceNo);
             exit(false);
         end;
         if FoundByNo then begin
@@ -509,7 +515,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
             WriteResult(ResultJson, ItemByGtin, 'gtin', EmptyReference, false);
             exit(true);
         end;
-        exit(AnswerNotFound(Argument));
+        exit(AnswerNotFound(Argument, ReferenceNo));
     end;
 
     local procedure CountGtin(ReferenceNo: Text; var ItemByGtin: Record Item): Integer
@@ -591,7 +597,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
             'vendor':
                 ReferenceType := ReferenceType::Vendor;
             else begin
-                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, InvalidTypeErr, ReferenceTypeKeyTok, ReferenceTypeText, 'barCode, customer, vendor, blank', InvalidTypeNextStepLbl);
+                Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, InvalidTypeErr, ReferenceTypeKeyTok, ReferenceTypeText, 'barCode, customer, vendor, blank', InvalidTypeNextStepLbl);
                 exit(false);
             end;
         end;
@@ -622,7 +628,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         if IsNullToken(Token) then
             exit(true);
         if not Token.IsValue() then begin
-            RespondFormat(Argument, KeyName, '', DateExpectedTok);
+            RespondFormat(Argument, KeyName, ContractParts.ReceivedText(Token), DateExpectedTok);
             exit(false);
         end;
         Token.WriteTo(Raw);
@@ -651,7 +657,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
             exit(not Required);
         end;
         if not Token.IsValue() then begin
-            RespondFormat(Argument, KeyName, '', TextExpectedTok);
+            RespondFormat(Argument, KeyName, ContractParts.ReceivedText(Token), TextExpectedTok);
             exit(false);
         end;
         Token.WriteTo(Raw);
@@ -674,12 +680,13 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         exit(Token.AsValue().IsNull());
     end;
 
-    local procedure AnswerNotFound(var Argument: Record "Message Argument ori"): Boolean
+    local procedure AnswerNotFound(var Argument: Record "Message Argument ori"; ReferenceNo: Text): Boolean
     var
+        NotFoundExpectedLbl: Label 'an existing item reference, item number or GTIN', Comment = 'is-IS=vörutilvísun, vörunúmer eða GTIN sem er til';
         NotFoundErr: Label 'No item reference, item number, or GTIN matched.', Comment = 'is-IS=Engin vörutilvísun, vörunúmer eða GTIN fannst.';
         NotFoundNextStepLbl: Label 'Check the barcode, or add the reference in BC (Item References).', Comment = 'is-IS=Athugaðu strikamerkið, eða bættu tilvísuninni við í BC (vörutilvísanir).';
     begin
-        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, NotFoundErr, ReferenceNoKeyTok, '', '', NotFoundNextStepLbl);
+        RefuseReference(Argument, "Bifrost Error Code ori"::RecordNotFound, NotFoundErr, ReferenceNo, NotFoundExpectedLbl, NotFoundNextStepLbl);
         exit(false);
     end;
 
@@ -688,7 +695,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         MissingErr: Label 'referenceNo is required.', Comment = 'is-IS=referenceNo er nauðsynlegt.';
         MissingNextStepLbl: Label 'Send referenceNo, or send references with a referenceNo on each entry.', Comment = 'is-IS=Sendu referenceNo, eða sendu references með referenceNo á hverri færslu.';
     begin
-        Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingErr, KeyName, '', ReferenceNoKeyTok, MissingNextStepLbl);
+        Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, MissingErr, KeyName, '', ReferenceNoKeyTok, MissingNextStepLbl);
     end;
 
     local procedure RespondFormat(var Argument: Record "Message Argument ori"; KeyName: Text; Received: Text; Expected: Text)
@@ -696,15 +703,75 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         FormatErr: Label 'The value has the wrong format.', Comment = 'is-IS=Gildið er á röngu sniði.';
         FormatNextStepLbl: Label 'Send referenceNo as text, date as a date, and references as an array.', Comment = 'is-IS=Sendu referenceNo sem texta, date sem dagsetningu og references sem fylki.';
     begin
-        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, FormatErr, KeyName, CopyStr(Received, 1, 250), Expected, FormatNextStepLbl);
+        Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, FormatErr, KeyName, Received, Expected, FormatNextStepLbl);
     end;
 
-    local procedure RespondBarcodeTypeNo(var Argument: Record "Message Argument ori")
+    local procedure RespondBarcodeTypeNo(var Argument: Record "Message Argument ori"; ReferenceTypeNo: Text)
     var
+        TypeNoExpectedLbl: Label 'no value for a bar code or a blank reference type', Comment = 'is-IS=ekkert gildi fyrir strikamerki eða auða tilvísunargerð';
         TypeNoErr: Label 'referenceTypeNo is only for a customer or a vendor.', Comment = 'is-IS=referenceTypeNo er aðeins fyrir viðskiptavin eða birgja.';
         TypeNoNextStepLbl: Label 'Leave referenceTypeNo empty for barcodes.', Comment = 'is-IS=Skildu referenceTypeNo eftir tómt fyrir strikamerki.';
     begin
-        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, TypeNoErr, ReferenceTypeNoKeyTok, '', '', TypeNoNextStepLbl);
+        Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, TypeNoErr, ReferenceTypeNoKeyTok, ReferenceTypeNo, TypeNoExpectedLbl, TypeNoNextStepLbl);
+    end;
+
+    local procedure RespondAmbiguous(var Argument: Record "Message Argument ori"; ReferenceNo: Text)
+    var
+        AmbiguousErr: Label 'Several items match this reference.', Comment = 'is-IS=Nokkrar vörur passa við þessa tilvísun.';
+        AmbiguousExpectedLbl: Label 'a reference that matches one item', Comment = 'is-IS=tilvísun sem passar við eina vöru';
+        AmbiguousNextStepLbl: Label 'Pass referenceType and referenceTypeNo to narrow it.', Comment = 'is-IS=Sendu referenceType og referenceTypeNo til að þrengja leitina.';
+    begin
+        RefuseReference(Argument, "Bifrost Error Code ori"::AmbiguousRecord, AmbiguousErr, ReferenceNo, AmbiguousExpectedLbl, AmbiguousNextStepLbl);
+    end;
+
+    /// <summary>Refuses the lookup itself: referenceNo in a single call, the entry in a list.</summary>
+    local procedure RefuseReference(var Argument: Record "Message Argument ori"; ErrorCode: Enum "Bifrost Error Code ori"; ErrorText: Text; ReferenceNo: Text; Expected: Text; NextStep: Text)
+    begin
+        if EntryPath = '' then
+            Refuse(Argument, ErrorCode, ErrorText, ReferenceNoKeyTok, ReferenceNo, Expected, NextStep)
+        else
+            Refuse(Argument, ErrorCode, ErrorText, '', ReferenceNo, Expected, NextStep);
+    end;
+
+    /// <summary>Writes a refusal. In a list the parameter and the error text name the entry (#337).</summary>
+    local procedure Refuse(var Argument: Record "Message Argument ori"; ErrorCode: Enum "Bifrost Error Code ori"; ErrorText: Text; KeyName: Text; Received: Text; Expected: Text; NextStep: Text)
+    var
+        Parameter: Text;
+        EntryTok: Label '%1: %2', Locked = true, Comment = '%1 = entry, %2 = error text';
+        EntryReferenceTok: Label '%1 (%2): %3', Locked = true, Comment = '%1 = entry, %2 = reference number, %3 = error text';
+    begin
+        Parameter := KeyName;
+        if EntryPath <> '' then begin
+            Parameter := EntryPath;
+            if KeyName <> '' then
+                Parameter += '.' + KeyName;
+            if EntryReferenceNo = '' then
+                ErrorText := StrSubstNo(EntryTok, EntryPath, ErrorText)
+            else
+                ErrorText := StrSubstNo(EntryReferenceTok, EntryPath, EntryReferenceNo, ErrorText);
+        end;
+        Argument.RespondWithError(ErrorCode, ErrorText, Parameter, Received, Expected, NextStep);
+    end;
+
+    local procedure ClearEntry()
+    begin
+        EntryPath := '';
+        EntryReferenceNo := '';
+    end;
+
+    /// <summary>Remembers which entry of references is read, counted from 1, and its reference number.</summary>
+    local procedure SetEntry(Index: Integer; Entry: JsonToken)
+    var
+        Token: JsonToken;
+    begin
+        ClearEntry();
+        EntryPath := ReferencesKeyTok + '[' + Format(Index, 0, 9) + ']';
+        if not Entry.IsObject() then
+            exit;
+        if Entry.AsObject().Get(ReferenceNoKeyTok, Token) then
+            if Token.IsValue() then
+                if not Token.AsValue().IsNull() then
+                    EntryReferenceNo := Token.AsValue().AsText();
     end;
 
     local procedure ReferenceTypeApiName(ReferenceType: Enum "Item Reference Type"): Text

@@ -117,8 +117,8 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
-        ErrorHelp1Lbl: Label 'itemLedgerEntryNo is not sent.', Comment = 'is-IS=itemLedgerEntryNo vantar.';
-        ErrorHelp2Lbl: Label 'Send the Entry No. of the item ledger entry in data.itemLedgerEntryNo.', Comment = 'is-IS=Sendu færslunúmer vörufærslunnar í data.itemLedgerEntryNo.';
+        ErrorHelp1Lbl: Label 'Neither itemLedgerEntryNo nor itemNo is sent. null and an empty text count as not sent.', Locked = true;
+        ErrorHelp2Lbl: Label 'Send the Entry No. of the item ledger entry in data.itemLedgerEntryNo, or send itemNo.', Locked = true;
         ErrorHelp3Lbl: Label 'The Item Application domain is turned off in Inventory Setup.', Comment = 'is-IS=Slökkt er á vörujöfnun í birgðauppsetningu.';
         ErrorHelp4Lbl: Label 'Turn on the Item Application domain in Inventory Setup.', Comment = 'is-IS=Kveiktu á vörujöfnun í birgðauppsetningu.';
         ErrorHelp5Lbl: Label 'The caller cannot read item application entries.', Comment = 'is-IS=Kallandi getur ekki lesið vörujöfnunarfærslur.';
@@ -136,7 +136,7 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, ErrorHelp1Lbl, ErrorHelp2Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorHelp3Lbl, ErrorHelp4Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ErrorHelp5Lbl, ErrorHelp6Lbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorHelp7Lbl, ErrorHelp8Lbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, ErrorHelp7Lbl, ErrorHelp8Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorHelp9Lbl, ErrorHelp10Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorHelp11Lbl, ErrorHelp12Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ErrorHelp13Lbl, ErrorHelp14Lbl));
@@ -234,11 +234,14 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
         EntryJson: JsonObject;
         Token: JsonToken;
         ItemLedgerEntryNo: Integer;
+        HasEntryNo: Boolean;
         ItemNo: Text;
         LocationCode: Text;
         VariantCode: Text;
         MissingEntryErr: Label 'itemLedgerEntryNo is required.', Comment = 'is-IS=itemLedgerEntryNo er nauðsynlegt.';
         NotIntegerErr: Label 'itemLedgerEntryNo must be a JSON integer.', Comment = 'is-IS=itemLedgerEntryNo verður að vera JSON heiltala.';
+        EntryExpectedLbl: Label 'the Entry No. of an item ledger entry as a JSON integer', Comment = 'is-IS=færslunúmer vörufærslu sem JSON-heiltala';
+        EntryNextStepLbl: Label 'Send the entry number in data.itemLedgerEntryNo, or send itemNo to list the applications of the item.', Comment = 'is-IS=Sendu færslunúmerið í data.itemLedgerEntryNo, eða sendu itemNo til að fá jafnanir vörunnar.';
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::ItemApplication, Database::"Item Application Entry", false, false) then begin
             Parts.CompleteOlderDomainRefusal(Argument);
@@ -256,15 +259,18 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
         VariantCode := Parts.ReadRequestText(RequestJson, 'variantCode', Argument, false, 10);
         if Parts.RespondToProblems(Argument) then
             exit;
-        if not RequestJson.Contains('itemLedgerEntryNo') and (ItemNo = '') then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingEntryErr, 'itemLedgerEntryNo', '', '', '');
+        // null and an empty text count as not sent (#337).
+        HasEntryNo := Parts.IsSent(RequestJson, 'itemLedgerEntryNo');
+        if not HasEntryNo and (ItemNo = '') then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingEntryErr, 'itemLedgerEntryNo', '', EntryExpectedLbl, EntryNextStepLbl);
             exit;
         end;
         Ledger.ReadIsolation := IsolationLevel::ReadCommitted;
         Ledger.SetLoadFields("Entry No.", "Item No.", "Location Code", "Variant Code");
-        if RequestJson.Get('itemLedgerEntryNo', Token) then begin
+        if HasEntryNo then begin
+            RequestJson.Get('itemLedgerEntryNo', Token);
             if not TryReadEntryNo(Token, ItemLedgerEntryNo) then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, NotIntegerErr, 'itemLedgerEntryNo', '', 'integer', '');
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, NotIntegerErr, 'itemLedgerEntryNo', Parts.ReceivedText(Token), EntryExpectedLbl, EntryNextStepLbl);
                 exit;
             end;
             if not AssertEntryExists(Argument, ItemLedgerEntryNo) then

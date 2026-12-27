@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Fixed - refusals name the parameter, the value received, what was expected and the next step (#337)
+
+- Four refusals now answer a typed code instead of `BusinessCentralError`, checked before anything is written:
+  - `Inventory.AssemblyOrder.Create` with an unknown `binCode`: `RecordNotFound`. The bin is checked at the location the order gets, also the default location for orders in Assembly Setup. An unknown `variantCode` or `unitOfMeasureCode` answers the same code, and a `quantityToAssemble` above `quantity` answers `InvalidParameter`.
+  - `Inventory.AssemblyOrder.Post` and `PreviewPost` with a `quantityToAssemble` above the remaining quantity: `InvalidParameter`.
+  - `Inventory.AssemblyOrder.RefreshLines` on a released order: `PreconditionFailed`, and the next step names `Inventory.AssemblyOrder.Reopen`.
+  - `Inventory.ItemCharge.Assign` with targets above the assignable quantity: `InvalidParameter`. The existing assignment rows stay as they were.
+- `Inventory.Cost.Get` (`locationFilter`, `variantCode`) and `Inventory.ItemApplication.Get` (`itemLedgerEntryNo`) answer `InvalidParameterFormat` instead of `InvalidParameter` for a value of the wrong type.
+- `Inventory.Attribute.Get` answers `InvalidParameterFormat` for an `includeUnassigned` that is not true or false. An object or an array was ignored before and is now refused.
+- null and "" count as not sent for `includeUnassigned`, `locationFilter` and `itemLedgerEntryNo`; null also for `variantCode` in `Cost.Get`, where "" is still the blank variant.
+- `Inventory.ItemReference.Set` says what is wrong in each refusal, for example that the item does not exist. `Inventory.ItemReference.Resolve` names the entry of a list, for example `references[2]` or `references[2].referenceType`.
+- `Inventory.Cost.Update` with an unknown item has an error text again.
+- The errors chapter in help lists the codes in use. New test codeunit 97922 `Inv. 337 Refusal Tests ori`; further tests in 96906, 96909 and 96954. No new app object IDs. `docs/inventory.md` describes the new answers.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.

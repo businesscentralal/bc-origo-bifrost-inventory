@@ -159,7 +159,7 @@ codeunit 96936 "Inventory Cost Read Tests"
         TempArgument.SetRequestJson(Request);
         CostRead.ReadCosts(TempArgument);
         AssertText(TempArgument.GetResponseJson(), 'status', 'Error');
-        AssertText(TempArgument.GetResponseJson(), 'code', 'InvalidParameter');
+        AssertText(TempArgument.GetResponseJson(), 'code', 'InvalidParameterFormat');
     end;
 
     /// <summary>Native journal posting creates dated stock; reads calculate it and leave native entries unchanged.</summary>

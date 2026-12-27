@@ -133,7 +133,7 @@ codeunit 10076837 "Inventory Card Write ori"
         foreach Problem in Problems do begin
             if not Evaluate(Code, ProblemText(Problem.AsObject(), 'code')) then
                 Code := Code::BusinessCentralError;
-            Argument.AddError(Code, ProblemText(Problem.AsObject(), 'message'), ProblemText(Problem.AsObject(), 'parameter'),
+            Argument.AddError(Code, ProblemText(Problem.AsObject(), 'error'), ProblemText(Problem.AsObject(), 'parameter'),
                 ProblemText(Problem.AsObject(), 'received'), ProblemText(Problem.AsObject(), 'expected'), ProblemText(Problem.AsObject(), 'nextStep'));
         end;
         if not Found and (Problems.Count() = 0) then

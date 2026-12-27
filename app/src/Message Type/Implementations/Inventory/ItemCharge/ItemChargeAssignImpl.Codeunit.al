@@ -184,8 +184,8 @@ codeunit 10076873 "Item Charge Assign Impl ori" implements "Msg Interface ori", 
         InvalidLineFixLbl: Label 'Use lines from the same vendor/customer.', Comment = 'is-IS=Notaðu línur frá sama lánardrottni/viðskiptamanni.';
         MeasureWhenLbl: Label 'byWeight or byVolume was requested and the item lines have no weight or volume.', Comment = 'is-IS=Beðið var um byWeight eða byVolume en vörulínurnar hafa hvorki þyngd né rúmmál.';
         MeasureFixLbl: Label 'Use equally or byAmount, or fill the item''s weight/volume.', Comment = 'is-IS=Notaðu equally eða byAmount, eða fylltu út þyngd/rúmmál vörunnar.';
-        ValueWhenLbl: Label 'documentType, method or appliesToDocType has a value this type does not know, or qtyToAssign is not greater than zero.', Comment = 'is-IS=documentType, method eða appliesToDocType hefur gildi sem þessi tegund þekkir ekki, eða qtyToAssign er ekki stærra en núll.';
-        ValueFixLbl: Label 'Send purchase or sales, one of the listed methods and target types, and a positive qtyToAssign.', Comment = 'is-IS=Sendu purchase eða sales, eina af aðferðunum og gerðum marka sem eru taldar upp, og jákvætt qtyToAssign.';
+        ValueWhenLbl: Label 'documentType, method or appliesToDocType has a value this type does not know, qtyToAssign is not greater than zero, or the total of qtyToAssign is higher than the quantity still assignable. No assignment row is changed.', Locked = true;
+        ValueFixLbl: Label 'Send purchase or sales, one of the listed methods and target types, a positive qtyToAssign, and a total that is not higher than the quantity still assignable.', Locked = true;
         PermissionWhenLbl: Label 'The caller cannot change item charge assignments or read the document.', Comment = 'is-IS=Kallandinn getur ekki breytt úthlutunum kostnaðarauka eða lesið skjalið.';
         PermissionFixLbl: Label 'Assign the Bifrost "Full Access" permission set (extended by Inventory write permissions) and a Business Central permission set that can change these tables.', Comment = 'is-IS=Úthlutaðu heimildasafninu „Aðgangur að öllum hlutum“ í Bifröst (með viðbótinni skrifheimildir birgða) og Business Central heimildasafni sem getur breytt þessum töflum.';
         BusinessCentralWhenLbl: Label 'Business Central refused the assignment, for example because the charge line is already fully invoiced.', Comment = 'is-IS=Business Central hafnaði úthlutuninni, til dæmis af því að kostnaðaraukalínan er þegar fullreikningsfærð.';
@@ -333,14 +333,16 @@ codeunit 10076873 "Item Charge Assign Impl ori" implements "Msg Interface ori", 
         ResponseJson.Add('documentType', DocumentType);
         if DocumentType = PurchaseTok then begin
             GetImpl.LocatePurchaseHeader(RequestJson, PurchHeader);
-            ReplacedCount := AssignPurchase(PurchHeader, LineNo, Method, HasTargets, Targets);
+            if not AssignPurchase(Argument, PurchHeader, LineNo, Method, HasTargets, Targets, ReplacedCount) then
+                exit;
             ResponseJson.Add('documentNo', PurchHeader."No.");
             ResponseJson.Add('lineNo', LineNo);
             ResponseJson.Add('replacedCount', ReplacedCount);
             ResponseJson.Add('assignments', GetImpl.PurchaseRows(PurchHeader, LineNo));
         end else begin
             GetImpl.LocateSalesHeader(RequestJson, SalesHeader);
-            ReplacedCount := AssignSales(SalesHeader, LineNo, Method, HasTargets, Targets);
+            if not AssignSales(Argument, SalesHeader, LineNo, Method, HasTargets, Targets, ReplacedCount) then
+                exit;
             ResponseJson.Add('documentNo', SalesHeader."No.");
             ResponseJson.Add('lineNo', LineNo);
             ResponseJson.Add('replacedCount', ReplacedCount);
@@ -784,7 +786,7 @@ codeunit 10076873 "Item Charge Assign Impl ori" implements "Msg Interface ori", 
         Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NoItemLinesErr, DocumentNoKeyTok, DocumentNo, '', NoItemLinesNextStepLbl);
     end;
 
-    local procedure AssignPurchase(PurchHeader: Record "Purchase Header"; LineNo: Integer; Method: Text; HasTargets: Boolean; Targets: JsonArray) ReplacedCount: Integer
+    local procedure AssignPurchase(var Argument: Record "Message Argument ori"; PurchHeader: Record "Purchase Header"; LineNo: Integer; Method: Text; HasTargets: Boolean; Targets: JsonArray; var ReplacedCount: Integer): Boolean
     var
         // The base codeunits read many fields of the charge line, so it is loaded in full.
         PurchLine: Record "Purchase Line";
@@ -796,6 +798,12 @@ codeunit 10076873 "Item Charge Assign Impl ori" implements "Msg Interface ori", 
         AssignableAmount: Decimal;
     begin
         PurchLine.Get(PurchHeader."Document Type", PurchHeader."No.", LineNo);
+        // Refuse before the existing rows are cleared: a coded refusal does not roll back a write (#337).
+        if HasTargets then begin
+            PurchLine.CalcFields("Qty. Assigned");
+            if not TargetQuantityWithinCharge(Argument, PurchLine."Qty. to Invoice" + PurchLine."Quantity Invoiced" - PurchLine."Qty. Assigned", Targets) then
+                exit(false);
+        end;
         ReplacedCount := ClearPurchaseRows(PurchLine, LastLineNo);
         Currency.Initialize(PurchHeader."Currency Code");
         ChargeAssgnt.Init();
@@ -806,10 +814,8 @@ codeunit 10076873 "Item Charge Assign Impl ori" implements "Msg Interface ori", 
         ChargeAssgnt."Item Charge No." := PurchLine."No.";
         ChargeAssgnt."Unit Cost" := ChargeUnitCost(PurchLine."Line Amount" - PurchLine."Inv. Discount Amount", PurchLine.Quantity, PurchLine."VAT %", PurchHeader."Prices Including VAT", Currency);
         if HasTargets then begin
-            PurchLine.CalcFields("Qty. Assigned");
-            AssertTargetQuantityWithinCharge(PurchLine."Qty. to Invoice" + PurchLine."Quantity Invoiced" - PurchLine."Qty. Assigned", Targets);
             InsertPurchaseTargets(ChargeAssgnt, Targets, Currency, LastLineNo);
-            exit(ReplacedCount);
+            exit(true);
         end;
         if PurchLine."Document Type" in [PurchLine."Document Type"::"Return Order", PurchLine."Document Type"::"Credit Memo"] then
             AssignPurch.CreateDocChargeAssgnt(ChargeAssgnt, PurchLine."Return Shipment No.")
@@ -819,9 +825,10 @@ codeunit 10076873 "Item Charge Assign Impl ori" implements "Msg Interface ori", 
         AssignableQty := PurchLine."Qty. to Invoice" + PurchLine."Quantity Invoiced" - PurchLine."Qty. Assigned";
         AssignableAmount := Round(AssignableQty * ChargeAssgnt."Unit Cost", Currency."Amount Rounding Precision");
         AssignPurch.AssignItemCharges(PurchLine, AssignableQty, AssignableAmount, AssignableQty, AssignableAmount, PurchaseSelection(Method));
+        exit(true);
     end;
 
-    local procedure AssignSales(SalesHeader: Record "Sales Header"; LineNo: Integer; Method: Text; HasTargets: Boolean; Targets: JsonArray) ReplacedCount: Integer
+    local procedure AssignSales(var Argument: Record "Message Argument ori"; SalesHeader: Record "Sales Header"; LineNo: Integer; Method: Text; HasTargets: Boolean; Targets: JsonArray; var ReplacedCount: Integer): Boolean
     var
         // The base codeunits read many fields of the charge line, so it is loaded in full.
         SalesLine: Record "Sales Line";
@@ -833,6 +840,12 @@ codeunit 10076873 "Item Charge Assign Impl ori" implements "Msg Interface ori", 
         AssignableAmount: Decimal;
     begin
         SalesLine.Get(SalesHeader."Document Type", SalesHeader."No.", LineNo);
+        // Refuse before the existing rows are cleared: a coded refusal does not roll back a write (#337).
+        if HasTargets then begin
+            SalesLine.CalcFields("Qty. Assigned");
+            if not TargetQuantityWithinCharge(Argument, SalesLine."Qty. to Invoice" + SalesLine."Quantity Invoiced" - SalesLine."Qty. Assigned", Targets) then
+                exit(false);
+        end;
         ReplacedCount := ClearSalesRows(SalesLine, LastLineNo);
         Currency.Initialize(SalesHeader."Currency Code");
         ChargeAssgnt.Init();
@@ -843,10 +856,8 @@ codeunit 10076873 "Item Charge Assign Impl ori" implements "Msg Interface ori", 
         ChargeAssgnt."Item Charge No." := SalesLine."No.";
         ChargeAssgnt."Unit Cost" := ChargeUnitCost(SalesLine."Line Amount" - SalesLine."Inv. Discount Amount", SalesLine.Quantity, SalesLine."VAT %", SalesHeader."Prices Including VAT", Currency);
         if HasTargets then begin
-            SalesLine.CalcFields("Qty. Assigned");
-            AssertTargetQuantityWithinCharge(SalesLine."Qty. to Invoice" + SalesLine."Quantity Invoiced" - SalesLine."Qty. Assigned", Targets);
             InsertSalesTargets(ChargeAssgnt, Targets, Currency, LastLineNo);
-            exit(ReplacedCount);
+            exit(true);
         end;
         if SalesLine."Document Type" in [SalesLine."Document Type"::"Return Order", SalesLine."Document Type"::"Credit Memo"] then
             AssignSalesCu.CreateDocChargeAssgn(ChargeAssgnt, SalesLine."Return Receipt No.")
@@ -856,6 +867,7 @@ codeunit 10076873 "Item Charge Assign Impl ori" implements "Msg Interface ori", 
         AssignableQty := SalesLine."Qty. to Invoice" + SalesLine."Quantity Invoiced" - SalesLine."Qty. Assigned";
         AssignableAmount := Round(AssignableQty * ChargeAssgnt."Unit Cost", Currency."Amount Rounding Precision");
         AssignSalesCu.AssignItemCharges(SalesLine, AssignableQty, AssignableAmount, AssignableQty, AssignableAmount, SalesSelection(Method));
+        exit(true);
     end;
 
     local procedure ClearPurchaseRows(PurchLine: Record "Purchase Line"; var LastLineNo: Integer) ReplacedCount: Integer
@@ -909,16 +921,21 @@ codeunit 10076873 "Item Charge Assign Impl ori" implements "Msg Interface ori", 
         exit(Round(LineAmount / Quantity, Currency."Unit-Amount Rounding Precision"));
     end;
 
-    local procedure AssertTargetQuantityWithinCharge(AssignableQty: Decimal; Targets: JsonArray)
+    local procedure TargetQuantityWithinCharge(var Argument: Record "Message Argument ori"; AssignableQty: Decimal; Targets: JsonArray): Boolean
     var
         TargetToken: JsonToken;
         AssignedQty: Decimal;
         TooMuchErr: Label 'The assigned quantity %1 is greater than the charge quantity still assignable, %2.', Comment = '%1 = requested quantity, %2 = assignable quantity, is-IS=Úthlutað magn %1 er meira en kostnaðaraukamagnið sem enn má úthluta, %2.';
+        ExpectedLbl: Label 'A total quantity of at most %1.', Comment = '%1 = assignable quantity, is-IS=Heildarmagn sem er í mesta lagi %1.';
+        NextStepLbl: Label 'Lower qtyToAssign so that the total of all targets is not higher than the quantity still assignable, then send the call again.', Comment = 'is-IS=Lækkaðu qtyToAssign þannig að samtala allra marka sé ekki hærri en magnið sem enn má úthluta og sendu kallið svo aftur.';
     begin
         foreach TargetToken in Targets do
             AssignedQty += GetImpl.ReadDecimal(TargetToken.AsObject(), QtyToAssignKeyTok);
-        if AssignedQty > AssignableQty then
-            Error(TooMuchErr, AssignedQty, AssignableQty);
+        if AssignedQty <= AssignableQty then
+            exit(true);
+        // No single target is wrong, so received is the total of all targets.
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TooMuchErr, AssignedQty, AssignableQty), QtyToAssignKeyTok, Format(AssignedQty, 0, 9), StrSubstNo(ExpectedLbl, Format(AssignableQty, 0, 9)), NextStepLbl);
+        exit(false);
     end;
 
     local procedure InsertPurchaseTargets(ChargeAssgnt: Record "Item Charge Assignment (Purch)"; Targets: JsonArray; Currency: Record Currency; var NextLineNo: Integer)

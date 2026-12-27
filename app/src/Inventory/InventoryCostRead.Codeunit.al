@@ -11,6 +11,8 @@ codeunit 10076839 "Inventory Cost Read ori"
 
     var
         InvalidTextErr: Label 'Parameter %1 must be text.', Comment = '%1 = parameter; is-IS=Færibreytan %1 verður að vera texti.';
+        InvalidTextExpectedTxt: Label 'text', Comment = 'is-IS=texti';
+        InvalidTextNextStepTxt: Label 'Send %1 as JSON text, or leave it out.', Comment = '%1 = parameter; is-IS=Sendu %1 sem JSON-texta, eða slepptu gildinu.';
         ReadDeniedErr: Label 'Permission denied for item costing data.', Comment = 'is-IS=Heimild hafnað fyrir kostnaðargögn vöru.';
         NotFoundErr: Label 'Item %1 was not found.', Comment = '%1 = item no.; is-IS=Vara %1 fannst ekki.';
         NotFoundExpectedTxt: Label 'The number of an existing item.', Comment = 'is-IS=Númer vöru sem er til.';
@@ -32,6 +34,8 @@ codeunit 10076839 "Inventory Cost Read ori"
         ItemNo: Code[20];
         LocationFilter: Text;
         VariantCode: Text;
+        HasLocationFilter: Boolean;
+        HasVariantCode: Boolean;
         AsOfDate: Date;
     begin
         if not Item.ReadPermission() then begin
@@ -39,8 +43,8 @@ codeunit 10076839 "Inventory Cost Read ori"
             exit;
         end;
         Request := Argument.GetRequestJson();
-        if not TryReadText(Argument, Request, 'locationFilter', LocationFilter) or
-           not TryReadText(Argument, Request, 'variantCode', VariantCode) or
+        if not TryReadText(Argument, Request, 'locationFilter', LocationFilter, HasLocationFilter) or
+           not TryReadText(Argument, Request, 'variantCode', VariantCode, HasVariantCode) or
            not Reader.TryReadDate(Argument, Request, 'asOfDate', false, AsOfDate)
         then
             exit;
@@ -60,7 +64,7 @@ codeunit 10076839 "Inventory Cost Read ori"
                 exit;
             end;
         end;
-        if not TryCollectCosts(Item, Request, LocationFilter, VariantCode, AsOfDate, Items) then begin
+        if not TryCollectCosts(Item, HasLocationFilter, LocationFilter, HasVariantCode, VariantCode, AsOfDate, Items) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), '', '', '', '');
             exit;
         end;
@@ -91,14 +95,14 @@ codeunit 10076839 "Inventory Cost Read ori"
     end;
 
     [TryFunction]
-    local procedure TryCollectCosts(var Item: Record Item; Request: JsonObject; LocationFilter: Text; VariantCode: Text; AsOfDate: Date; var Items: JsonArray)
+    local procedure TryCollectCosts(var Item: Record Item; HasLocationFilter: Boolean; LocationFilter: Text; HasVariantCode: Boolean; VariantCode: Text; AsOfDate: Date; var Items: JsonArray)
     var
         Row: JsonObject;
     begin
-        if Request.Contains('locationFilter') then
+        if HasLocationFilter then
             Item.SetFilter("Location Filter", LocationFilter);
         // An empty variantCode is an exact blank variant. SetRange('') selects that variant; skipping it would sum every variant.
-        if Request.Contains('variantCode') then
+        if HasVariantCode then
             Item.SetRange("Variant Filter", VariantCode);
         Item.SetLoadFields("No.", SystemId, "Costing Method", "Unit Cost", "Standard Cost", "Last Direct Cost", "Indirect Cost %", "Cost is Adjusted");
         if Item.FindSet() then
@@ -144,19 +148,24 @@ codeunit 10076839 "Inventory Cost Read ori"
         exit(Ledger.Quantity);
     end;
 
-    local procedure TryReadText(var Argument: Record "Message Argument ori"; Request: JsonObject; Name: Text; var Value: Text): Boolean
+    local procedure TryReadText(var Argument: Record "Message Argument ori"; Request: JsonObject; Name: Text; var Value: Text; var IsSent: Boolean): Boolean
     var
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         Token: JsonToken;
         Serialized: Text;
     begin
         if not Request.Get(Name, Token) then
             exit(true);
         Token.WriteTo(Serialized);
+        // null counts as not sent. An empty text does not filter locations, but it is the blank variant (#337).
+        if Serialized = 'null' then
+            exit(true);
         if not Token.IsValue() or not Serialized.StartsWith('"') then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InvalidTextErr, Name), Name, '', 'text', '');
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidTextErr, Name), Name, ContractParts.ReceivedText(Token), InvalidTextExpectedTxt, StrSubstNo(InvalidTextNextStepTxt, Name));
             exit(false);
         end;
         Value := Token.AsValue().AsText();
+        IsSent := true;
         exit(true);
     end;
 }

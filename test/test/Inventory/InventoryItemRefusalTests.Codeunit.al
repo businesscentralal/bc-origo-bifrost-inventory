@@ -1188,11 +1188,9 @@ codeunit 96930 "Inventory Item Refusal Tests"
         end;
         BeforeApplications := ApplicationEntry.Count();
         BeforeLedger := LedgerEntry.Count();
-        // Claude composition disposition 6678237689: ItemApplication.Get retains #166's refusal shape.
-        if (MessageType = "Message Type ori"::"Inventory.ItemApplication.Get") and (Scenario = 'Format') then begin
-            ErrorCode := 'InvalidParameter';
+        // ItemApplication.Get has its own text; #337 gave it the format code and the full refusal fields.
+        if (MessageType = "Message Type ori"::"Inventory.ItemApplication.Get") and (Scenario = 'Format') then
             ErrorText := Choose(LanguageId, 'itemLedgerEntryNo must be a JSON integer.', 'itemLedgerEntryNo verður að vera JSON heiltala.');
-        end;
         Dispatch(MessageType, Request, LanguageId, Response);
         if MessageType = "Message Type ori"::"Inventory.ItemApplication.Get" then
             AssertParentApplicationGetRefusal(Response, ErrorCode, ErrorText, Scenario = 'Format')
@@ -1712,7 +1710,7 @@ codeunit 96930 "Inventory Item Refusal Tests"
     var
         Token: JsonToken;
     begin
-        // #166's parser and metadata are retained by Claude's composition ruling 6678237689.
+        // #337: every refusal has expected and nextStep, and received when a value was sent.
         Assert.IsTrue(Response.Get('status', Token), 'status missing');
         Assert.AreEqual('Error', Token.AsValue().AsText(), 'status');
         Assert.IsTrue(Response.Get('code', Token), 'code missing');
@@ -1721,13 +1719,13 @@ codeunit 96930 "Inventory Item Refusal Tests"
         Assert.AreEqual('itemLedgerEntryNo', Token.AsValue().AsText(), 'parent refusal parameter');
         Assert.IsTrue(Response.Get('error', Token), 'error missing');
         Assert.AreEqual(ExpectedError, Token.AsValue().AsText(), 'parent localized error');
-        Assert.IsFalse(Response.Contains('nextStep'), 'Parent Get refusal has no nextStep.');
-        Assert.IsFalse(Response.Contains('received'), 'Parent Get refusal has no received value.');
+        Assert.IsTrue(Response.Contains('nextStep'), 'nextStep missing');
+        Assert.IsTrue(Response.Contains('expected'), 'expected missing');
+        Assert.AreEqual(IsFormatRefusal, Response.Contains('received'), 'received only for a sent value');
         if IsFormatRefusal then begin
-            Assert.IsTrue(Response.Get('expected', Token), 'parent expected missing');
-            Assert.AreEqual('integer', Token.AsValue().AsText(), 'parent expected');
-        end else
-            Assert.IsFalse(Response.Contains('expected'), 'Parent missing-key refusal has no expected value.');
+            Response.Get('received', Token);
+            Assert.AreEqual('not-an-integer', Token.AsValue().AsText(), 'received');
+        end;
     end;
 
     local procedure AssertRefusal(ResponseJson: JsonObject; ExpectedCode: Text; ExpectedParameter: Text; ExpectedError: Text; ExpectedNext: Text)

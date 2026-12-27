@@ -131,6 +131,105 @@ codeunit 96954 "Item Charge Tests"
     end;
 
     [Test]
+    procedure Issue337_PurchaseTargetsAboveCharge_KeepExistingRows()
+    var
+        PurchHeader: Record "Purchase Header";
+        ChargeLine: Record "Purchase Line";
+        ItemLine: Record "Purchase Line";
+        Assignment: Record "Item Charge Assignment (Purch)";
+        Targets: JsonArray;
+        Before: Text;
+    begin
+        // [GIVEN] A charge of 1 that is already assigned, but not posted
+        ChargeLine := CreatePurchaseCharge(PurchHeader, 1);
+        AssignMethod('purchase', PurchHeader."No.", ChargeLine."Line No.", 'equally');
+        Assignment.SetRange("Document Type", PurchHeader."Document Type");
+        Assignment.SetRange("Document No.", PurchHeader."No.");
+        Before := RowSnapshot(Assignment);
+        Assert.AreEqual(2, Assignment.Count(), 'The fixture has two rows.');
+        // [WHEN] Two targets ask for 5 together
+        FindFirstPurchaseItemLine(PurchHeader, ItemLine);
+        Targets.Add(TargetJson('order', PurchHeader."No.", ItemLine."Line No.", 4.5));
+        Targets.Add(TargetJson('order', PurchHeader."No.", ItemLine."Line No.", 0.5));
+        // [THEN] The total is refused in both languages and the rows are unchanged
+        AssertAboveCharge('purchase', PurchHeader."No.", ChargeLine."Line No.", Targets);
+        Assert.AreEqual(Before, RowSnapshot(Assignment), 'Assignment rows are unchanged.');
+    end;
+
+    [Test]
+    procedure Issue337_SalesTargetsAboveCharge_KeepExistingRows()
+    var
+        SalesHeader: Record "Sales Header";
+        ChargeLine: Record "Sales Line";
+        ItemLine: Record "Sales Line";
+        Assignment: Record "Item Charge Assignment (Sales)";
+        Targets: JsonArray;
+        Before: Text;
+    begin
+        // [GIVEN] A charge of 1 that is already assigned, but not posted
+        ChargeLine := CreateSalesCharge(SalesHeader, 1);
+        AssignMethod('sales', SalesHeader."No.", ChargeLine."Line No.", 'equally');
+        Assignment.SetRange("Document Type", SalesHeader."Document Type");
+        Assignment.SetRange("Document No.", SalesHeader."No.");
+        Before := RowSnapshot(Assignment);
+        Assert.AreEqual(2, Assignment.Count(), 'The fixture has two rows.');
+        // [WHEN] One target asks for 5
+        ItemLine.SetRange("Document Type", SalesHeader."Document Type");
+        ItemLine.SetRange("Document No.", SalesHeader."No.");
+        ItemLine.SetRange(Type, ItemLine.Type::Item);
+        ItemLine.FindFirst();
+        Targets.Add(TargetJson('order', SalesHeader."No.", ItemLine."Line No.", 5));
+        // [THEN] The total is refused in both languages and the rows are unchanged
+        AssertAboveCharge('sales', SalesHeader."No.", ChargeLine."Line No.", Targets);
+        Assert.AreEqual(Before, RowSnapshot(Assignment), 'Assignment rows are unchanged.');
+    end;
+
+    local procedure AssertAboveCharge(DocumentType: Text; DocumentNo: Code[20]; LineNo: Integer; Targets: JsonArray)
+    var
+        RequestJson, ResponseJson : JsonObject;
+        PreviousLanguage: Integer;
+        Language: Integer;
+        Languages: List of [Integer];
+    begin
+        RequestJson.Add('documentType', DocumentType);
+        RequestJson.Add('documentNo', DocumentNo);
+        RequestJson.Add('lineNo', LineNo);
+        RequestJson.Add('targets', Targets);
+        Languages.Add(1033);
+        Languages.Add(1039);
+        PreviousLanguage := GlobalLanguage();
+        foreach Language in Languages do begin
+            GlobalLanguage(Language);
+            ResponseJson := ExecuteAssign(RequestJson);
+            GlobalLanguage(PreviousLanguage);
+            Assert.AreEqual('Error', ReadText(ResponseJson, 'status'), 'status');
+            Assert.AreEqual('InvalidParameter', ReadText(ResponseJson, 'code'), 'code');
+            Assert.AreEqual('qtyToAssign', ReadText(ResponseJson, 'parameter'), 'parameter');
+            Assert.AreEqual('5', ReadText(ResponseJson, 'received'), 'received is the total of the targets');
+            Assert.IsTrue(ReadText(ResponseJson, 'expected').Contains('1'), 'expected names the assignable quantity');
+            Assert.AreNotEqual('', ReadText(ResponseJson, 'error'), 'error');
+            Assert.AreNotEqual('', ReadText(ResponseJson, 'nextStep'), 'nextStep');
+        end;
+    end;
+
+    local procedure RowSnapshot(Rows: Variant): Text
+    var
+        RecRef: RecordRef;
+        Result: TextBuilder;
+        Index: Integer;
+    begin
+        RecRef.GetTable(Rows);
+        if RecRef.FindSet() then
+            repeat
+                for Index := 1 to RecRef.FieldCount() do
+                    if RecRef.FieldIndex(Index).Class() = FieldClass::Normal then
+                        Result.Append(Format(RecRef.FieldIndex(Index).Value(), 0, 9) + '/');
+                Result.AppendLine(Format(RecRef.Field(RecRef.SystemModifiedAtNo()).Value(), 0, 9));
+            until RecRef.Next() = 0;
+        exit(Result.ToText());
+    end;
+
+    [Test]
     procedure SalesAssignEqually_SplitsAcrossItemLines()
     var
         SalesHeader: Record "Sales Header";
