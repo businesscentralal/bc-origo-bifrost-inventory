@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - a repeated revaluation or reclassification posting says the batch has no lines (#354)
+
+- Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.
+- The help of both `Post` types says to check the item register after a timeout before sending again. No new object IDs.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.
