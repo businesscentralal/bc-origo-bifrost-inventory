@@ -13,14 +13,34 @@ codeunit 10076859 "Adjust Cost Run Process ori"
     Access = Internal;
 
     /// <summary>Validates filters before confirmation or the adjust-cost report. Zero matching items is still a valid run.</summary>
-    procedure ValidateForConfirm(var Argument: Record "Message Argument ori"): Boolean
+    procedure ValidateForConfirm(var Argument: Record "Message Argument ori"; var Summary: Text): Boolean
     var
         ItemNoFilter: Text;
         ItemCategoryFilter: Text;
         PostToGL: Boolean;
         ItemsProcessed: Integer;
     begin
-        exit(TryPrepare(Argument, ItemNoFilter, ItemCategoryFilter, PostToGL, ItemsProcessed));
+        if not TryPrepare(Argument, ItemNoFilter, ItemCategoryFilter, PostToGL, ItemsProcessed) then
+            exit(false);
+        Summary := ConfirmSummary(ItemNoFilter, ItemCategoryFilter, PostToGL, ItemsProcessed);
+        exit(true);
+    end;
+
+    local procedure ConfirmSummary(ItemNoFilter: Text; ItemCategoryFilter: Text; PostToGL: Boolean; ItemCount: Integer): Text
+    var
+        AllItemsLbl: Label 'cost adjustment, all items: %1, postToGL %2', Comment = '%1 = number of items, %2 = true or false; is-IS=kostnaðarleiðrétting, allar vörur: %1, postToGL %2';
+        FilteredLbl: Label 'cost adjustment, items: %1, %2 %3, postToGL %4', Comment = '%1 = number of items, %2 = parameter name, %3 = filter, %4 = true or false; is-IS=kostnaðarleiðrétting, vörur: %1, %2 %3, postToGL %4';
+        PostToGLText: Text;
+    begin
+        if PostToGL then
+            PostToGLText := 'true'
+        else
+            PostToGLText := 'false';
+        if ItemNoFilter <> '' then
+            exit(StrSubstNo(FilteredLbl, ItemCount, 'itemNoFilter', ItemNoFilter, PostToGLText));
+        if ItemCategoryFilter <> '' then
+            exit(StrSubstNo(FilteredLbl, ItemCount, 'itemCategoryFilter', ItemCategoryFilter, PostToGLText));
+        exit(StrSubstNo(AllItemsLbl, ItemCount, PostToGLText));
     end;
 
     procedure RunAdjustCost(var Argument: Record "Message Argument ori")
@@ -93,12 +113,22 @@ codeunit 10076859 "Adjust Cost Run Process ori"
         BadFilterErr: Label '%1 is not a valid Business Central filter: %2', Comment = '%1 = parameter name, %2 = error text; is-IS=%1 er ekki gild Business Central sía: %2';
         FilterExpectedTxt: Label 'A valid Business Central filter on the item number or item category code.', Comment = 'is-IS=Gild Business Central sía á vörunúmer eða vöruflokkskóða.';
         FilterNextStepTxt: Label 'Correct the filter and send the request again. Nothing was adjusted.', Comment = 'is-IS=Leiðréttu síuna og sendu beiðnina aftur. Engu var breytt.';
+        TooLongErr: Label '%1 is longer than 250 characters.', Comment = '%1 = parameter name; is-IS=%1 er lengri en 250 stafir.';
+        TooLongExpectedTxt: Label 'A Business Central filter of at most 250 characters.', Comment = 'is-IS=Business Central sía sem er að hámarki 250 stafir.';
     begin
-        if (CopyStr(ItemNoFilter, 1, 250) <> '') and (CopyStr(ItemCategoryFilter, 1, 250) <> '') then begin
+        if StrLen(ItemNoFilter) > 250 then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TooLongErr, 'itemNoFilter'), 'itemNoFilter', ItemNoFilter, TooLongExpectedTxt, FilterNextStepTxt);
+            exit(false);
+        end;
+        if StrLen(ItemCategoryFilter) > 250 then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TooLongErr, 'itemCategoryFilter'), 'itemCategoryFilter', ItemCategoryFilter, TooLongExpectedTxt, FilterNextStepTxt);
+            exit(false);
+        end;
+        if (ItemNoFilter <> '') and (ItemCategoryFilter <> '') then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, BothErr, 'itemCategoryFilter', ItemCategoryFilter, BothExpectedTxt, BothNextStepTxt);
             exit(false);
         end;
-        if not TrySetItemFilters(Item, CopyStr(ItemNoFilter, 1, 250), CopyStr(ItemCategoryFilter, 1, 250)) then begin
+        if not TrySetItemFilters(Item, ItemNoFilter, ItemCategoryFilter) then begin
             if ItemNoFilter <> '' then
                 Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(BadFilterErr, 'itemNoFilter', GetLastErrorText()), 'itemNoFilter', ItemNoFilter, FilterExpectedTxt, FilterNextStepTxt)
             else

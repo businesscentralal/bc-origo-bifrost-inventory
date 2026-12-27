@@ -186,6 +186,10 @@ README "Objects" lists every object with its ID. In short:
 - Codeunit 10076957 `Inventory App Status ori`: dedicated Help.Apps.Get subscriber.
 - Test codeunit 97912 `Inventory App Status Tests ori`: bilingual Dispatcher status regressions.
 
+## Issue 332 object claim (Veggr, 26.12.2026)
+
+- Codeunit 10076958 `Assembly Order Post Proc ori`: isolated write and posting for `Inventory.AssemblyOrder.Post`. Checked main `81ce947` and the open PR #360 before allocation. A failed call changes nothing (Gunnar, 26.12.2026; replaces #159 AC2 for this type).
+
 ## Issue 343 object claims (Veggr, 26.12.2026)
 
 - Test codeunit 97914 `Inv. Perm. Refusal Tests`: one permission refusal test per message type.

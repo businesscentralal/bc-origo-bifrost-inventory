@@ -15,6 +15,8 @@ codeunit 96938 "Inventory Cost Write Observer"
         TargetShipmentNo: Code[20];
         TargetAssemblyNo: Code[20];
         TargetAssemblyOrderNo: Code[20];
+        TargetFinalizedOrderNo: Code[20];
+        CommitBeforeFailure: Boolean;
         UndoLineCount: Integer;
         TargetItemNo: Code[20];
         FailValidation: Boolean;
@@ -32,6 +34,25 @@ codeunit 96938 "Inventory Cost Write Observer"
     begin
         if (TargetAssemblyOrderNo <> '') and (AssemblyHeader."No." = TargetAssemblyOrderNo) then
             Error('Owned assembly posting failure after output.');
+    end;
+
+    /// <summary>Injects a failure at the end of native posting, after the entries are written and the finished order is deleted.</summary>
+    /// <param name="OrderNo">Owned assembly order.</param>
+    /// <param name="TryCommit">Commits first, like a subscriber in another app can do.</param>
+    procedure SetAssemblyFinalizeFailure(OrderNo: Code[20]; TryCommit: Boolean)
+    begin
+        TargetFinalizedOrderNo := OrderNo;
+        CommitBeforeFailure := TryCommit;
+    end;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Assembly-Post", OnAfterFinalizePost, '', false, false)]
+    local procedure FailAfterAssemblyFinalize(var AssemblyHeader: Record "Assembly Header")
+    begin
+        if (TargetFinalizedOrderNo = '') or (AssemblyHeader."No." <> TargetFinalizedOrderNo) then
+            exit;
+        if CommitBeforeFailure then
+            Commit();
+        Error('Owned assembly posting failure at the end.');
     end;
 
     /// <summary>Injects an undo failure after native writes in one explicitly owned posted document.</summary>

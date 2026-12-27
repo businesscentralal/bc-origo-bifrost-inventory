@@ -31,7 +31,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
         TransferPostNotesLbl: Label 'Non-direct orders require postingType Ship or Receive; ShipReceive is refused. Direct transfers ignore postingType. In BC 29, posting and preview use the order''s Direct Transfer Posting Type; later Inventory Setup changes do not change an existing order''s posting mode. BC 28 uses the Inventory Setup direct-transfer posting configuration as a fallback. A Receive that receives the last quantity deletes the transfer order; the response is still Success with postedReceiptNo and orderDeleted true. The call commits: it commits the transaction before posting starts, Business Central''s own posting commits as well, and Omit Commit is not honoured, so a successful posting cannot be rolled back. It requires Inv. Posting Gate in addition to the Bifrost "Full Access" permission set. Use Inventory.TransferOrder.PreviewPost first to see the entries.', Comment = 'is-IS=Pantanir án beins flutnings krefjast postingType Ship eða Receive; ShipReceive er hafnað. Beinir flutningar hunsa postingType. Í BC 29 nota bókun og forskoðun bókunartegund beins flutnings úr pöntuninni; síðari breytingar á birgðagrunni breyta ekki bókunarham fyrirliggjandi pöntunar. Í BC 28 er bókunarstilling beinna flutninga í birgðagrunni notuð til vara. Móttaka sem tekur við síðasta magninu eyðir millifærslupöntuninni; svarið er samt Success með postedReceiptNo og orderDeleted true. Kallið vistar breytingar: það vistar færslu áður en bókun hefst, bókun Business Central vistar einnig og Omit Commit er ekki virt, svo ekki er hægt að afturkalla heppnaða bókun. Það krefst heimildasafnsins „Bókunarhlið birgða“ auk „Aðgangur að öllum hlutum“ í Bifröst. Notaðu Inventory.TransferOrder.PreviewPost fyrst til að sjá færslurnar.';
         TransferPreviewNotesLbl: Label 'A successful preview includes rollback true. Nothing is persisted, including posted document numbers. PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.', Comment = 'is-IS=Heppnuð forskoðun inniheldur rollback true. Ekkert er vistað, þar á meðal númer bókaðra skjala. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.';
         AssemblyCreateNotesLbl: Label 'refreshLines defaults to true. PostingDate defaults to WorkDate when omitted. Quantity must be positive.', Comment = 'is-IS=refreshLines er sjálfgefið true. postingDate er vinnudagsetning þegar henni er sleppt. quantity verður að vera jákvætt.';
-        AssemblyPostNotesLbl: Label 'Requires Inv. Posting Gate in addition to the Bifrost "Full Access" permission set. Optional postingDate replaces the posting date, and quantityToAssemble (used only when greater than zero) is written to the order before posting. The call commits: it commits the transaction before posting starts and Omit Commit is not honoured, so a quantityToAssemble change is kept even when the posting then fails. Use Inventory.AssemblyOrder.PreviewPost first to see the entries.', Comment = 'is-IS=Krefst heimildasafnsins „Bókunarhlið birgða“ auk „Aðgangur að öllum hlutum“ í Bifröst. Valfrjáls postingDate kemur í stað bókunardagsetningar og quantityToAssemble (notað aðeins þegar það er stærra en núll) er vistað á pöntuninni fyrir bókun. Kallið vistar breytingar: það vistar færslu áður en bókun hefst og Omit Commit er ekki virt, svo breyting á quantityToAssemble helst þótt bókunin mistakist. Notaðu Inventory.AssemblyOrder.PreviewPost fyrst til að sjá færslurnar.';
+        AssemblyPostNotesLbl: Label 'Requires Inv. Posting Gate in addition to the Bifrost "Full Access" permission set. Optional postingDate replaces the posting date, and quantityToAssemble (used only when greater than zero) replaces the quantity to assemble on the order. A call that is refused or fails changes nothing: the order, its lines and its item tracking stay as they were before the call, also when the posting fails after it has started, and no entries are posted. A number already taken from a number series is not given back. A successful call commits and Omit Commit is not honoured, so the posting cannot be rolled back afterwards. Use Inventory.AssemblyOrder.PreviewPost first to see the entries.', Locked = true;
         AssemblyPreviewNotesLbl: Label 'The preview is rolled back and does not create posted documents or ledger entries. postingDate and quantityToAssemble, when sent, are applied inside that preview and roll back with it, so the stored posting date and quantity to assemble stay unchanged. PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.', Comment = 'is-IS=Forskoðun er afturkölluð og stofnar hvorki bókuð skjöl né fjárhags- eða birgðafærslur. postingDate og quantityToAssemble, þegar þau eru send, eru notuð inni í forskoðuninni og afturköllast með henni, svo vistuð bókunardagsetning og magn til samsetningar haldast óbreytt. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.';
 
     /// <summary>Describes each field of the existing source-bound tracking selector.</summary>
@@ -102,7 +102,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
             Target.Add(ContractMgt.TargetEntry('subject', 'guid', 'The SystemId of the Item.'));
             Target.Add(ContractMgt.TargetEntry('subject', 'item no.', 'The No. of the Item.'));
             Target.Add(ContractMgt.TargetEntry('data.itemNo', 'item no.', 'The Item No. to read or change.'));
-            Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid or item no.', 'Additional Item identifiers accepted by the resolver.'));
+            Target.Add(ContractMgt.TargetEntry('data.itemId, data.id, data.systemId, data.recordSystemId', 'guid', 'The SystemId of the Item. A value that is not a GUID is refused unless the request also has a valid selection; send an item number as data.itemNo.'));
             Target.Add(ContractMgt.TargetEntry('data.tableView', 'table view', 'An Item table view used to resolve one or more Items. Inventory.Attribute.Get returns every Item it resolves to; Create and Update write to the first one.'));
             exit;
         end;
@@ -125,8 +125,8 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Item.Attribute.Get', 'Inventory.Attribute.Get':
                 begin
                     Parameters.Add(ContractMgt.Parameter('includeUnassigned', 'boolean', false, 'Include defined attributes with no value assigned to the item. Default false.'));
-                    Parameters.Add(ContractMgt.Parameter('attributeNames', 'array', false, 'Array of attribute names; only attributes with exactly these names are returned. When attributeIds is sent as well, only attributeNames is applied.'));
-                    Parameters.Add(ContractMgt.Parameter('attributeIds', 'array', false, 'Array of numeric attribute ids; only these attributes are returned. Ignored when attributeNames is sent.'));
+                    Parameters.Add(ContractMgt.Parameter('attributeNames', 'array', false, 'Array of attribute names; only attributes with exactly these names are returned. When attributeIds is sent as well, only attributeNames is applied. A value that is not an array of non-blank names is refused with InvalidParameterFormat.'));
+                    Parameters.Add(ContractMgt.Parameter('attributeIds', 'array', false, 'Array of numeric attribute ids; only these attributes are returned. Ignored when attributeNames is sent. An entry that is not a whole number, or a value that is not an array, is refused with InvalidParameterFormat.'));
                 end;
             'Item.Attribute.Create', 'Inventory.Attribute.Create':
                 begin
@@ -186,7 +186,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Inventory.AssemblyOrder.Post':
                 begin
                     Parameters.Add(ContractMgt.Parameter('postingDate', 'string', false, 'Replacement posting date in YYYY-MM-DD format; the date on the order is used when omitted.'));
-                    Parameters.Add(ContractMgt.Parameter('quantityToAssemble', 'number', false, 'Optional quantity to assemble before posting; written to the order and committed before posting, used only when greater than zero.'));
+                    Parameters.Add(ContractMgt.Parameter('quantityToAssemble', 'number', false, 'Optional quantity to assemble, used only when greater than zero. Applied together with posting; a refused or failed call leaves the order unchanged.'));
                     AddExpectedCountParameter(CountUnitAssemblyOrder(), Parameters);
                 end;
             'Inventory.AssemblyOrder.PreviewPost':
@@ -697,7 +697,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 end;
             'Inventory.AssemblyOrder.Post':
                 begin
-                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own posting error text.', 'Business Central refused the posting, for example because the components are not available.', 'Read the error text and correct the order or setup.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own posting error text.', 'Business Central refused the posting, for example because the components are not available or the posting date is not allowed. The order is unchanged.', 'Read the error text and correct the order or setup.'));
                     AddDomainErrors(Errors, 'Assembly', 'the caller lacks Inv. Posting Gate, which posting requires in addition to the Bifrost "Full Access" permission set');
                 end;
             'Inventory.AssemblyOrder.PreviewPost':
@@ -858,7 +858,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 end;
             'Inventory.AssemblyOrder.Post':
                 begin
-                    SetEffect(Effect, 'irreversible', 'Posts the Assembly Order: creates the posted assembly order with the item ledger and value entries for consumption and output. When quantityToAssemble is sent it is first written to the order. The call commits before posting starts and ignores Omit Commit; the posting cannot be rolled back afterwards.', false, 'BIFROST Full ori');
+                    SetEffect(Effect, 'irreversible', 'Posts the Assembly Order: creates the posted assembly order with the item ledger and value entries for consumption and output. quantityToAssemble and postingDate, when sent, are written to the order together with the posting. A refused or failed call changes nothing. A successful call commits and ignores Omit Commit; the posting cannot be rolled back afterwards.', false, 'BIFROST Full ori');
                     AddCountUnit(CountUnitAssemblyOrder(), Effect);
                     Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
                     Preconditions.Add('The caller holds Inv. Posting Gate in addition to the Bifrost "Full Access" permission set.');
@@ -1295,6 +1295,130 @@ codeunit 10076919 "Inventory Contract Parts ori"
             Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, ItemNoRequiredErr, ItemNoRequiredWhenTxt, ItemNoNextStepTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictErr, ConflictWhenTxt, ConflictNextStepTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, ItemNoFormatErr, ItemNoFormatWhenTxt, ItemNoFormatNextStepTxt));
+    end;
+
+    /// <summary>
+    /// True when the request names an item selection: the subject, or data.itemNo, an Item SystemId key or data.tableView.
+    /// A key that is absent, null or an empty string is not sent, and neither is a blank itemNo (#335).
+    /// </summary>
+    /// <param name="Argument">The message argument whose Subject is read.</param>
+    /// <param name="Request">The data object.</param>
+    /// <returns>True when something that selects items was sent.</returns>
+    procedure HasItemSelection(var Argument: Record "Message Argument ori"; Request: JsonObject): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if DelChr(Argument.Subject, '<>', ' ') <> '' then
+            exit(true);
+        if HasSelectionKey(Request) then
+            exit(true);
+        if not IsSent(Request, 'itemNo') then
+            exit(false);
+        Request.Get('itemNo', Token);
+        if not Token.IsValue() then
+            exit(true);
+        exit(DelChr(Token.AsValue().AsText(), '<>', ' ') <> '');
+    end;
+
+    /// <summary>True when an Item SystemId key or data.tableView was sent, so Foundation's item lookup selects.</summary>
+    /// <param name="Request">The data object.</param>
+    /// <returns>True when one of those keys was sent.</returns>
+    procedure HasSelectionKey(Request: JsonObject): Boolean
+    var
+        KeyName: Text;
+    begin
+        foreach KeyName in ItemIdKeys() do
+            if IsSent(Request, KeyName) then
+                exit(true);
+        exit(IsSent(Request, 'tableView'));
+    end;
+
+    /// <summary>
+    /// Refuses a malformed Item SystemId key before Foundation's item lookup, which skips it and would then select
+    /// every item (#335). A malformed key is accepted when another selection in the request is valid, because that
+    /// selection is the one the lookup uses.
+    /// </summary>
+    /// <param name="Argument">The message argument; receives the refusal.</param>
+    /// <param name="Request">The data object.</param>
+    /// <param name="Collect">True to add the refusal to the collected errors instead of answering at once.</param>
+    /// <returns>False when the call is refused.</returns>
+    procedure CheckItemKeys(var Argument: Record "Message Argument ori"; Request: JsonObject; Collect: Boolean): Boolean
+    var
+        Token: JsonToken;
+        KeyName: Text;
+        BadKey: Text;
+        Received: Text;
+        KeyErr: Label '%1 must be the SystemId (GUID) of an item.', Comment = '%1 = request key; is-IS=%1 verður að vera SystemId (GUID) vöru.';
+        KeyExpectedLbl: Label 'the SystemId (GUID) of an item', Comment = 'is-IS=SystemId (GUID) vöru';
+        KeyNextStepLbl: Label 'Send the SystemId of the item in data.%1, or send an item number as data.itemNo.', Comment = '%1 = request key; is-IS=Sendu SystemId vörunnar í data.%1, eða sendu vörunúmer sem data.itemNo.';
+    begin
+        foreach KeyName in ItemIdKeys() do
+            if IsSent(Request, KeyName) then
+                if IsItemIdValue(Request, KeyName) then
+                    exit(true)
+                else
+                    if BadKey = '' then
+                        BadKey := KeyName;
+        if BadKey = '' then
+            exit(true);
+        if DelChr(Argument.Subject, '<>', ' ') <> '' then
+            exit(true);
+        if IsTextValue(Request, 'itemNo') or IsTextValue(Request, 'tableView') then
+            exit(true);
+        Request.Get(BadKey, Token);
+        Token.WriteTo(Received);
+        if Collect then
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(KeyErr, BadKey), BadKey, Received, KeyExpectedLbl, StrSubstNo(KeyNextStepLbl, BadKey))
+        else
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(KeyErr, BadKey), BadKey, Received, KeyExpectedLbl, StrSubstNo(KeyNextStepLbl, BadKey));
+        exit(false);
+    end;
+
+    local procedure ItemIdKeys() Keys: List of [Text]
+    begin
+        Keys.Add('itemId');
+        Keys.Add('id');
+        Keys.Add('systemId');
+        Keys.Add('recordSystemId');
+    end;
+
+    local procedure IsSent(Request: JsonObject; KeyName: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if not Request.Get(KeyName, Token) then
+            exit(false);
+        if not Token.IsValue() then
+            exit(true);
+        if Token.AsValue().IsNull() then
+            exit(false);
+        exit(Token.AsValue().AsText() <> '');
+    end;
+
+    /// <summary>A non-blank value that is not an object or an array. An item number may be sent as a JSON number.</summary>
+    local procedure IsTextValue(Request: JsonObject; KeyName: Text): Boolean
+    var
+        Token: JsonToken;
+    begin
+        if not IsSent(Request, KeyName) then
+            exit(false);
+        Request.Get(KeyName, Token);
+        if not Token.IsValue() then
+            exit(false);
+        exit(DelChr(Token.AsValue().AsText(), '<>', ' ') <> '');
+    end;
+
+    local procedure IsItemIdValue(Request: JsonObject; KeyName: Text): Boolean
+    var
+        Token: JsonToken;
+        SystemId: Guid;
+    begin
+        Request.Get(KeyName, Token);
+        if not Token.IsValue() then
+            exit(false);
+        if not Evaluate(SystemId, Token.AsValue().AsText()) then
+            exit(false);
+        exit(not IsNullGuid(SystemId));
     end;
 
     /// <summary>

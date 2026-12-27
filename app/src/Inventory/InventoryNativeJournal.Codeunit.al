@@ -1286,11 +1286,11 @@ codeunit 10076840 "Inventory Native Journal ori"
     end;
 
     /// <summary>Validates a physical inventory batch and its lines before confirmation. Does not post.</summary>
-    procedure ConfirmPhysicalPost(var Argument: Record "Message Argument ori"): Boolean
+    procedure ConfirmPhysicalPost(var Argument: Record "Message Argument ori"; var BatchName: Text): Boolean
     var
         Answered: Boolean;
     begin
-        if not TryConfirmPhysicalPost(Argument, Answered) then begin
+        if not TryConfirmPhysicalPost(Argument, Answered, BatchName) then begin
             RespondWithFailure(Argument);
             exit(false);
         end;
@@ -1298,11 +1298,11 @@ codeunit 10076840 "Inventory Native Journal ori"
     end;
 
     /// <summary>Validates a revaluation batch and its lines before confirmation. Does not post.</summary>
-    procedure ConfirmRevaluationPost(var Argument: Record "Message Argument ori"): Boolean
+    procedure ConfirmRevaluationPost(var Argument: Record "Message Argument ori"; var BatchName: Text): Boolean
     var
         Answered: Boolean;
     begin
-        if not TryConfirmRevaluationPost(Argument, Answered) then begin
+        if not TryConfirmRevaluationPost(Argument, Answered, BatchName) then begin
             RespondWithFailure(Argument);
             exit(false);
         end;
@@ -1310,7 +1310,7 @@ codeunit 10076840 "Inventory Native Journal ori"
     end;
 
     [TryFunction]
-    local procedure TryConfirmPhysicalPost(var Argument: Record "Message Argument ori"; var Answered: Boolean)
+    local procedure TryConfirmPhysicalPost(var Argument: Record "Message Argument ori"; var Answered: Boolean; var BatchName: Text)
     var
         Batch: Record "Item Journal Batch";
         Line: Record "Item Journal Line";
@@ -1327,10 +1327,11 @@ codeunit 10076840 "Inventory Native Journal ori"
             Answered := true;
             exit;
         end;
+        BatchName := Batch."Journal Template Name" + '|' + Batch.Name;
     end;
 
     [TryFunction]
-    local procedure TryConfirmRevaluationPost(var Argument: Record "Message Argument ori"; var Answered: Boolean)
+    local procedure TryConfirmRevaluationPost(var Argument: Record "Message Argument ori"; var Answered: Boolean; var BatchName: Text)
     var
         Batch: Record "Item Journal Batch";
         Line: Record "Item Journal Line";
@@ -1345,5 +1346,6 @@ codeunit 10076840 "Inventory Native Journal ori"
             exit;
         end;
         ReadTotals(Argument, Line, LinesToPost, TotalQuantity, TotalAmount);
+        BatchName := Batch."Journal Template Name" + '|' + Batch.Name;
     end;
 }

@@ -50,8 +50,7 @@ codeunit 10076837 "Inventory Card Write ori"
             exit;
         end;
         Request := Argument.GetRequestJson();
-        HasSelection := (Argument.Subject <> '') or Request.Contains('itemNo') or Request.Contains('itemId') or
-            Request.Contains('id') or Request.Contains('systemId') or Request.Contains('recordSystemId') or Request.Contains('tableView');
+        HasSelection := Parts.HasItemSelection(Argument, Request);
         if not HasSelection then
             Argument.AddError("Bifrost Error Code ori"::MissingParameter, SelectionErr, 'itemNo', '<missing>', CostExpectedLbl, CostNextStepLbl);
         if not Request.Contains('unitCost') and not Request.Contains('lastDirectCost') and not Request.Contains('standardCost') then
@@ -117,11 +116,14 @@ codeunit 10076837 "Inventory Card Write ori"
     var
         TempLookupArgument: Record "Message Argument ori" temporary;
         Lookup: Codeunit "Document Lookup ori";
+        Parts: Codeunit "Inventory Contract Parts ori";
         Problems: JsonArray;
         Problem: JsonToken;
         Code: Enum "Bifrost Error Code ori";
         Found: Boolean;
     begin
+        if not Parts.CheckItemKeys(Argument, Request, true) then
+            exit(false);
         TempLookupArgument.Init();
         TempLookupArgument.ID := CreateGuid();
         TempLookupArgument.Version := Argument.Version;
@@ -157,6 +159,7 @@ codeunit 10076837 "Inventory Card Write ori"
         Item: Record Item;
         Lookup: Codeunit "Document Lookup ori";
         Reader: Codeunit "Request Value Reader ori";
+        Parts: Codeunit "Inventory Contract Parts ori";
         Request: JsonObject;
         Response: JsonObject;
         Token: JsonToken;
@@ -170,6 +173,8 @@ codeunit 10076837 "Inventory Card Write ori"
         if not Item.WritePermission() then
             Error(PriceWriteDeniedErr);
         Request := Argument.GetRequestJson();
+        if not Parts.CheckItemKeys(Argument, Request, false) then
+            exit;
         HasSelection := Argument.Subject <> '';
         foreach ParameterName in Request.Keys() do
             case ParameterName of
@@ -177,11 +182,15 @@ codeunit 10076837 "Inventory Card Write ori"
                     begin
                         Request.Get(ParameterName, Token);
                         Token.WriteTo(Serialized);
-                        if not Token.IsValue() or not Serialized.StartsWith('"') then
-                            Error(IdentifierErr, ParameterName);
-                        if Token.AsValue().AsText().Trim() = '' then
-                            Error(IdentifierErr, ParameterName);
-                        HasSelection := true;
+                        if Token.IsValue() and Serialized.StartsWith('"') then begin
+                            if Token.AsValue().AsText().Trim() = '' then
+                                Error(IdentifierErr, ParameterName);
+                            HasSelection := true;
+                        end else
+                            // CheckItemKeys has accepted the request, so another selection picks the item and a
+                            // non-text SystemId key is not read (#335 ruling 5). null stays refused.
+                            if (ParameterName in ['itemNo', 'tableView']) or (Serialized = 'null') then
+                                Error(IdentifierErr, ParameterName);
                     end;
                 'unitPrice', 'allowBlocked':
                     ;

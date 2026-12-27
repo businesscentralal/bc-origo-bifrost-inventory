@@ -235,10 +235,8 @@ codeunit 97900 "Inv. 266 Help Tests ori"
                 Assert.IsTrue(Contract.GetNotes(Notes), 'Policy guidance exists.');
                 Assert.IsTrue(Notes.Contains('Require Irreversible Confirm'), 'The company setting is named.');
                 Assert.IsTrue(Notes.Contains('expectedCount'), 'The omitted count is explained.');
-                if LanguageId = 1033 then
-                    Assert.IsTrue(Notes.Contains('runs the operation immediately'), 'Disabled confirmation executes immediately.')
-                else
-                    Assert.IsTrue(Notes.Contains('keyrir aðgerðin strax'), 'Disabled confirmation is explained in Icelandic.');
+                // The count note is help-only English in every language (Gunnar 16.10.2026).
+                Assert.IsTrue(Notes.Contains('runs the operation immediately'), 'Disabled confirmation executes immediately.');
             end;
             Contract := "Message Type ori"::"Inventory.Period.Close";
             Clear(Effect);

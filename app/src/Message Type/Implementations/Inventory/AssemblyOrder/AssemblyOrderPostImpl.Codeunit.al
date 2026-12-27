@@ -2,7 +2,6 @@ namespace Origo.Bifrost.Inventory;
 
 using Microsoft.Assembly.Document;
 using Microsoft.Assembly.History;
-using Microsoft.Assembly.Posting;
 using Origo.Bifrost;
 
 codeunit 10076855 "Assembly Order Post Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
@@ -186,7 +185,7 @@ codeunit 10076855 "Assembly Order Post Impl ori" implements "Msg Interface ori",
     var
         AssemblyHeader: Record "Assembly Header";
         PostedAsmHeader: Record "Posted Assembly Header";
-        AssemblyPost: Codeunit "Assembly-Post";
+        PostProcess: Codeunit "Assembly Order Post Proc ori";
         ResponseJson: JsonObject;
         PostingDate: Date;
         QuantityToAssemble: Decimal;
@@ -198,18 +197,13 @@ codeunit 10076855 "Assembly Order Post Impl ori" implements "Msg Interface ori",
     begin
         if not ValidateForConfirm(Argument, AssemblyHeader, PostingDate, QuantityToAssemble, ReplacePostingDate) then
             exit;
-        if QuantityToAssemble > 0 then begin
-            AssemblyHeader.SetHideValidationDialog(true);
-            AssemblyHeader.Validate("Quantity to Assemble", QuantityToAssemble);
-            AssemblyHeader.Modify(true);
-        end;
         PostingNoBefore := AssemblyHeader."Posting No.";
         AssembledQtyBefore := AssemblyHeader."Assembled Quantity";
         AssembleToOrder := AssemblyHeader."Assemble to Order";
-        if ReplacePostingDate then
-            AssemblyPost.SetPostingDate(true, PostingDate);
+        PostProcess.Configure(PostingDate, QuantityToAssemble);
+        // The order is still unchanged here. The process changes and posts it in one transaction, so a failure changes nothing.
         Commit();
-        if not AssemblyPost.Run(AssemblyHeader) then begin
+        if not PostProcess.Run(AssemblyHeader) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), '', '', '', '');
             exit;
         end;
