@@ -740,6 +740,199 @@ codeunit 96946 "Reservation Create Tests"
         end;
     end;
 
+    [Test]
+    procedure Create_AboveOpenQuantity_IsNotFull()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 5 with 3.5 already reserved and ample supply.
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, 100, 5);
+        ReserveSalesLine(SalesHeader, SalesLine, 3.5);
+
+        // [WHEN] 50 are requested.
+        // [THEN] The open 1.5 are reserved and the answer says the request was not filled.
+        VerifyFullFlag(SalesHeader, SalesLine, 50, 1.5, 1.5, false);
+    end;
+
+    [Test]
+    procedure Create_ExactlyOpenQuantity_IsFull()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 5 with 3.5 already reserved and ample supply.
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, 100, 5);
+        ReserveSalesLine(SalesHeader, SalesLine, 3.5);
+
+        // [WHEN] Exactly the open 1.5 are requested. [THEN] The answer is full.
+        VerifyFullFlag(SalesHeader, SalesLine, 1.5, 1.5, 1.5, true);
+    end;
+
+    [Test]
+    procedure Create_SupplyForPartOnly_IsNotFull()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 5 and supply for only 3.
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, 3, 5);
+
+        // [WHEN] The whole open quantity is requested. [THEN] Only 3 are reserved and the answer is not full.
+        VerifyFullFlag(SalesHeader, SalesLine, 5, 3, 3, false);
+    end;
+
+    [Test]
+    procedure Create_LargerUnitOfMeasure_FullRequestIsFull()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 2 units of 12 base units each, with ample supply.
+        CreateLargerUnitLine(SalesHeader, SalesLine, 100);
+
+        // [WHEN] Both units are requested. [THEN] 24 base units are reserved and the answer is full.
+        VerifyFullFlag(SalesHeader, SalesLine, 2, 2, 24, true);
+    end;
+
+    [Test]
+    procedure Create_LargerUnitOfMeasure_AboveOpenQuantityIsNotFull()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 2 units of 12 base units each, with ample supply.
+        CreateLargerUnitLine(SalesHeader, SalesLine, 100);
+
+        // [WHEN] 5 units are requested. [THEN] The open 2 are reserved and the answer is not full.
+        VerifyFullFlag(SalesHeader, SalesLine, 5, 2, 24, false);
+    end;
+
+    [Test]
+    procedure Create_LargerUnitOfMeasure_SupplyForPartIsNotFull()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 2 units of 12 base units each, with supply for 18 base units.
+        CreateLargerUnitLine(SalesHeader, SalesLine, 18);
+
+        // [WHEN] Both units are requested. [THEN] 1.5 units are reserved and the answer is not full.
+        VerifyFullFlag(SalesHeader, SalesLine, 2, 1.5, 18, false);
+    end;
+
+    [Test]
+    procedure Create_SelectedEntry_FullRequestIsFull()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        // [GIVEN] A sales line of 5 and one inventory entry that covers it.
+        CreateSelectedEntryRequest(SalesHeader, SalesLine, Request, 5);
+
+        // [WHEN] The whole line is reserved from that entry.
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, Response);
+
+        // [THEN] The answer is full.
+        AssertStatus(Response, 'Success');
+        Response.Get('fullAutoReservation', Token);
+        Assert.IsTrue(Token.AsValue().AsBoolean(), 'The selected entry covers the request.');
+    end;
+
+    [Test]
+    procedure Create_SelectedEntry_AboveOpenQuantityIsRefused()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        ReservationEntry: Record "Reservation Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // [GIVEN] A sales line of 5 and one inventory entry with more than that.
+        CreateSelectedEntryRequest(SalesHeader, SalesLine, Request, 6);
+
+        // [WHEN] More than the open quantity is requested from that entry.
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, Response);
+
+        // [THEN] The request is refused and nothing is reserved.
+        AssertStatus(Response, 'Error');
+        ReservationEntry.SetRange("Source Type", Database::"Sales Line");
+        ReservationEntry.SetRange("Source ID", SalesHeader."No.");
+        ReservationEntry.SetRange("Reservation Status", ReservationEntry."Reservation Status"::Reservation);
+        Assert.IsTrue(ReservationEntry.IsEmpty(), 'Refused request writes no reservation.');
+    end;
+
+    local procedure CreateLargerUnitLine(var SalesHeader: Record "Sales Header"; var SalesLine: Record "Sales Line"; OnHand: Decimal)
+    var
+        Item: Record Item;
+        ItemUnitOfMeasure: Record "Item Unit of Measure";
+        LibraryInventory: Codeunit "Library - Inventory";
+    begin
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, OnHand, 1);
+        LibraryInventory.CreateItemUnitOfMeasureCode(ItemUnitOfMeasure, Item."No.", 12);
+        SalesLine.Validate("Unit of Measure Code", ItemUnitOfMeasure.Code);
+        SalesLine.Validate(Quantity, 2);
+        SalesLine.Modify(true);
+    end;
+
+    local procedure CreateSelectedEntryRequest(var SalesHeader: Record "Sales Header"; var SalesLine: Record "Sales Line"; var Request: JsonObject; Quantity: Decimal)
+    var
+        Item: Record Item;
+        LedgerEntry: Record "Item Ledger Entry";
+    begin
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, 10, 5);
+        LedgerEntry.SetRange("Item No.", Item."No.");
+        LedgerEntry.SetRange("Location Code", SalesLine."Location Code");
+        LedgerEntry.FindLast();
+        Request.Add('sourceType', Database::"Sales Line");
+        Request.Add('sourceNo', SalesHeader."No.");
+        Request.Add('sourceLineNo', SalesLine."Line No.");
+        Request.Add('quantity', Quantity);
+        Request.Add('itemLedgerEntryNo', LedgerEntry."Entry No.");
+    end;
+
+    local procedure VerifyFullFlag(SalesHeader: Record "Sales Header"; SalesLine: Record "Sales Line"; RequestedQuantity: Decimal; ExpectedQuantity: Decimal; ExpectedBase: Decimal; ExpectedFull: Boolean)
+    var
+        ReservationEntry: Record "Reservation Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+        EntryNos: JsonToken;
+        EntryNo: JsonToken;
+        Token: JsonToken;
+        ReservedBase: Decimal;
+    begin
+        Request.Add('sourceType', Database::"Sales Line");
+        Request.Add('sourceNo', SalesHeader."No.");
+        Request.Add('sourceLineNo', SalesLine."Line No.");
+        Request.Add('quantity', RequestedQuantity);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, Response);
+
+        AssertStatus(Response, 'Success');
+        Response.Get('quantity', Token);
+        Assert.AreEqual(ExpectedQuantity, Token.AsValue().AsDecimal(), 'quantity');
+        Response.Get('requestedQuantity', Token);
+        Assert.AreEqual(RequestedQuantity, Token.AsValue().AsDecimal(), 'requestedQuantity');
+        Response.Get('fullAutoReservation', Token);
+        Assert.AreEqual(ExpectedFull, Token.AsValue().AsBoolean(), 'fullAutoReservation');
+        Response.Get('entryNos', EntryNos);
+        foreach EntryNo in EntryNos.AsArray() do begin
+            ReservationEntry.Get(EntryNo.AsValue().AsInteger(), false);
+            ReservedBase -= ReservationEntry."Quantity (Base)";
+        end;
+        Assert.AreEqual(ExpectedBase, ReservedBase, 'Base quantity held by the new reservation entries');
+    end;
+
     local procedure VerifyAdditionalSource(CaseName: Text)
     var
         Item: Record Item;

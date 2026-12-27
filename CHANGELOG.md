@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
+
+- `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.
+- Tests in codeunit 96946. No new object IDs.
+
 ### Fixed - a repeated revaluation or reclassification posting says the batch has no lines (#354)
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.

@@ -54,7 +54,6 @@ codeunit 10076842 "Inventory Write Process ori"
         ApplyToEntryNo: Integer;
         ApplicationLedgerEntryNo: Integer;
         ApplicationQuantity: Decimal;
-        FullAutoReservation: Boolean;
         UnknownOperationErr: Label 'Unknown inventory write operation.', Comment = 'is-IS=Óþekkt birgðaskrifaðgerð.';
 
     trigger OnRun()
@@ -168,13 +167,6 @@ codeunit 10076842 "Inventory Write Process ori"
         Clear(CancelEntryNos);
         foreach EntryNo in EntryNos do
             CancelEntryNos.Add(EntryNo);
-    end;
-
-    /// <summary>Returns whether the last ReservationCreate reserved the full requested quantity.</summary>
-    /// <returns>True when the full quantity was reserved.</returns>
-    procedure GetFullAutoReservation(): Boolean
-    begin
-        exit(FullAutoReservation);
     end;
 
     /// <summary>Sets the pending-entry item and posting date selection and the optional mandatory G/L journal batch.</summary>
@@ -374,6 +366,7 @@ codeunit 10076842 "Inventory Write Process ori"
         JobPlanningLine: Record "Job Planning Line";
         ReservationManagement: Codeunit "Reservation Management";
         JournalContext: Codeunit "Reserv. Supply Filter ori";
+        FullAutoReservation: Boolean;
     begin
         case SourceType of
             Database::"Service Line":
@@ -482,7 +475,6 @@ codeunit 10076842 "Inventory Write Process ori"
         UnbindSubscription(SupplyFilter);
         if RemainingQuantityBase <> 0 then
             Error(SupplyUnavailableErr);
-        FullAutoReservation := true;
     end;
 
     /// <summary>Reads both sides and refuses incomplete or inconsistent native reservation pairs.</summary>
