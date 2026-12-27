@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed - journal line systemId is returned without braces (#340)
+
+- `result[].systemId` of `Inventory.PhysInventory.RecordCount`, `Inventory.PhysInventory.Record`, `Inventory.PhysInventory.PreviewPost`, `Inventory.PhysInventory.Post` and `Inventory.Reclassification.Post`, and `lines[].systemId` of `Inventory.Reclassification.PreviewPost`, are now 36 characters without braces, the same value that `Data.Records.Get` returns. A caller that compares with the braced form must change. An id with braces is still accepted as input. No new object IDs.
 ### Fixed - confirmation text names what will be posted (#339)
 
 - `Inventory.PhysInventory.Post`, `Inventory.Revaluation.Post` and `Inventory.Reclassification.Post` name the resolved `TEMPLATE|BATCH` in full, also when the batch is sent in `data` or as a SystemId. `Sales.Shipment.Undo`, `Purchase.Receipt.Undo` and `Inventory.PhysInventoryOrder.Post` name the document number. Before, the text could say `record ` with no name, or cut a long one.
