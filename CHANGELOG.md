@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.ItemApplication.Get refuses an unknown entry or item (#338)
+
+- An unknown `itemLedgerEntryNo` (also 0 or negative) and an unknown `itemNo` answered `Success` with an empty list, the same as an entry without an application. `Item Appl. Get Impl ori` (10076867) now answers `RecordNotFound` with the parameter, the value received, expected and a next step; `itemLedgerEntryNo` is checked first. Existing records without a matching application still answer `Success` with `entries: []`, and the top-level `itemLedgerEntryNo` stays (0 means none was sent).
+- Table Item is read only for an item without ledger entries; without read permission the answer is `PermissionDenied` naming the table.
+- Help, contract document and README describe the answers; the notes text is now English only. New test objects: codeunit 97921 `Item Appl. 338 Perm Tests ori` and permission set 97921 `Inv Appl No Item`; further tests in codeunit 96994.
 ### Fixed - a failed Inventory.AssemblyOrder.Post changes nothing on the order (#332)
 
 - A refused or failed `Inventory.AssemblyOrder.Post` kept the sent `quantityToAssemble` on the order, because `Assembly Order Post Impl ori` (10076855) stored and committed it before the posting. A failure after the posting had started also kept the posting date and the posting number. The new codeunit `Assembly Order Post Proc ori` (10076958) now changes and posts the order in one transaction. After a failed call the order header, its lines and its item tracking are as they were before the call, and there are no posting entries. A number already taken from a number series is not given back.
