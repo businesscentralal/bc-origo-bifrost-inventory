@@ -7,6 +7,12 @@
 - One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.
 - New test codeunit 97940 and test permission sets 97940-97952. No product change.
 
+### Fixed - Inventory.PhysInventoryOrder.Finish names the line without a count (#386)
+
+- A line in an open recording that was not marked as recorded and not in `counts` was answered with `BusinessCentralError` and Business Central's English field text. `Phys Order Process ori` (10076963) now checks this before anything is written and answers `PreconditionFailed` with `parameter` `counts`. The text, in English or Icelandic, names the first recording, line and item and the number of lines without a count; the next step says to send the counts (0 is valid) or mark the lines as recorded.
+- Finished recordings and empty lines are skipped, as in Business Central. Other Business Central errors in the same call are unchanged. The Finish help describes the refusal.
+- Tests in codeunit 96986. No new object IDs.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.
