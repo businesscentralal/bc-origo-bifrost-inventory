@@ -9,6 +9,9 @@ codeunit 10076892 "Reservation Cancel Impl ori" implements "Msg Interface ori", 
 {
     Access = Internal;
 
+    var
+        MissingNextStepLbl: Label 'Send entryNo, or sourceType, sourceNo and sourceLineNo (with sourceBatchName for an item journal line and sourceProdOrderLine and sourceSubtype for production output and components).', Comment = 'is-IS=Sendu entryNo, eða sourceType, sourceNo og sourceLineNo (með sourceBatchName fyrir vörubókarlínu og sourceProdOrderLine og sourceSubtype fyrir framleiðsluafurðir og íhluti).';
+
     procedure IsEnabled(): Boolean
     var
         DomainGate: Codeunit "Inventory Domain Gate ori";
@@ -112,7 +115,7 @@ codeunit 10076892 "Reservation Cancel Impl ori" implements "Msg Interface ori", 
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'Neither entryNo nor the source line was sent, or sourceNo, sourceLineNo, sourceBatchName (item journal line) or sourceProdOrderLine (production order component) is missing.', 'Send entryNo, or sourceType, sourceNo and sourceLineNo.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The sales source line does not exist.', 'Check sourceSubtype, sourceNo and sourceLineNo.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The sales source line is closed: its outstanding quantity is 0.', 'Nothing is reserved on a closed line; read its reservations with Inventory.Reservation.Get.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'entryNo is not a positive whole number up to 2147483647.', 'Send entryNo as a JSON number such as 120.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'entryNo is not a positive whole number up to 2147483647.', 'Send entryNo as a JSON number without quotes, such as 120. Read the entry numbers with Inventory.Reservation.Get.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No reservation entry has that entry number.', 'Read the entry numbers with Inventory.Reservation.Get, or use the entryNo that Inventory.Reservation.Create returned.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The entry is item tracking or surplus, not a reservation (its status is not Reservation), or the Reservations domain is turned off for the company.', 'Send the number of an entry with status Reservation, or turn the domain on from the Inventory Setup page.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change reservation entries.', 'Assign the Bifrost "Full Access" permission set (extended by Inventory write permissions) and a Business Central permission set that can change reservation entries.'));
@@ -231,19 +234,21 @@ codeunit 10076892 "Reservation Cancel Impl ori" implements "Msg Interface ori", 
         NotFoundErr: Label 'Reservation entry %1 was not found.', Comment = '%1 = entry number; is-IS=Frátekningarfærsla %1 fannst ekki.';
         NotReservationErr: Label 'Entry %1 is item tracking or surplus, not a reservation. Only entries with status Reservation can be cancelled.', Comment = '%1 = entry number; is-IS=Færsla %1 er vörurakning eða afgangur, ekki frátekning. Aðeins er hægt að afturkalla færslur með stöðuna Reservation.';
         IntegerExpectedTok: Label 'a positive JSON integer', Comment = 'is-IS=jákvæð JSON-heiltala';
+        ReservationExpectedTok: Label 'an entry with status Reservation', Comment = 'is-IS=færsla með stöðuna Reservation';
+        EntryNoFormatNextStepLbl: Label 'Send entryNo as a JSON number without quotes. Read the entry numbers with Inventory.Reservation.Get.', Comment = 'is-IS=Sendu entryNo sem JSON-tölu án gæsalappa. Lestu færslunúmerin með Inventory.Reservation.Get.';
         InconsistentPairErr: Label 'Reservation %1 does not contain a consistent reservation pair.', Comment = '%1 = entry number; is-IS=Frátekning %1 inniheldur ekki samræmt frátekningarpar.';
         ListReservationsLbl: Label 'Read the current reservations with Inventory.Reservation.Get and send the entryNo of an entry that exists.', Comment = 'is-IS=Lestu núverandi frátekningar með Inventory.Reservation.Get og sendu entryNo færslu sem er til.';
         InspectPairLbl: Label 'Inspect both reservation entries and correct their native reservation state before retrying.', Comment = 'is-IS=Skoðaðu báðar frátekningarfærslur og leiðréttu stöðu þeirra í kerfinu áður en reynt er aftur.';
     begin
         if not RequestJson.Get('entryNo', Token) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, EntryNoRequiredErr, 'entryNo', '', IntegerExpectedTok, '');
+            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, EntryNoRequiredErr, 'entryNo', '<missing>', IntegerExpectedTok, MissingNextStepLbl);
             exit;
         end;
         Token.WriteTo(Serialized);
         if not Token.IsValue() or Serialized.StartsWith('"') or not Evaluate(Number, Serialized, 9) then
             Number := 0;
         if (Number <= 0) or (Number > 2147483647) or (Number <> Round(Number, 1)) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, EntryNoFormatErr, 'entryNo', Serialized, IntegerExpectedTok, '');
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, EntryNoFormatErr, 'entryNo', Serialized, IntegerExpectedTok, EntryNoFormatNextStepLbl);
             exit;
         end;
         EntryNo := Number;
@@ -253,7 +258,7 @@ codeunit 10076892 "Reservation Cancel Impl ori" implements "Msg Interface ori", 
             exit;
         end;
         if ReservationEntry."Reservation Status" <> ReservationEntry."Reservation Status"::Reservation then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(NotReservationErr, EntryNo), 'entryNo', Format(EntryNo, 0, 9), '', '');
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(NotReservationErr, EntryNo), 'entryNo', Format(EntryNo, 0, 9), ReservationExpectedTok, ListReservationsLbl);
             exit;
         end;
 
@@ -316,7 +321,6 @@ codeunit 10076892 "Reservation Cancel Impl ori" implements "Msg Interface ori", 
         HasProdOrderLine: Boolean;
         ReadOk: Boolean;
         MissingErr: Label '%1 is required to cancel the reservations of a source line.', Comment = '%1 = parameter name; is-IS=%1 er nauðsynlegt til að afturkalla frátekningar upprunalínu.';
-        MissingNextStepLbl: Label 'Send entryNo, or sourceType, sourceNo and sourceLineNo (with sourceBatchName for an item journal line and sourceProdOrderLine and sourceSubtype for production output and components).', Comment = 'is-IS=Sendu entryNo, eða sourceType, sourceNo og sourceLineNo (með sourceBatchName fyrir vörubókarlínu og sourceProdOrderLine og sourceSubtype fyrir framleiðsluafurðir og íhluti).';
         InconsistentPairErr: Label 'Reservation %1 does not contain a consistent reservation pair.', Comment = '%1 = entry number; is-IS=Frátekning %1 inniheldur ekki samræmt frátekningarpar.';
         InspectPairLbl: Label 'Inspect both reservation entries and correct their native reservation state before retrying.', Comment = 'is-IS=Skoðaðu báðar frátekningarfærslur og leiðréttu stöðu þeirra í kerfinu áður en reynt er aftur.';
     begin

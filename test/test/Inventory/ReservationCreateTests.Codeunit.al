@@ -1317,4 +1317,59 @@ codeunit 96946 "Reservation Create Tests"
         Assert.IsTrue(ResponseJson.Get('status', Token), 'status missing: ' + Serialized);
         Assert.AreEqual(Expected, Token.AsValue().AsText(), Serialized);
     end;
+
+    /// <summary>Issue 347 AC2/AC3: a missing or malformed entryNo gets a next step, and the existing reservation stays.</summary>
+    [Test]
+    procedure Issue347_CancelMissingOrMalformedEntryNo_HasNextStep()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        ReservationEntry: Record "Reservation Entry";
+        EntryNo: Integer;
+    begin
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, 10, 2);
+        EntryNo := ReserveSalesLine(SalesHeader, SalesLine, 2);
+        VerifyCancelRefusal('{}', 'MissingParameter', '<missing>');
+        VerifyCancelRefusal('{"entryNo":"' + Format(EntryNo, 0, 9) + '"}', 'InvalidParameterFormat', '"' + Format(EntryNo, 0, 9) + '"');
+        VerifyCancelRefusal('{"entryNo":null}', 'InvalidParameterFormat', 'null');
+        VerifyCancelRefusal('{"entryNo":0}', 'InvalidParameterFormat', '0');
+        VerifyCancelRefusal('{"entryNo":-1}', 'InvalidParameterFormat', '-1');
+        VerifyCancelRefusal('{"entryNo":1.5}', 'InvalidParameterFormat', '1.5');
+        VerifyCancelRefusal('{"entryNo":[1]}', 'InvalidParameterFormat', '[1]');
+        ReservationEntry.SetRange("Entry No.", EntryNo);
+        ReservationEntry.SetRange("Reservation Status", ReservationEntry."Reservation Status"::Reservation);
+        Assert.AreEqual(2, ReservationEntry.Count(), 'The reservation pair is unchanged.');
+    end;
+
+    /// <summary>Issue 347: an entry that is not a reservation keeps InvalidParameter and gets a next step.</summary>
+    [Test]
+    procedure Issue347_CancelSurplusEntry_HasNextStep()
+    var
+        Item: Record Item;
+        TransferHeader: Record "Transfer Header";
+        TransferLine: Record "Transfer Line";
+        ReservationEntry: Record "Reservation Entry";
+        EntryNo: Integer;
+    begin
+        DomainSetup.EnableReservations();
+        CreateTransferLine(Item, TransferHeader, TransferLine, 10, 2);
+        if ReservationEntry.FindLast() then
+            EntryNo := ReservationEntry."Entry No.";
+        EntryNo += 1;
+        ReservationEntry.Init();
+        ReservationEntry."Entry No." := EntryNo;
+        ReservationEntry.Positive := true;
+        ReservationEntry."Item No." := Item."No.";
+        ReservationEntry."Reservation Status" := ReservationEntry."Reservation Status"::Surplus;
+        ReservationEntry.Insert(false);
+        VerifyCancelRefusal('{"entryNo":' + Format(EntryNo, 0, 9) + '}', 'InvalidParameter', Format(EntryNo, 0, 9));
+        Assert.IsTrue(ReservationEntry.Get(EntryNo, true), 'The surplus entry is unchanged.');
+    end;
+
+    local procedure VerifyCancelRefusal(RequestText: Text; ExpectedCode: Text; ExpectedReceived: Text)
+    begin
+        Helper.VerifyRefusal("Message Type ori"::"Inventory.Reservation.Cancel", '', RequestText, ExpectedCode, 'entryNo', ExpectedReceived);
+    end;
 }

@@ -185,6 +185,38 @@ codeunit 96933 "Inventory Cost Perm. Tests"
         Assert.IsTrue(PriceImpl.IsEnabled(), 'Shipping full role grants execution and native Item rights allow discovery.');
     end;
 
+    /// <summary>Issue 347: without write permission on items the price refusal is coded on itemNo and has a next step.</summary>
+    [Test]
+    procedure Issue347_PriceUpdate_ReadOnlyCaller_IsCodedOnItemNo()
+    var
+        Item: Record Item;
+        TempArgument: Record "Message Argument ori" temporary;
+        CardWrite: Codeunit "Inventory Card Write ori";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        Request.Add('unitPrice', 20);
+        TempArgument.Init();
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Subject := 'X347';
+        TempArgument.Insert(true);
+        TempArgument.SetRequestJson(Request);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Inv Cost Read Test');
+        Assert.IsFalse(Item.WritePermission(), 'The caller cannot write items.');
+        CardWrite.UpdatePrice(TempArgument);
+        AssertPermissionDenied(TempArgument);
+        Response := TempArgument.GetResponseJson();
+        Response.Get('parameter', Token);
+        Assert.AreEqual('itemNo', Token.AsValue().AsText(), 'parameter');
+        Response.Get('received', Token);
+        Assert.AreEqual('X347', Token.AsValue().AsText(), 'received');
+        Response.Get('nextStep', Token);
+        Assert.AreNotEqual('', Token.AsValue().AsText(), 'nextStep');
+    end;
+
     /// <summary>A restricted read caller can resolve dedicated cost/price hints without being granted card writes.</summary>
     [Test]
     procedure CostFieldHints_ReadCaller_KeepWritePermissionsAbsent()

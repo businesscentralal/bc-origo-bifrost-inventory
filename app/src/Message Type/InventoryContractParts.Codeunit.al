@@ -646,6 +646,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 end;
             'Inventory.TransferOrder.Release':
                 begin
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Transfer order %1 has no line with a quantity to release.', 'The order is Open and has no line with a quantity.', 'Add a line with an item and a quantity to the transfer order, then release it again.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own release error text.', 'Business Central refused to release the order.', 'Read the error text and correct the order.'));
                     AddDomainErrors(Errors, 'Transfer Orders', 'the caller cannot write Transfer Header records');
                 end;
@@ -805,7 +806,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 begin
                     SetEffect(Effect, 'write', 'Changes the status of the Transfer Header from Open to Released. An order that is already Released is returned unchanged.', true, 'BIFROST Full ori');
                     Preconditions.Add('The Transfer Orders domain is turned on in Inventory Setup.');
-                    Preconditions.Add('The order exists and passes the release checks of Business Central.');
+                    Preconditions.Add('The order exists, has at least one line with a quantity and passes the release checks of Business Central.');
                 end;
             'Inventory.TransferOrder.Reopen':
                 begin
@@ -1246,7 +1247,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Inventory.TransferOrder.Create':
                 Notes := TransferCreateNotesLbl;
             'Inventory.TransferOrder.Release':
-                Notes := 'Releases an Open transfer order. An order that is already Released is answered with Success and no change, with statusBefore and statusAfter both Released. Business Central''s own release checks apply and a failure is returned as its error text. The order is not posted; use Inventory.TransferOrder.Post to ship or receive it.';
+                Notes := 'Releases an Open transfer order. An order that is already Released is answered with Success and no change, with statusBefore and statusAfter both Released. An Open order without a line that has a quantity is refused as PreconditionFailed. Business Central''s own release checks apply and a failure is returned as its error text. The order is not posted; use Inventory.TransferOrder.Post to ship or receive it.';
             'Inventory.TransferOrder.Reopen':
                 Notes := 'Reopens a Released transfer order. An order that is already Open is answered with Success and no change, with statusBefore and statusAfter both Open. Business Central''s own checks apply and a failure is returned as its error text. Use Inventory.TransferOrder.Release to release the order again.';
             'Inventory.TransferOrder.Post':
@@ -1477,6 +1478,42 @@ codeunit 10076919 "Inventory Contract Parts ori"
         Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, ItemNoRequiredErr, 'itemNo', ReceivedItemNo, ItemNoExpectedTxt, ItemNoNextStepTxt);
         exit(false);
     end;
+
+    /// <summary>
+    /// Reads the required number of a posted document. Absent, null or blank answers MissingParameter; an array, an
+    /// object or a Boolean answers InvalidParameterFormat. A JSON number is read as text.
+    /// </summary>
+    /// <param name="Argument">The message argument; receives the refusal.</param>
+    /// <param name="Request">The data object.</param>
+    /// <param name="Name">The request key.</param>
+    /// <param name="MissingText">The error text when no value is sent.</param>
+    /// <param name="Expected">What the refusal reports as expected.</param>
+    /// <param name="NextStep">The next step of both refusals.</param>
+    /// <param name="DocumentNo">The value as it was sent, before it is cut to the length of a document number.</param>
+    /// <returns>False when the call is refused.</returns>
+    procedure TryReadDocumentNo(var Argument: Record "Message Argument ori"; Request: JsonObject; Name: Text; MissingText: Text; Expected: Text; NextStep: Text; var DocumentNo: Text): Boolean
+    var
+        Token: JsonToken;
+        Received: Text;
+        FormatErr: Label '%1 must be text.', Comment = '%1 = parameter name; is-IS=%1 verður að vera texti.';
+    begin
+        DocumentNo := '';
+        Received := '<missing>';
+        if Request.Get(Name, Token) then begin
+            Token.WriteTo(Received);
+            if not Token.IsValue() or (Received in ['true', 'false']) then begin
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FormatErr, Name), Name, Received, Expected, NextStep);
+                exit(false);
+            end;
+            if not Token.AsValue().IsNull() then
+                DocumentNo := Token.AsValue().AsText();
+        end;
+        if DelChr(DocumentNo, '<>', ' ') <> '' then
+            exit(true);
+        Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingText, Name, Received, Expected, NextStep);
+        exit(false);
+    end;
+
     /// <summary>Reads a bounded JSON string and collects every invalid value before the caller writes.</summary>
     procedure ReadRequestText(Request: JsonObject; Name: Text; var Argument: Record "Message Argument ori"; Required: Boolean; MaximumLength: Integer): Text
     var

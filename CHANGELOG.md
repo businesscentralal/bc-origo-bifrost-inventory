@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Fixed - refusals name the parameter and a next step (#347, #362)
+
+- `Inventory.Price.Update` answers its own refusals with their own code instead of `BusinessCentralError`: `MissingParameter` (no item selected), `InvalidParameterFormat` (a selection key is null, blank or not text), `UnknownParameter`, `AmbiguousRecord` (several items), `PreconditionFailed` on `allowBlocked` (blocked item) and `PermissionDenied` (no write permission on items, or a restricted Unit Price field). Errors that Business Central raises keep `BusinessCentralError`. Under Omit Commit these refusals are now an answer, not a raised error; nothing is written before them.
+- `Inventory.Transfer.UndoShipment` and `Inventory.Transfer.UndoReceipt` answer `MissingParameter` for an absent, null or blank `documentNo` and `InvalidParameterFormat` for an array, an object or a Boolean. `UndoReceipt` used to answer a conversion error for these (#362). An unknown number reports the value that was sent. The next step for a receipt is a new transfer order, because a posted receipt cannot be undone.
+- `Inventory.TransferOrder.Release` answers `PreconditionFailed` on `documentNo` for an open order that has no line with a quantity; it used to answer `BusinessCentralError`.
+- `Inventory.Reservation.Cancel` gives a next step when `entryNo` is missing or malformed, or when the entry is not a reservation. The codes are unchanged.
+- The help errors lists and the Icelandic texts follow. Tests in codeunits 96914, 96915, 96933, 96939, 96946 and 96970. No new object IDs.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.
