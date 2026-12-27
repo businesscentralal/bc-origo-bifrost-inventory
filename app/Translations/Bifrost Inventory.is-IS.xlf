@@ -14595,12 +14595,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=tilbakaskilapöntun, kreditreikningur, sækja bókaðar skjalalínur til að bakfæra, skil viðskiptamanns, afrita skjal</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3326579340 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A line of another customer, a blank text line, or a quantity above what is left to reverse is refused with InvalidLine and nothing is created. What is left to reverse is the shipped quantity not yet returned for item lines, and the posted quantity for other lines. Quantities are in the unit of measure of the posted line. The same posted line sent twice in one request is added up. The call does not count lines already on open documents, so sending the same request again adds the lines again. The document is not posted; post it with Sales.Document.Post.</source>
-          <target>Línu annars viðskiptamanns, auðri textalínu eða magni umfram það sem er eftir að bakfæra er hafnað með InvalidLine og ekkert er stofnað. Það sem er eftir að bakfæra er afhent magn sem hefur ekki verið skilað fyrir vörulínur, og bókað magn fyrir aðrar línur. Magn er í mælieiningu bókuðu línunnar. Sama bókaða línan send tvisvar í einni beiðni leggst saman. Kallið telur ekki línur sem eru þegar á opnum skjölum, svo sama beiðni send aftur bætir línunum við aftur. Skjalið er ekki bókað; bókaðu það með Sales.Document.Post.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Línu annars viðskiptamanns, auðri textalínu eða magni umfram það sem er eftir að bakfæra er hafnað með InvalidLine og ekkert er stofnað. Það sem er eftir að bakfæra er afhent magn sem hefur ekki verið skilað fyrir vörulínur, og bókað magn fyrir aðrar línur. Magn er í mælieiningu bókuðu línunnar. Sama bókaða línan send tvisvar í einni beiðni leggst saman. Kallið telur ekki línur sem eru þegar á opnum skjölum, svo sama beiðni send aftur bætir línunum við aftur. Skjalið er ekki bókað; bókaðu það með Sales.Document.Post.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method GetNotes - NamedType NotesLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3326579340 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates a sales return order or credit memo, or fills an open one, from posted sales invoice or shipment lines with quantities, as the Get Posted Document Lines to Reverse action does. Item lines are linked to the original item entries (Appl.-from Item Entry), so the return restores the original cost. Send documentType and the lines, and customerNo for a new document or documentNo or systemId for an existing one.</source>
           <target>Stofnar sölutilbakaskilapöntun eða sölukreditreikning, eða fyllir út opið skjal, úr bókuðum sölureiknings- eða afhendingarlínum með magni, eins og aðgerðin Sækja bókaðar skjalalínur til að bakfæra gerir. Vörulínur eru tengdar upphaflegu vörufærslunum (Jafna við vörufærslu) svo skilin færa upphaflegan kostnað til baka. Sendu documentType og lines, og customerNo fyrir nýtt skjal eða documentNo eða systemId fyrir skjal sem er til.</target>
@@ -14690,6 +14684,12 @@
           <target>Kerfiskenni þess skjals, í stað data.documentNo. Sendu annað þeirra, ekki bæði.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Kerfiskenni þess skjals, í stað data.documentNo. Sendu annað þeirra, ekki bæði.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method GetTarget - NamedType SystemIdLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3326579340 - Method 4070786890 - NamedType 3002165001" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The quantity of item %1 that Business Central copied to the document differs from the requested quantity by %2 in the base unit of measure.</source>
+          <target>Magn vöru %1 sem Business Central afritaði á skjalið víkur frá umbeðnu magni um %2 í grunnmælieiningu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item no., %2 = difference in the base unit of measure, is-IS=Magn vöru %1 sem Business Central afritaði á skjalið víkur frá umbeðnu magni um %2 í grunnmælieiningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method RaiseQuantityDiffers - NamedType QuantityDiffersErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3326579340 - Method 3512842029 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
           <source>The request contains an unknown key.</source>
