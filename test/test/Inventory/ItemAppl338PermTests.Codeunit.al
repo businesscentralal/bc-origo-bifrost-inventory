@@ -39,6 +39,7 @@ codeunit 97921 "Item Appl. 338 Perm Tests ori"
         PreviousLanguage: Integer;
     begin
         // Story #338 (ruling Q6) | Time: none | Risk: effective native permissions.
+        LowerPermissions.AddPermissionSet('BIFROST InvPost ori');
         Setup.InsertIfNotExists();
         Setup.Get();
         Setup."Item Application" := true;
@@ -51,6 +52,7 @@ codeunit 97921 "Item Appl. 338 Perm Tests ori"
         LowerPermissions.SetOutsideO365Scope();
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
         LowerPermissions.AddPermissionSet('Inv Appl No Item');
+        Assert.IsFalse(Setup.WritePermission(), 'Fixture setup permissions must not reach the caller.');
         Assert.IsFalse(Item.ReadPermission(), 'The caller must not read table Item.');
         Helper.ProcessMessage("Message Type ori"::"Inventory.ItemApplication.Get", Request, Response);
         LowerPermissions.SetOutsideO365Scope();

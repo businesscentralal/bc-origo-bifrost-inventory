@@ -15,6 +15,7 @@ permissionset 97921 "Inv Appl No Item"
         tabledata "Item Ledger Entry" = R,
         tabledata "Item Application Entry" = R,
         tabledata "Inventory Setup" = R,
+        tabledata "Inventory Setup ori" = R,
         table "Inventory Setup ori" = X,
         table "Inv. Posting ori" = X,
         tabledata "Message Argument ori" = RIMD;
