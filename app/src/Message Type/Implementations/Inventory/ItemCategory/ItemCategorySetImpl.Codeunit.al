@@ -60,7 +60,7 @@ codeunit 10076871 "Item Category Set Impl ori" implements "Msg Interface ori", "
     /// <returns>The translated description.</returns>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Creates or updates an item category and its default attributes.', Comment = 'is-IS=Stofnar eða uppfærir vöruflokk og sjálfgefna eiginleika hans. (vöruflokkur, yfirflokkur, eiginleiki, sjálfgefið gildi).';
+        DescriptionLbl: Label 'Creates or updates an item category and its default attributes.', Comment = 'is-IS=Stofnar eða uppfærir vöruflokk og sjálfgefnar eigindir hans. (vöruflokkur, yfirflokkur, eigind, sjálfgefið gildi).';
     begin
         exit(DescriptionLbl);
     end;
@@ -69,7 +69,7 @@ codeunit 10076871 "Item Category Set Impl ori" implements "Msg Interface ori", "
     /// <returns>The translated keywords.</returns>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'item category, parent, attribute, default value', Comment = 'is-IS=vöruflokkur, yfirflokkur, eiginleiki, sjálfgefið gildi';
+        KeywordsLbl: Label 'item category, parent, attribute, default value', Comment = 'is-IS=vöruflokkur, yfirflokkur, eigind, sjálfgefið gildi';
     begin
         exit(KeywordsLbl);
     end;
@@ -78,7 +78,7 @@ codeunit 10076871 "Item Category Set Impl ori" implements "Msg Interface ori", "
     /// <returns>The translated selection text.</returns>
     procedure GetSelectionDescription(): Text
     var
-        SelectionLbl: Label 'Create or change an item category and the default attributes stored on it.', Comment = 'is-IS=Stofnaðu eða breyttu vöruflokki og sjálfgefnum eiginleikum sem eru vistaðir á honum.';
+        SelectionLbl: Label 'Create or change an item category and the default attributes stored on it.', Comment = 'is-IS=Stofnaðu eða breyttu vöruflokki og sjálfgefnum eigindum sem eru vistaðar á honum.';
     begin
         exit(SelectionLbl);
     end;
@@ -570,11 +570,11 @@ codeunit 10076871 "Item Category Set Impl ori" implements "Msg Interface ori", "
         ConflictNextStepLbl: Label 'Send name or id, not both.', Comment = 'is-IS=Sendu name eða id, ekki bæði.';
         IdentityMissingErr: Label 'An attributes entry has neither name nor id.', Comment = 'is-IS=Færslu í attributes vantar bæði name og id.';
         ValueMissingErr: Label 'An attributes entry has no value.', Comment = 'is-IS=Færslu í attributes vantar value.';
-        ValueMissingNextStepLbl: Label 'Send the attribute value as text.', Comment = 'is-IS=Sendu gildi eiginleikans sem texta.';
-        AttributeBlockedErr: Label 'The attribute is blocked.', Comment = 'is-IS=Eiginleikinn er lokaður.';
-        AttributeBlockedNextStepLbl: Label 'Choose an attribute that is not blocked.', Comment = 'is-IS=Veldu eiginleika sem er ekki lokaður.';
-        ValueBlockedErr: Label 'The attribute value is blocked.', Comment = 'is-IS=Gildi eiginleikans er lokað.';
-        ValueBlockedNextStepLbl: Label 'Choose an attribute value that is not blocked.', Comment = 'is-IS=Veldu gildi eiginleika sem er ekki lokað.';
+        ValueMissingNextStepLbl: Label 'Send the attribute value as text.', Comment = 'is-IS=Sendu gildi eigindarinnar sem texta.';
+        AttributeBlockedErr: Label 'The attribute is blocked.', Comment = 'is-IS=Eigindin er lokuð.';
+        AttributeBlockedNextStepLbl: Label 'Choose an attribute that is not blocked.', Comment = 'is-IS=Veldu eigind sem er ekki lokuð.';
+        ValueBlockedErr: Label 'The attribute value is blocked.', Comment = 'is-IS=Gildi eigindarinnar er lokað.';
+        ValueBlockedNextStepLbl: Label 'Choose an attribute value that is not blocked.', Comment = 'is-IS=Veldu gildi eigindar sem er ekki lokað.';
     begin
         // String literals are the element keys of attributes; the contract describes them on attributes.
         if AttributeJson.Contains('name') then;
@@ -618,8 +618,8 @@ codeunit 10076871 "Item Category Set Impl ori" implements "Msg Interface ori", "
     var
         AttributeId: Integer;
         AttributeName: Text;
-        MissingErr: Label 'The attribute does not exist.', Comment = 'is-IS=Eiginleikinn er ekki til.';
-        NameEmptyErr: Label 'The attribute name is empty.', Comment = 'is-IS=Nafn eiginleikans er tómt.';
+        MissingErr: Label 'The attribute does not exist.', Comment = 'is-IS=Eigindin er ekki til.';
+        NameEmptyErr: Label 'The attribute name is empty.', Comment = 'is-IS=Nafn eigindarinnar er tómt.';
     begin
         ItemAttribute.SetLoadFields(ID, Name, Type, Blocked);
         if AttributeJson.Contains(IdKeyTok) then begin
@@ -650,7 +650,7 @@ codeunit 10076871 "Item Category Set Impl ori" implements "Msg Interface ori", "
     local procedure FindValue(var Argument: Record "Message Argument ori"; ItemAttribute: Record "Item Attribute"; ValueText: Text; var ItemAttributeValue: Record "Item Attribute Value"): Boolean
     var
         SetProc: Codeunit "Item Category Set Proc ori";
-        MissingErr: Label 'The attribute value does not exist.', Comment = 'is-IS=Gildi eiginleikans er ekki til.';
+        MissingErr: Label 'The attribute value does not exist.', Comment = 'is-IS=Gildi eigindarinnar er ekki til.';
     begin
         if SetProc.FindAttributeValue(ItemAttribute, ValueText, ItemAttributeValue) then
             exit(true);
@@ -814,14 +814,14 @@ codeunit 10076871 "Item Category Set Impl ori" implements "Msg Interface ori", "
 
     local procedure AttributeIdentityNextStep(): Text
     var
-        IdentityNextStepLbl: Label 'Send the attribute name or id.', Comment = 'is-IS=Sendu nafn eða id eiginleikans.';
+        IdentityNextStepLbl: Label 'Send the attribute name or id.', Comment = 'is-IS=Sendu nafn eða id eigindarinnar.';
     begin
         exit(IdentityNextStepLbl);
     end;
 
     local procedure CreateAttributeNextStep(): Text
     var
-        CreateNextStepLbl: Label 'Create the attribute with Inventory.AttributeDefinition.Create first.', Comment = 'is-IS=Stofnaðu eiginleikann fyrst með Inventory.AttributeDefinition.Create.';
+        CreateNextStepLbl: Label 'Create the attribute with Inventory.AttributeDefinition.Create first.', Comment = 'is-IS=Stofnaðu eigindina fyrst með Inventory.AttributeDefinition.Create.';
     begin
         exit(CreateNextStepLbl);
     end;

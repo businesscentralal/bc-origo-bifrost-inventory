@@ -8,6 +8,13 @@
 - The changed help-only labels are English only (locked). No new object IDs; the test extends codeunit 96970 `Inv. Contract Parity Tests ori`.
 - README and `docs/contracts.md` say the same.
 
+### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
+
+- On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.
+- The request wins over a transfer route for both `directTransfer` and `inTransitCode`. `directTransfer: false`, or omitted, on a direct route gives a non-direct order with the in-transit code that was sent; before, the order was direct and had an in-transit code.
+- On Business Central 28 a direct order now also gets the shipping agent, service and shipping time of the route and the warehouse handling times of the locations, and its receipt date is calculated from them; a `receiptDate` in the request still decides.
+- Tests in codeunit 96913. No new object IDs.
+
 ### Fixed - English only count help on four posting and undo types (#344)
 
 - The help for `Inventory.TransferOrder.Post`, `Inventory.Transfer.UndoShipment`, `Inventory.Assembly.UndoPost` and `Inventory.Reclassification.Post` had Icelandic text inside the English sentence about `expectedCount`. The sentence is now English only in both languages, in `effect.changes` and in the `expectedCount` description of `Inventory.Reclassification.Post`. The four labels are locked. No behaviour changes and no new object IDs.
@@ -17,6 +24,24 @@
 - An unknown `itemLedgerEntryNo` (also 0 or negative) and an unknown `itemNo` answered `Success` with an empty list, the same as an entry without an application. `Item Appl. Get Impl ori` (10076867) now answers `RecordNotFound` with the parameter, the value received, expected and a next step; `itemLedgerEntryNo` is checked first. Existing records without a matching application still answer `Success` with `entries: []`, and the top-level `itemLedgerEntryNo` stays (0 means none was sent).
 - Table Item is read only for an item without ledger entries; without read permission the answer is `PermissionDenied` naming the table.
 - Help, contract document and README describe the answers; the notes text is now English only. New test objects: codeunit 97921 `Item Appl. 338 Perm Tests ori` and permission set 97921 `Inv Appl No Item`; further tests in codeunit 96994.
+### Fixed - Inventory.AssemblyOrder.RefreshLines changes only the component lines (#334)
+
+- `Asm. Order RefreshLn Impl ori` (10076850) validated `Item No.` again to rebuild the lines. Business Central then reset the description, unit of measure and `quantityToAssemble` of the order and could recalculate its dates, bin and dimensions. The type now rebuilds only the component lines from the current BOM; the header values stay as the user left them.
+- Released orders, assemble-to-order orders and blocked parent items are refused as before. The request and response are unchanged.
+- Help chapters and `docs/inventory.md` describe the component-only effect. Tests in codeunit 96906. No new object IDs.
+### Tests - one permission refusal test per inventory message type (#343)
+
+- Test codeunit 97914 `Inv. Perm. Refusal Tests` runs 31 message types as a caller who has every right that the type checks except one, and expects `PermissionDenied` with only the standard error fields. `IsEnabled` is false for the same caller while the company switch is on.
+- Test permission sets 97914 `Inv Refuse Read`, 97915 `Inv Refuse Post`, 97916 `Inv Refuse Nonstock`, 97917 `Inv Refuse Exec`, 97918 `Inv Refuse Item` and 97919 `Inv Refuse No Item`. No product change.
+### Fixed - Icelandic words for released orders and item attributes (#342)
+
+- The Icelandic catalogue texts of `Inventory.AssemblyOrder.Release` and `.Reopen` and `Inventory.TransferOrder.Release` and `.Reopen` call the status "Útgefin", the caption that Business Central shows on both orders, instead of "Staðfest" and "leyfð". New search phrases: "gefa út samsetningarpöntun", "gefa út millifærslupöntun", "breyta útgefinni samsetningu" and "breyta útgefinni millifærslu". All earlier phrases are kept.
+- An item attribute is "eigind", the word that Business Central uses, in the catalogue texts and refusals of the attribute and item category types, on Inventory Setup and in the setup wizard. The refusals of `Inventory.Attribute.Create` and `.Update` already said so. Each attribute type keeps one search phrase with "eiginleiki". English texts, codes and behaviour are unchanged.
+- Tests in codeunits 96930, 96956 and 96971 check the full texts in 1033 and 1039. No new object IDs.
+### Fixed - Item attribute dates are always YYYY-MM-DD (#341)
+
+- `Inventory.Attribute.Create` (`value`, `before`), `Inventory.Attribute.Update` (`before`, `after`) and `Inventory.Attribute.Get` (`value`) return a date attribute as `YYYY-MM-DD`. They returned the text that Business Central stores, such as `03/04/26`, which follows the language of the session that created the value. The stored text, empty dates, the other attribute types and the fields of each answer do not change. The response help names the format.
+- Test codeunit 96900 covers first assignment, equal value, overwrite, update and read in 1033 and 1039, empty and unassigned dates, the other attribute types and a caller without SUPER. No new object IDs.
 
 ### Fixed - journal line systemId is returned without braces (#340)
 
