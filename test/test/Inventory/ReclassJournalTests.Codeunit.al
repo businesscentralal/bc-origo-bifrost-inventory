@@ -22,6 +22,7 @@ codeunit 96925 "Reclass Journal Tests ori"
         LibraryInventory: Codeunit "Library - Inventory";
         LibraryWarehouse: Codeunit "Library - Warehouse";
         Helper: Codeunit "Assembly Order Test Helper";
+        NoLinesTok: Label 'Reclassification batch %1 %2 has no lines.', Locked = true;
 
     /// <summary>Check ValidBatch 1033 IsReady.</summary>
     [Test]
@@ -459,6 +460,177 @@ codeunit 96925 "Reclass Journal Tests ori"
         Assert.IsFalse(Entries.IsEmpty(), 'Item ledger entries of type Transfer are written.');
         Assert.IsFalse(Line.Get(Line."Journal Template Name", Line."Journal Batch Name", Line."Line No."), 'Posted line leaves the journal.');
         Assert.IsTrue(SecondLine.Get(SecondLine."Journal Template Name", SecondLine."Journal Batch Name", SecondLine."Line No."), 'Unselected line remains.');
+    end;
+
+    /// <summary>Issue 354 AC2, AC3, AC4: the repeated posting is refused as an empty batch and writes nothing.</summary>
+    [Test]
+    procedure Issue354_Reclass_RepeatPost_RefusesEmptyBatch_1033()
+    begin
+        VerifyRepeatedPost(1033, 'Reclassification batch %1 %2 has no lines.');
+    end;
+
+    /// <summary>Issue 354 AC2: the refusal in Icelandic.</summary>
+    [Test]
+    procedure Issue354_Reclass_RepeatPost_RefusesEmptyBatch_1039()
+    begin
+        VerifyRepeatedPost(1039, 'Endurflokkunarkeyrsla %1 %2 hefur engar línur.');
+    end;
+
+    /// <summary>Issue 354: a selection of the leftover line only is refused; a mixed batch posts as before.</summary>
+    [Test]
+    procedure Issue354_Reclass_LeftoverSelection_Refused_MixedBatchPosts()
+    var
+        Item: Record Item;
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        Blank: Record "Item Journal Line";
+        Location: Record Location;
+        Ids: JsonArray;
+        Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        EnableDomain();
+        CreateStock(Item);
+        CreateBatch(Batch);
+        LibraryWarehouse.CreateLocationWMS(Location, false, false, false, false, false);
+        CreateLine(Line, Batch, Item, Location, 1);
+        Blank."Journal Template Name" := Batch."Journal Template Name";
+        Blank."Journal Batch Name" := Batch.Name;
+        Blank."Line No." := Line."Line No." + 10000;
+        Blank."Entry Type" := Blank."Entry Type"::Transfer;
+        Blank.Insert(false);
+        Request.Add('journalTemplateName', Batch."Journal Template Name");
+        Request.Add('journalBatchName', Batch.Name);
+        Ids.Add(Format(Blank.SystemId, 0, 4));
+        Request.Add('lineSystemIds', Ids);
+        Commit();
+        Response := DispatchRequest("Message Type ori"::"Inventory.Reclassification.PreviewPost", '', Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'PreconditionFailed', StrSubstNo(NoLinesTok, Batch."Journal Template Name", Batch.Name), 'journalBatchName');
+        Request.Add('expectedCount', 1);
+        Response := DispatchRequest("Message Type ori"::"Inventory.Reclassification.Post", '', Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'PreconditionFailed', StrSubstNo(NoLinesTok, Batch."Journal Template Name", Batch.Name), 'journalBatchName');
+        // A batch that mixes a real line and a leftover line is not an empty batch.
+        Request.Remove('lineSystemIds');
+        Clear(Ids);
+        Ids.Add(Format(Line.SystemId, 0, 4));
+        Request.Add('lineSystemIds', Ids);
+        Response := DispatchRequest("Message Type ori"::"Inventory.Reclassification.Post", '', Request, ResponseText);
+        Assert.AreEqual('Success', Response.GetText('status'), ResponseText);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    /// <summary>Issue 354 AC6: a batch without any line answers as before.</summary>
+    [Test]
+    procedure Issue354_Reclass_EmptyBatch_AnswersAsBefore()
+    var
+        Batch: Record "Item Journal Batch";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        EnableDomain();
+        CreateBatch(Batch);
+        Request.Add('journalTemplateName', Batch."Journal Template Name");
+        Request.Add('journalBatchName', Batch.Name);
+        Request.Add('expectedCount', 1);
+        Commit();
+        Response := DispatchRequest("Message Type ori"::"Inventory.Reclassification.Post", '', Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'PreconditionFailed', StrSubstNo(NoLinesTok, Batch."Journal Template Name", Batch.Name), 'journalBatchName');
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure VerifyRepeatedPost(LanguageId: Integer; ExpectedFormat: Text)
+    var
+        Item: Record Item;
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        Before: Record "Item Journal Line";
+        Location: Record Location;
+        Register: Record "Item Register";
+        Ledger: Record "Item Ledger Entry";
+        ValueEntry: Record "Value Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
+        ExpectedText: Text;
+        PreviousLanguage: Integer;
+        Registers: Integer;
+        Ledgers: Integer;
+        Values: Integer;
+        LinesBefore: Integer;
+    begin
+        EnableDomain();
+        CreateStock(Item);
+        CreateBatch(Batch);
+        LibraryWarehouse.CreateLocationWMS(Location, false, false, false, false, false);
+        CreateLine(Line, Batch, Item, Location, 1);
+        Request.Add('journalTemplateName', Batch."Journal Template Name");
+        Request.Add('journalBatchName', Batch.Name);
+        Request.Add('expectedCount', 1);
+        Commit();
+        Response := DispatchRequest("Message Type ori"::"Inventory.Reclassification.Post", '', Request, ResponseText);
+        Assert.AreEqual('Success', Response.GetText('status'), ResponseText);
+        Before.SetRange("Journal Template Name", Batch."Journal Template Name");
+        Before.SetRange("Journal Batch Name", Batch.Name);
+        LinesBefore := Before.Count();
+        Assert.AreEqual(1, LinesBefore, 'Posting leaves one blank line.');
+        Before.FindFirst();
+        Registers := Register.Count();
+        Ledgers := Ledger.Count();
+        Values := ValueEntry.Count();
+        ExpectedText := StrSubstNo(ExpectedFormat, Batch."Journal Template Name", Batch.Name);
+        Commit();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Response := DispatchRequest("Message Type ori"::"Inventory.Reclassification.Post", '', Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'PreconditionFailed', ExpectedText, 'journalBatchName');
+        Request.Remove('expectedCount');
+        Response := DispatchRequest("Message Type ori"::"Inventory.Reclassification.Post", '', Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'PreconditionFailed', ExpectedText, 'journalBatchName');
+        Response := DispatchRequest("Message Type ori"::"Inventory.Reclassification.PreviewPost", '', Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'PreconditionFailed', ExpectedText, 'journalBatchName');
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(Registers, Register.Count(), 'No item register.');
+        Assert.AreEqual(Ledgers, Ledger.Count(), 'No item ledger entry.');
+        Assert.AreEqual(Values, ValueEntry.Count(), 'No value entry.');
+        Line.SetRange("Journal Template Name", Batch."Journal Template Name");
+        Line.SetRange("Journal Batch Name", Batch.Name);
+        Assert.AreEqual(LinesBefore, Line.Count(), 'The blank line stays.');
+        Line.FindFirst();
+        Assert.AreEqual(Before.SystemModifiedAt, Line.SystemModifiedAt, 'The blank line is unchanged.');
+    end;
+
+    local procedure DispatchRequest(MessageType: Enum "Message Type ori"; Subject: Text[250]; Request: JsonObject; var ResponseText: Text) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        Payload: Text;
+        MessageId: Guid;
+        EmptyTaskId: Guid;
+        ResponseTime: Duration;
+    begin
+        Request.WriteTo(Payload);
+        RequestContent.AddText(Payload);
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", Subject, '', 'application/json', RequestContent,
+            EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), ResponseText);
+    end;
+
+    local procedure AssertRefusal(Response: JsonObject; ResponseText: Text; Code: Text; MessagePart: Text; Parameter: Text)
+    begin
+        Assert.AreEqual(Code, Response.GetText('code'), ResponseText);
+        Assert.IsTrue(ResponseText.Contains(MessagePart), ResponseText);
+        Assert.AreEqual(Parameter, Response.GetText('parameter'), ResponseText);
     end;
 
     local procedure EnableDomain()
