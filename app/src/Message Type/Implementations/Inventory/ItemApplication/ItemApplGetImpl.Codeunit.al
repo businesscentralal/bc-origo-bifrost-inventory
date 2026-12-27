@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Inventory;
 
+using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Ledger;
 using Origo.Bifrost;
 
@@ -77,7 +78,7 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
         Help403Lbl: Label 'Optional exact variant on the selected ledger entry; an empty string selects the blank variant.', Comment = 'is-IS=Valfrjálst nákvæmt afbrigði á valinni vörufærslu; tómur strengur velur autt afbrigði.';
     begin
         Clear(Parameters);
-        Parameters.Add(ContractMgt.Parameter('itemLedgerEntryNo', 'integer', false, 'The Entry No. of an item ledger entry, sent as a JSON integer. An entry number that does not exist gives an empty list, not an error.'));
+        Parameters.Add(ContractMgt.Parameter('itemLedgerEntryNo', 'integer', false, 'The Entry No. of an item ledger entry, sent as a JSON integer. An entry number that does not exist is refused with RecordNotFound.'));
         Parameters.Add(ContractMgt.Parameter('itemNo', 'string', false, Help401Lbl));
         Parameters.Add(ContractMgt.Parameter('locationCode', 'string', false, Help402Lbl));
         Parameters.Add(ContractMgt.Parameter('variantCode', 'string', false, Help403Lbl));
@@ -96,7 +97,7 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
     begin
         Clear(Response);
         Fields.Add(ContractMgt.ResponseField('status', 'string', 'Success.'));
-        Fields.Add(ContractMgt.ResponseField('itemLedgerEntryNo', 'integer', 'The item ledger entry number that was asked for.'));
+        Fields.Add(ContractMgt.ResponseField('itemLedgerEntryNo', 'integer', 'The item ledger entry number that was asked for; 0 means that no entry number was sent.'));
         Children.Add(ContractMgt.ResponseField('entryNo', 'integer', 'The Entry No. of the item application entry; use it as entryNo in Inventory.ItemApplication.Unapply.'));
         Children.Add(ContractMgt.ResponseField('itemLedgerEntryNo', 'integer', 'The item ledger entry the application entry is recorded under.'));
         Children.Add(ContractMgt.ResponseField('inboundItemEntryNo', 'integer', 'The inbound item ledger entry of the application.'));
@@ -124,12 +125,21 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
         ErrorHelp6Lbl: Label 'Request read permission on item application entries from an administrator.', Comment = 'is-IS=Biddu stjórnanda um lesheimild á vörujöfnunarfærslum.';
         ErrorHelp7Lbl: Label 'itemLedgerEntryNo is not a JSON integer.', Comment = 'is-IS=itemLedgerEntryNo er ekki JSON-heiltala.';
         ErrorHelp8Lbl: Label 'Send the entry number as a JSON integer.', Comment = 'is-IS=Sendu færslunúmerið sem JSON-heiltölu.';
+        ErrorHelp9Lbl: Label 'itemLedgerEntryNo is not the Entry No. of an item ledger entry.', Locked = true;
+        ErrorHelp10Lbl: Label 'Send itemNo to list the applications of the item, or read the entry number from table Item Ledger Entry with Data.Records.Get.', Locked = true;
+        ErrorHelp11Lbl: Label 'itemNo is not the number of an item.', Locked = true;
+        ErrorHelp12Lbl: Label 'Check the item number with Data.Records.Get on table Item.', Locked = true;
+        ErrorHelp13Lbl: Label 'itemNo has no item ledger entries and the caller cannot read table Item.', Locked = true;
+        ErrorHelp14Lbl: Label 'Request read permission on table Item from an administrator.', Locked = true;
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, ErrorHelp1Lbl, ErrorHelp2Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorHelp3Lbl, ErrorHelp4Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ErrorHelp5Lbl, ErrorHelp6Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorHelp7Lbl, ErrorHelp8Lbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorHelp9Lbl, ErrorHelp10Lbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorHelp11Lbl, ErrorHelp12Lbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ErrorHelp13Lbl, ErrorHelp14Lbl));
         exit(true);
     end;
 
@@ -198,7 +208,7 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
     /// <summary>Returns the notes contract chapter.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Send itemNo or itemLedgerEntryNo. Optional locationCode and variantCode are exact filters on the selected ledger entry; empty strings select blank codes. Applications recorded under or linked to a matching entry are returned once, with both joined entries. Missing matches return an empty list. Use itemLedgerEntryNo to unapply linked real applications, or entryNo for one legacy application. Native read permissions and the Item Application domain are required.', Comment = 'is-IS=Sendu itemNo eða itemLedgerEntryNo. Valfrjáls locationCode og variantCode eru nákvæmar síur á valinni vörufærslu; tómir strengir velja auða kóða. Jafnanir skráðar á eða tengdar samsvarandi færslu koma einu sinni fyrir ásamt báðum tengdum færslum. Ef ekkert passar fæst tómur listi. Notaðu itemLedgerEntryNo til að afturkalla tengdar raunverulegar jafnanir eða entryNo fyrir eina eldri jöfnun. Lesheimildir og virkt vörujöfnunarsvið eru nauðsynleg.';
+        NotesLbl: Label 'Send itemNo or itemLedgerEntryNo. Each one sent must exist, itemLedgerEntryNo is checked first; an unknown one is refused with RecordNotFound. Optional locationCode and variantCode are exact filters on the selected ledger entry; empty strings select blank codes, and an unknown code gives an empty list. Applications recorded under or linked to a matching entry are returned once, with both joined entries. An entry or item that exists and has no matching application, or an entry that belongs to another item than itemNo, gives an empty list. itemLedgerEntryNo 0 in the answer means that no entry number was sent. Use itemLedgerEntryNo to unapply linked real applications, or entryNo for one legacy application. Native read permissions and the Item Application domain are required.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
@@ -257,10 +267,15 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
                 Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, NotIntegerErr, 'itemLedgerEntryNo', '', 'integer', '');
                 exit;
             end;
+            if not AssertEntryExists(Argument, ItemLedgerEntryNo) then
+                exit;
             Ledger.SetRange("Entry No.", ItemLedgerEntryNo);
         end;
-        if ItemNo <> '' then
+        if ItemNo <> '' then begin
+            if not AssertItemExists(Argument, ItemNo) then
+                exit;
             Ledger.SetRange("Item No.", ItemNo);
+        end;
         if RequestJson.Contains('locationCode') then
             Ledger.SetRange("Location Code", LocationCode);
         if RequestJson.Contains('variantCode') then
@@ -297,6 +312,47 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
         ResponseJson.Add('entries', Entries);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    local procedure AssertEntryExists(var Argument: Record "Message Argument ori"; ItemLedgerEntryNo: Integer): Boolean
+    var
+        Ledger: Record "Item Ledger Entry";
+        NotFoundErr: Label 'Item ledger entry %1 was not found.', Comment = '%1 = entry number, is-IS=Vörufærsla %1 fannst ekki.';
+        ExpectedLbl: Label 'the Entry No. of an existing item ledger entry', Comment = 'is-IS=færslunúmer vörufærslu sem er til';
+        NextStepLbl: Label 'Send itemNo to list the applications of the item, or read the entry number from table Item Ledger Entry with Data.Records.Get.', Comment = 'is-IS=Sendu itemNo til að fá jafnanir vörunnar, eða lestu færslunúmerið úr töflunni Item Ledger Entry með Data.Records.Get.';
+    begin
+        Ledger.ReadIsolation := IsolationLevel::ReadCommitted;
+        Ledger.SetRange("Entry No.", ItemLedgerEntryNo);
+        if not Ledger.IsEmpty() then
+            exit(true);
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundErr, Format(ItemLedgerEntryNo, 0, 9)), 'itemLedgerEntryNo', Format(ItemLedgerEntryNo, 0, 9), ExpectedLbl, NextStepLbl);
+    end;
+
+    /// <summary>An item with ledger entries exists; only without them is table Item read.</summary>
+    local procedure AssertItemExists(var Argument: Record "Message Argument ori"; ItemNo: Text): Boolean
+    var
+        Ledger: Record "Item Ledger Entry";
+        Item: Record Item;
+        NotFoundErr: Label 'Item %1 does not exist.', Comment = '%1 = item number, is-IS=Vara %1 er ekki til.';
+        ExpectedLbl: Label 'the number of an existing item', Comment = 'is-IS=númer vöru sem er til';
+        NextStepLbl: Label 'Check the item number with Data.Records.Get on table Item.', Comment = 'is-IS=Athugaðu vörunúmerið með Data.Records.Get á töflunni Item.';
+        ReadDeniedErr: Label 'You do not have permission to read table %1.', Comment = '%1 = table caption, is-IS=Þú hefur ekki heimild til að lesa töfluna %1.';
+        ReadExpectedLbl: Label 'read permission on table %1', Comment = '%1 = table caption, is-IS=lesheimild á töfluna %1';
+        ReadNextStepLbl: Label 'Request read permission on table %1 from an administrator.', Comment = '%1 = table caption, is-IS=Biddu stjórnanda um lesheimild á töfluna %1.';
+    begin
+        Ledger.ReadIsolation := IsolationLevel::ReadCommitted;
+        Ledger.SetRange("Item No.", ItemNo);
+        if not Ledger.IsEmpty() then
+            exit(true);
+        if not Item.ReadPermission() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, StrSubstNo(ReadDeniedErr, Item.TableCaption()), 'itemNo', ItemNo, StrSubstNo(ReadExpectedLbl, Item.TableCaption()), StrSubstNo(ReadNextStepLbl, Item.TableCaption()));
+            exit(false);
+        end;
+        Item.ReadIsolation := IsolationLevel::ReadCommitted;
+        Item.SetRange("No.", ItemNo);
+        if not Item.IsEmpty() then
+            exit(true);
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundErr, ItemNo), 'itemNo', ItemNo, ExpectedLbl, NextStepLbl);
     end;
 
     local procedure LedgerJson(EntryNo: Integer) Result: JsonObject

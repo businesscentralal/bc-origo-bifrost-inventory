@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.ItemApplication.Get refuses an unknown entry or item (#338)
+
+- An unknown `itemLedgerEntryNo` (also 0 or negative) and an unknown `itemNo` answered `Success` with an empty list, the same as an entry without an application. `Item Appl. Get Impl ori` (10076867) now answers `RecordNotFound` with the parameter, the value received, expected and a next step; `itemLedgerEntryNo` is checked first. Existing records without a matching application still answer `Success` with `entries: []`, and the top-level `itemLedgerEntryNo` stays (0 means none was sent).
+- Table Item is read only for an item without ledger entries; without read permission the answer is `PermissionDenied` naming the table.
+- Help, contract document and README describe the answers; the notes text is now English only. New test objects: codeunit 97921 `Item Appl. 338 Perm Tests ori` and permission set 97921 `Inv Appl No Item`; further tests in codeunit 96994.
 ### Fixed - Item attribute dates are always YYYY-MM-DD (#341)
 
 - `Inventory.Attribute.Create` (`value`, `before`), `Inventory.Attribute.Update` (`before`, `after`) and `Inventory.Attribute.Get` (`value`) return a date attribute as `YYYY-MM-DD`. They returned the text that Business Central stores, such as `03/04/26`, which follows the language of the session that created the value. The stored text, empty dates, the other attribute types and the fields of each answer do not change. The response help names the format.
