@@ -81,6 +81,26 @@ codeunit 96945 "Inventory Physical Perm Tests"
         Assert.IsTrue(PreviewImpl.IsEnabled(), 'The existing Foundation capability enables physical preview.');
     end;
 
+    /// <summary>A restricted caller gets the coded refusal for an unknown order location.</summary>
+    [Test]
+    procedure Scenario_382_RestrictedCaller_UnknownLocationIsRecordNotFound()
+    var
+        Helper: Codeunit "Assembly Order Test Helper";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        LowerToNativeWriter(LowerPermissions);
+        Request.Add('itemNoFilter', 'ZZNOITEM');
+        Request.Add('locationCode', 'ZZNOSUCH');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventoryOrder.Create", Request, Response);
+        Response.Get('code', Token);
+        Assert.AreEqual('RecordNotFound', Token.AsValue().AsText(), 'The restricted caller gets the coded refusal.');
+        Response.Get('parameter', Token);
+        Assert.AreEqual('locationCode', Token.AsValue().AsText(), 'The refusal names the parameter.');
+    end;
+
     local procedure LowerToNativeWriter(var LowerPermissions: Codeunit "Library - Lower Permissions")
     begin
         // Prepare the company toggle before restoring the exact restricted caller below.

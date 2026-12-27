@@ -7,6 +7,7 @@ using Microsoft.Inventory.Counting.History;
 using Microsoft.Inventory.Counting.Recording;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
+using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Setup;
 using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
@@ -21,6 +22,7 @@ codeunit 96986 "Phys Order Tests ori"
     var
         Assert: Codeunit "Library Assert";
         LibraryInventory: Codeunit "Library - Inventory";
+        LibraryWarehouse: Codeunit "Library - Warehouse";
         Library: Codeunit "Inventory Test Library ori";
         Helper: Codeunit "Assembly Order Test Helper";
 
@@ -315,6 +317,121 @@ codeunit 96986 "Phys Order Tests ori"
         AssertStatus(Response, 'Success');
         FinishOrder(Header, 8, Response);
         AssertCodedError(Response, 'PreconditionFailed');
+    end;
+
+    /// <summary>Unknown location is refused by code and parameter in both languages, and no order is left.</summary>
+    [Test]
+    procedure Scenario_382_UnknownLocation_ReturnsRecordNotFoundWithoutOrder()
+    var
+        Item: Record Item;
+        Header: Record "Phys. Invt. Order Header";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Before: Integer;
+        PreviousLanguage: Integer;
+        Language: Integer;
+    begin
+        // Issue #382 | Time: independent | Risk: None.
+        Initialize();
+        CreateStock(Item);
+        Before := Header.Count();
+        Request.Add('itemNoFilter', Item."No.");
+        Request.Add('locationCode', 'zznosuch');
+        PreviousLanguage := GlobalLanguage();
+        foreach Language in ListOfLanguages() do begin
+            GlobalLanguage(Language);
+            Clear(Response);
+            Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventoryOrder.Create", Request, Response);
+            AssertCodedError(Response, 'RecordNotFound');
+            Response.Get('parameter', Token);
+            Assert.AreEqual('locationCode', Token.AsValue().AsText(), 'The refusal names the parameter.');
+            Response.Get('received', Token);
+            Assert.AreEqual('zznosuch', Token.AsValue().AsText(), 'The refusal returns the code sent.');
+            Response.Get('error', Token);
+            Assert.IsTrue(Token.AsValue().AsText().Contains('zznosuch'), 'The text names the location.');
+            Response.Get('nextStep', Token);
+            Assert.IsTrue(Token.AsValue().AsText().Contains('locationCode'), 'The next step names the key.');
+            if Language = 1039 then
+                Assert.IsTrue(Token.AsValue().AsText().Contains('birgðageymslu'), 'The next step is Icelandic in 1039.');
+        end;
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(Before, Header.Count(), 'A refused request leaves no order.');
+    end;
+
+    /// <summary>An empty locationCode still calculates every location.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Scenario_382_EmptyLocationCode_CountsAllLocations()
+    var
+        Item: Record Item;
+        Location: Record Location;
+        Line: Record "Phys. Invt. Order Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        // Issue #382 | Time: WorkDate | Risk: native inventory setup.
+        Initialize();
+        CreateStock(Item);
+        LibraryWarehouse.CreateLocationWithInventoryPostingSetup(Location);
+        PostStock(Item."No.", Location.Code);
+        Request.Add('itemNoFilter', Item."No.");
+        Request.Add('locationCode', '');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventoryOrder.Create", Request, Response);
+        AssertStatus(Response, 'Success');
+        Response.Get('documentNo', Token);
+        Line.SetRange("Document No.", Token.AsValue().AsCode());
+        Assert.AreEqual(2, Line.Count(), 'The blank and the named location are both calculated.');
+    end;
+
+    /// <summary>A location in transit is accepted as Business Central accepts it.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Scenario_382_InTransitLocation_IsNotRefused()
+    var
+        Item: Record Item;
+        Location: Record Location;
+        Header: Record "Phys. Invt. Order Header";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        // Issue #382 | Time: WorkDate | Risk: native inventory setup.
+        Initialize();
+        CreateStock(Item);
+        LibraryWarehouse.CreateInTransitLocation(Location);
+        Request.Add('itemNoFilter', Item."No.");
+        Request.Add('locationCode', Location.Code);
+        Request.Add('includeZero', true);
+        Request.Add('includeUntransacted', true);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventoryOrder.Create", Request, Response);
+        AssertStatus(Response, 'Success');
+        Response.Get('documentNo', Token);
+        Header.Get(Token.AsValue().AsCode());
+        Assert.AreEqual(Location.Code, Header."Location Code", 'The order keeps the location in transit.');
+    end;
+
+    local procedure ListOfLanguages() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    local procedure PostStock(ItemNo: Code[20]; LocationCode: Code[10])
+    var
+        JournalTemplate: Record "Item Journal Template";
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+    begin
+        LibraryInventory.CreateItemJournalTemplate(JournalTemplate);
+        LibraryInventory.CreateItemJournalBatch(Batch, JournalTemplate.Name);
+        LibraryInventory.CreateItemJournalLine(Line, JournalTemplate.Name, Batch.Name, Line."Entry Type"::"Positive Adjmt.", ItemNo, 5);
+        Line.Validate("Location Code", LocationCode);
+        Line.Validate("Posting Date", WorkDate());
+        Line.Validate("Unit Amount", 12);
+        Line.Modify(true);
+        LibraryInventory.PostItemJournalLine(JournalTemplate.Name, Batch.Name);
     end;
 
     /// <summary>AC05 BilingualContracts DeclareThreePartsAndEffects.</summary>

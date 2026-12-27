@@ -9675,6 +9675,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Skoðaðu pöntunina og skráningar hennar í Business Central. Ljúktu öllum skráningum og pöntuninni fyrir bókun; ekki endurtaka aðgerð sem er lokið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - NamedType StateNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 483258861 - Method 2166794465 - NamedType 4030903664" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Location %1 was not found.</source>
+          <target>Birgðageymslan %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code sent; is-IS=Birgðageymslan %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - Method AssertLocationExists - NamedType MissingLocationErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 483258861 - Method 2166794465 - NamedType 1606299280" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The code of an existing location.</source>
+          <target>Kóði birgðageymslu sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóði birgðageymslu sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - Method AssertLocationExists - NamedType ExistingLocationLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 483258861 - Method 2166794465 - NamedType 1017105382" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the code of an existing location in locationCode, or leave the key out to count all locations.</source>
+          <target>Sendu kóða birgðageymslu sem er til í locationCode eða slepptu lyklinum til að telja í öllum birgðageymslum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu kóða birgðageymslu sem er til í locationCode eða slepptu lyklinum til að telja í öllum birgðageymslum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - Method AssertLocationExists - NamedType LocationNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 483258861 - Method 1325208923 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
           <source>Native physical inventory permissions are required.</source>
           <target>Staðlaðar heimildir fyrir birgðatalningu eru nauðsynlegar.</target>
