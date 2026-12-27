@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.Reservation.AutoReserve suggests a next step that fits the refusal (#383)
+
+- Every `PreconditionFailed` refusal of a sales line told the caller to change the item's Reserve setting. Only the refusal for Reserve set to Never still does. A line without an outstanding quantity asks for a sales order line with an outstanding quantity (also in `expected`). A line that is not on a sales order, is not an item line, has no inventory item, is a drop shipment or special order, or has no shipment date gets its own next step, in English and Icelandic. Codeunit `Reserv. AutoReserve Proc ori` (10076896).
+- Business Central sets Reserve to Never itself on a service or non-inventory item, a drop shipment line and a special order line, so those lines were refused as Reserve Never. They are now refused for the real reason; the code is still `PreconditionFailed`.
+- `Inventory.Reservation.Create` shares these checks for sales lines and answers the same next steps. The help of both types is updated.
+- Tests in codeunits 96958 and 96946. No new object IDs.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.
