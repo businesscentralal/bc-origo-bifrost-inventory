@@ -49,6 +49,8 @@ Icelandic translations are in `app/Translations/Bifrost Inventory.is-IS.xlf`. So
 {"type":"Inventory.AssemblyOrder.Create","data":{"itemNo":"1924-W","quantity":4,"description":"Assembly for the showroom"}}
 ```
 
+`Inventory.AssemblyOrder.RefreshLines` rebuilds only the component lines of an Open assembly order from the current BOM of the parent item. Manual changes to component lines are replaced. The order header stays as it is, including the description, quantity, quantity to assemble, variant, unit of measure, location, bin, dates and dimensions. An order that is Released or linked to a sales line, or whose parent item is blocked, is refused.
+
 `description` accepts up to 100 characters. A nonempty value is stored on the assembly order and returned unchanged, whether `refreshLines` is omitted, `true` or `false`. Posting carries it to the posted assembly header. An omitted or empty description uses the item's description. Component lines still follow the item's BOM when refreshed.
 
 ## Save an item reference

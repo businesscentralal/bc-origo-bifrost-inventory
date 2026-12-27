@@ -1,8 +1,18 @@
 namespace Origo.Bifrost.Inventory.Test;
 
+using Microsoft.Finance.GeneralLedger.Setup;
+using Microsoft.Inventory.Costing;
+using Microsoft.Inventory.Counting.Document;
 using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Journal;
+using Microsoft.Inventory.Ledger;
 using Microsoft.Inventory.Location;
+using Microsoft.Inventory.Setup;
 using Microsoft.Inventory.Transfer;
+using Microsoft.Purchases.Document;
+using Microsoft.Purchases.History;
+using Microsoft.Sales.Document;
+using Microsoft.Sales.History;
 using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
 using System.TestLibraries.Utilities;
@@ -16,6 +26,7 @@ codeunit 97903 "Inv. Confirm Order Tests ori"
     var
         Assert: Codeunit "Library Assert";
         Helper: Codeunit "Transfer Order Test Helper";
+        LibraryInventory: Codeunit "Library - Inventory";
 
     [Test]
     procedure UndoShipment_UnknownDocument_BothCounts_1033()
@@ -75,6 +86,530 @@ codeunit 97903 "Inv. Confirm Order Tests ori"
     procedure CostRuns_ValidFilter_StillConfirms_1039()
     begin
         VerifyCostStillConfirms(1039);
+    end;
+
+    [Test]
+    procedure JournalBatch_NamedInFull_1033()
+    begin
+        VerifyPhysJournalName(1033);
+    end;
+
+    [Test]
+    procedure JournalBatch_NamedInFull_1039()
+    begin
+        VerifyPhysJournalName(1039);
+    end;
+
+    [Test]
+    procedure OtherJournals_NamedInFull_1033()
+    begin
+        VerifyOtherJournalNames(1033);
+    end;
+
+    [Test]
+    procedure OtherJournals_NamedInFull_1039()
+    begin
+        VerifyOtherJournalNames(1039);
+    end;
+
+    [Test]
+    procedure DocumentNames_1033()
+    begin
+        VerifyDocumentNames(1033);
+    end;
+
+    [Test]
+    procedure DocumentNames_1039()
+    begin
+        VerifyDocumentNames(1039);
+    end;
+
+    [Test]
+    procedure AdjustCostText_1033()
+    begin
+        VerifyAdjustCostText(1033);
+    end;
+
+    [Test]
+    procedure AdjustCostText_1039()
+    begin
+        VerifyAdjustCostText(1039);
+    end;
+
+    [Test]
+    procedure CostToGLText_1033()
+    begin
+        VerifyCostToGLText(1033);
+    end;
+
+    [Test]
+    procedure CostToGLText_1039()
+    begin
+        VerifyCostToGLText(1039);
+    end;
+
+    [Test]
+    procedure CostToGLFilters_Refused_1033()
+    begin
+        VerifyCostToGLFilterRefusals(1033);
+    end;
+
+    [Test]
+    procedure CostToGLFilters_Refused_1039()
+    begin
+        VerifyCostToGLFilterRefusals(1039);
+    end;
+
+    [Test]
+    [HandlerFunctions('PostingMessage')]
+    procedure CostToGLWarnings_1033()
+    begin
+        VerifyUnusedJournalWarnings(1033);
+    end;
+
+    [Test]
+    [HandlerFunctions('PostingMessage')]
+    procedure CostToGLWarnings_1039()
+    begin
+        VerifyUnusedJournalWarnings(1039);
+    end;
+
+    [MessageHandler]
+    procedure PostingMessage(Message: Text[1024])
+    begin
+    end;
+
+    local procedure VerifyPhysJournalName(LanguageId: Integer)
+    var
+        Item: Record Item;
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        FoundationSetup: RecordRef;
+        Request: JsonObject;
+        Lines: JsonArray;
+        Name: Text;
+        Changed: Boolean;
+        Previous: Boolean;
+    begin
+        // Story #339 AC1, AC4: the batch is named the same way however it is selected.
+        CreateStockItem(Item);
+        CreateNamedBatch(Batch, "Item Journal Template Type"::"Phys. Inventory");
+        LibraryInventory.CreateItemJournalLine(Line, Batch."Journal Template Name", Batch.Name, Line."Entry Type"::"Positive Adjmt.", Item."No.", 2);
+        Line."Phys. Inventory" := true;
+        Line.Modify();
+        Name := Batch."Journal Template Name" + '|' + Batch.Name;
+        Changed := EnableRequiredConfirmation(FoundationSetup, Previous);
+
+        Request.Add('journalTemplateName', LowerCase(Batch."Journal Template Name"));
+        Request.Add('journalBatchName', LowerCase(Batch.Name));
+        AssertNamed("Message Type ori"::"Inventory.PhysInventory.Post", '', Request, LanguageId, RecordText(Name, LanguageId));
+
+        Clear(Request);
+        AssertNamed("Message Type ori"::"Inventory.PhysInventory.Post", CopyStr(Name, 1, 250), Request, LanguageId, RecordText(Name, LanguageId));
+
+        Clear(Request);
+        AssertNamed("Message Type ori"::"Inventory.PhysInventory.Post", CopyStr(Format(Batch.SystemId, 0, 4), 1, 250), Request, LanguageId, RecordText(Name, LanguageId));
+
+        Clear(Request);
+        Lines.Add(Format(Line.SystemId, 0, 4));
+        Request.Add('lineSystemIds', Lines);
+        AssertNamed("Message Type ori"::"Inventory.PhysInventory.Post", CopyStr(Name, 1, 250), Request, LanguageId, RecordText(Name, LanguageId));
+        Assert.IsTrue(Line.Get(Line."Journal Template Name", Line."Journal Batch Name", Line."Line No."), 'Nothing is posted without the right count.');
+        RestoreConfirmation(FoundationSetup, Changed, Previous);
+    end;
+
+    local procedure VerifyOtherJournalNames(LanguageId: Integer)
+    var
+        Item: Record Item;
+        Location: Record Location;
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        CalculateValue: Report "Calculate Inventory Value";
+        LibraryWarehouse: Codeunit "Library - Warehouse";
+        FoundationSetup: RecordRef;
+        Request: JsonObject;
+        Changed: Boolean;
+        Previous: Boolean;
+    begin
+        // Story #339 AC5: the reclassification and revaluation batches are named in full.
+        CreateStockItem(Item);
+        CreateNamedBatch(Batch, "Item Journal Template Type"::Transfer);
+        LibraryWarehouse.CreateLocationWithInventoryPostingSetup(Location);
+        LibraryInventory.CreateItemJournalLine(Line, Batch."Journal Template Name", Batch.Name, Line."Entry Type"::Transfer, Item."No.", 2);
+        Line.Validate("New Location Code", Location.Code);
+        Line.Modify(true);
+        Changed := EnableRequiredConfirmation(FoundationSetup, Previous);
+        Request.Add('journalTemplateName', Batch."Journal Template Name");
+        Request.Add('journalBatchName', Batch.Name);
+        AssertNamed("Message Type ori"::"Inventory.Reclassification.Post", '', Request, LanguageId,
+            RecordText(Batch."Journal Template Name" + '|' + Batch.Name, LanguageId));
+
+        CreateNamedBatch(Batch, "Item Journal Template Type"::Revaluation);
+        Clear(Line);
+        Line."Journal Template Name" := Batch."Journal Template Name";
+        Line."Journal Batch Name" := Batch.Name;
+        Item.SetRange("No.", Item."No.");
+        CalculateValue.SetItemJnlLine(Line);
+        CalculateValue.SetParameters(WorkDate(), 'CONFIRM-339', false, "Inventory Value Calc. Per"::"Item Ledger Entry", false, false, false, "Inventory Value Calc. Base"::" ", false);
+        CalculateValue.SetTableView(Item);
+        CalculateValue.UseRequestPage(false);
+        CalculateValue.Run();
+        Clear(Request);
+        Request.Add('templateName', Batch."Journal Template Name");
+        Request.Add('batchName', Batch.Name);
+        AssertNamed("Message Type ori"::"Inventory.Revaluation.Post", '', Request, LanguageId,
+            RecordText(Batch."Journal Template Name" + '|' + Batch.Name, LanguageId));
+        RestoreConfirmation(FoundationSetup, Changed, Previous);
+    end;
+
+    local procedure VerifyDocumentNames(LanguageId: Integer)
+    var
+        Item: Record Item;
+        OrderHeader: Record "Phys. Invt. Order Header";
+        OrderLine: Record "Phys. Invt. Order Line";
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        PurchaseHeader: Record "Purchase Header";
+        PurchaseLine: Record "Purchase Line";
+        Shipment: Record "Sales Shipment Header";
+        Receipt: Record "Purch. Rcpt. Header";
+        LibrarySales: Codeunit "Library - Sales";
+        LibraryPurchase: Codeunit "Library - Purchase";
+        FoundationSetup: RecordRef;
+        Request: JsonObject;
+        OrderNo: Code[20];
+        Changed: Boolean;
+        Previous: Boolean;
+    begin
+        // Story #339 AC5: a document sent in data only is named by its number.
+        OrderHeader."No." := CopyStr(DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(OrderHeader."No."));
+        OrderHeader.Status := OrderHeader.Status::Finished;
+        OrderHeader.Insert();
+        OrderLine."Document No." := OrderHeader."No.";
+        OrderLine."Line No." := 10000;
+        OrderLine.Insert();
+
+        CreateStockItem(Item);
+        LibrarySales.CreateSalesHeader(SalesHeader, SalesHeader."Document Type"::Order, '');
+        LibrarySales.CreateSalesLine(SalesLine, SalesHeader, SalesLine.Type::Item, Item."No.", 2);
+        OrderNo := SalesHeader."No.";
+        LibrarySales.PostSalesDocument(SalesHeader, true, false);
+        Shipment.SetRange("Order No.", OrderNo);
+        Shipment.FindFirst();
+
+        LibraryPurchase.CreatePurchHeader(PurchaseHeader, PurchaseHeader."Document Type"::Order, '');
+        LibraryPurchase.CreatePurchaseLine(PurchaseLine, PurchaseHeader, PurchaseLine.Type::Item, Item."No.", 2);
+        OrderNo := PurchaseHeader."No.";
+        LibraryPurchase.PostPurchaseDocument(PurchaseHeader, true, false);
+        Receipt.SetRange("Order No.", OrderNo);
+        Receipt.FindFirst();
+
+        Changed := EnableRequiredConfirmation(FoundationSetup, Previous);
+        Request.Add('documentNo', OrderHeader."No.");
+        AssertNamed("Message Type ori"::"Inventory.PhysInventoryOrder.Post", '', Request, LanguageId, RecordText(OrderHeader."No.", LanguageId));
+        Clear(Request);
+        Request.Add('documentNo', Shipment."No.");
+        Request.Add('lineNos', FirstLine());
+        AssertNamed("Message Type ori"::"Sales.Shipment.Undo", '', Request, LanguageId, RecordText(Shipment."No.", LanguageId));
+        Clear(Request);
+        Request.Add('documentNo', Receipt."No.");
+        Request.Add('lineNos', FirstLine());
+        AssertNamed("Message Type ori"::"Purchase.Receipt.Undo", '', Request, LanguageId, RecordText(Receipt."No.", LanguageId));
+        RestoreConfirmation(FoundationSetup, Changed, Previous);
+    end;
+
+    local procedure VerifyAdjustCostText(LanguageId: Integer)
+    var
+        Item: Record Item;
+        AllItems: Record Item;
+        Category: Record "Item Category";
+        FoundationSetup: RecordRef;
+        Request: JsonObject;
+        Response: JsonObject;
+        Expected: Text;
+        LongFilter: Text;
+        Changed: Boolean;
+        Previous: Boolean;
+    begin
+        // Story #339 AC2, AC4: items are counted, the applied filter is named and the subject is not shown.
+        LibraryInventory.CreateItem(Item);
+        Category.Code := CopyStr(DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(Category.Code));
+        Category.Insert();
+        Item."Item Category Code" := Category.Code;
+        Item.Modify();
+        Changed := EnableRequiredConfirmation(FoundationSetup, Previous);
+
+        Request.Add('itemNoFilter', Item."No.");
+        if LanguageId = 1033 then
+            Expected := '(cost adjustment, items: 1, itemNoFilter ' + Item."No." + ', postToGL false)'
+        else
+            Expected := '(kostnaðarleiðrétting, vörur: 1, itemNoFilter ' + Item."No." + ', postToGL false)';
+        AssertNamed("Message Type ori"::"Inventory.AdjustCost.Run", 'XCONF339-SUBJECT', Request, LanguageId, Expected);
+
+        Clear(Request);
+        Request.Add('itemCategoryFilter', Category.Code);
+        Request.Add('postToGL', true);
+        if LanguageId = 1033 then
+            Expected := '(cost adjustment, items: 1, itemCategoryFilter ' + Category.Code + ', postToGL true)'
+        else
+            Expected := '(kostnaðarleiðrétting, vörur: 1, itemCategoryFilter ' + Category.Code + ', postToGL true)';
+        AssertNamed("Message Type ori"::"Inventory.AdjustCost.Run", '', Request, LanguageId, Expected);
+
+        Clear(Request);
+        Request.Add('itemNoFilter', 'XNOMATCH339');
+        if LanguageId = 1033 then
+            Expected := '(cost adjustment, items: 0, itemNoFilter XNOMATCH339, postToGL false)'
+        else
+            Expected := '(kostnaðarleiðrétting, vörur: 0, itemNoFilter XNOMATCH339, postToGL false)';
+        AssertNamed("Message Type ori"::"Inventory.AdjustCost.Run", '', Request, LanguageId, Expected);
+
+        Clear(Request);
+        Request.Add('itemNoFilter', '');
+        if LanguageId = 1033 then
+            Expected := '(cost adjustment, all items: ' + Format(AllItems.Count(), 0, 9) + ', postToGL false)'
+        else
+            Expected := '(kostnaðarleiðrétting, allar vörur: ' + Format(AllItems.Count()) + ', postToGL false)';
+        AssertNamed("Message Type ori"::"Inventory.AdjustCost.Run", '', Request, LanguageId, Expected);
+
+        Clear(Request);
+        LongFilter := PadStr('', 251, 'X');
+        Request.Add('itemNoFilter', LongFilter);
+        Response := Dispatch("Message Type ori"::"Inventory.AdjustCost.Run", Request, LanguageId);
+        AssertCode(Response, 'InvalidParameter');
+        AssertText(Response, 'parameter', 'itemNoFilter');
+        RestoreConfirmation(FoundationSetup, Changed, Previous);
+    end;
+
+    local procedure VerifyCostToGLText(LanguageId: Integer)
+    var
+        Pending: Record "Post Value Entry to G/L";
+        FoundationSetup: RecordRef;
+        Request: JsonObject;
+        Expected: Text;
+        PendingCount: Integer;
+        ItemNo: Code[20];
+        Changed: Boolean;
+        Previous: Boolean;
+    begin
+        // Story #339 AC2, AC4: pending entries are counted and each sent filter is named.
+        ItemNo := CopyStr(DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, MaxStrLen(ItemNo));
+        CreatePendingEntry(ItemNo);
+        CreatePendingEntry(ItemNo);
+        PendingCount := Pending.Count();
+        Changed := EnableRequiredConfirmation(FoundationSetup, Previous);
+
+        Request.Add('itemNoFilter', ItemNo);
+        Request.Add('postingDateFilter', Format(WorkDate(), 0, 9));
+        if LanguageId = 1033 then
+            Expected := '(G/L posting, pending value entries: 2, itemNoFilter ' + ItemNo + ', postingDateFilter ' + Format(WorkDate(), 0, 9) + ')'
+        else
+            Expected := '(fjárhagsbókun, óbókaðar virðisfærslur: 2, itemNoFilter ' + ItemNo + ', postingDateFilter ' + Format(WorkDate(), 0, 9) + ')';
+        AssertNamed("Message Type ori"::"Inventory.CostToGL.Post", 'XCONF339-SUBJECT', Request, LanguageId, Expected);
+
+        Clear(Request);
+        Request.Add('itemNoFilter', 'XNOMATCH339');
+        if LanguageId = 1033 then
+            Expected := '(G/L posting, pending value entries: 0, itemNoFilter XNOMATCH339)'
+        else
+            Expected := '(fjárhagsbókun, óbókaðar virðisfærslur: 0, itemNoFilter XNOMATCH339)';
+        AssertNamed("Message Type ori"::"Inventory.CostToGL.Post", '', Request, LanguageId, Expected);
+
+        Clear(Request);
+        if LanguageId = 1033 then
+            Expected := '(G/L posting, all pending value entries: ' + Format(PendingCount) + ')'
+        else
+            Expected := '(fjárhagsbókun, allar óbókaðar virðisfærslur: ' + Format(PendingCount) + ')';
+        AssertNamed("Message Type ori"::"Inventory.CostToGL.Post", '', Request, LanguageId, Expected);
+        Assert.AreEqual(PendingCount, Pending.Count(), 'Nothing is posted without the right count.');
+        RestoreConfirmation(FoundationSetup, Changed, Previous);
+    end;
+
+    local procedure VerifyCostToGLFilterRefusals(LanguageId: Integer)
+    var
+        Pending: Record "Post Value Entry to G/L";
+        FoundationSetup: RecordRef;
+        Request: JsonObject;
+        Response: JsonObject;
+        List: JsonArray;
+        PendingCount: Integer;
+        Changed: Boolean;
+        Previous: Boolean;
+    begin
+        // Story #339 clarification 7: an unusable filter never selects everything, with or without the setting.
+        CreatePendingEntry('XCONF339-GL');
+        PendingCount := Pending.Count();
+        List.Add('1896-S');
+        Request.Add('itemNoFilter', List);
+        Response := Dispatch("Message Type ori"::"Inventory.CostToGL.Post", Request, LanguageId);
+        AssertCode(Response, 'InvalidParameterFormat');
+        AssertText(Response, 'parameter', 'itemNoFilter');
+        Changed := EnableRequiredConfirmation(FoundationSetup, Previous);
+        Response := Dispatch("Message Type ori"::"Inventory.CostToGL.Post", Request, LanguageId);
+        AssertCode(Response, 'InvalidParameterFormat');
+
+        Clear(Request);
+        Request.Add('postingDateFilter', 'abc..');
+        Response := Dispatch("Message Type ori"::"Inventory.CostToGL.Post", Request, LanguageId);
+        AssertCode(Response, 'InvalidParameter');
+        AssertText(Response, 'parameter', 'postingDateFilter');
+        Assert.IsTrue(Response.Contains('expected'), 'The refusal says what is expected.');
+        Assert.IsTrue(Response.Contains('nextStep'), 'The refusal says what to do.');
+
+        Clear(Request);
+        Request.Add('postingDateFilter', 20260101);
+        Response := Dispatch("Message Type ori"::"Inventory.CostToGL.Post", Request, LanguageId);
+        AssertCode(Response, 'InvalidParameterFormat');
+        Assert.AreEqual(PendingCount, Pending.Count(), 'A refused filter posts nothing.');
+        RestoreConfirmation(FoundationSetup, Changed, Previous);
+    end;
+
+    local procedure VerifyUnusedJournalWarnings(LanguageId: Integer)
+    var
+        Item: Record Item;
+        InventorySetup: Record "Inventory Setup";
+        LedgerSetup: Record "General Ledger Setup";
+        Pending: Record "Post Value Entry to G/L";
+        FoundationSetup: RecordRef;
+        Request: JsonObject;
+        Response: JsonObject;
+        Warnings: JsonToken;
+        Warning: JsonToken;
+        Value: JsonToken;
+        WasMandatory: Boolean;
+        WasAutomaticCostPosting: Boolean;
+        ExpectedMessage: Text;
+        Changed: Boolean;
+        Previous: Boolean;
+    begin
+        // Story #339 AC3: names that are not used are reported and the posting still runs.
+        LedgerSetup.Get();
+        WasMandatory := LedgerSetup."Journal Templ. Name Mandatory";
+        LedgerSetup."Journal Templ. Name Mandatory" := false;
+        LedgerSetup.Modify();
+        InventorySetup.Get();
+        WasAutomaticCostPosting := InventorySetup."Automatic Cost Posting";
+        InventorySetup."Automatic Cost Posting" := false;
+        InventorySetup.Modify();
+        CreateStockItem(Item);
+        InventorySetup.Get();
+        InventorySetup."Automatic Cost Posting" := WasAutomaticCostPosting;
+        InventorySetup.Modify();
+        Pending.SetRange("Item No.", Item."No.");
+        Assert.IsFalse(Pending.IsEmpty(), 'The stock posting leaves an entry pending for G/L.');
+        Changed := EnableRequiredConfirmation(FoundationSetup, Previous);
+
+        Request.Add('itemNoFilter', Item."No.");
+        Request.Add('journalTemplateName', 'NOPE-LONGER-THAN-TEN');
+        Request.Add('journalBatchName', 'X');
+        Request.Add('expectedCount', 1);
+        Response := Dispatch("Message Type ori"::"Inventory.CostToGL.Post", Request, LanguageId);
+        AssertText(Response, 'status', 'Success');
+        AssertText(Response, 'posted', 'true');
+        Assert.IsTrue(Pending.IsEmpty(), 'The call posts the owned pending cost despite the unused journal names.');
+        Assert.IsTrue(Response.Get('warnings', Warnings), 'Unused names are reported.');
+        Assert.AreEqual(2, Warnings.AsArray().Count(), 'One warning per unused name.');
+        Warnings.AsArray().Get(0, Warning);
+        if LanguageId = 1033 then
+            ExpectedMessage := 'journalTemplateName NOPE-LONGER-THAN-TEN was not used, because General Ledger Setup does not require a journal template.'
+        else
+            ExpectedMessage := 'journalTemplateName NOPE-LONGER-THAN-TEN var ekki notað, þar sem fjárhagsgrunnur krefst ekki bókarsniðmáts.';
+        AssertText(Warning.AsObject(), 'code', 'InvalidParameter');
+        AssertText(Warning.AsObject(), 'parameter', 'journalTemplateName');
+        AssertText(Warning.AsObject(), 'message', ExpectedMessage);
+        Assert.IsTrue(Warning.AsObject().Get('nextStep', Value), 'The warning says what to do.');
+
+        // No names, or empty names, give no warnings field.
+        Clear(Request);
+        Request.Add('itemNoFilter', Item."No.");
+        Request.Add('journalTemplateName', '');
+        Request.Add('expectedCount', 1);
+        Response := Dispatch("Message Type ori"::"Inventory.CostToGL.Post", Request, LanguageId);
+        AssertText(Response, 'status', 'Success');
+        Assert.IsFalse(Response.Contains('warnings'), 'Nothing to warn about.');
+
+        // A setup that requires a template keeps the native check and adds no warning.
+        LedgerSetup."Journal Templ. Name Mandatory" := true;
+        LedgerSetup.Modify();
+        CreatePendingEntry(Item."No.");
+        Request.Replace('journalTemplateName', 'NOPE');
+        Request.Add('journalBatchName', 'X');
+        Response := Dispatch("Message Type ori"::"Inventory.CostToGL.Post", Request, LanguageId);
+        AssertCode(Response, 'BusinessCentralError');
+        Assert.IsFalse(Response.Contains('warnings'), 'No warning when the names are used.');
+
+        LedgerSetup.Get();
+        LedgerSetup."Journal Templ. Name Mandatory" := WasMandatory;
+        LedgerSetup.Modify();
+        RestoreConfirmation(FoundationSetup, Changed, Previous);
+    end;
+
+    local procedure AssertNamed(MessageType: Enum "Message Type ori"; Subject: Text[250]; Request: JsonObject; LanguageId: Integer; ExpectedText: Text)
+    var
+        Response: JsonObject;
+        Token: JsonToken;
+        Payload: Text;
+    begin
+        // A wrong count shows the text and runs nothing.
+        Request.Add('expectedCount', 2);
+        Response := DispatchWithSubject(MessageType, Subject, Request, LanguageId);
+        Response.WriteTo(Payload);
+        AssertCode(Response, 'ConfirmationMismatch');
+        AssertText(Response, 'expected', '1');
+        Response.Get('error', Token);
+        Assert.IsTrue(Token.AsValue().AsText().Contains(ExpectedText), 'Expected ' + ExpectedText + ' in ' + Payload);
+        Assert.IsFalse(Token.AsValue().AsText().Contains('SUBJECT'), 'An unread subject is not shown: ' + Payload);
+    end;
+
+    local procedure FirstLine() Lines: JsonArray
+    begin
+        Lines.Add(10000);
+    end;
+
+    local procedure RecordText(Name: Text; LanguageId: Integer): Text
+    begin
+        if LanguageId = 1033 then
+            exit('(record ' + Name + ')');
+        exit('(færsla ' + Name + ')');
+    end;
+
+    local procedure CreateStockItem(var Item: Record Item)
+    var
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+    begin
+        LibraryInventory.CreateItem(Item);
+        CreateNamedBatch(Batch, "Item Journal Template Type"::Item);
+        LibraryInventory.CreateItemJournalLine(Line, Batch."Journal Template Name", Batch.Name, Line."Entry Type"::"Positive Adjmt.", Item."No.", 10);
+        Line.Validate("Posting Date", WorkDate());
+        Line.Validate("Unit Amount", 12);
+        Line.Modify(true);
+        LibraryInventory.PostItemJournalLine(Batch."Journal Template Name", Batch.Name);
+    end;
+
+    local procedure CreateNamedBatch(var Batch: Record "Item Journal Batch"; JournalType: Enum "Item Journal Template Type")
+    var
+        JournalTemplate: Record "Item Journal Template";
+    begin
+        Clear(Batch);
+        LibraryInventory.CreateItemJournalTemplateByType(JournalTemplate, JournalType);
+        LibraryInventory.CreateItemJournalBatch(Batch, JournalTemplate.Name);
+    end;
+
+    local procedure CreatePendingEntry(ItemNo: Code[20])
+    var
+        Pending: Record "Post Value Entry to G/L";
+        ValueEntry: Record "Value Entry";
+        NextNo: Integer;
+    begin
+        NextNo := ValueEntry.GetLastEntryNo();
+        if Pending.FindLast() then
+            if Pending."Value Entry No." > NextNo then
+                NextNo := Pending."Value Entry No.";
+        Pending.Init();
+        Pending."Value Entry No." := NextNo + 1000;
+        Pending."Item No." := ItemNo;
+        Pending."Posting Date" := WorkDate();
+        Pending.Insert();
     end;
 
     local procedure VerifyUnknownUndo(LanguageId: Integer)

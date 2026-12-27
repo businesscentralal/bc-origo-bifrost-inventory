@@ -24,21 +24,21 @@ codeunit 10076913 "Item AttrDef Create Impl ori" implements "Msg Interface ori",
 
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Creates an item attribute definition and optional option values, independent of any item.', Comment = 'is-IS=Býr til skilgreiningu vörueiginleika og valkvæða valkosti, óháð einstökum vörum. (búa til eiginleikaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eiginleikategund, búa til valkostalista, skilgreining á lýsigögnum vöru).';
+        DescriptionLbl: Label 'Creates an item attribute definition and optional option values, independent of any item.', Comment = 'is-IS=Býr til skilgreiningu vörueigindar og valkvæða valkosti, óháð einstökum vörum. (búa til eigindaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eigindategund, búa til valkostalista, skilgreining á lýsigögnum vöru).';
     begin
         exit(DescriptionLbl);
     end;
 
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'create item attribute definition, define item characteristic, add attribute type, create option list, item metadata definition', Comment = 'is-IS=búa til eiginleikaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eiginleikategund, búa til valkostalista, skilgreining á lýsigögnum vöru';
+        KeywordsLbl: Label 'create item attribute definition, define item characteristic, add attribute type, create option list, item metadata definition', Comment = 'is-IS=búa til eigindaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eigindategund, búa til valkostalista, skilgreining á lýsigögnum vöru';
     begin
         exit(KeywordsLbl);
     end;
 
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Creates a reusable item attribute definition and optional option values; use Inventory.Attribute.Create to assign it to an item.', Comment = 'is-IS=Býr til endurnýtanlega eiginleikaskilgreiningu vöru og valkvæða valkosti; notaðu Inventory.Attribute.Create til að úthluta henni á vöru.';
+        SelectionDescriptionLbl: Label 'Creates a reusable item attribute definition and optional option values; use Inventory.Attribute.Create to assign it to an item.', Comment = 'is-IS=Býr til endurnýtanlega eigindaskilgreiningu vöru og valkvæða valkosti; notaðu Inventory.Attribute.Create til að úthluta henni á vöru.';
     begin
         exit(SelectionDescriptionLbl);
     end;
@@ -148,13 +148,13 @@ codeunit 10076913 "Item AttrDef Create Impl ori" implements "Msg Interface ori",
         OptionText: Text;
         Serialized: Text;
         OptionNames: List of [Text];
-        InvalidTypeErr: Label 'Unknown attribute type %1.', Comment = '%1 = type name; is-IS=Óþekkt gerð eiginleika %1.';
+        InvalidTypeErr: Label 'Unknown attribute type %1.', Comment = '%1 = type name; is-IS=Óþekkt gerð eigindar %1.';
         TypesExpectedTxt: Label 'Option, Text, Integer, Decimal or Date.', Comment = 'is-IS=Option, Text, Integer, Decimal eða Date.';
-        TypesNextStepTxt: Label 'Send one documented attribute type name in type.', Comment = 'is-IS=Sendu eitt skjalfest heiti gerðar eiginleika í type.';
-        DuplicateErr: Label 'Attribute %1 already exists.', Comment = '%1 = attribute name; is-IS=Eiginleikinn %1 er þegar til.';
-        NameExpectedTxt: Label 'A unique attribute name.', Comment = 'is-IS=Einkvæmt heiti eiginleika.';
-        NameNextStepTxt: Label 'Read existing attributes and choose a new name or use the existing definition.', Comment = 'is-IS=Lestu eiginleika sem eru til og veldu nýtt heiti eða notaðu fyrirliggjandi skilgreiningu.';
-        OptionsErr: Label 'optionValues must be an array of distinct nonempty values of at most 250 characters for an Option attribute.', Comment = 'is-IS=optionValues verður að vera fylki aðgreindra gilda sem eru ekki tóm og að hámarki 250 stafir fyrir Option-eiginleika.';
+        TypesNextStepTxt: Label 'Send one documented attribute type name in type.', Comment = 'is-IS=Sendu eitt skjalfest heiti gerðar eigindar í type.';
+        DuplicateErr: Label 'Attribute %1 already exists.', Comment = '%1 = attribute name; is-IS=Eigindin %1 er þegar til.';
+        NameExpectedTxt: Label 'A unique attribute name.', Comment = 'is-IS=Einkvæmt heiti eigindar.';
+        NameNextStepTxt: Label 'Read existing attributes and choose a new name or use the existing definition.', Comment = 'is-IS=Lestu eigindir sem eru til og veldu nýtt heiti eða notaðu fyrirliggjandi skilgreiningu.';
+        OptionsErr: Label 'optionValues must be an array of distinct nonempty values of at most 250 characters for an Option attribute.', Comment = 'is-IS=optionValues verður að vera fylki aðgreindra gilda sem eru ekki tóm og að hámarki 250 stafir fyrir Option-eigind.';
         OptionsExpectedTxt: Label 'An array of distinct text option values.', Comment = 'is-IS=Fylki aðgreindra textagilda valkosta.';
         OptionsNextStepTxt: Label 'Correct every option value before creating the definition.', Comment = 'is-IS=Leiðréttu öll valkostsgildi áður en skilgreiningin er stofnuð.';
     begin

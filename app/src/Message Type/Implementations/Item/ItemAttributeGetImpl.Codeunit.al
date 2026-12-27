@@ -24,21 +24,21 @@ codeunit 10076916 "Item Attribute Get Impl ori" implements "Msg Interface ori", 
 
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Returns item attribute definitions and assigned values for one or more items.', Comment = 'is-IS=Skilar skilgreiningum vörueiginleika og úthlutuðum gildum fyrir eina eða fleiri vörur. (lesa eiginleika vöru, sækja eiginleikagildi vöru, skoða eiginleika vöru, telja úthlutaða eiginleika, lýsigögn vöru).';
+        DescriptionLbl: Label 'Returns item attribute definitions and assigned values for one or more items.', Comment = 'is-IS=Skilar skilgreiningum vörueiginda og úthlutuðum gildum fyrir eina eða fleiri vörur. (lesa eigindir vöru, sækja eigindagildi vöru, skoða eiginleika vöru, telja úthlutaðar eigindir, lýsigögn vöru).';
     begin
         exit(DescriptionLbl);
     end;
 
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'read item attributes, get item attribute values, inspect item characteristics, list assigned attributes, item metadata', Comment = 'is-IS=lesa eiginleika vöru, sækja eiginleikagildi vöru, skoða eiginleika vöru, telja úthlutaða eiginleika, lýsigögn vöru';
+        KeywordsLbl: Label 'read item attributes, get item attribute values, inspect item characteristics, list assigned attributes, item metadata', Comment = 'is-IS=lesa eigindir vöru, sækja eigindagildi vöru, skoða eiginleika vöru, telja úthlutaðar eigindir, lýsigögn vöru';
     begin
         exit(KeywordsLbl);
     end;
 
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Reads item attributes and assigned values without changing the item; use Inventory.Attribute.Create to assign a value.', Comment = 'is-IS=Les eiginleika vöru og úthlutuð gildi án þess að breyta vörunni; notaðu Inventory.Attribute.Create til að úthluta gildi.';
+        SelectionDescriptionLbl: Label 'Reads item attributes and assigned values without changing the item; use Inventory.Attribute.Create to assign a value.', Comment = 'is-IS=Les eigindir vöru og úthlutuð gildi án þess að breyta vörunni; notaðu Inventory.Attribute.Create til að úthluta gildi.';
     begin
         exit(SelectionDescriptionLbl);
     end;
@@ -144,6 +144,7 @@ codeunit 10076916 "Item Attribute Get Impl ori" implements "Msg Interface ori", 
         DomainGate: Codeunit "Inventory Domain Gate ori";
         DocumentLookup: Codeunit "Document Lookup ori";
         Resolve: Codeunit "Item Attribute Resolve ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
         ItemsArray: JsonArray;
@@ -160,10 +161,14 @@ codeunit 10076916 "Item Attribute Get Impl ori" implements "Msg Interface ori", 
 
         Item.Reset();
         Item.SetLoadFields("No.", SystemId, Blocked, Type);
+        RequestJson := Argument.GetRequestJson();
+        if not ContractParts.CheckItemKeys(Argument, RequestJson, false) then
+            exit;
+        if not Resolve.CheckGetFilters(Argument, RequestJson) then
+            exit;
         if not DocumentLookup.FindItemRange(Argument, Item) then
             exit;
 
-        RequestJson := Argument.GetRequestJson();
         Resolve.ParseGetFilters(RequestJson, NameFilter, IdFilter, IncludeUnassigned);
 
         if Item.FindSet() then

@@ -442,6 +442,323 @@ codeunit 96900 "Item Attribute Tests ori"
         InventorySetup.Modify(true);
     end;
 
+    /// <summary>Issue 341: English callers get ISO dates from Create, Update and Get.</summary>
+    [Test]
+    procedure Issue341_DateValuesAreIso_1033()
+    begin
+        AssertDateValuesAreIso(1033);
+    end;
+
+    /// <summary>Issue 341: Icelandic callers get the same ISO dates.</summary>
+    [Test]
+    procedure Issue341_DateValuesAreIso_1039()
+    begin
+        AssertDateValuesAreIso(1039);
+    end;
+
+    /// <summary>Issue 341: a date attribute without a date keeps its empty text in English and Icelandic.</summary>
+    [Test]
+    procedure Issue341_EmptyDatesStayEmpty()
+    var
+        Item: Record Item;
+        ItemAttribute: Record "Item Attribute";
+        BlankValue: Record "Item Attribute Value";
+        Mapping: Record "Item Attribute Value Mapping";
+        Response: JsonObject;
+        Result: JsonObject;
+        LanguageId: Integer;
+        WasEnabled: Boolean;
+    begin
+        WasEnabled := SetAttributesDomain(true);
+        foreach LanguageId in TestLanguages() do begin
+            CreateOwnedFixture(ItemAttribute.Type::Date, Item, ItemAttribute);
+
+            Result := GetAttribute(Item, ItemAttribute, LanguageId);
+            AssertProperty(Result, 'value', '');
+            AssertProperty(Result, 'dateValue', '');
+            AssertProperty(Result, 'valueId', '0');
+
+            BlankValue.Init();
+            BlankValue."Attribute ID" := ItemAttribute.ID;
+            BlankValue.ID := 0;
+            BlankValue.Insert(true);
+            Mapping.Init();
+            Mapping."Table ID" := Database::Item;
+            Mapping."No." := Item."No.";
+            Mapping."Item Attribute ID" := ItemAttribute.ID;
+            Mapping."Item Attribute Value ID" := BlankValue.ID;
+            Mapping.Insert(true);
+
+            Result := GetAttribute(Item, ItemAttribute, LanguageId);
+            AssertProperty(Result, 'value', '');
+            AssertProperty(Result, 'dateValue', '');
+            AssertProperty(Result, 'valueId', Format(BlankValue.ID, 0, 9));
+
+            Response := SendAttribute("Message Type ori"::"Inventory.Attribute.Update", Item, ItemAttribute, 'dateValue', '2026-03-04', false, LanguageId);
+            Result := FirstResult(Response);
+            AssertProperty(Result, 'before', '');
+            AssertProperty(Result, 'after', '2026-03-04');
+
+            DeleteOwnedFixture(Item, ItemAttribute);
+        end;
+        SetAttributesDomain(WasEnabled);
+    end;
+
+    /// <summary>Issue 341: text, option and number attributes still answer with the stored value text, also when it looks like a date.</summary>
+    [Test]
+    procedure Issue341_OtherTypesKeepStoredText()
+    var
+        ItemAttribute: Record "Item Attribute";
+        WasEnabled: Boolean;
+    begin
+        WasEnabled := SetAttributesDomain(true);
+        AssertStoredTextIsReturned(ItemAttribute.Type::Text, 'value', '03/04/26', '04/03/26');
+        AssertStoredTextIsReturned(ItemAttribute.Type::Option, 'value', 'Blue', 'Red');
+        AssertStoredTextIsReturned(ItemAttribute.Type::Decimal, 'numericValue', '1234.5', '2.25');
+        AssertStoredTextIsReturned(ItemAttribute.Type::Integer, 'numericValue', '1234', '2');
+        SetAttributesDomain(WasEnabled);
+    end;
+
+    /// <summary>Issue 341: a caller with Bifrost Full Access and the native business user permissions, not SUPER, gets ISO dates.</summary>
+    [Test]
+    procedure Issue341_RestrictedCaller_GetsIsoDates()
+    var
+        Item: Record Item;
+        ItemAttribute: Record "Item Attribute";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        CreateResponse: JsonObject;
+        UpdateResponse: JsonObject;
+        Result: JsonObject;
+        WasEnabled: Boolean;
+    begin
+        WasEnabled := SetAttributesDomain(true);
+        CreateOwnedFixture(ItemAttribute.Type::Date, Item, ItemAttribute);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        CreateResponse := SendAttribute("Message Type ori"::"Inventory.Attribute.Create", Item, ItemAttribute, 'dateValue', '2026-03-04', false, 1033);
+        UpdateResponse := SendAttribute("Message Type ori"::"Inventory.Attribute.Update", Item, ItemAttribute, 'dateValue', '2026-04-03', false, 1033);
+        Result := GetAttribute(Item, ItemAttribute, 1033);
+        LowerPermissions.SetOutsideO365Scope();
+
+        AssertProperty(FirstResult(CreateResponse), 'value', '2026-03-04');
+        AssertProperty(FirstResult(UpdateResponse), 'before', '2026-03-04');
+        AssertProperty(FirstResult(UpdateResponse), 'after', '2026-04-03');
+        AssertProperty(Result, 'value', '2026-04-03');
+        DeleteOwnedFixture(Item, ItemAttribute);
+        SetAttributesDomain(WasEnabled);
+    end;
+
+    local procedure AssertDateValuesAreIso(LanguageId: Integer)
+    var
+        Item: Record Item;
+        ItemAttribute: Record "Item Attribute";
+        StoredValue: Record "Item Attribute Value";
+        Response: JsonObject;
+        Result: JsonObject;
+        PreviousLanguage: Integer;
+        StoredText: Text;
+        WasEnabled: Boolean;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        WasEnabled := SetAttributesDomain(true);
+        CreateOwnedFixture(ItemAttribute.Type::Date, Item, ItemAttribute);
+
+        // First assignment
+        Result := FirstResult(SendAttribute("Message Type ori"::"Inventory.Attribute.Create", Item, ItemAttribute, 'dateValue', '2026-03-04', false, LanguageId));
+        AssertProperty(Result, 'value', '2026-03-04');
+        AssertProperty(Result, 'changed', 'true');
+        Assert.IsFalse(Result.Contains('before'), 'A first assignment has no before.');
+        Assert.IsFalse(Result.Contains('dateValue'), 'Create returns no dateValue.');
+        FindMappedValue(Item, ItemAttribute, StoredValue);
+        Assert.AreEqual(DMY2Date(4, 3, 2026), StoredValue."Date Value", 'Stored date.');
+        StoredText := StoredValue.Value;
+
+        // The same date again, sent as text
+        Result := FirstResult(SendAttribute("Message Type ori"::"Inventory.Attribute.Create", Item, ItemAttribute, 'value', '2026-03-04', false, LanguageId));
+        AssertProperty(Result, 'value', '2026-03-04');
+        AssertProperty(Result, 'changed', 'false');
+        Assert.IsFalse(Result.Contains('before'), 'An equal value has no before.');
+
+        // Another date without overwrite is refused and changes nothing
+        Response := SendAttribute("Message Type ori"::"Inventory.Attribute.Create", Item, ItemAttribute, 'dateValue', '2026-04-03', false, LanguageId);
+        Library.AssertStatus(Response, 'Error');
+        FindMappedValue(Item, ItemAttribute, StoredValue);
+        Assert.AreEqual(DMY2Date(4, 3, 2026), StoredValue."Date Value", 'The refused call keeps the date.');
+
+        // Overwrite
+        Result := FirstResult(SendAttribute("Message Type ori"::"Inventory.Attribute.Create", Item, ItemAttribute, 'dateValue', '2026-04-03', true, LanguageId));
+        AssertProperty(Result, 'before', '2026-03-04');
+        AssertProperty(Result, 'value', '2026-04-03');
+        AssertProperty(Result, 'changed', 'true');
+
+        // Update
+        Result := FirstResult(SendAttribute("Message Type ori"::"Inventory.Attribute.Update", Item, ItemAttribute, 'dateValue', '2026-03-04', false, LanguageId));
+        AssertProperty(Result, 'before', '2026-04-03');
+        AssertProperty(Result, 'after', '2026-03-04');
+        Assert.IsFalse(Result.Contains('changed'), 'Update returns no changed.');
+        Assert.IsFalse(Result.Contains('value'), 'Update returns no value.');
+
+        // Update to the same date
+        Result := FirstResult(SendAttribute("Message Type ori"::"Inventory.Attribute.Update", Item, ItemAttribute, 'dateValue', '2026-03-04', false, LanguageId));
+        AssertProperty(Result, 'before', '2026-03-04');
+        AssertProperty(Result, 'after', '2026-03-04');
+
+        // Get
+        Result := GetAttribute(Item, ItemAttribute, LanguageId);
+        AssertProperty(Result, 'value', '2026-03-04');
+        AssertProperty(Result, 'dateValue', '2026-03-04');
+
+        FindMappedValue(Item, ItemAttribute, StoredValue);
+        Assert.AreEqual(StoredText, StoredValue.Value, 'The stored text is not changed.');
+        DeleteOwnedFixture(Item, ItemAttribute);
+        SetAttributesDomain(WasEnabled);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure AssertStoredTextIsReturned(AttributeType: Option; KeyName: Text; FirstValue: Text; SecondValue: Text)
+    var
+        Item: Record Item;
+        ItemAttribute: Record "Item Attribute";
+        StoredValue: Record "Item Attribute Value";
+        Result: JsonObject;
+        FirstText: Text;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in TestLanguages() do begin
+            CreateOwnedFixture(AttributeType, Item, ItemAttribute);
+            Result := FirstResult(SendAttribute("Message Type ori"::"Inventory.Attribute.Create", Item, ItemAttribute, KeyName, FirstValue, false, LanguageId));
+            FindMappedValue(Item, ItemAttribute, StoredValue);
+            FirstText := StoredValue.Value;
+            Assert.AreNotEqual('', FirstText, 'The first value is stored.');
+            AssertProperty(Result, 'value', FirstText);
+
+            Result := FirstResult(SendAttribute("Message Type ori"::"Inventory.Attribute.Update", Item, ItemAttribute, KeyName, SecondValue, false, LanguageId));
+            FindMappedValue(Item, ItemAttribute, StoredValue);
+            Assert.AreNotEqual(FirstText, StoredValue.Value, 'The second value is stored.');
+            AssertProperty(Result, 'before', FirstText);
+            AssertProperty(Result, 'after', StoredValue.Value);
+
+            Result := GetAttribute(Item, ItemAttribute, LanguageId);
+            AssertProperty(Result, 'value', StoredValue.Value);
+            AssertProperty(Result, 'dateValue', '');
+            DeleteOwnedFixture(Item, ItemAttribute);
+        end;
+    end;
+
+    local procedure TestLanguages() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    local procedure SetAttributesDomain(Enabled: Boolean) WasEnabled: Boolean
+    var
+        InventorySetup: Record "Inventory Setup ori";
+    begin
+        InventorySetup.InsertIfNotExists();
+        InventorySetup.Get();
+        WasEnabled := InventorySetup.Attributes;
+        InventorySetup.Attributes := Enabled;
+        InventorySetup.Modify(true);
+    end;
+
+    local procedure CreateOwnedFixture(AttributeType: Option; var Item: Record Item; var ItemAttribute: Record "Item Attribute")
+    begin
+        Clear(Item);
+        Item."No." := CopyStr('ZZ341' + DelChr(Format(CreateGuid()), '=', '{}-'), 1, MaxStrLen(Item."No."));
+        Item.Description := 'Inventory attribute date test';
+        Item.Insert(true);
+        Clear(ItemAttribute);
+        ItemAttribute.Validate(Name, CopyStr('ZZ341 ' + Format(CreateGuid(), 0, 4), 1, MaxStrLen(ItemAttribute.Name)));
+        ItemAttribute.Validate(Type, AttributeType);
+        ItemAttribute.Insert(true);
+    end;
+
+    local procedure DeleteOwnedFixture(Item: Record Item; ItemAttribute: Record "Item Attribute")
+    var
+        ItemAttributeValue: Record "Item Attribute Value";
+        Mapping: Record "Item Attribute Value Mapping";
+    begin
+        Mapping.SetRange("Item Attribute ID", ItemAttribute.ID);
+        Mapping.DeleteAll(true);
+        ItemAttributeValue.SetRange("Attribute ID", ItemAttribute.ID);
+        ItemAttributeValue.DeleteAll(true);
+        ItemAttribute.Get(ItemAttribute.ID);
+        ItemAttribute.Delete(true);
+        Item.Get(Item."No.");
+        Item.Delete(true);
+    end;
+
+    local procedure FindMappedValue(Item: Record Item; ItemAttribute: Record "Item Attribute"; var ItemAttributeValue: Record "Item Attribute Value")
+    var
+        Mapping: Record "Item Attribute Value Mapping";
+    begin
+        Mapping.Get(Database::Item, Item."No.", ItemAttribute.ID);
+        ItemAttributeValue.Get(ItemAttribute.ID, Mapping."Item Attribute Value ID");
+    end;
+
+    local procedure SendAttribute(MessageType: Enum "Message Type ori"; Item: Record Item; ItemAttribute: Record "Item Attribute"; KeyName: Text; ValueText: Text; Overwrite: Boolean; LanguageId: Integer) Response: JsonObject
+    var
+        Helper: Codeunit "Transfer Order Test Helper";
+        NumericValue: Decimal;
+        Request: JsonObject;
+        Attribute: JsonObject;
+        Attributes: JsonArray;
+    begin
+        Attribute.Add('name', ItemAttribute.Name);
+        if KeyName = 'numericValue' then begin
+            Evaluate(NumericValue, ValueText, 9);
+            Attribute.Add(KeyName, NumericValue);
+        end else
+            Attribute.Add(KeyName, ValueText);
+        if MessageType = MessageType::"Inventory.Attribute.Create" then begin
+            Attribute.Add('overwrite', Overwrite);
+            Attribute.Add('createValueIfMissing', true);
+        end else
+            if ItemAttribute.Type = ItemAttribute.Type::Option then
+                Attribute.Add('createValueIfMissing', true);
+        Attributes.Add(Attribute);
+        Request.Add('attributes', Attributes);
+        Helper.ProcessMessage(MessageType, Item."No.", Request, LanguageId, Response);
+    end;
+
+    local procedure GetAttribute(Item: Record Item; ItemAttribute: Record "Item Attribute"; LanguageId: Integer): JsonObject
+    var
+        Helper: Codeunit "Transfer Order Test Helper";
+        Request: JsonObject;
+        Response: JsonObject;
+        AttributeIds: JsonArray;
+        Token: JsonToken;
+    begin
+        AttributeIds.Add(ItemAttribute.ID);
+        Request.Add('attributeIds', AttributeIds);
+        Request.Add('includeUnassigned', true);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Attribute.Get", Item."No.", Request, LanguageId, Response);
+        Library.AssertStatus(Response, 'Success');
+        Assert.IsTrue(Response.SelectToken('items[0].attributes', Token), 'attributes missing');
+        Assert.AreEqual(1, Token.AsArray().Count(), 'One attribute passes the filter.');
+        Token.AsArray().Get(0, Token);
+        exit(Token.AsObject());
+    end;
+
+    local procedure FirstResult(Response: JsonObject): JsonObject
+    var
+        Token: JsonToken;
+    begin
+        Library.AssertStatus(Response, 'Success');
+        Assert.IsTrue(Response.SelectToken('results[0]', Token), 'results missing');
+        exit(Token.AsObject());
+    end;
+
+    local procedure AssertProperty(Result: JsonObject; PropertyName: Text; Expected: Text)
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Result.Get(PropertyName, Token), 'Response property missing: ' + PropertyName);
+        Assert.AreEqual(Expected, Token.AsValue().AsText(), 'Response property ' + PropertyName);
+    end;
+
     local procedure EnglishView(var Item: Record Item) View: Text
     var
         SessionLanguage: Integer;

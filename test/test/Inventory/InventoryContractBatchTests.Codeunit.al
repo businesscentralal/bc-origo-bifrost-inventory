@@ -1,4 +1,4 @@
-namespace Origo.Bifrost.Inventory.Test;
+﻿namespace Origo.Bifrost.Inventory.Test;
 
 using Microsoft.Inventory.Journal;
 using Origo.Bifrost;
@@ -983,7 +983,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
                             LibraryAssert.AreEqual('A filter is not text or postToGL is not a JSON boolean.', WhenText, 'Only scalar format failures use InvalidParameterFormat.');
                         'InvalidParameter':
                             begin
-                                LibraryAssert.IsTrue(LowerCase(WhenText).Contains('both effective filters'), 'Both-filter refusal is InvalidParameter.');
+                                LibraryAssert.IsTrue(LowerCase(WhenText).Contains('both filters are nonempty'), 'Both-filter refusal is InvalidParameter.');
                                 LibraryAssert.IsFalse(LowerCase(WhenText).Contains('domain'), 'A turned-off domain never refuses execution (#267, #272).');
                                 LibraryAssert.IsTrue(WhenText.Contains('filter is invalid'), 'Invalid-filter refusal is InvalidParameter.');
                                 LibraryAssert.IsTrue(WhenText.Contains('before the report runs'), 'Selection validation precedes report execution.');
@@ -996,7 +996,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         GlobalLanguage(PreviousLanguage);
     end;
 
-    /// <summary>Both locales name the confirmation unit and disclose the unnamed-request boundary.</summary>
+    /// <summary>Both locales name the confirmation unit and the English help-only confirmation note.</summary>
     [Test]
     procedure CostingContracts_NameConfirmationUnitsInBothLocales()
     var
@@ -1022,13 +1022,14 @@ codeunit 96921 "Inventory Contract Batch Tests"
             Implementation.GetNotes(EnglishNotes);
             LibraryAssert.IsTrue(EnglishNotes.Contains('expectedCount counts the one'), 'English help names a single run.');
             LibraryAssert.IsTrue(EnglishNotes.Contains('It does not bound the number of entries changed.'), 'Confirmation is not an entry limit.');
-            LibraryAssert.IsTrue(EnglishNotes.Contains('unnamed run'), 'Help discloses the Foundation no-subject boundary.');
+            LibraryAssert.IsTrue(EnglishNotes.Contains('with or without a subject'), 'Help says these runs are confirmed without a subject too.');
+            LibraryAssert.IsTrue(EnglishNotes.Contains('The confirmation text does not show the subject.'), 'Help describes the confirmation text.');
             Implementation.GetEffect(Effect);
             Effect.Get('changes', Changes);
             LibraryAssert.IsTrue(Changes.AsValue().AsText().Contains('expectedCount counts the one'), 'Effect names the count unit.');
             GlobalLanguage(1039);
             Implementation.GetNotes(Notes);
-            LibraryAssert.AreNotEqual(EnglishNotes, Notes, 'Icelandic count help is localized.');
+            LibraryAssert.IsTrue(Notes.Contains('with or without a subject'), 'The count note is help-only English in every language (Gunnar 16.10.2026).');
             LibraryAssert.IsTrue(Notes.Contains('expectedCount'), 'Icelandic help names the confirmation key.');
             LibraryAssert.IsTrue(Notes.Contains('(1)'), 'Icelandic help gives the one-run count.');
             Implementation.GetEffect(Effect);
@@ -1123,7 +1124,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         Preconditions := ChapterToken.AsArray();
         LibraryAssert.AreEqual(3, Preconditions.Count(), 'Keep the domain, report and conflicting-filter preconditions.');
         Preconditions.Get(2, ChapterToken);
-        LibraryAssert.AreEqual('Only one of itemNoFilter and itemCategoryFilter may remain nonempty after truncation to 250 characters; the cost adjustment rejects both nonempty.', ChapterToken.AsValue().AsText(), 'Report 795 rejects simultaneous effective filters.');
+        LibraryAssert.AreEqual('Only one of itemNoFilter and itemCategoryFilter may be nonempty; the cost adjustment rejects both. Each filter is at most 250 characters.', ChapterToken.AsValue().AsText(), 'Report 795 rejects simultaneous effective filters.');
         LoadCostingContract('Inventory.CostToGL.Post', Contract);
         Contract.Get('effect', ChapterToken);
         Effect := ChapterToken.AsObject();
@@ -1200,7 +1201,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         RawChanges: JsonToken;
         Expected: Text;
     begin
-        Expected := 'Posts matching pending value entries to G/L with native per-entry posting. Both filters are applied. Commits the caller transaction before an isolated posting run; Omit Commit does not suppress this posting boundary. postedValueEntryCount and remainingValueEntryCount report the actual selected queue outcome. For named requests, omitting expectedCount returns a confirmation preview only when the company setting Require Irreversible Confirm is enabled. When confirmation is not required, omitting expectedCount runs the operation immediately after normal validation and permission checks. For a named request subject, expectedCount counts the one posting run (1), not the items or value entries selected by the filters. It does not bound the number of entries changed. An unnamed request follows Foundation no-subject confirmation behavior; do not assume that omitting expectedCount previews an unnamed run.';
+        Expected := 'Posts matching pending value entries to G/L with native per-entry posting. Both filters are applied. Commits the caller transaction before an isolated posting run; Omit Commit does not suppress this posting boundary. postedValueEntryCount and remainingValueEntryCount report the actual selected queue outcome. Omitting expectedCount returns a confirmation preview only when the company setting Require Irreversible Confirm is enabled, with or without a subject. When confirmation is not required, omitting expectedCount runs the operation immediately after normal validation and permission checks. expectedCount counts the one posting run (1), not the items or value entries selected by the filters. It does not bound the number of entries changed. The confirmation text does not show the subject. It names how many pending value entries the filters select (all pending value entries when no filter is sent; the number is left out without read permission on them) and each filter sent. A filter that is not a JSON string or is not a valid filter is refused before confirmation, and nothing is posted. A journalTemplateName or journalBatchName sent while General Ledger Setup does not require a journal template is not used: the posting runs and the Success answer names each one in warnings.';
         Implementation := "Message Type ori"::"Inventory.CostToGL.Post";
         Implementation.GetEffect(RawEffect);
         RawEffect.Get('changes', RawChanges);
@@ -1300,7 +1301,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
                 if TypeName = 'Inventory.AdjustCost.Run' then
                     LibraryAssert.AreEqual(6, ArrayChapter.Count(), 'Six independently specified adjustment error branches, including typed formats and collected errors.')
                 else begin
-                    LibraryAssert.AreEqual(2, ArrayChapter.Count(), 'Posting permission and native posting/selection failures; a turned-off domain never refuses (#272).');
+                    LibraryAssert.AreEqual(4, ArrayChapter.Count(), 'Two filter refusals (#339), posting permission and native posting/selection failures; a turned-off domain never refuses (#272).');
                     Clear(ObjectChapter);
                     ObjectChapter.Add('errors', ArrayChapter);
                     GetNamedMember(ObjectChapter, 'errors', 'code', 'PermissionDenied', ErrorChapter);
@@ -1426,7 +1427,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         if TypeName = 'Inventory.AdjustCost.Run' then
             LibraryAssert.AreEqual(6, Token.AsArray().Count(), 'Exact AdjustCost response field count.')
         else
-            LibraryAssert.AreEqual(6, Token.AsArray().Count(), 'Exact CostToGL response field count.');
+            LibraryAssert.AreEqual(7, Token.AsArray().Count(), 'Exact CostToGL response field count, including warnings (#339).');
         GetNamedMember(Response, 'fields', 'name', 'status', Field);
         AssertJsonText(Field, 'type', 'string');
         GetNamedMember(Response, 'fields', 'name', 'itemNoFilter', Field);

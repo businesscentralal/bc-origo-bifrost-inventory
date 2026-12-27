@@ -278,7 +278,7 @@ codeunit 10076844 "Item Attribute Resolve ori"
         AttributeJson.Add('unitOfMeasure', ItemAttribute."Unit of Measure");
         if HasValue then begin
             AttributeJson.Add('valueId', ItemAttributeValue.ID);
-            AttributeJson.Add('value', ItemAttributeValue.Value);
+            AttributeJson.Add('value', ResponseValue(ItemAttribute, ItemAttributeValue));
             if ItemAttribute.Type in [ItemAttribute.Type::Integer, ItemAttribute.Type::Decimal] then
                 AttributeJson.Add('numericValue', ItemAttributeValue."Numeric Value")
             else
@@ -293,6 +293,14 @@ codeunit 10076844 "Item Attribute Resolve ori"
             AttributeJson.Add('numericValue', '');
             AttributeJson.Add('dateValue', '');
         end;
+    end;
+
+    /// <summary>Returns the value text for a response. The stored text of a date follows the language of the session that created it, so a populated date is written as YYYY-MM-DD.</summary>
+    local procedure ResponseValue(ItemAttribute: Record "Item Attribute"; ItemAttributeValue: Record "Item Attribute Value"): Text
+    begin
+        if (ItemAttribute.Type = ItemAttribute.Type::Date) and (ItemAttributeValue."Date Value" <> 0D) then
+            exit(Format(ItemAttributeValue."Date Value", 0, 9));
+        exit(ItemAttributeValue.Value);
     end;
 
     /// <summary>Collects attribute JSON for one item into an array.</summary>
@@ -366,11 +374,24 @@ codeunit 10076844 "Item Attribute Resolve ori"
     procedure ResolveSingleItem(var Argument: Record "Message Argument ori"; var Item: Record Item): Boolean
     var
         DocumentLookup: Codeunit "Document Lookup ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
+        Request: JsonObject;
+        NoSelectionErr: Label 'itemNo is required: name one item.', Comment = 'is-IS=itemNo er nauðsynlegt: tilgreindu eina vöru.';
+        NoSelectionExpectedLbl: Label 'data.itemNo, subject, an item SystemId key or data.tableView', Comment = 'is-IS=data.itemNo, subject, SystemId-lykill vöru eða data.tableView';
+        NoSelectionNextLbl: Label 'Send the item number as data.itemNo or subject.', Comment = 'is-IS=Sendu vörunúmerið sem data.itemNo eða subject.';
         ItemExpectedLbl: Label 'an existing item', Comment = 'is-IS=fyrirliggjandi vara';
         ItemNextLbl: Label 'Send an item identifier or filter matching an existing item.', Comment = 'is-IS=Sendu vöruauðkenni eða síu sem passar við fyrirliggjandi vöru.';
     begin
         Item.Reset();
         Item.SetLoadFields("No.", SystemId, Blocked, Type);
+        Request := Argument.GetRequestJson();
+        if not ContractParts.CheckItemKeys(Argument, Request, false) then
+            exit(false);
+        // Without a selection Foundation's item range is every item, and the first one would be used (#335).
+        if not ContractParts.HasItemSelection(Argument, Request) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, NoSelectionErr, 'itemNo', '', NoSelectionExpectedLbl, NoSelectionNextLbl);
+            exit(false);
+        end;
         if not DocumentLookup.FindItemRange(Argument, Item) then
             exit(false);
         if not Item.FindFirst() then begin
@@ -578,21 +599,21 @@ codeunit 10076844 "Item Attribute Resolve ori"
         if Mapping.Get(Database::Item, Item."No.", ItemAttribute.ID) then begin
             if Mapping."Item Attribute Value ID" = ItemAttributeValue.ID then begin
                 ResultJson.Add('attributeName', ItemAttribute.Name);
-                ResultJson.Add('value', ItemAttributeValue.Value);
+                ResultJson.Add('value', ResponseValue(ItemAttribute, ItemAttributeValue));
                 ResultJson.Add('changed', false);
                 ResultJson.Add('attributeId', ItemAttribute.ID);
                 ResultJson.Add('valueId', ItemAttributeValue.ID);
                 exit;
             end;
             if ExistingValue.Get(ItemAttribute.ID, Mapping."Item Attribute Value ID") then
-                CurrentDisplay := ExistingValue.Value;
+                CurrentDisplay := ResponseValue(ItemAttribute, ExistingValue);
             if not Overwrite then
                 Error(MappingConflictErr, Item."No.", ItemAttribute.Name);
             Mapping.Validate("Item Attribute Value ID", ItemAttributeValue.ID);
             Mapping.Modify(true);
             Changed := true;
             ResultJson.Add('attributeName', ItemAttribute.Name);
-            ResultJson.Add('value', ItemAttributeValue.Value);
+            ResultJson.Add('value', ResponseValue(ItemAttribute, ItemAttributeValue));
             ResultJson.Add('changed', true);
             ResultJson.Add('attributeId', ItemAttribute.ID);
             ResultJson.Add('valueId', ItemAttributeValue.ID);
@@ -608,7 +629,7 @@ codeunit 10076844 "Item Attribute Resolve ori"
         Mapping.Insert(true);
         Changed := true;
         ResultJson.Add('attributeName', ItemAttribute.Name);
-        ResultJson.Add('value', ItemAttributeValue.Value);
+        ResultJson.Add('value', ResponseValue(ItemAttribute, ItemAttributeValue));
         ResultJson.Add('changed', true);
         ResultJson.Add('attributeId', ItemAttribute.ID);
         ResultJson.Add('valueId', ItemAttributeValue.ID);
@@ -625,12 +646,12 @@ codeunit 10076844 "Item Attribute Resolve ori"
         if not Mapping.Get(Database::Item, Item."No.", ItemAttribute.ID) then
             Error(MappingMissingErr, Item."No.", ItemAttribute.Name);
         if ExistingValue.Get(ItemAttribute.ID, Mapping."Item Attribute Value ID") then
-            BeforeText := ExistingValue.Value;
+            BeforeText := ResponseValue(ItemAttribute, ExistingValue);
         Mapping.Validate("Item Attribute Value ID", ItemAttributeValue.ID);
         Mapping.Modify(true);
         ResultJson.Add('attributeName', ItemAttribute.Name);
         ResultJson.Add('before', BeforeText);
-        ResultJson.Add('after', ItemAttributeValue.Value);
+        ResultJson.Add('after', ResponseValue(ItemAttribute, ItemAttributeValue));
         ResultJson.Add('attributeId', ItemAttribute.ID);
         ResultJson.Add('valueId', ItemAttributeValue.ID);
     end;
@@ -723,6 +744,75 @@ codeunit 10076844 "Item Attribute Resolve ori"
                     Error(AttributeTypeMismatchErr, ItemAttribute.Name, TypeName(ItemAttribute), TypeText);
     end;
 
+    /// <summary>
+    /// Refuses an attribute filter that cannot be read, which would otherwise be ignored and return every attribute (#335).
+    /// attributeNames wins over attributeIds, so only the filter that is used is checked. Absent, null and [] are no filter.
+    /// </summary>
+    /// <param name="Argument">The message argument; receives the refusal.</param>
+    /// <param name="RequestJson">The data object.</param>
+    /// <returns>False when the call is refused.</returns>
+    procedure CheckGetFilters(var Argument: Record "Message Argument ori"; RequestJson: JsonObject): Boolean
+    var
+        Token: JsonToken;
+        NamesExpectedLbl: Label 'an array of attribute names', Comment = 'is-IS=fylki eigindaheita';
+        NamesNextLbl: Label 'Send attributeNames as an array of non-blank names, e.g. ["Color"], or leave it out.', Comment = 'is-IS=Sendu attributeNames sem fylki heita sem eru ekki auð, t.d. ["Color"], eða slepptu því.';
+        IdsExpectedLbl: Label 'an array of whole-number attribute ids', Comment = 'is-IS=fylki auðkenna eiginda sem heiltölur';
+        IdsNextLbl: Label 'Send attributeIds as an array of whole numbers, e.g. [1], or leave it out.', Comment = 'is-IS=Sendu attributeIds sem fylki heiltalna, t.d. [1], eða slepptu því.';
+    begin
+        if RequestJson.Get('attributeNames', Token) then
+            if not IsNoFilter(Token) then
+                exit(CheckFilterEntries(Argument, Token, 'attributeNames', false, NamesExpectedLbl, NamesNextLbl));
+        if RequestJson.Get('attributeIds', Token) then
+            if not IsNoFilter(Token) then
+                exit(CheckFilterEntries(Argument, Token, 'attributeIds', true, IdsExpectedLbl, IdsNextLbl));
+        exit(true);
+    end;
+
+    local procedure IsNoFilter(Token: JsonToken): Boolean
+    begin
+        if Token.IsArray() then
+            exit(Token.AsArray().Count() = 0);
+        if Token.IsValue() then
+            exit(Token.AsValue().IsNull());
+        exit(false);
+    end;
+
+    local procedure CheckFilterEntries(var Argument: Record "Message Argument ori"; Token: JsonToken; KeyName: Text; WholeNumbers: Boolean; Expected: Text; NextStep: Text): Boolean
+    var
+        Entry: JsonToken;
+        Index: Integer;
+        Serialized: Text;
+        FilterErr: Label '%1 has a value that cannot be read as an attribute filter.', Comment = '%1 = request key; is-IS=%1 hefur gildi sem ekki er hægt að lesa sem eigindasíu.';
+    begin
+        if not Token.IsArray() then begin
+            Token.WriteTo(Serialized);
+            exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FilterErr, KeyName), KeyName, Serialized, Expected, NextStep));
+        end;
+        foreach Entry in Token.AsArray() do begin
+            Index += 1;
+            if not IsFilterEntry(Entry, WholeNumbers) then begin
+                Entry.WriteTo(Serialized);
+                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(FilterErr, KeyName), KeyName + '[' + Format(Index, 0, 9) + ']', Serialized, Expected, NextStep));
+            end;
+        end;
+        exit(true);
+    end;
+
+    local procedure IsFilterEntry(Entry: JsonToken; WholeNumber: Boolean): Boolean
+    var
+        Serialized: Text;
+        Number: Decimal;
+    begin
+        if not Entry.IsValue() then
+            exit(false);
+        Entry.WriteTo(Serialized);
+        if not WholeNumber then
+            exit(Serialized.StartsWith('"') and (DelChr(Entry.AsValue().AsText(), '<>', ' ') <> ''));
+        if not Evaluate(Number, Serialized, 9) then
+            exit(false);
+        exit((Number = Round(Number, 1)) and (Abs(Number) <= 2147483647));
+    end;
+
     /// <summary>Parses attributeNames / attributeIds filters from Get request.</summary>
     procedure ParseGetFilters(RequestJson: JsonObject; var NameFilter: List of [Text]; var IdFilter: List of [Integer]; var IncludeUnassigned: Boolean)
     var
@@ -740,6 +830,8 @@ codeunit 10076844 "Item Attribute Resolve ori"
                     NameFilter.Add(Elem.AsValue().AsText());
             end;
         end;
+        if NameFilter.Count() > 0 then
+            exit;
         if RequestJson.Get('attributeIds', Token) and Token.IsArray() then begin
             Arr := Token.AsArray();
             for i := 0 to Arr.Count() - 1 do begin
