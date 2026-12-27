@@ -23,6 +23,14 @@
 - An unknown `itemLedgerEntryNo` (also 0 or negative) and an unknown `itemNo` answered `Success` with an empty list, the same as an entry without an application. `Item Appl. Get Impl ori` (10076867) now answers `RecordNotFound` with the parameter, the value received, expected and a next step; `itemLedgerEntryNo` is checked first. Existing records without a matching application still answer `Success` with `entries: []`, and the top-level `itemLedgerEntryNo` stays (0 means none was sent).
 - Table Item is read only for an item without ledger entries; without read permission the answer is `PermissionDenied` naming the table.
 - Help, contract document and README describe the answers; the notes text is now English only. New test objects: codeunit 97921 `Item Appl. 338 Perm Tests ori` and permission set 97921 `Inv Appl No Item`; further tests in codeunit 96994.
+### Fixed - a malformed item selection is refused instead of answering for other items (#335)
+
+- Behaviour change: calls with a malformed selection, which used to return or change other items, are now refused. Affected types: Inventory.AgedInventory.Get, Cost.Get, Cost.Update, Price.Update, Attribute.Get/Create/Update, Tracking.Get, TrackingInfo.Get and TrackingAvailability.Get.
+- `itemId`, `id`, `systemId` and `recordSystemId` take a GUID. Any other value (text, number, boolean, object, array, all-zero GUID) answers `InvalidParameterFormat`, unless the request also has a valid selection. null and "" count as not sent.
+- Price.Update also accepts a valid selection beside a SystemId key that is a number, boolean, object or array; it used to answer `BusinessCentralError`.
+- Attribute.Create and Attribute.Update without an item selection answer `MissingParameter` for `itemNo`.
+- Attribute.Get refuses an `attributeNames` or `attributeIds` filter it cannot read, naming the entry, for example `attributeNames[2]`.
+- The help of the affected types describes the rule; the Attribute types now say the SystemId keys take a GUID. No new object IDs. No docs impact.
 ### Fixed - a failed Inventory.AssemblyOrder.Post changes nothing on the order (#332)
 
 - A refused or failed `Inventory.AssemblyOrder.Post` kept the sent `quantityToAssemble` on the order, because `Assembly Order Post Impl ori` (10076855) stored and committed it before the posting. A failure after the posting had started also kept the posting date and the posting number. The new codeunit `Assembly Order Post Proc ori` (10076958) now changes and posts the order in one transaction. After a failed call the order header, its lines and its item tracking are as they were before the call, and there are no posting entries. A number already taken from a number series is not given back.
@@ -612,7 +620,7 @@ The **Setup Wizard** action on Inventory Setup is now "Uppsetningarleiðsögn" i
 
 ### Fixed (2026-11-06) - Issue 152 review amendments
 
-- `Inventory.Tracking.Get` (codeunit 10076900) and `Inventory.Tracking.Availability.Get` help no longer mention a `quantity` input, and `Inventory.TransferOrder.Statistics` (codeunit 10076905) no longer promises a reservation state that the response does not have; the `Transfer Order Stats Impl ori` description label and its is-IS translation are corrected.
+- `Inventory.Tracking.Get` (codeunit 10076900) and `Inventory.TrackingAvailability.Get` help no longer mention a `quantity` input, and `Inventory.TransferOrder.Statistics` (codeunit 10076905) no longer promises a reservation state that the response does not have; the `Transfer Order Stats Impl ori` description label and its is-IS translation are corrected.
 - `effect.permissionSet` again holds one assignable permission set ID (`BIFROST Full ori` or `BIFROST Read ori`) on every Inventory type, the same shape as Foundation. The help-text guard (96970 `NotesAndOverview_NameNoAlObjects`) exempts that single structured field; captions such as Inv. Posting Gate stay in the error and notes text.
 
 ### Fixed (2026-11-06) - compose coded refusals with the current parent (#148, #155)
