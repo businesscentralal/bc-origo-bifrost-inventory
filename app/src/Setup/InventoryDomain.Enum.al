@@ -10,7 +10,7 @@ enum 10076835 "Inventory Domain ori"
 
     value(0; Attributes)
     {
-        Caption = 'Attributes', Comment = 'is-IS=Eiginleikar';
+        Caption = 'Attributes', Comment = 'is-IS=Eigindir';
     }
     value(1; TransferOrders)
     {

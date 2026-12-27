@@ -25,21 +25,21 @@ codeunit 10076915 "Item Attribute Create Impl ori" implements "Msg Interface ori
 
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Assigns attribute values to an item. Idempotent when the same value already exists.', Comment = 'is-IS=Úthlutar eiginleikagildum á vöru. Breytir engu ef sama gildi er þegar til. (úthluta eiginleika vöru, búa til eiginleikagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru).';
+        DescriptionLbl: Label 'Assigns attribute values to an item. Idempotent when the same value already exists.', Comment = 'is-IS=Úthlutar eigindagildum á vöru. Breytir engu ef sama gildi er þegar til. (úthluta eigind á vöru, búa til eigindagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru).';
     begin
         exit(DescriptionLbl);
     end;
 
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'assign item attribute, create item attribute value, set item characteristic, tag item, add item metadata', Comment = 'is-IS=úthluta eiginleika vöru, búa til eiginleikagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru';
+        KeywordsLbl: Label 'assign item attribute, create item attribute value, set item characteristic, tag item, add item metadata', Comment = 'is-IS=úthluta eigind á vöru, búa til eigindagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru';
     begin
         exit(KeywordsLbl);
     end;
 
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Assigns attribute values to an item and may create missing option values; use Inventory.Attribute.Update for an existing mapping.', Comment = 'is-IS=Úthlutar eiginleikagildum á vöru og getur búið til valkosti sem vantar; notaðu Inventory.Attribute.Update fyrir núverandi vörutengingu.';
+        SelectionDescriptionLbl: Label 'Assigns attribute values to an item and may create missing option values; use Inventory.Attribute.Update for an existing mapping.', Comment = 'is-IS=Úthlutar eigindagildum á vöru og getur búið til valkosti sem vantar; notaðu Inventory.Attribute.Update fyrir núverandi vörutengingu.';
     begin
         exit(SelectionDescriptionLbl);
     end;

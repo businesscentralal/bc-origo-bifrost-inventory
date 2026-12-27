@@ -40,7 +40,7 @@ table 10076836 "Inventory Setup ori"
         }
         field(10; Attributes; Boolean)
         {
-            Caption = 'Attributes', Comment = 'is-IS=Eiginleikar';
+            Caption = 'Attributes', Comment = 'is-IS=Eigindir';
         }
         field(11; "Transfer Orders"; Boolean)
         {

@@ -21,21 +21,21 @@ codeunit 10076851 "Asm. Order Release Impl ori" implements "Msg Interface ori", 
 
     procedure GetDescription() Description: Text[250]
     var
-        DescriptionLbl: Label 'Releases an open assembly order so it can be posted (status Open -> Released).', Comment = 'is-IS=Staðfestir opna samsetningarpöntun svo hægt sé að bóka hana (staða Opin -> Staðfest). (losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin).';
+        DescriptionLbl: Label 'Releases an open assembly order so it can be posted (status Open -> Released).', Comment = 'is-IS=Gefur út opna samsetningarpöntun svo hægt sé að bóka hana (staða Opin -> Útgefin). (gefa út samsetningarpöntun, losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin).';
     begin
         exit(DescriptionLbl);
     end;
 
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'release assembly order, assembly ready, lock the assembly order', Comment = 'is-IS=losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin';
+        KeywordsLbl: Label 'release assembly order, assembly ready, lock the assembly order', Comment = 'is-IS=gefa út samsetningarpöntun, losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin';
     begin
         exit(KeywordsLbl);
     end;
 
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Releases an open assembly order so it can be posted; use Reopen to edit a released order.', Comment = 'is-IS=Leyfir opna samsetningarpöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta leyfðri pöntun.';
+        SelectionDescriptionLbl: Label 'Releases an open assembly order so it can be posted; use Reopen to edit a released order.', Comment = 'is-IS=Gefur út opna samsetningarpöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta útgefinni pöntun.';
     begin
         exit(SelectionDescriptionLbl);
     end;
