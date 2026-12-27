@@ -384,7 +384,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         Commit();
         Request.Add('expectedCount', 1);
         Response := DispatchRequest("Message Type ori"::"Inventory.Revaluation.Post", Batch."Journal Template Name" + '|' + Batch.Name, Request, ResponseText);
-        AssertRefusal(Response, ResponseText, 'BusinessCentralError', 'Item No.', 'lineNo');
+        AssertRefusal(Response, ResponseText, 'BusinessCentralError', Line.FieldCaption("Item No."), 'lineNo');
 
         Line.Quantity := 0;
         Line.Modify(false);
