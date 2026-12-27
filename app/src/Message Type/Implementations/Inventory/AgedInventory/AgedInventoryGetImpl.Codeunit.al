@@ -114,7 +114,7 @@ codeunit 10076948 "Aged Inventory Get Impl ori" implements "Msg Interface ori", 
         NotFoundErr: Label 'Item {itemNo} was not found.', Comment = 'is-IS=Vara {itemNo} fannst ekki.';
         NotFoundWhenLbl: Label 'The item number, SystemId or tableView matches no item.', Comment = 'is-IS=Vörunúmerið, SystemId eða tableView passar ekki við neina vöru.';
         NotFoundFixLbl: Label 'Check the item number or the selection.', Comment = 'is-IS=Athugaðu vörunúmerið eða valið.';
-        InvalidParameterErr: Label 'A text parameter is not text.', Locked = true;
+        InvalidParameterWhenLbl: Label 'A text parameter is not text.', Locked = true;
         InvalidParameterFixLbl: Label 'Send locationFilter, variantCode and itemCategoryFilter as JSON text.', Locked = true;
         FormatErr: Label 'endingDate is not YYYY-MM-DD, or periodLengthDays, skip or take is outside its range.', Comment = 'is-IS=endingDate er ekki YYYY-MM-DD, eða periodLengthDays, skip eða take er utan marka.';
         FormatFixLbl: Label 'Send endingDate as YYYY-MM-DD, periodLengthDays as a whole number from 1 to 3660, skip as 0 or more and take from 1 to 1000.', Comment = 'is-IS=Sendu endingDate á forminu YYYY-MM-DD, periodLengthDays sem heila tölu frá 1 til 3660, skip sem 0 eða hærra og take frá 1 til 1000.';
@@ -125,7 +125,7 @@ codeunit 10076948 "Aged Inventory Get Impl ori" implements "Msg Interface ori", 
         Clear(Errors);
         ContractParts.AddItemNoSubjectErrors(Errors, false);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundErr, NotFoundWhenLbl, NotFoundFixLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidParameterErr, InvalidParameterErr, InvalidParameterFixLbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidParameterWhenLbl, InvalidParameterWhenLbl, InvalidParameterFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, FormatErr, FormatErr, FormatFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErr, PermissionErr, PermissionFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, FilterErr, FilterErr, FilterFixLbl));
