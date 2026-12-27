@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed - an early due date is a warning in the answer, not a message box (#369)
+
+- `Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` opened Business Central's message box when a component line was due before the work date, and the Bifröst chat waited until the user pressed OK. The box is no longer shown during these calls.
+- Both answers have a new field `warnings`, an array of texts that is always present. It holds one text, in English or Icelandic, that names the due date and the work date as YYYY-MM-DD, and it is empty when there is nothing to tell. `status` stays `Success`. Calls through the API get the same field.
+- New codeunit `Asm. Due Date Warning ori` (10076959), a manual subscriber bound only while the two types build the lines. `BIFROST InvWrite ori` includes it. The help lists the field. Tests in codeunits 96906 and 96908.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.

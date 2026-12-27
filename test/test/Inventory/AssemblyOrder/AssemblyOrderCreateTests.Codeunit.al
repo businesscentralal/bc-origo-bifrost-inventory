@@ -2,6 +2,7 @@ namespace Origo.Bifrost.Inventory.Test;
 
 using Microsoft.Assembly.Document;
 using Microsoft.Assembly.History;
+using Microsoft.Inventory.BOM;
 using Microsoft.Inventory.Item;
 using Origo.Bifrost;
 using System.Security.AccessControl;
@@ -20,7 +21,6 @@ codeunit 96908 "Assembly Order Create Tests"
         Helper: Codeunit "Assembly Order Test Helper";
 
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Create_AllRequiredFields_ReturnsSuccess()
     var
         ParentItem, ComponentItem : Record Item;
@@ -141,7 +141,6 @@ codeunit 96908 "Assembly Order Create Tests"
 
     /// <summary>Issue 300 AC01/02: custom text survives every refresh mode in the response and stored header.</summary>
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Scenario_AC01_AC02_CustomDescription()
     var
         RefreshMode: Integer;
@@ -155,7 +154,6 @@ codeunit 96908 "Assembly Order Create Tests"
 
     /// <summary>Issue 300 AC03: retaining the description does not change the refreshed BOM.</summary>
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Scenario_AC03_ExactBOM()
     var
         RefreshMode: Integer;
@@ -166,7 +164,6 @@ codeunit 96908 "Assembly Order Create Tests"
 
     /// <summary>Issue 300 AC04/05: omitted and empty descriptions retain the item default.</summary>
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Scenario_AC04_AC05_DefaultDescription()
     var
         RefreshMode: Integer;
@@ -179,7 +176,6 @@ codeunit 96908 "Assembly Order Create Tests"
 
     /// <summary>Issue 300 AC06: the created custom description is transferred by native posting.</summary>
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Scenario_AC06_PostedDescription()
     var
         ParentItem: Record Item;
@@ -334,7 +330,6 @@ codeunit 96908 "Assembly Order Create Tests"
 
     /// <summary>Issue 333: zero is not applied, as documented (used only when greater than zero).</summary>
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Issue333_ZeroQuantityToAssemble_IsNotApplied()
     var
         ParentItem, ComponentItem : Record Item;
@@ -351,7 +346,6 @@ codeunit 96908 "Assembly Order Create Tests"
 
     /// <summary>Issue 333: the refresh keeps the sent unit of measure and builds the lines for that unit.</summary>
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Issue333_SentUnitOfMeasure_SurvivesRefresh()
     var
         ParentItem, ComponentItem : Record Item;
@@ -399,7 +393,6 @@ codeunit 96908 "Assembly Order Create Tests"
 
     /// <summary>Issue 333: a caller with Bifrost Full Access and the native business user permissions, not SUPER, gets the sent values.</summary>
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Issue333_RestrictedCaller_KeepsSentQuantity()
     var
         ParentItem, ComponentItem : Record Item;
@@ -415,6 +408,146 @@ codeunit 96908 "Assembly Order Create Tests"
         AssertSuccess(Response);
         Assert.AreEqual(2.5, GetResponseDecimal(Response, 'quantityToAssemble'), 'Sent quantity to assemble.');
         Assert.AreEqual(1, GetResponseDecimal(Response, 'lineCount'), 'The BOM line is created.');
+        Assert.AreEqual(1, GetWarnings(Response).Count(), 'The default starting date is before the work date.');
+    end;
+
+    /// <summary>Issue 369: components due before the work date give one warning and no message box, in both languages and every refresh mode.</summary>
+    [Test]
+    procedure Issue369_EarlyDueDate_GivesOneWarning()
+    var
+        Response: JsonObject;
+        Language, RefreshMode : Integer;
+    begin
+        // Without a message handler the test fails when Business Central opens the message box.
+        foreach Language in LanguageList() do
+            for RefreshMode := 0 to 2 do begin
+                Response := CreateIssue369Order(WorkDate() - 1, RefreshMode, Language);
+                AssertOneWarning(Response, WorkDate() - 1, Language);
+            end;
+    end;
+
+    /// <summary>Issue 369: components due on or after the work date give an empty warnings field.</summary>
+    [Test]
+    procedure Issue369_LaterDueDate_GivesNoWarning()
+    var
+        Language, RefreshMode : Integer;
+    begin
+        foreach Language in LanguageList() do
+            for RefreshMode := 0 to 2 do begin
+                AssertNoWarnings(CreateIssue369Order(WorkDate(), RefreshMode, Language));
+                AssertNoWarnings(CreateIssue369Order(WorkDate() + 20, RefreshMode, Language));
+            end;
+    end;
+
+    /// <summary>Issue 369: a refused request answers with the error only and creates no order.</summary>
+    [Test]
+    procedure Issue369_RefusedRequest_HasNoWarnings()
+    var
+        ParentItem, ComponentItem : Record Item;
+        Request, Response : JsonObject;
+    begin
+        CreateDescriptionFixture(ParentItem, ComponentItem, Request);
+        Request.Add('dueDate', '01.01.2020');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
+        AssertRefusal(Response, 'InvalidParameterFormat', 'dueDate', ParentItem."No.");
+        Assert.IsFalse(Response.Contains('warnings'), 'An error answer has no warnings field.');
+    end;
+
+    /// <summary>Issue 369: the help lists the field warnings, in English for both languages.</summary>
+    [Test]
+    procedure Issue369_Help_ListsWarnings()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        FieldToken, Token : JsonToken;
+        Language, PreviousLanguage, Found : Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        foreach Language in LanguageList() do begin
+            Clear(Contract);
+            GlobalLanguage(Language);
+            Assert.IsTrue(ContractMgt.GetContract("Message Type ori"::"Inventory.AssemblyOrder.Create", Contract), 'The type has a help contract.');
+            GlobalLanguage(PreviousLanguage);
+            Found := 0;
+            Contract.SelectToken('response.fields', Token);
+            foreach FieldToken in Token.AsArray() do begin
+                FieldToken.AsObject().Get('name', Token);
+                if Token.AsValue().AsText() = 'warnings' then begin
+                    Found += 1;
+                    FieldToken.AsObject().Get('type', Token);
+                    Assert.AreEqual('array', Token.AsValue().AsText(), 'Type of warnings.');
+                    FieldToken.AsObject().Get('description', Token);
+                    Assert.IsTrue(Token.AsValue().AsText().Contains('due before the work date'), Token.AsValue().AsText());
+                end;
+            end;
+            Assert.AreEqual(1, Found, 'The help lists warnings once.');
+        end;
+    end;
+
+    local procedure CreateIssue369Order(EndingDate: Date; RefreshMode: Integer; Language: Integer) Response: JsonObject
+    var
+        ParentItem, ComponentItem, SecondComponentItem : Record Item;
+        BOMComponent: Record "BOM Component";
+        Line: Record "Assembly Line";
+        LibraryAssembly: Codeunit "Library - Assembly";
+        LibraryInventory: Codeunit "Library - Inventory";
+        Request: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        // Two components, so a warning per line would be seen. Without a lead time the components are due on the ending date.
+        CreateDescriptionFixture(ParentItem, ComponentItem, Request);
+        LibraryInventory.CreateItem(SecondComponentItem);
+        LibraryAssembly.CreateAssemblyListComponent(
+            BOMComponent.Type::Item, SecondComponentItem."No.", ParentItem."No.", '', BOMComponent."Resource Usage Type", 1, true);
+        Request.Add('dueDate', Format(EndingDate + 1, 0, 9));
+        Request.Add('endingDate', Format(EndingDate, 0, 9));
+        AddRefreshMode(Request, RefreshMode);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(Language);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
+        GlobalLanguage(PreviousLanguage);
+        AssertSuccess(Response);
+        Line.SetRange("Document Type", Line."Document Type"::Order);
+        Line.SetRange("Document No.", GetResponseText(Response, 'documentNo'));
+        Line.SetRange("Due Date", EndingDate);
+        Assert.AreEqual(2, Line.Count(), 'Both components are stored and due on the ending date.');
+    end;
+
+    local procedure AssertNoWarnings(Response: JsonObject)
+    begin
+        Assert.AreEqual(0, GetWarnings(Response).Count(), 'warnings must be empty.');
+    end;
+
+    local procedure AssertOneWarning(Response: JsonObject; DueDate: Date; Language: Integer)
+    var
+        Token: JsonToken;
+        Expected: Text;
+        EnglishTok: Label 'The due date %1 is before the work date %2 on one or more component lines.', Locked = true;
+        IcelandicTok: Label 'Eindaginn %1 er á undan vinnudagsetningunni %2 í einni eða fleiri íhlutalínum.', Locked = true;
+    begin
+        Assert.AreEqual(1, GetWarnings(Response).Count(), 'Exactly one warning.');
+        GetWarnings(Response).Get(0, Token);
+        if Language = 1039 then
+            Expected := StrSubstNo(IcelandicTok, Format(DueDate, 0, 9), Format(WorkDate(), 0, 9))
+        else
+            Expected := StrSubstNo(EnglishTok, Format(DueDate, 0, 9), Format(WorkDate(), 0, 9));
+        Assert.AreEqual(Expected, Token.AsValue().AsText(), 'Warning text.');
+    end;
+
+    local procedure GetWarnings(Response: JsonObject): JsonArray
+    var
+        Token: JsonToken;
+        ResponseText: Text;
+    begin
+        Response.WriteTo(ResponseText);
+        Assert.IsTrue(Response.Get('warnings', Token), ResponseText);
+        exit(Token.AsArray());
+    end;
+
+    local procedure LanguageList() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
     end;
 
     local procedure CreateIssue333Order(RefreshMode: Integer; SendQuantityToAssemble: Boolean; SendStartingDate: Boolean; var Header: Record "Assembly Header")
@@ -551,12 +684,6 @@ codeunit 96908 "Assembly Order Create Tests"
         Assert.AreEqual(ParameterName, GetResponseText(Response, 'parameter'), 'Exact invalid parameter.');
         Header.SetRange("Item No.", ParentItemNo);
         Assert.IsTrue(Header.IsEmpty(), 'Refused input must not create any header for the uniquely seeded item.');
-    end;
-
-    [MessageHandler]
-    procedure MessageHandler(Message: Text[1024])
-    begin
-        // Swallow BC base-app informational messages (e.g. due-date warning on assembly lines).
     end;
 
     [ConfirmHandler]

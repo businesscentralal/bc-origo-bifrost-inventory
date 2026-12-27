@@ -230,6 +230,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
         Field: JsonObject;
+        AssemblyWarningsLbl: Label 'Array of texts for the user, always present and empty when there is nothing to tell. One text when a component line is due before the work date; it names the due date and the work date as YYYY-MM-DD. The call has succeeded and the lines are stored.', Locked = true;
     begin
         Response.Add('contentType', 'text/json');
         case MessageType of
@@ -365,6 +366,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Fields.Add(ContractMgt.ResponseField('endingDate', 'string', 'Ending date in YYYY-MM-DD format.'));
                     Fields.Add(ContractMgt.ResponseField('statusAfter', 'string', 'The created order status.'));
                     Fields.Add(ContractMgt.ResponseField('lineCount', 'integer', 'Assembly component line count.'));
+                    Fields.Add(ContractMgt.ResponseField('warnings', 'array', AssemblyWarningsLbl));
                 end;
             'Inventory.AssemblyOrder.RefreshLines':
                 begin
@@ -374,6 +376,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Fields.Add(ContractMgt.ResponseField('quantity', 'decimal', 'Assembly quantity.'));
                     Fields.Add(ContractMgt.ResponseField('linesBefore', 'integer', 'Component line count before refresh.'));
                     Fields.Add(ContractMgt.ResponseField('linesAfter', 'integer', 'Component line count after refresh.'));
+                    Fields.Add(ContractMgt.ResponseField('warnings', 'array', AssemblyWarningsLbl));
                 end;
             'Inventory.AssemblyOrder.Release', 'Inventory.AssemblyOrder.Reopen':
                 begin
@@ -1178,9 +1181,9 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Inventory.TransferOrder.Statistics':
                 Examples.Add(ContractMgt.Example('Read transfer order totals', '{"type":"Inventory.TransferOrder.Statistics","data":{"documentNo":"TO000456"}}', '{"status":"Success","documentNo":"TO000456","directTransfer":false,"statusValue":"Released","totals":{"lineCount":1,"quantity":10,"parcels":0,"netWeight":0,"grossWeight":0,"volume":0}}'));
             'Inventory.AssemblyOrder.Create':
-                Examples.Add(ContractMgt.Example('Create an assembly order', '{"type":"Inventory.AssemblyOrder.Create","data":{"itemNo":"1000","quantity":1}}', '{"status":"Success","documentNo":"AO000456","statusAfter":"Open"}'));
+                Examples.Add(ContractMgt.Example('Create an assembly order', '{"type":"Inventory.AssemblyOrder.Create","data":{"itemNo":"1000","quantity":1}}', '{"status":"Success","documentNo":"AO000456","statusAfter":"Open","warnings":[]}'));
             'Inventory.AssemblyOrder.RefreshLines':
-                Examples.Add(ContractMgt.Example('Refresh the component lines', '{"type":"Inventory.AssemblyOrder.RefreshLines","data":{"documentNo":"AO000456"}}', '{"status":"Success","documentNo":"AO000456","itemNo":"1000","quantity":1,"linesBefore":3,"linesAfter":3}'));
+                Examples.Add(ContractMgt.Example('Refresh the component lines', '{"type":"Inventory.AssemblyOrder.RefreshLines","data":{"documentNo":"AO000456"}}', '{"status":"Success","documentNo":"AO000456","itemNo":"1000","quantity":1,"linesBefore":3,"linesAfter":3,"warnings":[]}'));
             'Inventory.AssemblyOrder.Release':
                 Examples.Add(ContractMgt.Example('Release an assembly order', '{"type":"Inventory.AssemblyOrder.Release","data":{"documentNo":"AO000456"}}', '{"status":"Success","documentNo":"AO000456","itemNo":"1000","statusBefore":"Open","statusAfter":"Released"}'));
             'Inventory.AssemblyOrder.Reopen':

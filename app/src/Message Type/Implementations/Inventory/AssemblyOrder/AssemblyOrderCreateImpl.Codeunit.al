@@ -146,6 +146,7 @@ codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori
         Item: Record Item;
         Location: Record Location;
         AssemblyLineManagement: Codeunit "Assembly Line Management";
+        DueDateWarning: Codeunit "Asm. Due Date Warning ori";
         DomainGate: Codeunit "Inventory Domain Gate ori";
         RequestValueReader: Codeunit "Request Value Reader ori";
         Parts: Codeunit "Inventory Contract Parts ori";
@@ -218,6 +219,7 @@ codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori
         AssemblyHeader."No." := '';
         AssemblyHeader.Insert(true);
         AssemblyHeader.SetHideValidationDialog(true);
+        BindSubscription(DueDateWarning);
         AssemblyHeader.Validate("Posting Date", PostingDate);
         AssemblyHeader.Validate("Item No.", ItemNo);
         if VariantCode <> '' then
@@ -243,12 +245,14 @@ codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori
             AssemblyLineManagement.UpdateAssemblyLines(AssemblyHeader, AssemblyHeader, AssemblyHeader.FieldNo("Item No."), true, 0, AssemblyHeader.FieldNo("Item No."));
             AssemblyHeader.Modify(true);
         end;
+        UnbindSubscription(DueDateWarning);
         if Description <> '' then begin
             AssemblyHeader.Validate(Description, Description);
             AssemblyHeader.Modify(true);
         end;
         AssemblyHeader.Find();
         BuildSuccessResponse(AssemblyHeader, ResponseJson);
+        DueDateWarning.AddWarnings(ResponseJson);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
     end;

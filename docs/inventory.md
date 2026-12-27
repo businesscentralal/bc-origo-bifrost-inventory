@@ -51,6 +51,14 @@ Icelandic translations are in `app/Translations/Bifrost Inventory.is-IS.xlf`. So
 
 `Inventory.AssemblyOrder.RefreshLines` rebuilds only the component lines of an Open assembly order from the current BOM of the parent item. Manual changes to component lines are replaced. The order header stays as it is, including the description, quantity, quantity to assemble, variant, unit of measure, location, bin, dates and dimensions. An order that is Released or linked to a sales line, or whose parent item is blocked, is refused.
 
+`Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` answer with `warnings`, an array of texts that is always present. It is empty when there is nothing to tell. When a component line is due before the work date it holds one text, in the language of the request, with both dates as YYYY-MM-DD:
+
+```json
+{"status":"Success","documentNo":"AO000456","warnings":["The due date 2028-01-26 is before the work date 2028-01-27 on one or more component lines."]}
+```
+
+The order and its lines are stored as usual. Business Central's own message box is not shown.
+
 `description` accepts up to 100 characters. A nonempty value is stored on the assembly order and returned unchanged, whether `refreshLines` is omitted, `true` or `false`. Posting carries it to the posted assembly header. An omitted or empty description uses the item's description. Component lines still follow the item's BOM when refreshed.
 
 ## Save an item reference

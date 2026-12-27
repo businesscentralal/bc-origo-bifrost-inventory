@@ -591,6 +591,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Forskoðar bókun samsetningar án frágangs; notaðu Post til að framkvæma óafturkræfa notkun íhluta og framleiðslu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Doc Prev. Post Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3173342289 - Method 3433924492 - NamedType 248647599" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The due date %1 is before the work date %2 on one or more component lines.</source>
+          <target>Eindaginn %1 er á undan vinnudagsetningunni %2 í einni eða fleiri íhlutalínum.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = due date of the component line, %2 = work date, both as YYYY-MM-DD; is-IS=Eindaginn %1 er á undan vinnudagsetningunni %2 í einni eða fleiri íhlutalínum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Due Date Warning ori - Method AddWarnings - NamedType DueDateBeforeWorkDateMsg</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2748083792 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Refreshes assembly order component lines from the parent item's BOM (RefreshBOM).</source>
           <target>Endurnýjar íhlutalínur samsetningarpöntunar úr uppskrift móðurvörunnar (RefreshBOM). (uppfæra samsetningarlínur, uppfæra íhluti úr uppskrift, endurhlaða íhlutalista, endurreikna íhluti).</target>

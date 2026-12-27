@@ -19,6 +19,7 @@ codeunit 96906 "Asm. Order RefreshLines Tests"
     var
         Assert: Codeunit "Library Assert";
         Helper: Codeunit "Assembly Order Test Helper";
+        MessageCount: Integer;
 
     [Test]
     [HandlerFunctions('MessageHandler')]
@@ -208,9 +209,159 @@ codeunit 96906 "Asm. Order RefreshLines Tests"
         LowerPermissions.SetOutsideO365Scope();
 
         AssertStatus(Response, 'Success');
+        AssertNoWarnings(Response);
         Header.Find();
         Assert.AreEqual(Expected, HeaderSnapshot(Header), 'The header values must be kept.');
         AssertOnlyLine(Header, NewComponentItem."No.", 8, 2);
+    end;
+
+    /// <summary>Issue 369: components due before the work date give one warning and no message box, in both languages.</summary>
+    [Test]
+    procedure Issue369_EarlyDueDate_GivesOneWarning()
+    var
+        Header: Record "Assembly Header";
+        Language: Integer;
+    begin
+        // Without a message handler the test fails when Business Central opens the message box.
+        CreateIssue369Order(Header, WorkDate() - 1);
+        foreach Language in LanguageList() do
+            AssertOneWarning(RefreshIssue369Order(Header, Language), WorkDate() - 1, Language);
+    end;
+
+    /// <summary>Issue 369: components due on or after the work date give an empty warnings field.</summary>
+    [Test]
+    procedure Issue369_LaterDueDate_GivesNoWarning()
+    var
+        Header: Record "Assembly Header";
+        Language: Integer;
+    begin
+        foreach Language in LanguageList() do begin
+            CreateIssue369Order(Header, WorkDate());
+            AssertNoWarnings(RefreshIssue369Order(Header, Language));
+            CreateIssue369Order(Header, WorkDate() + 20);
+            AssertNoWarnings(RefreshIssue369Order(Header, Language));
+        end;
+    end;
+
+    /// <summary>Issue 369: after the call Business Central shows its own message box again for work outside the message type.</summary>
+    [Test]
+    [HandlerFunctions('CountMessageHandler')]
+    procedure Issue369_MessageBoxStaysOutsideTheCall()
+    var
+        Header: Record "Assembly Header";
+        AssemblyLineManagement: Codeunit "Assembly Line Management";
+    begin
+        CreateIssue369Order(Header, WorkDate() - 1);
+        MessageCount := 0;
+        AssertOneWarning(RefreshIssue369Order(Header, 1033), WorkDate() - 1, 1033);
+        Assert.AreEqual(0, MessageCount, 'No message box during the call.');
+
+        Header.Find();
+        AssemblyLineManagement.UpdateAssemblyLines(Header, Header, Header.FieldNo("Item No."), true, 0, Header.FieldNo("Item No."));
+
+        Assert.AreEqual(1, MessageCount, 'The native message box is back after the call.');
+    end;
+
+    /// <summary>Issue 369: the help lists the field warnings, in English for both languages.</summary>
+    [Test]
+    procedure Issue369_Help_ListsWarnings()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        FieldToken, Token : JsonToken;
+        Language, PreviousLanguage, Found : Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        foreach Language in LanguageList() do begin
+            Clear(Contract);
+            GlobalLanguage(Language);
+            Assert.IsTrue(ContractMgt.GetContract("Message Type ori"::"Inventory.AssemblyOrder.RefreshLines", Contract), 'The type has a help contract.');
+            GlobalLanguage(PreviousLanguage);
+            Found := 0;
+            Contract.SelectToken('response.fields', Token);
+            foreach FieldToken in Token.AsArray() do begin
+                FieldToken.AsObject().Get('name', Token);
+                if Token.AsValue().AsText() = 'warnings' then begin
+                    Found += 1;
+                    FieldToken.AsObject().Get('type', Token);
+                    Assert.AreEqual('array', Token.AsValue().AsText(), 'Type of warnings.');
+                    FieldToken.AsObject().Get('description', Token);
+                    Assert.IsTrue(Token.AsValue().AsText().Contains('due before the work date'), Token.AsValue().AsText());
+                end;
+            end;
+            Assert.AreEqual(1, Found, 'The help lists warnings once.');
+        end;
+    end;
+
+    local procedure CreateIssue369Order(var Header: Record "Assembly Header"; StartingDate: Date)
+    var
+        ParentItem, ComponentItem, SecondComponentItem : Record Item;
+        BOMComponent: Record "BOM Component";
+        LibraryAssembly: Codeunit "Library - Assembly";
+        LibraryInventory: Codeunit "Library - Inventory";
+        ActualWorkDate: Date;
+    begin
+        Helper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
+        LibraryInventory.CreateItem(SecondComponentItem);
+        LibraryAssembly.CreateAssemblyListComponent(
+            BOMComponent.Type::Item, SecondComponentItem."No.", ParentItem."No.", '', BOMComponent."Resource Usage Type", 1, true);
+        // Time: the order is entered on an earlier work date, so the fixture itself shows no message box.
+        ActualWorkDate := WorkDate();
+        WorkDate(ActualWorkDate - 60);
+        Clear(Header);
+        LibraryAssembly.CreateAssemblyHeader(Header, ActualWorkDate, ParentItem."No.", '', 4, '');
+        WorkDate(ActualWorkDate);
+        Header."Due Date" := StartingDate + 1;
+        Header."Ending Date" := StartingDate;
+        Header."Starting Date" := StartingDate;
+        Header.Modify(true);
+    end;
+
+    local procedure RefreshIssue369Order(Header: Record "Assembly Header"; Language: Integer) Response: JsonObject
+    var
+        Line: Record "Assembly Line";
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(Language);
+        Response := Refresh(Header);
+        GlobalLanguage(PreviousLanguage);
+        AssertStatus(Response, 'Success');
+        Line.SetRange("Document Type", Header."Document Type");
+        Line.SetRange("Document No.", Header."No.");
+        Line.SetRange("Due Date", Header."Starting Date");
+        Assert.AreEqual(2, Line.Count(), 'Both components are due on the starting date.');
+    end;
+
+    local procedure AssertNoWarnings(Response: JsonObject)
+    begin
+        Assert.AreEqual(0, GetWarnings(Response).Count(), 'warnings must be empty.');
+    end;
+
+    local procedure AssertOneWarning(Response: JsonObject; DueDate: Date; Language: Integer)
+    var
+        Token: JsonToken;
+        Expected: Text;
+        EnglishTok: Label 'The due date %1 is before the work date %2 on one or more component lines.', Locked = true;
+        IcelandicTok: Label 'Eindaginn %1 er á undan vinnudagsetningunni %2 í einni eða fleiri íhlutalínum.', Locked = true;
+    begin
+        Assert.AreEqual(1, GetWarnings(Response).Count(), 'Exactly one warning.');
+        GetWarnings(Response).Get(0, Token);
+        if Language = 1039 then
+            Expected := StrSubstNo(IcelandicTok, Format(DueDate, 0, 9), Format(WorkDate(), 0, 9))
+        else
+            Expected := StrSubstNo(EnglishTok, Format(DueDate, 0, 9), Format(WorkDate(), 0, 9));
+        Assert.AreEqual(Expected, Token.AsValue().AsText(), 'Warning text.');
+    end;
+
+    local procedure GetWarnings(Response: JsonObject): JsonArray
+    var
+        Token: JsonToken;
+        ResponseText: Text;
+    begin
+        Response.WriteTo(ResponseText);
+        Assert.IsTrue(Response.Get('warnings', Token), ResponseText);
+        exit(Token.AsArray());
     end;
 
     local procedure CreateOwnValuesOrder(var Header: Record "Assembly Header"; var ParentItem: Record Item; var ComponentItem: Record Item)
@@ -307,5 +458,11 @@ codeunit 96906 "Asm. Order RefreshLines Tests"
     procedure MessageHandler(Message: Text[1024])
     begin
         // Swallow BC base-app informational messages (e.g. due-date warning on assembly lines).
+    end;
+
+    [MessageHandler]
+    procedure CountMessageHandler(Message: Text[1024])
+    begin
+        MessageCount += 1;
     end;
 }
