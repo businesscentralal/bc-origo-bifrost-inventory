@@ -36,6 +36,8 @@ codeunit 10076964 "Phys Order Contract ori"
         ResponseLbl: Label 'Success returns documentNo, systemId, finished, lineCount and recordings with recordingNo and lines (lineNo, itemNo, variantCode, locationCode, binCode, quantity, recorded). Post returns documentNo, postedDocumentNo and posted=true.', Comment = 'is-IS=Við árangur er skilað documentNo, systemId, finished, lineCount og recordings með recordingNo og lines (lineNo, itemNo, variantCode, locationCode, binCode, quantity, recorded). Post skilar documentNo, postedDocumentNo og posted=true.';
         ErrorWhenLbl: Label 'Invalid input, missing order, wrong status, restricted fields, missing permissions or native calculation, tracking, recording or posting validation.', Comment = 'is-IS=Ógilt inntak, pöntun vantar, röng staða, takmarkaðir reitir, heimildir vantar eða stöðluð prófun útreiknings, rakningar, skráningar eða bókunar.';
         ErrorFixLbl: Label 'Correct the request or native order, recording and inventory setup. Read nextStep in the refusal. No partial changes are kept.', Comment = 'is-IS=Leiðréttu beiðnina eða staðlaða pöntun, skráningu og birgðauppsetningu. Lestu nextStep í höfnuninni. Engar hlutabreytingar eru vistaðar.';
+        FinishPreconditionWhenLbl: Label 'The order is not open or has no lines, or an open recording has a line with an item that is neither recorded nor in counts. The text names the first such line and how many there are.', Locked = true;
+        FinishPreconditionFixLbl: Label 'Send a count for every such line in counts (0 is a valid count), or mark the lines as recorded in Business Central. Nothing was changed.', Locked = true;
         TargetLbl: Label 'The native physical inventory order number.', Comment = 'is-IS=Staðlað númer birgðatalningarpöntunar.';
         ExampleLbl: Label 'Select one item, finish its recording with the counted quantity and post one order.', Comment = 'is-IS=Veldu eina vöru, ljúktu skráningu hennar með töldu magni og bókaðu eina pöntun.';
 
@@ -169,7 +171,10 @@ codeunit 10076964 "Phys Order Contract ori"
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorWhenLbl, ErrorFixLbl));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ErrorWhenLbl, ErrorFixLbl));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidLine, ErrorWhenLbl, ErrorFixLbl));
-        Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorWhenLbl, ErrorFixLbl));
+        if Operation = 'Finish' then
+            Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, FinishPreconditionWhenLbl, FinishPreconditionFixLbl))
+        else
+            Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorWhenLbl, ErrorFixLbl));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ErrorWhenLbl, ErrorFixLbl));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::LimitExceeded, ErrorWhenLbl, ErrorFixLbl));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BlockedByWriteGuard, ErrorWhenLbl, ErrorFixLbl));
