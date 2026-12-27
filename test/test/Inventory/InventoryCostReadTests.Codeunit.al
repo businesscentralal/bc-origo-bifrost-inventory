@@ -118,7 +118,7 @@ codeunit 96936 "Inventory Cost Read Tests"
         CreateItem(Item);
         CreateItem(OtherItem);
         Item.SetFilter("No.", '%1|%2', Item."No.", OtherItem."No.");
-        Request.Add('tableView', Item.GetView(true));
+        Request.Add('tableView', EnglishView(Item));
         InitArgument(TempArgument);
         TempArgument.SetRequestJson(Request);
         CostRead.ReadCosts(TempArgument);
@@ -469,5 +469,16 @@ codeunit 96936 "Inventory Cost Read Tests"
         Assert.IsTrue(Row.Get(Name, Token), Name);
         Row.WriteTo(Serialized);
         Assert.AreEqual(Expected, Token.AsValue().AsDecimal(), Name + ': ' + Serialized);
+    end;
+
+    local procedure EnglishView(var Item: Record Item) View: Text
+    var
+        SessionLanguage: Integer;
+    begin
+        // A table view takes English field names; GetView(true) returns the captions of the current language.
+        SessionLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        View := Item.GetView(true);
+        GlobalLanguage(SessionLanguage);
     end;
 }

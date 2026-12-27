@@ -15,6 +15,7 @@ codeunit 96957 "Item Category Perm"
 
     var
         Assert: Codeunit "Library Assert";
+        SessionLanguageId: Integer;
 
     [Test]
     procedure WithoutInvRead_GetReturnsPermissionDenied()
@@ -24,13 +25,16 @@ codeunit 96957 "Item Category Perm"
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
     begin
+        InitializeLanguage();
         Assert.IsFalse(GetImpl.IsEnabled(), 'Get should be disabled without read permission');
         TempArgument.Init();
         TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert(true);
         RequestJson.Add('includeAttributes', true);
         TempArgument.SetRequestJson(RequestJson);
+        GlobalLanguage(1033);
         GetImpl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', ReadText(ResponseJson, 'code'), 'code');
         Assert.AreNotEqual(0, StrPos(ReadText(ResponseJson, 'nextStep'), 'the Bifrost "Read-Only" permission set with Inventory read permissions'), ReadText(ResponseJson, 'nextStep'));
@@ -44,13 +48,16 @@ codeunit 96957 "Item Category Perm"
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
     begin
+        InitializeLanguage();
         Assert.IsFalse(SetImpl.IsEnabled(), 'Set should be disabled without write permission');
         TempArgument.Init();
         TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert(true);
         RequestJson.Add('code', 'ANY');
         TempArgument.SetRequestJson(RequestJson);
+        GlobalLanguage(1033);
         SetImpl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', ReadText(ResponseJson, 'code'), 'code');
         Assert.AreNotEqual(0, StrPos(ReadText(ResponseJson, 'nextStep'), 'the Bifrost "Full Access" permission set with Inventory write permissions'), ReadText(ResponseJson, 'nextStep'));
@@ -63,5 +70,13 @@ codeunit 96957 "Item Category Perm"
         if ResponseJson.Get(KeyName, Token) and Token.IsValue() then
             exit(Token.AsValue().AsText());
         exit('');
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }

@@ -13,6 +13,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     var
         DomainSetup: Codeunit "Inventory Test Library ori";
         LibraryAssert: Codeunit System.TestLibraries.Utilities."Library Assert";
+        SessionLanguageId: Integer;
 
     [Test]
     procedure CurrentNotes_ReplacePreviousOutput()
@@ -22,6 +23,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         TrackingImpl: Codeunit "Tracking Avail. Get Impl ori";
         Notes: Text;
     begin
+        InitializeLanguage();
         Notes := 'Previous message notes';
         LibraryAssert.IsTrue(CalculateImpl.GetNotes(Notes), 'Calculate publishes its current behavior.');
         LibraryAssert.AreNotEqual('', Notes, 'Calculate notes must describe the operation.');
@@ -52,6 +54,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         IcelandicSelection: Text;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         TypeNames.Add('Inventory.AssemblyOrder.Create');
         TypeNames.Add('Inventory.AssemblyOrder.Post');
         TypeNames.Add('Inventory.AssemblyOrder.PreviewPost');
@@ -146,6 +149,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         IcelandicSelection: Text;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         TypeNames.Add('Inventory.AdjustCost.Run');
         TypeNames.Add('Inventory.CostToGL.Post');
         TypeNames.Add('Inventory.Period.Close');
@@ -183,6 +187,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         CostToGLImpl: Codeunit "Cost To GL Test Impl ori";
         Notes: Text;
     begin
+        InitializeLanguage();
         Notes := 'Previous message notes';
         // Reservation.Create publishes caller notes (#122); they replace previous output and carry no compiler instructions.
         LibraryAssert.IsTrue(ReservationImpl.GetNotes(Notes), 'Reservation.Create publishes its caller notes.');
@@ -203,6 +208,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         TypeName: Text;
         Chapter: Text;
     begin
+        InitializeLanguage();
         foreach TypeName in InventoryTypes() do begin
             MessageType := Enum::"Message Type ori".FromInteger(OrdinalOf(TypeName));
             LibraryAssert.IsTrue(ContractMgt.GetContract(MessageType, Contract), TypeName + ' must declare a contract.');
@@ -218,6 +224,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         Discovery: Interface "Msg Discovery ori";
         TypeName: Text;
     begin
+        InitializeLanguage();
         foreach TypeName in InventoryTypes() do begin
             MessageType := Enum::"Message Type ori".FromInteger(OrdinalOf(TypeName));
             Discovery := MessageType;
@@ -251,6 +258,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         CheckedCount: Integer;
         SawCostGet: Boolean;
     begin
+        InitializeLanguage();
         // [GIVEN] Every registered Inventory message type.
         // [WHEN] The help contract reader returns the related chapter.
         Catalogue := MessageType.Names();
@@ -321,6 +329,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         ResponseJson: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         DomainSetup.EnablePhysicalInventory();
         // [GIVEN] The help contract names PreconditionFailed for an empty batch.
         LibraryAssert.IsTrue(ContractMgt.GetContract("Message Type ori"::"Inventory.PhysInventory.Post", Contract), 'Inventory.PhysInventory.Post must declare a contract.');
@@ -331,7 +340,9 @@ codeunit 96921 "Inventory Contract Batch Tests"
         LibraryInventory.ClearItemJournal(ItemJournalTemplate, ItemJournalBatch);
         RequestJson.Add('journalTemplateName', ItemJournalTemplate.Name);
         RequestJson.Add('journalBatchName', ItemJournalBatch.Name);
+        GlobalLanguage(1033);
         Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventory.Post", RequestJson, ResponseJson);
+        GlobalLanguage(SessionLanguageId);
         // [THEN] The response carries PreconditionFailed for journalBatchName.
         LibraryAssert.IsTrue(ResponseJson.Get('status', Token), 'status missing');
         LibraryAssert.AreEqual('Error', Token.AsValue().AsText(), 'An empty batch is not posted.');
@@ -350,6 +361,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     [Test]
     procedure InventoryEffects_MatchOperation()
     begin
+        InitializeLanguage();
         AssertEffect('Inventory.Attribute.Get', 'read');
         AssertEffect('Inventory.Attribute.Create', 'write');
         AssertEffect('Inventory.Attribute.Update', 'write');
@@ -537,6 +549,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     [Test]
     procedure AttributeGet_RegisteredContract_DeclaresReadChapters()
     begin
+        InitializeLanguage();
         AssertAttributeContract('Inventory.Attribute.Get', Enum::"Message Type ori"::"Inventory.Attribute.Get".AsInteger(),
             'includeUnassigned:boolean:false,attributeNames:array:false,attributeIds:array:false',
             'status:string,items:array', 'read', true, 5, 3, 3,
@@ -547,6 +560,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     [Test]
     procedure AttributeCreate_RegisteredContract_DeclaresWriteChapters()
     begin
+        InitializeLanguage();
         AssertAttributeContract('Inventory.Attribute.Create', Enum::"Message Type ori"::"Inventory.Attribute.Create".AsInteger(),
             'attributes:array:true,allowBlocked:boolean:false', 'status:string,itemNo:string,results:array',
             'write', false, 10, 2, 1,
@@ -558,6 +572,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     [Test]
     procedure AttributeUpdate_RegisteredContract_DeclaresWriteChapters()
     begin
+        InitializeLanguage();
         AssertAttributeContract('Inventory.Attribute.Update', Enum::"Message Type ori"::"Inventory.Attribute.Update".AsInteger(),
             'attributes:array:true,allowBlocked:boolean:false', 'status:string,itemNo:string,results:array',
             'write', false, 10, 2, 1,
@@ -569,6 +584,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     [Test]
     procedure AttributeDefinition_RegisteredContract_HasNoTarget()
     begin
+        InitializeLanguage();
         AssertAttributeContract('Inventory.AttributeDefinition.Create', Enum::"Message Type ori"::"Inventory.AttributeDefinition.Create".AsInteger(),
             'name:string:true,type:string:true,unitOfMeasure:string:false,optionValues:array:false',
             'status:string,attributeId:integer,attributeName:string,type:string,createdValues:array',
@@ -619,10 +635,12 @@ codeunit 96921 "Inventory Contract Batch Tests"
         // Related names are the registered Inventory.Attribute message types. Legacy selectors return the same chapter.
         LibraryAssert.AreEqual(ExampleCount > 0, ContractInterface.GetExamples(Examples), 'Exact example chapter presence.');
         LibraryAssert.AreEqual(ExampleCount, Examples.Count(), 'Exact existing example count.');
+        GlobalLanguage(1033);
         LibraryAssert.IsTrue(ContractInterface.GetOverview(Overview), 'Overview is present.');
         LibraryAssert.AreEqual(ExpectedOverview, Overview, 'Exact existing overview.');
         LibraryAssert.AreEqual(ExpectedNotes <> '', ContractInterface.GetNotes(Notes), 'Exact notes chapter presence.');
         LibraryAssert.AreEqual(ExpectedNotes, Notes, 'Exact existing notes.');
+        GlobalLanguage(SessionLanguageId);
         LibraryAssert.IsFalse(ContractInterface.GetWorkflow(Workflow), 'Attribute workflow is absent.');
         LibraryAssert.IsFalse(ContractInterface.GetMetering(Metering), 'Attribute app adds no metering chapter.');
         LibraryAssert.IsTrue(ContractMgt.GetContract(MessageType, Contract), 'Real contract reader resolves the catalogue interface.');
@@ -946,6 +964,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         PreviousLanguage: Integer;
         LanguageId: Integer;
     begin
+        InitializeLanguage();
         // PR #214 finding 4 | Time: none | Risk: metadata only.
         PreviousLanguage := GlobalLanguage();
         for LanguageId := 1033 to 1039 do
@@ -988,6 +1007,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         TypeName: Text;
         Types: List of [Text];
     begin
+        InitializeLanguage();
         // PR #214 finding 5 | Time: none | Risk: metadata only.
         Types.Add('Inventory.AdjustCost.Run');
         Types.Add('Inventory.CostToGL.Post');
@@ -1069,6 +1089,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     var
         Contract: JsonObject;
     begin
+        InitializeLanguage();
         // PR #90 costing regression | Time: no Today/WorkDate dependency | Risk: metadata only; runtime tested separately.
         // Metadata only: this test makes no permission or report execution claim.
         LoadCostingContract('Inventory.AdjustCost.Run', Contract);
@@ -1089,6 +1110,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         Effect: JsonObject;
         Preconditions: JsonArray;
     begin
+        InitializeLanguage();
         // PR #90 costing regression | Time: no Today/WorkDate dependency | Risk: metadata only; runtime tested separately.
         LoadCostingContract('Inventory.AdjustCost.Run', Contract);
         Contract.Get('effect', ChapterToken);
@@ -1117,6 +1139,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         Errors: JsonArray;
         DispatcherDistinctionFound: Boolean;
     begin
+        InitializeLanguage();
         // PR #90 costing regression | Time: no Today/WorkDate dependency | Risk: metadata only; runtime tested separately.
         LoadCostingContract('Inventory.AdjustCost.Run', Contract);
         GetNamedMember(Contract, 'errors', 'code', 'BusinessCentralError', Error);
@@ -1153,12 +1176,15 @@ codeunit 96921 "Inventory Contract Batch Tests"
         ChapterToken: JsonToken;
         Effect: JsonObject;
     begin
+        InitializeLanguage();
         // PR #90 costing regression | Time: no Today/WorkDate dependency | Risk: metadata only; runtime tested separately.
+        GlobalLanguage(1033);
         LoadCostingContract('Inventory.CostToGL.Post', Contract);
         Contract.Get('effect', ChapterToken);
         Effect := ChapterToken.AsObject();
         Effect.Get('changes', ChapterToken);
         AssertCostingEffectChanges(ChapterToken.AsValue().AsText());
+        GlobalLanguage(SessionLanguageId);
         Effect.Get('idempotent', ChapterToken);
         LibraryAssert.IsFalse(ChapterToken.AsValue().AsBoolean(), 'No safe retry or idempotence guarantee is established.');
     end;
@@ -1198,6 +1224,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         ObjectChapter: JsonObject;
         ArrayChapter: JsonArray;
     begin
+        InitializeLanguage();
         // PR #90 costing regression | Time: no Today/WorkDate dependency | Risk: metadata only; runtime tested separately.
         Types.Add('Inventory.AdjustCost.Run');
         Types.Add('Inventory.CostToGL.Post');
@@ -1235,10 +1262,12 @@ codeunit 96921 "Inventory Contract Batch Tests"
         Keys: List of [Text];
         RepeatRead: Integer;
     begin
+        InitializeLanguage();
         // PR #90 metadata-all-members | Time: no date dependency | Risk: metadata only.
         // [GIVEN] Both real mappings and outputs reused across repetitions and mappings.
         Types.Add('Inventory.AdjustCost.Run');
         Types.Add('Inventory.CostToGL.Post');
+        GlobalLanguage(1033);
         foreach TypeName in Types do begin
             MessageType := Enum::"Message Type ori".FromInteger(OrdinalOf(TypeName));
             Implementation := MessageType;
@@ -1302,6 +1331,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
                 // [THEN] Typed defaults are independently asserted by retained five tests.
             end;
         end;
+        GlobalLanguage(SessionLanguageId);
     end;
 
     local procedure LoadCostingContract(TypeName: Text; var Contract: JsonObject)
@@ -1430,5 +1460,13 @@ codeunit 96921 "Inventory Contract Batch Tests"
         if Parts.SupportsConfirmation() then
             exit(1);
         exit(0);
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }

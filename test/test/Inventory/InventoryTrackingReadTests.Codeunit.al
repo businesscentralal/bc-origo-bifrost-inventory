@@ -176,7 +176,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         OtherLine.Validate("Qty. to Receive", 3);
         OtherLine.Modify(true);
         Item.SetRange("No.", PurchaseLine."No.");
-        Request.Add('tableView', Item.GetView(true));
+        Request.Add('tableView', EnglishView(Item));
         EntryCount := Entry.Count();
 
         ExecuteRead(Request, 0, Response);
@@ -218,7 +218,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Header.Get(OtherLine."Document Type", OtherLine."Document No.");
         LibraryPurchase.PostPurchaseDocument(Header, true, false);
         Item.SetRange("No.", PurchaseLine."No.");
-        Request.Add('tableView', Item.GetView(true));
+        Request.Add('tableView', EnglishView(Item));
         LedgerCount := Ledger.Count();
         EntryCount := Entry.Count();
 
@@ -1331,5 +1331,16 @@ codeunit 96927 "Inventory Tracking Read Tests"
             ActualField := ActualRef.Field(ExpectedField.Number());
             Assert.AreEqual(ExpectedField.Value, ActualField.Value, TypeName + ': native field ' + ExpectedField.Name());
         end;
+    end;
+
+    local procedure EnglishView(var Item: Record Item) View: Text
+    var
+        SessionLanguage: Integer;
+    begin
+        // A table view takes English field names; GetView(true) returns the captions of the current language.
+        SessionLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        View := Item.GetView(true);
+        GlobalLanguage(SessionLanguage);
     end;
 }

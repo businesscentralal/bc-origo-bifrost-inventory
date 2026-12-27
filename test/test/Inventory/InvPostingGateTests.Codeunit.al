@@ -348,8 +348,8 @@ codeunit 96918 "Inv. Posting Gate Tests"
 
         PrepareUnlicensedArgument(TempArgument);
         asserterror PreviewImpl.ExecuteBifrostTask(TempArgument);
-        Assert.AreNotEqual(0, StrPos(GetLastErrorText(), 'license'), 'Expected the license check, not a posting-gate denial');
-        Assert.AreEqual(0, StrPos(GetLastErrorText(), 'Posting denied'), 'Preview must not be blocked by the posting gate');
+        AssertLicenseRefusal(GetLastErrorText(), 'Expected the license check, not a posting-gate denial');
+        Assert.AreEqual(0, StrPos(TempArgument.GetResponseText(), 'PermissionDenied'), 'Preview must not be blocked by the posting gate');
     end;
 
     [Test]
@@ -368,8 +368,8 @@ codeunit 96918 "Inv. Posting Gate Tests"
 
         PrepareUnlicensedArgument(TempArgument);
         asserterror PreviewImpl.ExecuteBifrostTask(TempArgument);
-        Assert.AreNotEqual(0, StrPos(GetLastErrorText(), 'license'), 'Expected the license check, not a posting-gate denial');
-        Assert.AreEqual(0, StrPos(GetLastErrorText(), 'Posting denied'), 'Preview must not be blocked by the posting gate');
+        AssertLicenseRefusal(GetLastErrorText(), 'Expected the license check, not a posting-gate denial');
+        Assert.AreEqual(0, StrPos(TempArgument.GetResponseText(), 'PermissionDenied'), 'Preview must not be blocked by the posting gate');
     end;
 
     [Test]
@@ -390,7 +390,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         LibraryLowerPermissions.AddPermissionSet('Inv Cost Write Test');
         PrepareUnlicensedArgument(TempArgument);
         asserterror Impl.ExecuteBifrostTask(TempArgument);
-        Assert.AreNotEqual(0, StrPos(GetLastErrorText(), 'license'), 'Expected the license check before any costing work');
+        AssertLicenseRefusal(GetLastErrorText(), 'Expected the license check before any costing work');
     end;
 
     [Test]
@@ -411,7 +411,19 @@ codeunit 96918 "Inv. Posting Gate Tests"
         LibraryLowerPermissions.AddPermissionSet('Inv Cost Write Test');
         PrepareUnlicensedArgument(TempArgument);
         asserterror Impl.ExecuteBifrostTask(TempArgument);
-        Assert.AreNotEqual(0, StrPos(GetLastErrorText(), 'license'), 'Expected the license check before any costing work');
+        AssertLicenseRefusal(GetLastErrorText(), 'Expected the license check before any costing work');
+    end;
+
+    local procedure AssertLicenseRefusal(ActualError: Text; FailureMessage: Text)
+    var
+        TempUnlicensedArgument: Record "Message Argument ori" temporary;
+    begin
+        // Foundation translates the refusal, so the expected text is Foundation's own in the session language.
+        // Call this after the type ran: asserterror rolls back the test's setup.
+        PrepareUnlicensedArgument(TempUnlicensedArgument);
+        asserterror TempUnlicensedArgument.AssertIsLicensed();
+        Assert.AreNotEqual('', GetLastErrorText(), 'Foundation returned no license refusal');
+        Assert.AreEqual(GetLastErrorText(), ActualError, FailureMessage);
     end;
 
     local procedure LowerToInvWrite(var LibraryLowerPermissions: Codeunit "Library - Lower Permissions")

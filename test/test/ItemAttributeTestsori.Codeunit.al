@@ -60,7 +60,7 @@ codeunit 96900 "Item Attribute Tests ori"
     begin
         Item.SetRange("No.", 'ZZW8148-NO-ITEM');
         Assert.IsTrue(Item.IsEmpty(), 'The selected fixture range is empty.');
-        Request.Add('tableView', Item.GetView(true));
+        Request.Add('tableView', EnglishView(Item));
         OldLanguage := GlobalLanguage();
         GlobalLanguage(1033);
         Response := Library.ExecuteType("Message Type ori"::"Inventory.Attribute.Get", '', Request, false);
@@ -81,7 +81,7 @@ codeunit 96900 "Item Attribute Tests ori"
     begin
         Item.SetRange("No.", 'ZZW8148-NO-ITEM');
         Assert.IsTrue(Item.IsEmpty(), 'The selected fixture range is empty.');
-        Request.Add('tableView', Item.GetView(true));
+        Request.Add('tableView', EnglishView(Item));
         OldLanguage := GlobalLanguage();
         GlobalLanguage(1039);
         Response := Library.ExecuteType("Message Type ori"::"Inventory.Attribute.Get", '', Request, false);
@@ -442,4 +442,14 @@ codeunit 96900 "Item Attribute Tests ori"
         InventorySetup.Modify(true);
     end;
 
+    local procedure EnglishView(var Item: Record Item) View: Text
+    var
+        SessionLanguage: Integer;
+    begin
+        // A table view takes English field names; GetView(true) returns the captions of the current language.
+        SessionLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        View := Item.GetView(true);
+        GlobalLanguage(SessionLanguage);
+    end;
 }

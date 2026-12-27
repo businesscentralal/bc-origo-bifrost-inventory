@@ -18,6 +18,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Assert: Codeunit "Library Assert";
         Helper: Codeunit "Transfer Order Test Helper";
         IsInitialized: Boolean;
+        SessionLanguageId: Integer;
 
     local procedure Initialize()
     begin
@@ -34,6 +35,7 @@ codeunit 96913 "Transfer Order Create Tests"
         RequestJson, ResponseJson : JsonObject;
         DocumentNoToken, StatusToken : JsonToken;
     begin
+        InitializeLanguage();
         // [SCENARIO] Create a transfer order with all required fields
         Initialize();
 
@@ -65,6 +67,7 @@ codeunit 96913 "Transfer Order Create Tests"
         RequestJson, ResponseJson : JsonObject;
         StatusToken: JsonToken;
     begin
+        InitializeLanguage();
         // [SCENARIO] Missing transferFromCode produces an Error response
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -102,6 +105,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LinesArray: JsonArray;
         DocumentNo: Code[20];
     begin
+        InitializeLanguage();
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
         LineJson.Add('itemNo', Item."No.");
@@ -144,6 +148,7 @@ codeunit 96913 "Transfer Order Create Tests"
         ErrorText: Text;
         HeaderCount: Integer;
     begin
+        InitializeLanguage();
         Initialize();
         HeaderCount := TransferHeader.Count();
         Line1.Add('itemNo', 'NO-SUCH-ITEM');
@@ -156,7 +161,9 @@ codeunit 96913 "Transfer Order Create Tests"
         RequestJson.Add('transferToCode', 'TO');
         RequestJson.Add('inTransitCode', 'TRANSIT');
         RequestJson.Add('lines', Lines);
+        GlobalLanguage(1033);
         Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Create", RequestJson, ResponseJson);
+        GlobalLanguage(SessionLanguageId);
         ResponseJson.Get('error', ErrorToken);
         ResponseJson.WriteTo(ErrorText); // lines[n] is the "parameter" of each entry
         Assert.IsTrue(StrPos(ErrorText, 'lines[1].itemNo') > 0, ErrorText);
@@ -176,6 +183,7 @@ codeunit 96913 "Transfer Order Create Tests"
         ResponseJson: JsonObject;
         StatusToken: JsonToken;
     begin
+        InitializeLanguage();
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
         RequestJson.Add('transferFromCode', FromLocation.Code);
@@ -195,6 +203,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Contract: JsonObject;
         ContractText: Text;
     begin
+        InitializeLanguage();
         MessageType := "Message Type ori"::"Inventory.TransferOrder.Create";
         Assert.IsTrue(ContractMgt.GetContract(MessageType, Contract), 'Transfer order create declares a contract');
         Assert.IsTrue(Contract.Contains('notes'), 'Contract has notes');
@@ -222,6 +231,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Token: JsonToken;
         HeaderCount: Integer;
     begin
+        InitializeLanguage();
         // PR #29 B2 | Time: WorkDate defaults; no date input | Risk: None
         // [GIVEN] A valid route with a malformed typed option. The public surface is message dispatch.
         Initialize();
@@ -242,4 +252,11 @@ codeunit 96913 "Transfer Order Create Tests"
         Assert.AreEqual(HeaderCount, TransferHeader.Count(), 'Rejected input must not create a header');
     end;
 
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
+    end;
 }
