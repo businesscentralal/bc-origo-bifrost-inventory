@@ -259,6 +259,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Item: Record Item;
         LanguageId: Integer;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC1 | Time: WorkDate default | Risk: the location validation resets Direct Transfer when there is no route.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -274,6 +275,7 @@ codeunit 96913 "Transfer Order Create Tests"
         TransferLine: Record "Transfer Line";
         LanguageId: Integer;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC1 | Time: WorkDate default | Risk: the line was refused because the in-transit code was missing.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -292,6 +294,7 @@ codeunit 96913 "Transfer Order Create Tests"
         FromLocation, ToLocation, InTransitLocation : Record Location;
         Item: Record Item;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC3 (a) | Time: WorkDate default | Risk: the route decides instead of the request.
         // [GIVEN] A route with an in-transit code and a request for a direct transfer
         Initialize();
@@ -309,6 +312,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Item: Record Item;
         RequestJson: JsonObject;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC2, AC3 (b) | Time: WorkDate default | Risk: a direct order that also has an in-transit code.
         // [GIVEN] A route with another in-transit code, direct where the platform has that route field (BC 29)
         Initialize();
@@ -331,6 +335,7 @@ codeunit 96913 "Transfer Order Create Tests"
         RequestJson, ResponseJson : JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC2 refusal | Time: none | Risk: a direct route stands in for the missing request value.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -353,6 +358,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Item: Record Item;
         LibraryWarehouse: Codeunit "Library - Warehouse";
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC2 | Time: WorkDate default | Risk: validating Direct Transfer as false checks the receiving location for warehouse handling.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -368,6 +374,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LowerPermissions: Codeunit "Library - Lower Permissions";
         RequestJson, ResponseJson : JsonObject;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC1 | Time: WorkDate default | Risk: a caller with Bifrost Full Access and the native business user permissions, not SUPER.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);

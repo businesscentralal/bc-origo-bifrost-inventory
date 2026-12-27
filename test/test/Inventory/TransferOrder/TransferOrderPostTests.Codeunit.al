@@ -340,6 +340,7 @@ codeunit 96914 "Transfer Order Post Tests"
     var
         LowerPermissions: Codeunit "Library - Lower Permissions";
     begin
+        InitializeLanguage();
         // Issue #344 AC1 | Time: no date dependency | Risk: a translation inside the source text reads as an extra rule.
         // [GIVEN] A caller with Bifrost Full Access, not SUPER.
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');

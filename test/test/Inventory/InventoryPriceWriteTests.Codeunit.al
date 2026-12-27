@@ -31,6 +31,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         // Story #4 price decision | Time: independent | Risk: caller scope and truthful response.
         CreateItem(Item);
         CreateItem(OtherItem);
@@ -62,6 +63,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.Add('itemId', Format(Item.SystemId, 0, 4));
         Request.Add('unitPrice', 0);
@@ -79,6 +81,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Item.SetRange("No.", Item."No.");
         Request.Add('tableView', EnglishView(Item));
@@ -128,6 +131,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Request: JsonObject;
         PreviousDescription: Text;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         PreviousDescription := Item.Description;
         Request.Add('unitPrice', 99);
@@ -223,6 +227,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_MissingPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{}');
     end;
 
@@ -230,6 +235,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NullPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":null}');
     end;
 
@@ -237,6 +243,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_BooleanPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":true}');
     end;
 
@@ -244,6 +251,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_ObjectPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":{}}');
     end;
 
@@ -251,6 +259,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_ArrayPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":[]}');
     end;
 
@@ -258,6 +267,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_MalformedPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":"1,2"}');
     end;
 
@@ -265,6 +275,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NullOptIn_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":99,"allowBlocked":null}');
     end;
 
@@ -272,6 +283,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_StringOptIn_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":99,"allowBlocked":"true"}');
     end;
 
@@ -374,6 +386,7 @@ codeunit 96939 "Inventory Price Write Tests"
         PreviousValue: Decimal;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         PreviousValue := Item."Unit Price";
         Item.Validate(Blocked, true);

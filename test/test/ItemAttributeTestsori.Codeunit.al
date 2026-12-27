@@ -17,6 +17,7 @@ codeunit 96900 "Item Attribute Tests ori"
     var
         Assert: Codeunit "Library Assert";
         Library: Codeunit "Inventory Test Library ori";
+        SessionLanguageId: Integer;
 
     [Test]
     procedure Get_ByItemNo_ReturnsAttributes()
@@ -32,6 +33,7 @@ codeunit 96900 "Item Attribute Tests ori"
         ItemsArray: JsonArray;
         MessageType: Enum "Message Type ori";
     begin
+        InitializeLanguage();
         Library.Initialize();
         Library.EnsureInventoryItem(Item);
         Library.CreateOptionAttribute('Color', ItemAttribute, ValueA, ValueB);
@@ -58,6 +60,7 @@ codeunit 96900 "Item Attribute Tests ori"
         Token: JsonToken;
         OldLanguage: Integer;
     begin
+        InitializeLanguage();
         Item.SetRange("No.", 'ZZW8148-NO-ITEM');
         Assert.IsTrue(Item.IsEmpty(), 'The selected fixture range is empty.');
         Request.Add('tableView', EnglishView(Item));
@@ -79,6 +82,7 @@ codeunit 96900 "Item Attribute Tests ori"
         Token: JsonToken;
         OldLanguage: Integer;
     begin
+        InitializeLanguage();
         Item.SetRange("No.", 'ZZW8148-NO-ITEM');
         Assert.IsTrue(Item.IsEmpty(), 'The selected fixture range is empty.');
         Request.Add('tableView', EnglishView(Item));
@@ -98,6 +102,7 @@ codeunit 96900 "Item Attribute Tests ori"
         ResponseJson: JsonObject;
         MessageType: Enum "Message Type ori";
     begin
+        InitializeLanguage();
         Library.Initialize();
         ResponseJson := Library.ExecuteType(MessageType::"Inventory.Attribute.Get", 'NO-SUCH-ITEM-ZZZ', RequestJson, false);
         Library.AssertStatus(ResponseJson, 'Error');
@@ -121,6 +126,7 @@ codeunit 96900 "Item Attribute Tests ori"
         ResultToken: JsonToken;
         MessageType: Enum "Message Type ori";
     begin
+        InitializeLanguage();
         Library.Initialize();
         Library.EnsureInventoryItem(Item);
         Library.CreateOptionAttribute('Color', ItemAttribute, ValueA, ValueB);
@@ -159,6 +165,7 @@ codeunit 96900 "Item Attribute Tests ori"
         ResponseJson: JsonObject;
         MessageType: Enum "Message Type ori";
     begin
+        InitializeLanguage();
         Library.Initialize();
         Library.EnsureInventoryItem(Item);
         Library.CreateOptionAttribute('Color', ItemAttribute, ValueA, ValueB);
@@ -193,6 +200,7 @@ codeunit 96900 "Item Attribute Tests ori"
         ResponseJson: JsonObject;
         MessageType: Enum "Message Type ori";
     begin
+        InitializeLanguage();
         Library.Initialize();
         Library.EnsureInventoryItem(Item);
         Library.CreateOptionAttribute('Color', ItemAttribute, ValueA, ValueB);
@@ -231,6 +239,7 @@ codeunit 96900 "Item Attribute Tests ori"
         ResultObj: JsonObject;
         MessageType: Enum "Message Type ori";
     begin
+        InitializeLanguage();
         Library.Initialize();
         Library.EnsureInventoryItem(Item);
         Library.CreateOptionAttribute('Color', ItemAttribute, ValueA, ValueB);
@@ -269,6 +278,7 @@ codeunit 96900 "Item Attribute Tests ori"
         ResponseJson: JsonObject;
         MessageType: Enum "Message Type ori";
     begin
+        InitializeLanguage();
         Library.Initialize();
         Library.EnsureInventoryItem(Item);
         Library.CreateOptionAttribute('Color', ItemAttribute, ValueA, ValueB);
@@ -295,6 +305,7 @@ codeunit 96900 "Item Attribute Tests ori"
         ResponseJson: JsonObject;
         MessageType: Enum "Message Type ori";
     begin
+        InitializeLanguage();
         Library.Initialize();
         Library.EnsureServiceItem(Item);
         Library.CreateOptionAttribute('Color', ItemAttribute, ValueA, ValueB);
@@ -315,6 +326,7 @@ codeunit 96900 "Item Attribute Tests ori"
         MessageType: Enum "Message Type ori";
         MsgInterface: Interface "Msg Interface ori";
     begin
+        InitializeLanguage();
         MessageType := MessageType::"Inventory.Attribute.Get";
         MsgInterface := MessageType;
         Assert.AreNotEqual('', MsgInterface.GetDescription(), 'Get description');
@@ -337,6 +349,7 @@ codeunit 96900 "Item Attribute Tests ori"
     var
         TempArgument: Record "Message Argument ori" temporary;
     begin
+        InitializeLanguage();
         Library.Initialize();
         TempArgument.Init();
         TempArgument.Insert(true);
@@ -350,6 +363,7 @@ codeunit 96900 "Item Attribute Tests ori"
     [Test]
     procedure Create_InvalidAttributes_MatchesHelpCode()
     begin
+        InitializeLanguage();
         AssertInvalidAttributes("Message Type ori"::"Inventory.Attribute.Create");
     end;
 
@@ -357,6 +371,7 @@ codeunit 96900 "Item Attribute Tests ori"
     [Test]
     procedure Update_InvalidAttributes_MatchesHelpCode()
     begin
+        InitializeLanguage();
         AssertInvalidAttributes("Message Type ori"::"Inventory.Attribute.Update");
     end;
 
@@ -446,6 +461,7 @@ codeunit 96900 "Item Attribute Tests ori"
     [Test]
     procedure Issue341_DateValuesAreIso_1033()
     begin
+        InitializeLanguage();
         AssertDateValuesAreIso(1033);
     end;
 
@@ -453,6 +469,7 @@ codeunit 96900 "Item Attribute Tests ori"
     [Test]
     procedure Issue341_DateValuesAreIso_1039()
     begin
+        InitializeLanguage();
         AssertDateValuesAreIso(1039);
     end;
 
@@ -469,6 +486,7 @@ codeunit 96900 "Item Attribute Tests ori"
         LanguageId: Integer;
         WasEnabled: Boolean;
     begin
+        InitializeLanguage();
         WasEnabled := SetAttributesDomain(true);
         foreach LanguageId in TestLanguages() do begin
             CreateOwnedFixture(ItemAttribute.Type::Date, Item, ItemAttribute);
@@ -511,6 +529,7 @@ codeunit 96900 "Item Attribute Tests ori"
         ItemAttribute: Record "Item Attribute";
         WasEnabled: Boolean;
     begin
+        InitializeLanguage();
         WasEnabled := SetAttributesDomain(true);
         AssertStoredTextIsReturned(ItemAttribute.Type::Text, 'value', '03/04/26', '04/03/26');
         AssertStoredTextIsReturned(ItemAttribute.Type::Option, 'value', 'Blue', 'Red');
@@ -531,6 +550,7 @@ codeunit 96900 "Item Attribute Tests ori"
         Result: JsonObject;
         WasEnabled: Boolean;
     begin
+        InitializeLanguage();
         WasEnabled := SetAttributesDomain(true);
         CreateOwnedFixture(ItemAttribute.Type::Date, Item, ItemAttribute);
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
@@ -768,5 +788,13 @@ codeunit 96900 "Item Attribute Tests ori"
         GlobalLanguage(1033);
         View := Item.GetView(true);
         GlobalLanguage(SessionLanguage);
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }

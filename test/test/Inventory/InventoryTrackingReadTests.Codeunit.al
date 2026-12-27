@@ -22,6 +22,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Assert: Codeunit "Library Assert";
         LibraryInventory: Codeunit "Library - Inventory";
         LibraryPurchase: Codeunit "Library - Purchase";
+        SessionLanguageId: Integer;
 
     /// <summary>A document read returns its native tracking and preserves all source records.</summary>
     [Test]
@@ -37,6 +38,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         EntryCount: Integer;
         SpecificationCount: Integer;
     begin
+        InitializeLanguage();
         // [GIVEN] Two independently tracked purchase lines.
         CreateTrackedLine(PurchaseLine, 'READ-LOT-A', '', '', 2);
         CreateTrackedLine(OtherLine, 'READ-LOT-B', '', '', 3);
@@ -68,6 +70,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-ID', '', '', 2);
         Source.Add('type', 'PurchaseLine');
         Source.Add('systemId', Format(PurchaseLine.SystemId, 0, 4));
@@ -98,6 +101,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-SUBJECT', '', '', 2);
         InitArgument(TempArgument, Request);
         TempArgument.Subject := Format(PurchaseLine.SystemId, 0, 4);
@@ -120,6 +124,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, '', 'READ-SERIAL', 'READ-PACKAGE', 1);
         Request := DocumentRequest(PurchaseLine);
         Request.Add('serialNo', 'READ-SERIAL');
@@ -144,6 +149,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-ITEM', '', '', 2);
         Item.Get(PurchaseLine."No.");
         Request.Add('itemId', Format(Item.SystemId, 0, 4));
@@ -169,6 +175,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Row: JsonObject;
         EntryCount: Integer;
     begin
+        InitializeLanguage();
         // Stories #5 AC2 / #30 | Time: native WorkDate fixture | Risk: undocumented Item selector widens tracking reads.
         AssertTableViewParameter("Message Type ori"::"Inventory.Tracking.Get");
         CreateTrackedLine(PurchaseLine, 'XVIEW-SELECTED', '', '', 2);
@@ -205,6 +212,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         LedgerCount: Integer;
         EntryCount: Integer;
     begin
+        InitializeLanguage();
         // Stories #5 AC4 / #30 | Time: native WorkDate fixture | Risk: undocumented Item selector widens availability reads.
         AssertTableViewParameter("Message Type ori"::"Inventory.TrackingAvailability.Get");
         CreateTrackedLine(PurchaseLine, 'XVIEW-STOCK', '', '', 2);
@@ -238,6 +246,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC3_TrackingTableViewWrongTypeIsRefused()
     begin
+        InitializeLanguage();
         // Stories #5 AC3 / #30 | Time: no date dependency | Risk: invalid selection falls back to all items.
         AssertWrongTypedTableView(0);
     end;
@@ -246,6 +255,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC4_AvailabilityTableViewWrongTypeIsRefused()
     begin
+        InitializeLanguage();
         // Stories #5 AC4 / #30 | Time: no date dependency | Risk: invalid selection falls back to all items.
         AssertWrongTypedTableView(2);
     end;
@@ -310,6 +320,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Request: JsonObject;
         Response: JsonObject;
     begin
+        InitializeLanguage();
         Request.Add('documentType', 'Purchase.Order');
         Request.Add('documentNo', CopyStr(DelChr(Format(CreateGuid()), '=', '{}-'), 1, 20));
         Request.Add('lineNo', 10000);
@@ -326,6 +337,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Request: JsonObject;
         Response: JsonObject;
     begin
+        InitializeLanguage();
         // [GIVEN] A request with paging only: no source, no subject and no item selector.
         Request.Add('take', 10);
 
@@ -346,6 +358,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Request: JsonObject;
         Response: JsonObject;
     begin
+        InitializeLanguage();
         // [GIVEN] A request whose only selector is a blank itemNo.
         Request.Add('itemNo', ' ');
 
@@ -362,6 +375,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC3_UntrackedItemReturnsNotFoundWithoutWrites()
     begin
+        InitializeLanguage();
         AssertUntrackedReadHasNoWrites(false);
     end;
 
@@ -369,6 +383,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC3_UntrackedDocumentReturnsNotFoundWithoutWrites()
     begin
+        InitializeLanguage();
         AssertUntrackedReadHasNoWrites(true);
     end;
 
@@ -424,6 +439,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Request: JsonObject;
         Response: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-INVALID', '', '', 2);
         Request := DocumentRequest(PurchaseLine);
         Request.Add('lotNo', 12);
@@ -444,6 +460,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-FIRST', '', '', 2);
         AssignTracking(PurchaseLine, 'READ-SECOND', '', '', 3);
         Request.Add('itemNo', PurchaseLine."No.");
@@ -472,6 +489,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Request: JsonObject;
         Response: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-LOCATION', '', '', 2);
         Request := DocumentRequest(PurchaseLine);
         Request.Add('locationFilter', 'NOT-OURS');
@@ -493,6 +511,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-STOCK', '', '', 2);
         PurchaseHeader.Get(PurchaseLine."Document Type", PurchaseLine."Document No.");
         PurchaseLine.Validate("Qty. to Receive", 2);
@@ -527,6 +546,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-RESERVED', '', '', 2);
         PurchaseHeader.Get(PurchaseLine."Document Type", PurchaseLine."Document No.");
         PurchaseLine.Validate("Qty. to Receive", 2);
@@ -561,6 +581,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-NODATE', '', '', 1);
         Item.Get(PurchaseLine."No.");
         TrackingCode.Get(Item."Item Tracking Code");
@@ -586,6 +607,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, '', '', 'READ-PACKAGE-ONLY', 2);
         Request := DocumentRequest(PurchaseLine);
 
@@ -611,6 +633,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-NODATE-OFF', '', '', 1);
         Item.Get(PurchaseLine."No.");
         TrackingCode.Get(Item."Item Tracking Code");
@@ -644,6 +667,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Token: JsonToken;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateAvailabilityItem(Item, true);
         // Defensive projection test: BC normally keeps lot dates consistent. Never corrupt posted ledger data to manufacture this condition.
         AddTemporaryStock(TempLedger, Item."No.", 1, 20310101D);
@@ -670,6 +694,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Token: JsonToken;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateAvailabilityItem(Item, true);
         AddTemporaryStock(TempLedger, Item."No.", 1, 20310101D);
         AddTemporaryStock(TempLedger, Item."No.", 2, 20310101D);
@@ -693,6 +718,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC5_LotDatedThenUndatedReturnsBlank()
     begin
+        InitializeLanguage();
         // Story #5, AC5 | Time: fixed entry dates; Today/WorkDate ignored | Risk: temporary inconsistent native state only.
         AssertMixedExpirationGroup(false, false);
     end;
@@ -701,6 +727,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC5_LotUndatedThenDatedReturnsBlank()
     begin
+        InitializeLanguage();
         // Story #5, AC5 | Time: fixed entry dates; Today/WorkDate ignored | Risk: temporary inconsistent native state only.
         AssertMixedExpirationGroup(false, true);
     end;
@@ -709,6 +736,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC5_PackageDatedThenUndatedReturnsBlank()
     begin
+        InitializeLanguage();
         // Story #5, AC5 | Time: fixed entry dates; Today/WorkDate ignored | Risk: temporary inconsistent native state only.
         AssertMixedExpirationGroup(true, false);
     end;
@@ -717,6 +745,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC5_PackageUndatedThenDatedReturnsBlank()
     begin
+        InitializeLanguage();
         // Story #5, AC5 | Time: fixed entry dates; Today/WorkDate ignored | Risk: temporary inconsistent native state only.
         AssertMixedExpirationGroup(true, true);
     end;
@@ -784,6 +813,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Response: JsonObject;
         Row: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, '', 'RES-SERIAL', 'RES-PACKAGE', 1);
         PurchaseHeader.Get(PurchaseLine."Document Type", PurchaseLine."Document No.");
         PurchaseLine.Validate("Qty. to Receive", 1);
@@ -847,6 +877,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Rows: JsonArray;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         CreateAvailabilityItem(Item, true);
         AddTemporaryStock(TempLedger, Item."No.", 1, 20310101D);
         AddTemporaryStock(TempLedger, Item."No.", 2, 20310201D);
@@ -879,6 +910,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Request: JsonObject;
         Response: JsonObject;
     begin
+        InitializeLanguage();
         CreateTrackedLine(PurchaseLine, 'READ-UNDATED', '', '', 1);
         Item.Get(PurchaseLine."No.");
         TrackingCode.Get(Item."Item Tracking Code");
@@ -908,6 +940,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         LedgerCount: Integer;
         EntryCount: Integer;
     begin
+        InitializeLanguage();
         // Issues #5/#30 | Time: owned native WorkDate | Risk: Help examples return plausible but unrelated stock.
         // Native read verification only; licensed MCP remains a separate requirement on #95.
         CreateTrackedLine(PurchaseLine, 'OWNED-LOT', '', '', 2);
@@ -949,6 +982,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         LedgerRestricted: Boolean;
         SpecificationRestricted: Boolean;
     begin
+        InitializeLanguage();
         // Story #5 AC7: preserve the installed Foundation policy before and after the read.
         CreateTrackedLine(PurchaseLine, 'READ-POLICY', '', '', 2);
         ReservationRestricted := TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Reservation Entry", false);
@@ -1134,6 +1168,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         Expected: Record "Tracking Specification";
         PurchaseReserve: Codeunit "Purch. Line-Reserve";
     begin
+        InitializeLanguage();
         // Story #5 AC1 | Time: WorkDate fixture only | Risk: native adapter field coverage.
         LibraryInventory.CreateItem(Item);
         LibraryPurchase.CreatePurchHeader(PurchaseHeader, PurchaseHeader."Document Type"::Order, '');
@@ -1158,6 +1193,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
         LibrarySales: Codeunit "Library - Sales";
         SalesReserve: Codeunit "Sales Line-Reserve";
     begin
+        InitializeLanguage();
         // Story #5 AC1 | Time: WorkDate fixture only | Risk: native adapter field coverage.
         LibraryInventory.CreateItem(Item);
         LibraryInventory.CreateItemUnitOfMeasureCode(ItemUnit, Item."No.", 3);
@@ -1174,6 +1210,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC1_TransferOutbound_MatchesFullNativeRecord()
     begin
+        InitializeLanguage();
         // Story #5 AC1 | Time: WorkDate fixture only | Risk: transfer direction.
         AssertTransferAdapter("Transfer Direction"::Outbound);
     end;
@@ -1182,6 +1219,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC1_TransferInbound_MatchesFullNativeRecord()
     begin
+        InitializeLanguage();
         // Story #5 AC1 | Time: WorkDate fixture only | Risk: transfer direction.
         AssertTransferAdapter("Transfer Direction"::Inbound);
     end;
@@ -1190,6 +1228,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC1_TransferOutbound_ReadsNativeTracking()
     begin
+        InitializeLanguage();
         AssertTransferTrackingRead(false);
     end;
 
@@ -1197,6 +1236,7 @@ codeunit 96927 "Inventory Tracking Read Tests"
     [Test]
     procedure Scenario_AC1_TransferInbound_ReadsShippedTracking()
     begin
+        InitializeLanguage();
         AssertTransferTrackingRead(true);
     end;
 
@@ -1342,5 +1382,13 @@ codeunit 96927 "Inventory Tracking Read Tests"
         GlobalLanguage(1033);
         View := Item.GetView(true);
         GlobalLanguage(SessionLanguage);
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }
