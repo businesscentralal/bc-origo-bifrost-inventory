@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.Inventory.Test;
 
 using Origo.Bifrost;
+using Origo.Bifrost.Inventory;
 
 using System.TestLibraries.Utilities;
 
@@ -136,6 +137,137 @@ codeunit 96971 "Inv. Catalogue Quality Tests"
         end;
         GlobalLanguage(OriginalLanguage);
         Assert.IsTrue(TypeCount >= 97, 'Every app-owned message type is checked.');
+    end;
+
+    /// <summary>The release and reopen types use the status caption of Business Central ("Útgefin") in full texts at 1039; the English texts are unchanged.</summary>
+    [Test]
+    procedure Scenario_342_AC01_AC02_AC04_OrderTypesUseReleasedTerm()
+    var
+        AsmReleaseKeywordsTok: Label 'gefa út samsetningarpöntun, losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin', Locked = true;
+        AsmReopenKeywordsTok: Label 'opna samsetningarpöntun aftur, breyta útgefinni samsetningu, breyta staðfestri samsetningu, aflæsa samsetningarpöntun', Locked = true;
+        TransferReleaseKeywordsTok: Label 'gefa út millifærslupöntun, losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar', Locked = true;
+        TransferReopenKeywordsTok: Label 'opna millifærslupöntun aftur, breyta útgefinni millifærslu, breyta staðfestri millifærslu, aflæsa millifærslu', Locked = true;
+    begin
+        // Story #342, AC1/AC2/AC4 | Time: independent | Risk: pure catalogue metadata; no document execution.
+        AssertCatalogueTexts("Message Type ori"::"Inventory.AssemblyOrder.Release", 1039,
+            'Gefur út opna samsetningarpöntun svo hægt sé að bóka hana (staða Opin -> Útgefin). (' + AsmReleaseKeywordsTok + ').', AsmReleaseKeywordsTok,
+            'Gefur út opna samsetningarpöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta útgefinni pöntun.');
+        AssertCatalogueTexts("Message Type ori"::"Inventory.AssemblyOrder.Reopen", 1039,
+            'Opnar útgefna samsetningarpöntun aftur svo hægt sé að breyta henni (staða Útgefin -> Opin). (' + AsmReopenKeywordsTok + ').', AsmReopenKeywordsTok,
+            'Opnar útgefna samsetningarpöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.');
+        AssertCatalogueTexts("Message Type ori"::"Inventory.TransferOrder.Release", 1039,
+            'Gefur út millifærslupöntun og breytir stöðu hennar úr Opin í Útgefin. (' + TransferReleaseKeywordsTok + ').', TransferReleaseKeywordsTok,
+            'Gefur út opna millifærslupöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta útgefinni pöntun.');
+        AssertCatalogueTexts("Message Type ori"::"Inventory.TransferOrder.Reopen", 1039,
+            'Opnar millifærslupöntun aftur og breytir stöðu hennar úr Útgefin í Opin. (' + TransferReopenKeywordsTok + ').', TransferReopenKeywordsTok,
+            'Opnar útgefna millifærslupöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.');
+
+        AssertCatalogueTexts("Message Type ori"::"Inventory.AssemblyOrder.Release", 1033,
+            'Releases an open assembly order so it can be posted (status Open -> Released).', 'release assembly order, assembly ready, lock the assembly order',
+            'Releases an open assembly order so it can be posted; use Reopen to edit a released order.');
+        AssertCatalogueTexts("Message Type ori"::"Inventory.AssemblyOrder.Reopen", 1033,
+            'Reopens a released assembly order so it can be edited again (status Released -> Open).', 'reopen assembly order, change released assembly, unlock assembly order',
+            'Reopens a released assembly order for editing; use Release to prepare it for posting again.');
+        AssertCatalogueTexts("Message Type ori"::"Inventory.TransferOrder.Release", 1033,
+            'Releases a transfer order, changing its status from Open to Released.', 'release transfer order, transfer ready to ship, lock the transfer',
+            'Releases an open transfer order so it can be posted; use Reopen to edit a released order.');
+        AssertCatalogueTexts("Message Type ori"::"Inventory.TransferOrder.Reopen", 1033,
+            'Reopens a transfer order, changing its status from Released to Open.', 'reopen transfer order, change released transfer, unlock transfer',
+            'Reopens a released transfer order for editing; use Release to prepare it for posting again.');
+    end;
+
+    /// <summary>Catalogue texts call an item attribute "eigind", as Business Central does; each attribute type keeps one search phrase with the old word.</summary>
+    [Test]
+    procedure Scenario_342_AC03_CatalogueUsesOneWordForAttribute()
+    var
+        Implementation: Interface "Msg Interface ori";
+        Discovery: Interface "Msg Discovery ori";
+        MessageType: Enum "Message Type ori";
+        OriginalLanguage: Integer;
+        OldWordTypeCount: Integer;
+        Phrase: Text;
+        Description: Text;
+        Keywords: Text;
+        SelectionDescription: Text;
+    begin
+        // Story #342, AC3 | Time: independent | Risk: pure catalogue metadata; no document execution.
+        OriginalLanguage := GlobalLanguage();
+        foreach MessageType in InventoryTypes() do begin
+            Implementation := MessageType;
+            Discovery := MessageType;
+            GlobalLanguage(1039);
+            Description := Implementation.GetDescription().ToLower();
+            Keywords := Discovery.GetKeywords().ToLower();
+            SelectionDescription := Discovery.GetSelectionDescription().ToLower();
+            GlobalLanguage(OriginalLanguage);
+            Phrase := KeptAttributePhrase(MessageType);
+            if Phrase <> '' then begin
+                Assert.IsTrue(Description.Contains(Phrase), TypeNameOf(MessageType) + ' description keeps the phrase: ' + Phrase);
+                Assert.IsTrue(Keywords.Contains(Phrase), TypeNameOf(MessageType) + ' keywords keep the phrase: ' + Phrase);
+                Assert.IsTrue(SelectionDescription.Contains('eigind'), TypeNameOf(MessageType) + ' selection text uses the word of Business Central.');
+                Description := Description.Replace(Phrase, '');
+                Keywords := Keywords.Replace(Phrase, '');
+                OldWordTypeCount += 1;
+            end;
+            Assert.IsFalse((Description + Keywords + SelectionDescription).Contains('eiginlei'), TypeNameOf(MessageType) + ' uses a second word for attribute.');
+        end;
+        Assert.AreEqual(4, OldWordTypeCount, 'Attribute types with the old word as a search phrase.');
+    end;
+
+    /// <summary>The Attributes domain and its switch on Inventory Setup use the same word as Business Central.</summary>
+    [Test]
+    procedure Scenario_342_AC03_AC04_SetupCaptions()
+    var
+        InventorySetup: Record "Inventory Setup ori";
+        OriginalLanguage: Integer;
+        EnglishCaption: Text;
+        IcelandicCaption: Text;
+    begin
+        // Story #342, AC3/AC4 | Time: independent | Risk: captions only; no setup record is read or written.
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        EnglishCaption := InventorySetup.FieldCaption(Attributes);
+        GlobalLanguage(1039);
+        IcelandicCaption := InventorySetup.FieldCaption(Attributes);
+        GlobalLanguage(OriginalLanguage);
+        Assert.AreEqual('Attributes', EnglishCaption, 'English caption');
+        Assert.AreEqual('Eigindir', IcelandicCaption, 'Icelandic caption');
+    end;
+
+    local procedure AssertCatalogueTexts(MessageType: Enum "Message Type ori"; LanguageId: Integer; ExpectedDescription: Text; ExpectedKeywords: Text; ExpectedSelection: Text)
+    var
+        Implementation: Interface "Msg Interface ori";
+        Discovery: Interface "Msg Discovery ori";
+        OriginalLanguage: Integer;
+        Description: Text;
+        Keywords: Text;
+        SelectionDescription: Text;
+    begin
+        Implementation := MessageType;
+        Discovery := MessageType;
+        OriginalLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Description := Implementation.GetDescription();
+        Keywords := Discovery.GetKeywords();
+        SelectionDescription := Discovery.GetSelectionDescription();
+        GlobalLanguage(OriginalLanguage);
+        Assert.AreEqual(ExpectedDescription, Description, TypeNameOf(MessageType) + ' description');
+        Assert.AreEqual(ExpectedKeywords, Keywords, TypeNameOf(MessageType) + ' keywords');
+        Assert.AreEqual(ExpectedSelection, SelectionDescription, TypeNameOf(MessageType) + ' selection text');
+    end;
+
+    local procedure KeptAttributePhrase(MessageType: Enum "Message Type ori"): Text
+    begin
+        case MessageType of
+            "Message Type ori"::"Inventory.Attribute.Create":
+                exit('stilla eiginleika vöru');
+            "Message Type ori"::"Inventory.Attribute.Get":
+                exit('skoða eiginleika vöru');
+            "Message Type ori"::"Inventory.Attribute.Update":
+                exit('uppfæra eiginleika vöru');
+            "Message Type ori"::"Inventory.AttributeDefinition.Create":
+                exit('skilgreina eiginleika vöru');
+        end;
     end;
 
     /// <summary>Every message type of this app: its implementation id is its enum value inside the app object range.</summary>

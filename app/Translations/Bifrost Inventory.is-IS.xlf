@@ -29,8 +29,8 @@
         </trans-unit>
         <trans-unit id="Table 88444387 - Field 2033009233 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Attributes</source>
-          <target>Eiginleikar</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Eiginleikar</note>
+          <target>Eigindir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eigindir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Inventory Setup ori - Field Attributes - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 88444387 - Field 2336152139 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -593,20 +593,20 @@
         </trans-unit>
         <trans-unit id="Codeunit 2894791278 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Releases an open assembly order so it can be posted (status Open -&gt; Released).</source>
-          <target>Staðfestir opna samsetningarpöntun svo hægt sé að bóka hana (staða Opin -&gt; Staðfest). (losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Staðfestir opna samsetningarpöntun svo hægt sé að bóka hana (staða Opin -&gt; Staðfest). (losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin).</note>
+          <target>Gefur út opna samsetningarpöntun svo hægt sé að bóka hana (staða Opin -&gt; Útgefin). (gefa út samsetningarpöntun, losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gefur út opna samsetningarpöntun svo hægt sé að bóka hana (staða Opin -&gt; Útgefin). (gefa út samsetningarpöntun, losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Order Release Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2894791278 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>release assembly order, assembly ready, lock the assembly order</source>
-          <target>losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin</note>
+          <target>gefa út samsetningarpöntun, losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=gefa út samsetningarpöntun, losa samsetningarpöntun, staðfesta samsetningarpöntun, samsetning tilbúin</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Order Release Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2894791278 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
           <source>Releases an open assembly order so it can be posted; use Reopen to edit a released order.</source>
-          <target>Leyfir opna samsetningarpöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta leyfðri pöntun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Leyfir opna samsetningarpöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta leyfðri pöntun.</note>
+          <target>Gefur út opna samsetningarpöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta útgefinni pöntun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gefur út opna samsetningarpöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta útgefinni pöntun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Order Release Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1983770618 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -1121,27 +1121,21 @@
         </trans-unit>
         <trans-unit id="Codeunit 1450582865 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reopens a released assembly order so it can be edited again (status Released -&gt; Open).</source>
-          <target>Opnar staðfesta samsetningarpöntun aftur svo hægt sé að breyta henni (staða Staðfest -&gt; Opin). (opna samsetningarpöntun aftur, breyta staðfestri samsetningu, aflæsa samsetningarpöntun).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opnar staðfesta samsetningarpöntun aftur svo hægt sé að breyta henni (staða Staðfest -&gt; Opin). (opna samsetningarpöntun aftur, breyta staðfestri samsetningu, aflæsa samsetningarpöntun).</note>
+          <target>Opnar útgefna samsetningarpöntun aftur svo hægt sé að breyta henni (staða Útgefin -&gt; Opin). (opna samsetningarpöntun aftur, breyta útgefinni samsetningu, breyta staðfestri samsetningu, aflæsa samsetningarpöntun).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnar útgefna samsetningarpöntun aftur svo hægt sé að breyta henni (staða Útgefin -&gt; Opin). (opna samsetningarpöntun aftur, breyta útgefinni samsetningu, breyta staðfestri samsetningu, aflæsa samsetningarpöntun).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Reopen Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1450582865 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>reopen assembly order, change released assembly, unlock assembly order</source>
-          <target>opna samsetningarpöntun aftur, breyta staðfestri samsetningu, aflæsa samsetningarpöntun</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=opna samsetningarpöntun aftur, breyta staðfestri samsetningu, aflæsa samsetningarpöntun</note>
+          <target>opna samsetningarpöntun aftur, breyta útgefinni samsetningu, breyta staðfestri samsetningu, aflæsa samsetningarpöntun</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=opna samsetningarpöntun aftur, breyta útgefinni samsetningu, breyta staðfestri samsetningu, aflæsa samsetningarpöntun</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Reopen Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1450582865 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reopens a released assembly order for editing; use Release to prepare it for posting again.</source>
-          <target>Opnar leyfða samsetningarpöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opnar leyfða samsetningarpöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.</note>
+          <target>Opnar útgefna samsetningarpöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnar útgefna samsetningarpöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Reopen Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2432377750 - Method 1610241559 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
-          <source>expectedCount counts the one posted assembly document, always 1, not its lines or ledger entries. When Bifrost Setup requires confirmation, omit expectedCount to obtain the count without changing data. Otherwise omission executes the operation. is-IS: expectedCount telur eina bókaða samsetningarskjalið, alltaf 1, ekki línur þess eða birgðafærslur. Þegar uppsetning Bifröst krefst staðfestingar má sleppa expectedCount til að fá fjöldann án þess að breyta gögnum. Annars er aðgerðin framkvæmd án expectedCount.</source>
-          <target>expectedCount telur eina bókaða samsetningarskjalið, alltaf 1, ekki línur þess eða birgðafærslur. Þegar uppsetning Bifröst krefst staðfestingar má sleppa expectedCount til að fá fjöldann án þess að breyta gögnum. Annars er aðgerðin framkvæmd án expectedCount.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=expectedCount telur eina bókaða samsetningarskjalið, alltaf 1, ekki línur þess eða birgðafærslur. Þegar uppsetning Bifröst krefst staðfestingar má sleppa expectedCount til að fá fjöldann án þess að breyta gögnum. Annars er aðgerðin framkvæmd án expectedCount.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Undo Post Impl ori - Method CountUnit - NamedType CountLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2432377750 - Method 3571782927 - NamedType 2590426299" size-unit="char" translate="yes" xml:space="preserve">
           <source>An existing posted assembly document that can be undone.</source>
@@ -4085,8 +4079,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 3571782927 - NamedType 2034178160" size-unit="char" translate="yes" xml:space="preserve">
           <source>Unknown attribute type %1.</source>
-          <target>Óþekkt gerð eiginleika %1.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = type name; is-IS=Óþekkt gerð eiginleika %1.</note>
+          <target>Óþekkt gerð eigindar %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = type name; is-IS=Óþekkt gerð eigindar %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item AttrDef Create Impl ori - Method ExecuteBifrostTask - NamedType InvalidTypeErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 3571782927 - NamedType 440988511" size-unit="char" translate="yes" xml:space="preserve">
@@ -4097,32 +4091,32 @@
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 3571782927 - NamedType 1386075410" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send one documented attribute type name in type.</source>
-          <target>Sendu eitt skjalfest heiti gerðar eiginleika í type.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu eitt skjalfest heiti gerðar eiginleika í type.</note>
+          <target>Sendu eitt skjalfest heiti gerðar eigindar í type.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu eitt skjalfest heiti gerðar eigindar í type.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item AttrDef Create Impl ori - Method ExecuteBifrostTask - NamedType TypesNextStepTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 3571782927 - NamedType 624188174" size-unit="char" translate="yes" xml:space="preserve">
           <source>Attribute %1 already exists.</source>
-          <target>Eiginleikinn %1 er þegar til.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = attribute name; is-IS=Eiginleikinn %1 er þegar til.</note>
+          <target>Eigindin %1 er þegar til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = attribute name; is-IS=Eigindin %1 er þegar til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item AttrDef Create Impl ori - Method ExecuteBifrostTask - NamedType DuplicateErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 3571782927 - NamedType 3333995083" size-unit="char" translate="yes" xml:space="preserve">
           <source>A unique attribute name.</source>
-          <target>Einkvæmt heiti eiginleika.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Einkvæmt heiti eiginleika.</note>
+          <target>Einkvæmt heiti eigindar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Einkvæmt heiti eigindar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item AttrDef Create Impl ori - Method ExecuteBifrostTask - NamedType NameExpectedTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 3571782927 - NamedType 3617422862" size-unit="char" translate="yes" xml:space="preserve">
           <source>Read existing attributes and choose a new name or use the existing definition.</source>
-          <target>Lestu eiginleika sem eru til og veldu nýtt heiti eða notaðu fyrirliggjandi skilgreiningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lestu eiginleika sem eru til og veldu nýtt heiti eða notaðu fyrirliggjandi skilgreiningu.</note>
+          <target>Lestu eigindir sem eru til og veldu nýtt heiti eða notaðu fyrirliggjandi skilgreiningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu eigindir sem eru til og veldu nýtt heiti eða notaðu fyrirliggjandi skilgreiningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item AttrDef Create Impl ori - Method ExecuteBifrostTask - NamedType NameNextStepTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 3571782927 - NamedType 1607064031" size-unit="char" translate="yes" xml:space="preserve">
           <source>optionValues must be an array of distinct nonempty values of at most 250 characters for an Option attribute.</source>
-          <target>optionValues verður að vera fylki aðgreindra gilda sem eru ekki tóm og að hámarki 250 stafir fyrir Option-eiginleika.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=optionValues verður að vera fylki aðgreindra gilda sem eru ekki tóm og að hámarki 250 stafir fyrir Option-eiginleika.</note>
+          <target>optionValues verður að vera fylki aðgreindra gilda sem eru ekki tóm og að hámarki 250 stafir fyrir Option-eigind.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=optionValues verður að vera fylki aðgreindra gilda sem eru ekki tóm og að hámarki 250 stafir fyrir Option-eigind.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item AttrDef Create Impl ori - Method ExecuteBifrostTask - NamedType OptionsErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 3571782927 - NamedType 4142116594" size-unit="char" translate="yes" xml:space="preserve">
@@ -4139,56 +4133,56 @@
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates an item attribute definition and optional option values, independent of any item.</source>
-          <target>Býr til skilgreiningu vörueiginleika og valkvæða valkosti, óháð einstökum vörum. (búa til eiginleikaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eiginleikategund, búa til valkostalista, skilgreining á lýsigögnum vöru).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Býr til skilgreiningu vörueiginleika og valkvæða valkosti, óháð einstökum vörum. (búa til eiginleikaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eiginleikategund, búa til valkostalista, skilgreining á lýsigögnum vöru).</note>
+          <target>Býr til skilgreiningu vörueigindar og valkvæða valkosti, óháð einstökum vörum. (búa til eigindaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eigindategund, búa til valkostalista, skilgreining á lýsigögnum vöru).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Býr til skilgreiningu vörueigindar og valkvæða valkosti, óháð einstökum vörum. (búa til eigindaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eigindategund, búa til valkostalista, skilgreining á lýsigögnum vöru).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item AttrDef Create Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>create item attribute definition, define item characteristic, add attribute type, create option list, item metadata definition</source>
-          <target>búa til eiginleikaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eiginleikategund, búa til valkostalista, skilgreining á lýsigögnum vöru</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=búa til eiginleikaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eiginleikategund, búa til valkostalista, skilgreining á lýsigögnum vöru</note>
+          <target>búa til eigindaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eigindategund, búa til valkostalista, skilgreining á lýsigögnum vöru</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=búa til eigindaskilgreiningu vöru, skilgreina eiginleika vöru, bæta við eigindategund, búa til valkostalista, skilgreining á lýsigögnum vöru</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item AttrDef Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2785800275 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates a reusable item attribute definition and optional option values; use Inventory.Attribute.Create to assign it to an item.</source>
-          <target>Býr til endurnýtanlega eiginleikaskilgreiningu vöru og valkvæða valkosti; notaðu Inventory.Attribute.Create til að úthluta henni á vöru.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Býr til endurnýtanlega eiginleikaskilgreiningu vöru og valkvæða valkosti; notaðu Inventory.Attribute.Create til að úthluta henni á vöru.</note>
+          <target>Býr til endurnýtanlega eigindaskilgreiningu vöru og valkvæða valkosti; notaðu Inventory.Attribute.Create til að úthluta henni á vöru.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Býr til endurnýtanlega eigindaskilgreiningu vöru og valkvæða valkosti; notaðu Inventory.Attribute.Create til að úthluta henni á vöru.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item AttrDef Create Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 354516227 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Assigns attribute values to an item. Idempotent when the same value already exists.</source>
-          <target>Úthlutar eiginleikagildum á vöru. Breytir engu ef sama gildi er þegar til. (úthluta eiginleika vöru, búa til eiginleikagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar eiginleikagildum á vöru. Breytir engu ef sama gildi er þegar til. (úthluta eiginleika vöru, búa til eiginleikagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru).</note>
+          <target>Úthlutar eigindagildum á vöru. Breytir engu ef sama gildi er þegar til. (úthluta eigind á vöru, búa til eigindagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar eigindagildum á vöru. Breytir engu ef sama gildi er þegar til. (úthluta eigind á vöru, búa til eigindagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Create Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 354516227 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>assign item attribute, create item attribute value, set item characteristic, tag item, add item metadata</source>
-          <target>úthluta eiginleika vöru, búa til eiginleikagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=úthluta eiginleika vöru, búa til eiginleikagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru</note>
+          <target>úthluta eigind á vöru, búa til eigindagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=úthluta eigind á vöru, búa til eigindagildi vöru, stilla eiginleika vöru, merkja vöru, bæta við lýsigögnum vöru</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 354516227 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
           <source>Assigns attribute values to an item and may create missing option values; use Inventory.Attribute.Update for an existing mapping.</source>
-          <target>Úthlutar eiginleikagildum á vöru og getur búið til valkosti sem vantar; notaðu Inventory.Attribute.Update fyrir núverandi vörutengingu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar eiginleikagildum á vöru og getur búið til valkosti sem vantar; notaðu Inventory.Attribute.Update fyrir núverandi vörutengingu.</note>
+          <target>Úthlutar eigindagildum á vöru og getur búið til valkosti sem vantar; notaðu Inventory.Attribute.Update fyrir núverandi vörutengingu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar eigindagildum á vöru og getur búið til valkosti sem vantar; notaðu Inventory.Attribute.Update fyrir núverandi vörutengingu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Create Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3712530045 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Returns item attribute definitions and assigned values for one or more items.</source>
-          <target>Skilar skilgreiningum vörueiginleika og úthlutuðum gildum fyrir eina eða fleiri vörur. (lesa eiginleika vöru, sækja eiginleikagildi vöru, skoða eiginleika vöru, telja úthlutaða eiginleika, lýsigögn vöru).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skilar skilgreiningum vörueiginleika og úthlutuðum gildum fyrir eina eða fleiri vörur. (lesa eiginleika vöru, sækja eiginleikagildi vöru, skoða eiginleika vöru, telja úthlutaða eiginleika, lýsigögn vöru).</note>
+          <target>Skilar skilgreiningum vörueiginda og úthlutuðum gildum fyrir eina eða fleiri vörur. (lesa eigindir vöru, sækja eigindagildi vöru, skoða eiginleika vöru, telja úthlutaðar eigindir, lýsigögn vöru).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skilar skilgreiningum vörueiginda og úthlutuðum gildum fyrir eina eða fleiri vörur. (lesa eigindir vöru, sækja eigindagildi vöru, skoða eiginleika vöru, telja úthlutaðar eigindir, lýsigögn vöru).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Get Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3712530045 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>read item attributes, get item attribute values, inspect item characteristics, list assigned attributes, item metadata</source>
-          <target>lesa eiginleika vöru, sækja eiginleikagildi vöru, skoða eiginleika vöru, telja úthlutaða eiginleika, lýsigögn vöru</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=lesa eiginleika vöru, sækja eiginleikagildi vöru, skoða eiginleika vöru, telja úthlutaða eiginleika, lýsigögn vöru</note>
+          <target>lesa eigindir vöru, sækja eigindagildi vöru, skoða eiginleika vöru, telja úthlutaðar eigindir, lýsigögn vöru</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=lesa eigindir vöru, sækja eigindagildi vöru, skoða eiginleika vöru, telja úthlutaðar eigindir, lýsigögn vöru</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3712530045 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reads item attributes and assigned values without changing the item; use Inventory.Attribute.Create to assign a value.</source>
-          <target>Les eiginleika vöru og úthlutuð gildi án þess að breyta vörunni; notaðu Inventory.Attribute.Create til að úthluta gildi.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Les eiginleika vöru og úthlutuð gildi án þess að breyta vörunni; notaðu Inventory.Attribute.Create til að úthluta gildi.</note>
+          <target>Les eigindir vöru og úthlutuð gildi án þess að breyta vörunni; notaðu Inventory.Attribute.Create til að úthluta gildi.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les eigindir vöru og úthlutuð gildi án þess að breyta vörunni; notaðu Inventory.Attribute.Create til að úthluta gildi.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Get Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2673034515 - NamedType 3347456254" size-unit="char" translate="yes" xml:space="preserve">
@@ -4469,20 +4463,20 @@
         </trans-unit>
         <trans-unit id="Codeunit 1112021512 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Updates an existing item attribute mapping and returns before/after values.</source>
-          <target>Uppfærir fyrirliggjandi eiginleikatengingu vöru og skilar fyrra og nýju gildi. (uppfæra eiginleika vöru, breyta eiginleikagildi vöru, skipta um eiginleika vöru, breyta lýsigögnum vöru, skrifa yfir eiginleika vöru).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Uppfærir fyrirliggjandi eiginleikatengingu vöru og skilar fyrra og nýju gildi. (uppfæra eiginleika vöru, breyta eiginleikagildi vöru, skipta um eiginleika vöru, breyta lýsigögnum vöru, skrifa yfir eiginleika vöru).</note>
+          <target>Uppfærir fyrirliggjandi eigindatengingu vöru og skilar fyrra og nýju gildi. (uppfæra eiginleika vöru, breyta eigindagildi vöru, skipta um eigind vöru, breyta lýsigögnum vöru, skrifa yfir eigind vöru).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppfærir fyrirliggjandi eigindatengingu vöru og skilar fyrra og nýju gildi. (uppfæra eiginleika vöru, breyta eigindagildi vöru, skipta um eigind vöru, breyta lýsigögnum vöru, skrifa yfir eigind vöru).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Update Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1112021512 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>update item attribute, change item attribute value, replace item characteristic, edit item metadata, overwrite item attribute</source>
-          <target>uppfæra eiginleika vöru, breyta eiginleikagildi vöru, skipta um eiginleika vöru, breyta lýsigögnum vöru, skrifa yfir eiginleika vöru</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=uppfæra eiginleika vöru, breyta eiginleikagildi vöru, skipta um eiginleika vöru, breyta lýsigögnum vöru, skrifa yfir eiginleika vöru</note>
+          <target>uppfæra eiginleika vöru, breyta eigindagildi vöru, skipta um eigind vöru, breyta lýsigögnum vöru, skrifa yfir eigind vöru</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=uppfæra eiginleika vöru, breyta eigindagildi vöru, skipta um eigind vöru, breyta lýsigögnum vöru, skrifa yfir eigind vöru</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Update Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1112021512 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
           <source>Updates an existing item attribute mapping and returns before and after values; use Inventory.Attribute.Create when no mapping exists.</source>
-          <target>Uppfærir núverandi eiginleikatengingu vöru og skilar fyrra og nýju gildi; notaðu Inventory.Attribute.Create þegar tenging er ekki til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Uppfærir núverandi eiginleikatengingu vöru og skilar fyrra og nýju gildi; notaðu Inventory.Attribute.Create þegar tenging er ekki til.</note>
+          <target>Uppfærir núverandi eigindatengingu vöru og skilar fyrra og nýju gildi; notaðu Inventory.Attribute.Create þegar tenging er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppfærir núverandi eigindatengingu vöru og skilar fyrra og nýju gildi; notaðu Inventory.Attribute.Create þegar tenging er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Update Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3279967377 - Method 3658467977 - NamedType 1902290539" size-unit="char" translate="yes" xml:space="preserve">
@@ -4499,8 +4493,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3279967377 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reads item categories and their default attributes.</source>
-          <target>Les vöruflokka og sjálfgefna eiginleika þeirra. (vöruflokkur, yfirflokkur, eiginleiki, erft).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Les vöruflokka og sjálfgefna eiginleika þeirra. (vöruflokkur, yfirflokkur, eiginleiki, erft).</note>
+          <target>Les vöruflokka og sjálfgefnar eigindir þeirra. (vöruflokkur, yfirflokkur, eigind, erft).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les vöruflokka og sjálfgefnar eigindir þeirra. (vöruflokkur, yfirflokkur, eigind, erft).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Get Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3279967377 - Method 1158096087 - NamedType 2408295350" size-unit="char" translate="yes" xml:space="preserve">
@@ -4571,8 +4565,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3279967377 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>item category, parent, attribute, inherited</source>
-          <target>vöruflokkur, yfirflokkur, eiginleiki, erft</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=vöruflokkur, yfirflokkur, eiginleiki, erft</note>
+          <target>vöruflokkur, yfirflokkur, eigind, erft</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=vöruflokkur, yfirflokkur, eigind, erft</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Get Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3279967377 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -4619,8 +4613,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3279967377 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Show the item category tree and the default attributes on each category.</source>
-          <target>Sýndu vöruflokkatréð og sjálfgefna eiginleika hvers flokks.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sýndu vöruflokkatréð og sjálfgefna eiginleika hvers flokks.</note>
+          <target>Sýndu vöruflokkatréð og sjálfgefnar eigindir hvers flokks.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sýndu vöruflokkatréð og sjálfgefnar eigindir hvers flokks.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Get Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3279967377 - Method 3897248833 - NamedType 16173077" size-unit="char" translate="yes" xml:space="preserve">
@@ -4751,8 +4745,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 3552834713 - NamedType 715105691" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the attribute name or id.</source>
-          <target>Sendu nafn eða id eiginleikans.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu nafn eða id eiginleikans.</note>
+          <target>Sendu nafn eða id eigindarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu nafn eða id eigindarinnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method AttributeIdentityNextStep - NamedType IdentityNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 3612920174 - NamedType 3255873965" size-unit="char" translate="yes" xml:space="preserve">
@@ -4769,8 +4763,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 2524929159 - NamedType 907180381" size-unit="char" translate="yes" xml:space="preserve">
           <source>Create the attribute with Inventory.AttributeDefinition.Create first.</source>
-          <target>Stofnaðu eiginleikann fyrst með Inventory.AttributeDefinition.Create.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu eiginleikann fyrst með Inventory.AttributeDefinition.Create.</note>
+          <target>Stofnaðu eigindina fyrst með Inventory.AttributeDefinition.Create.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu eigindina fyrst með Inventory.AttributeDefinition.Create.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method CreateAttributeNextStep - NamedType CreateNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 248841345 - NamedType 2604574095" size-unit="char" translate="yes" xml:space="preserve">
@@ -4781,26 +4775,26 @@
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 1246678659 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
           <source>The attribute does not exist.</source>
-          <target>Eiginleikinn er ekki til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Eiginleikinn er ekki til.</note>
+          <target>Eigindin er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eigindin er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method FindAttribute - NamedType MissingErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 1246678659 - NamedType 3499306481" size-unit="char" translate="yes" xml:space="preserve">
           <source>The attribute name is empty.</source>
-          <target>Nafn eiginleikans er tómt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Nafn eiginleikans er tómt.</note>
+          <target>Nafn eigindarinnar er tómt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Nafn eigindarinnar er tómt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method FindAttribute - NamedType NameEmptyErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 4155179418 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
           <source>The attribute value does not exist.</source>
-          <target>Gildi eiginleikans er ekki til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Gildi eiginleikans er ekki til.</note>
+          <target>Gildi eigindarinnar er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gildi eigindarinnar er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method FindValue - NamedType MissingErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates or updates an item category and its default attributes.</source>
-          <target>Stofnar eða uppfærir vöruflokk og sjálfgefna eiginleika hans. (vöruflokkur, yfirflokkur, eiginleiki, sjálfgefið gildi).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar eða uppfærir vöruflokk og sjálfgefna eiginleika hans. (vöruflokkur, yfirflokkur, eiginleiki, sjálfgefið gildi).</note>
+          <target>Stofnar eða uppfærir vöruflokk og sjálfgefnar eigindir hans. (vöruflokkur, yfirflokkur, eigind, sjálfgefið gildi).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar eða uppfærir vöruflokk og sjálfgefnar eigindir hans. (vöruflokkur, yfirflokkur, eigind, sjálfgefið gildi).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 1158096087 - NamedType 2408295350" size-unit="char" translate="yes" xml:space="preserve">
@@ -4907,8 +4901,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>item category, parent, attribute, default value</source>
-          <target>vöruflokkur, yfirflokkur, eiginleiki, sjálfgefið gildi</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=vöruflokkur, yfirflokkur, eiginleiki, sjálfgefið gildi</note>
+          <target>vöruflokkur, yfirflokkur, eigind, sjálfgefið gildi</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=vöruflokkur, yfirflokkur, eigind, sjálfgefið gildi</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
@@ -4973,8 +4967,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 79446908 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Create or change an item category and the default attributes stored on it.</source>
-          <target>Stofnaðu eða breyttu vöruflokki og sjálfgefnum eiginleikum sem eru vistaðir á honum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu eða breyttu vöruflokki og sjálfgefnum eiginleikum sem eru vistaðir á honum.</note>
+          <target>Stofnaðu eða breyttu vöruflokki og sjálfgefnum eigindum sem eru vistaðar á honum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu eða breyttu vöruflokki og sjálfgefnum eigindum sem eru vistaðar á honum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 3897248833 - NamedType 16173077" size-unit="char" translate="yes" xml:space="preserve">
@@ -5141,32 +5135,32 @@
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 447717210 - NamedType 1533650268" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the attribute value as text.</source>
-          <target>Sendu gildi eiginleikans sem texta.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu gildi eiginleikans sem texta.</note>
+          <target>Sendu gildi eigindarinnar sem texta.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu gildi eigindarinnar sem texta.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method ValidateOneAttribute - NamedType ValueMissingNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 447717210 - NamedType 431092131" size-unit="char" translate="yes" xml:space="preserve">
           <source>The attribute is blocked.</source>
-          <target>Eiginleikinn er lokaður.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Eiginleikinn er lokaður.</note>
+          <target>Eigindin er lokuð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eigindin er lokuð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method ValidateOneAttribute - NamedType AttributeBlockedErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 447717210 - NamedType 1772171501" size-unit="char" translate="yes" xml:space="preserve">
           <source>Choose an attribute that is not blocked.</source>
-          <target>Veldu eiginleika sem er ekki lokaður.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Veldu eiginleika sem er ekki lokaður.</note>
+          <target>Veldu eigind sem er ekki lokuð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu eigind sem er ekki lokuð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method ValidateOneAttribute - NamedType AttributeBlockedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 447717210 - NamedType 2482419818" size-unit="char" translate="yes" xml:space="preserve">
           <source>The attribute value is blocked.</source>
-          <target>Gildi eiginleikans er lokað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Gildi eiginleikans er lokað.</note>
+          <target>Gildi eigindarinnar er lokað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gildi eigindarinnar er lokað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method ValidateOneAttribute - NamedType ValueBlockedErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 447717210 - NamedType 2077588384" size-unit="char" translate="yes" xml:space="preserve">
           <source>Choose an attribute value that is not blocked.</source>
-          <target>Veldu gildi eiginleika sem er ekki lokað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Veldu gildi eiginleika sem er ekki lokað.</note>
+          <target>Veldu gildi eigindar sem er ekki lokað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu gildi eigindar sem er ekki lokað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Impl ori - Method ValidateOneAttribute - NamedType ValueBlockedNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 790683013 - Method 3954485822 - NamedType 967214943" size-unit="char" translate="yes" xml:space="preserve">
@@ -5237,8 +5231,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3073481967 - Method 2340296800 - NamedType 4290357990" size-unit="char" translate="yes" xml:space="preserve">
           <source>The attribute value %1 does not exist.</source>
-          <target>Gildi eiginleikans %1 er ekki til.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = value, is-IS=Gildi eiginleikans %1 er ekki til.</note>
+          <target>Gildi eigindarinnar %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = value, is-IS=Gildi eigindarinnar %1 er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Proc ori - Method ApplyOneAttribute - NamedType ValueMissingErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1188006982 - Method 3681382969 - NamedType 1726356118" size-unit="char" translate="yes" xml:space="preserve">
@@ -11703,12 +11697,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugar millifærslusniðmátið og sannreynir valdar bókarlínur. Bókun er sérstök tegund.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reclass Check Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3195905895 - Method 1610241559 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
-          <source>expectedCount counts one journal batch operation, always 1, regardless of the selected line or ledger entry count. It confirms the operation before batch validation. When Bifrost Setup requires confirmation, omit expectedCount to obtain the count without posting. Otherwise omission posts. is-IS: expectedCount telur eina bókarkeyrsluaðgerð, alltaf 1, óháð fjölda valinna lína eða færslna. Staðfestingin kemur á undan sannprófun keyrslunnar. Þegar uppsetning Bifröst krefst staðfestingar má sleppa expectedCount til að fá fjöldann án bókunar. Annars er bókað.</source>
-          <target>expectedCount telur eina bókarkeyrsluaðgerð, alltaf 1, óháð fjölda valinna lína eða færslna. Staðfestingin kemur á undan sannprófun keyrslunnar. Þegar uppsetning Bifröst krefst staðfestingar má sleppa expectedCount til að fá fjöldann án bókunar. Annars er bókað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=expectedCount telur eina bókarkeyrsluaðgerð, alltaf 1, óháð fjölda valinna lína eða færslna. Staðfestingin kemur á undan sannprófun keyrslunnar. Þegar uppsetning Bifröst krefst staðfestingar má sleppa expectedCount til að fá fjöldann án bókunar. Annars er bókað.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reclass Post Impl ori - Method CountUnit - NamedType CountLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3195905895 - Method 3571782927 - NamedType 3316243964" size-unit="char" translate="yes" xml:space="preserve">
           <source>a nonempty Transfer journal batch that passes native posting</source>
           <target>millifærslubókarkeyrsla með línum sem stenst hefðbundna bókun</target>
@@ -16199,20 +16187,20 @@
         </trans-unit>
         <trans-unit id="Codeunit 3816472531 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Releases a transfer order, changing its status from Open to Released.</source>
-          <target>Staðfestir millifærslupöntun og breytir stöðu hennar úr Opin í Staðfest. (losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Staðfestir millifærslupöntun og breytir stöðu hennar úr Opin í Staðfest. (losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar).</note>
+          <target>Gefur út millifærslupöntun og breytir stöðu hennar úr Opin í Útgefin. (gefa út millifærslupöntun, losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gefur út millifærslupöntun og breytir stöðu hennar úr Opin í Útgefin. (gefa út millifærslupöntun, losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf. Order Release Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3816472531 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>release transfer order, transfer ready to ship, lock the transfer</source>
-          <target>losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar</note>
+          <target>gefa út millifærslupöntun, losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=gefa út millifærslupöntun, losa millifærslupöntun, staðfesta millifærslupöntun, millifærsla tilbúin til afhendingar</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf. Order Release Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3816472531 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
           <source>Releases an open transfer order so it can be posted; use Reopen to edit a released order.</source>
-          <target>Leyfir opna millifærslupöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta leyfðri pöntun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Leyfir opna millifærslupöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta leyfðri pöntun.</note>
+          <target>Gefur út opna millifærslupöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta útgefinni pöntun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gefur út opna millifærslupöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta útgefinni pöntun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf. Order Release Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2522822823 - Method 3571782927 - NamedType 2845265579" size-unit="char" translate="yes" xml:space="preserve">
@@ -16268,12 +16256,6 @@
           <target>Býr til nýja millifærslupöntun og valkvæðar línur; notaðu TransferOrder.Release eða Post eftir stofnun.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Býr til nýja millifærslupöntun og valkvæðar línur; notaðu TransferOrder.Release eða Post eftir stofnun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Order Create Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1887623995 - Method 1610241559 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
-          <source>expectedCount counts the one transfer order being posted, always 1, not its lines, resulting documents or ledger entries. is-IS: expectedCount telur eina flutningspöntunina sem er bókuð, alltaf 1, ekki línur hennar, bókuð skjöl eða birgðafærslur.</source>
-          <target>expectedCount telur eina flutningspöntunina sem er bókuð, alltaf 1, ekki línur hennar, bókuð skjöl eða birgðafærslur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=expectedCount telur eina flutningspöntunina sem er bókuð, alltaf 1, ekki línur hennar, bókuð skjöl eða birgðafærslur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Order Post Impl ori - Method CountUnit - NamedType CountLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1887623995 - Method 3571782927 - NamedType 1294467649" size-unit="char" translate="yes" xml:space="preserve">
           <source>A transfer order that passes native posting validation.</source>
@@ -16343,20 +16325,20 @@
         </trans-unit>
         <trans-unit id="Codeunit 3303258622 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reopens a transfer order, changing its status from Released to Open.</source>
-          <target>Opnar millifærslupöntun aftur og breytir stöðu hennar úr Staðfest í Opin. (opna millifærslupöntun aftur, breyta staðfestri millifærslu, aflæsa millifærslu).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opnar millifærslupöntun aftur og breytir stöðu hennar úr Staðfest í Opin. (opna millifærslupöntun aftur, breyta staðfestri millifærslu, aflæsa millifærslu).</note>
+          <target>Opnar millifærslupöntun aftur og breytir stöðu hennar úr Útgefin í Opin. (opna millifærslupöntun aftur, breyta útgefinni millifærslu, breyta staðfestri millifærslu, aflæsa millifærslu).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnar millifærslupöntun aftur og breytir stöðu hennar úr Útgefin í Opin. (opna millifærslupöntun aftur, breyta útgefinni millifærslu, breyta staðfestri millifærslu, aflæsa millifærslu).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Order Reopen Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3303258622 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>reopen transfer order, change released transfer, unlock transfer</source>
-          <target>opna millifærslupöntun aftur, breyta staðfestri millifærslu, aflæsa millifærslu</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=opna millifærslupöntun aftur, breyta staðfestri millifærslu, aflæsa millifærslu</note>
+          <target>opna millifærslupöntun aftur, breyta útgefinni millifærslu, breyta staðfestri millifærslu, aflæsa millifærslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=opna millifærslupöntun aftur, breyta útgefinni millifærslu, breyta staðfestri millifærslu, aflæsa millifærslu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Order Reopen Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3303258622 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reopens a released transfer order for editing; use Release to prepare it for posting again.</source>
-          <target>Opnar leyfða millifærslupöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opnar leyfða millifærslupöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.</note>
+          <target>Opnar útgefna millifærslupöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnar útgefna millifærslupöntun aftur til breytinga; notaðu Release til að undirbúa hana fyrir bókun á ný.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Order Reopen Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2491728684 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -16400,12 +16382,6 @@
           <target>hlutaflutningur, flutningspöntun, valdar línur, magn</target>
           <note from="Developer" annotates="general" priority="2">is-IS=hlutaflutningur, flutningspöntun, valdar línur, magn</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Ship Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3607684 - Method 1610241559 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
-          <source>expectedCount counts the one posted transfer shipment document, always 1, not the selected lines or corrective entries. When Bifrost Setup requires confirmation, omit expectedCount to obtain the count without changing data. Otherwise omission executes the operation. is-IS: expectedCount telur eina bókaða flutningsafhendingarskjalið, alltaf 1, ekki valdar línur eða leiðréttingarfærslur. Þegar uppsetning Bifröst krefst staðfestingar má sleppa expectedCount til að fá fjöldann án þess að breyta gögnum. Annars er aðgerðin framkvæmd án expectedCount.</source>
-          <target>expectedCount telur eina bókaða flutningsafhendingarskjalið, alltaf 1, ekki valdar línur eða leiðréttingarfærslur. Þegar uppsetning Bifröst krefst staðfestingar má sleppa expectedCount til að fá fjöldann án þess að breyta gögnum. Annars er aðgerðin framkvæmd án expectedCount.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=expectedCount telur eina bókaða flutningsafhendingarskjalið, alltaf 1, ekki valdar línur eða leiðréttingarfærslur. Þegar uppsetning Bifröst krefst staðfestingar má sleppa expectedCount til að fá fjöldann án þess að breyta gögnum. Annars er aðgerðin framkvæmd án expectedCount.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Undo Shpt Impl ori - Method CountUnit - NamedType CountLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3607684 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Undoes a posted transfer shipment with corrective entries.</source>
@@ -16775,8 +16751,8 @@
         </trans-unit>
         <trans-unit id="Page 88444387 - Control 2033009233 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies whether attribute message types are enabled for this company.</source>
-          <target>Tilgreinir hvort eiginleikaskilaboð séu virk fyrir þetta fyrirtæki.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort eiginleikaskilaboð séu virk fyrir þetta fyrirtæki.</note>
+          <target>Tilgreinir hvort eigindaskilaboð séu virk fyrir þetta fyrirtæki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreinir hvort eigindaskilaboð séu virk fyrir þetta fyrirtæki.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup ori - Control Attributes - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 88444387 - Control 2336152139 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
@@ -16877,8 +16853,8 @@
         </trans-unit>
         <trans-unit id="Page 88444387 - Control 632791447 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
           <source>While Bifrost setup mode is active for a session source, Data.Records.Set can write Inventory Setup, the only table Bifrost Inventory opens. Items, item cost and price fields, item categories, attributes, variants, stockkeeping units, price lists, reservation and tracking entries and item charge assignments stay refused; use the Inventory message types for them. Setup mode does not change permissions, the domain gate or what is protected when it is off.</source>
-          <target>Meðan uppsetningarhamur Bifröst er virkur fyrir uppruna setu getur Data.Records.Set skrifað í Uppsetningu birgða, einu töfluna sem Bifröst birgðir opna. Vörur, kostnaðar- og verðreitir vara, vöruflokkar, eiginleikar, afbrigði, birgðageymsluvörur, verðlistar, frátektar- og rakningarfærslur og úthlutun kostnaðarauka eru áfram lokuð; notaðu skilaboðategundir Birgða fyrir þau. Uppsetningarhamur breytir ekki heimildum, svæðahliðinu né því sem er varið þegar hann er óvirkur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Meðan uppsetningarhamur Bifröst er virkur fyrir uppruna setu getur Data.Records.Set skrifað í Uppsetningu birgða, einu töfluna sem Bifröst birgðir opna. Vörur, kostnaðar- og verðreitir vara, vöruflokkar, eiginleikar, afbrigði, birgðageymsluvörur, verðlistar, frátektar- og rakningarfærslur og úthlutun kostnaðarauka eru áfram lokuð; notaðu skilaboðategundir Birgða fyrir þau. Uppsetningarhamur breytir ekki heimildum, svæðahliðinu né því sem er varið þegar hann er óvirkur.</note>
+          <target>Meðan uppsetningarhamur Bifröst er virkur fyrir uppruna setu getur Data.Records.Set skrifað í Uppsetningu birgða, einu töfluna sem Bifröst birgðir opna. Vörur, kostnaðar- og verðreitir vara, vöruflokkar, eigindir, afbrigði, birgðageymsluvörur, verðlistar, frátektar- og rakningarfærslur og úthlutun kostnaðarauka eru áfram lokuð; notaðu skilaboðategundir Birgða fyrir þau. Uppsetningarhamur breytir ekki heimildum, svæðahliðinu né því sem er varið þegar hann er óvirkur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Meðan uppsetningarhamur Bifröst er virkur fyrir uppruna setu getur Data.Records.Set skrifað í Uppsetningu birgða, einu töfluna sem Bifröst birgðir opna. Vörur, kostnaðar- og verðreitir vara, vöruflokkar, eigindir, afbrigði, birgðageymsluvörur, verðlistar, frátektar- og rakningarfærslur og úthlutun kostnaðarauka eru áfram lokuð; notaðu skilaboðategundir Birgða fyrir þau. Uppsetningarhamur breytir ekki heimildum, svæðahliðinu né því sem er varið þegar hann er óvirkur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup ori - Control SetupModeHelp - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 88444387 - Control 632791447 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -16961,8 +16937,8 @@
         </trans-unit>
         <trans-unit id="Page 3550083798 - Control 869104556 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
           <source>BIFROST InvAttrRead ori permits reading item attributes and is included through BIFROST Read ori. BIFROST InvAttrWrite ori permits changing item attributes and is included through BIFROST Full ori. These two Inventory sets cannot be assigned separately.</source>
-          <target>BIFROST InvAttrRead ori heimilar lestur vörueiginleika og fylgir BIFROST Read ori. BIFROST InvAttrWrite ori heimilar breytingar á vörueiginleikum og fylgir BIFROST Full ori. Ekki er hægt að úthluta þessum tveimur birgðaheimildasamstæðum sérstaklega.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=BIFROST InvAttrRead ori heimilar lestur vörueiginleika og fylgir BIFROST Read ori. BIFROST InvAttrWrite ori heimilar breytingar á vörueiginleikum og fylgir BIFROST Full ori. Ekki er hægt að úthluta þessum tveimur birgðaheimildasamstæðum sérstaklega.</note>
+          <target>BIFROST InvAttrRead ori heimilar lestur vörueiginda og fylgir BIFROST Read ori. BIFROST InvAttrWrite ori heimilar breytingar á vörueigindum og fylgir BIFROST Full ori. Ekki er hægt að úthluta þessum tveimur birgðaheimildasamstæðum sérstaklega.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=BIFROST InvAttrRead ori heimilar lestur vörueiginda og fylgir BIFROST Read ori. BIFROST InvAttrWrite ori heimilar breytingar á vörueigindum og fylgir BIFROST Full ori. Ekki er hægt að úthluta þessum tveimur birgðaheimildasamstæðum sérstaklega.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup Wizard ori - Control AttributeAccess - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 3550083798 - Control 410500053 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
@@ -16997,8 +16973,8 @@
         </trans-unit>
         <trans-unit id="Page 3550083798 - Control 2033009233 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Attributes</source>
-          <target>Eiginleikar</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Eiginleikar</note>
+          <target>Eigindir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eigindir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup Wizard ori - Control Attributes - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 3550083798 - Control 2336152139 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
@@ -17297,8 +17273,8 @@
         </trans-unit>
         <trans-unit id="Page 3550083798 - Control 3800514526 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Inventory adds transfer and assembly orders from creation to posting and undoing posted assemblies; item tracking, reservations and order tracking; availability by period, item references, charges, categories and attributes; physical inventory, reclassification and item application; unit costs and prices, cost adjustment and posting to the general ledger, revaluation and inventory periods. These operations belong to the Inventory domain.</source>
-          <target>Bifröst birgðir bæta við flutnings- og samsetningarpöntunum frá stofnun til bókunar og afturköllun bókaðra samsetninga; vörurakningu, frátektum og pöntunarrakningu; framboði eftir tímabilum, vörutilvísunum, kostnaðaraukum, flokkum og eiginleikum; birgðatalningu, endurflokkun og vörujöfnun; einingarkostnaði og verði, kostnaðarleiðréttingu og bókun í fjárhag, endurmati og birgðatímabilum. Þessar aðgerðir tilheyra birgðasviðinu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst birgðir bæta við flutnings- og samsetningarpöntunum frá stofnun til bókunar og afturköllun bókaðra samsetninga; vörurakningu, frátektum og pöntunarrakningu; framboði eftir tímabilum, vörutilvísunum, kostnaðaraukum, flokkum og eiginleikum; birgðatalningu, endurflokkun og vörujöfnun; einingarkostnaði og verði, kostnaðarleiðréttingu og bókun í fjárhag, endurmati og birgðatímabilum. Þessar aðgerðir tilheyra birgðasviðinu.</note>
+          <target>Bifröst birgðir bæta við flutnings- og samsetningarpöntunum frá stofnun til bókunar og afturköllun bókaðra samsetninga; vörurakningu, frátektum og pöntunarrakningu; framboði eftir tímabilum, vörutilvísunum, kostnaðaraukum, flokkum og eigindum; birgðatalningu, endurflokkun og vörujöfnun; einingarkostnaði og verði, kostnaðarleiðréttingu og bókun í fjárhag, endurmati og birgðatímabilum. Þessar aðgerðir tilheyra birgðasviðinu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst birgðir bæta við flutnings- og samsetningarpöntunum frá stofnun til bókunar og afturköllun bókaðra samsetninga; vörurakningu, frátektum og pöntunarrakningu; framboði eftir tímabilum, vörutilvísunum, kostnaðaraukum, flokkum og eigindum; birgðatalningu, endurflokkun og vörujöfnun; einingarkostnaði og verði, kostnaðarleiðréttingu og bókun í fjárhag, endurmati og birgðatímabilum. Þessar aðgerðir tilheyra birgðasviðinu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup Wizard ori - Control Welcome - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 3550083798 - Control 3800514526 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -17489,8 +17465,8 @@
         </trans-unit>
         <trans-unit id="Enum 3723105090 - EnumValue 2033009233 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Attributes</source>
-          <target>Eiginleikar</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Eiginleikar</note>
+          <target>Eigindir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eigindir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum Inventory Domain ori - EnumValue Attributes - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 3723105090 - EnumValue 2336152139 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">

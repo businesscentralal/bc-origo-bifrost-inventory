@@ -278,7 +278,7 @@ codeunit 10076844 "Item Attribute Resolve ori"
         AttributeJson.Add('unitOfMeasure', ItemAttribute."Unit of Measure");
         if HasValue then begin
             AttributeJson.Add('valueId', ItemAttributeValue.ID);
-            AttributeJson.Add('value', ItemAttributeValue.Value);
+            AttributeJson.Add('value', ResponseValue(ItemAttribute, ItemAttributeValue));
             if ItemAttribute.Type in [ItemAttribute.Type::Integer, ItemAttribute.Type::Decimal] then
                 AttributeJson.Add('numericValue', ItemAttributeValue."Numeric Value")
             else
@@ -293,6 +293,14 @@ codeunit 10076844 "Item Attribute Resolve ori"
             AttributeJson.Add('numericValue', '');
             AttributeJson.Add('dateValue', '');
         end;
+    end;
+
+    /// <summary>Returns the value text for a response. The stored text of a date follows the language of the session that created it, so a populated date is written as YYYY-MM-DD.</summary>
+    local procedure ResponseValue(ItemAttribute: Record "Item Attribute"; ItemAttributeValue: Record "Item Attribute Value"): Text
+    begin
+        if (ItemAttribute.Type = ItemAttribute.Type::Date) and (ItemAttributeValue."Date Value" <> 0D) then
+            exit(Format(ItemAttributeValue."Date Value", 0, 9));
+        exit(ItemAttributeValue.Value);
     end;
 
     /// <summary>Collects attribute JSON for one item into an array.</summary>
@@ -591,21 +599,21 @@ codeunit 10076844 "Item Attribute Resolve ori"
         if Mapping.Get(Database::Item, Item."No.", ItemAttribute.ID) then begin
             if Mapping."Item Attribute Value ID" = ItemAttributeValue.ID then begin
                 ResultJson.Add('attributeName', ItemAttribute.Name);
-                ResultJson.Add('value', ItemAttributeValue.Value);
+                ResultJson.Add('value', ResponseValue(ItemAttribute, ItemAttributeValue));
                 ResultJson.Add('changed', false);
                 ResultJson.Add('attributeId', ItemAttribute.ID);
                 ResultJson.Add('valueId', ItemAttributeValue.ID);
                 exit;
             end;
             if ExistingValue.Get(ItemAttribute.ID, Mapping."Item Attribute Value ID") then
-                CurrentDisplay := ExistingValue.Value;
+                CurrentDisplay := ResponseValue(ItemAttribute, ExistingValue);
             if not Overwrite then
                 Error(MappingConflictErr, Item."No.", ItemAttribute.Name);
             Mapping.Validate("Item Attribute Value ID", ItemAttributeValue.ID);
             Mapping.Modify(true);
             Changed := true;
             ResultJson.Add('attributeName', ItemAttribute.Name);
-            ResultJson.Add('value', ItemAttributeValue.Value);
+            ResultJson.Add('value', ResponseValue(ItemAttribute, ItemAttributeValue));
             ResultJson.Add('changed', true);
             ResultJson.Add('attributeId', ItemAttribute.ID);
             ResultJson.Add('valueId', ItemAttributeValue.ID);
@@ -621,7 +629,7 @@ codeunit 10076844 "Item Attribute Resolve ori"
         Mapping.Insert(true);
         Changed := true;
         ResultJson.Add('attributeName', ItemAttribute.Name);
-        ResultJson.Add('value', ItemAttributeValue.Value);
+        ResultJson.Add('value', ResponseValue(ItemAttribute, ItemAttributeValue));
         ResultJson.Add('changed', true);
         ResultJson.Add('attributeId', ItemAttribute.ID);
         ResultJson.Add('valueId', ItemAttributeValue.ID);
@@ -638,12 +646,12 @@ codeunit 10076844 "Item Attribute Resolve ori"
         if not Mapping.Get(Database::Item, Item."No.", ItemAttribute.ID) then
             Error(MappingMissingErr, Item."No.", ItemAttribute.Name);
         if ExistingValue.Get(ItemAttribute.ID, Mapping."Item Attribute Value ID") then
-            BeforeText := ExistingValue.Value;
+            BeforeText := ResponseValue(ItemAttribute, ExistingValue);
         Mapping.Validate("Item Attribute Value ID", ItemAttributeValue.ID);
         Mapping.Modify(true);
         ResultJson.Add('attributeName', ItemAttribute.Name);
         ResultJson.Add('before', BeforeText);
-        ResultJson.Add('after', ItemAttributeValue.Value);
+        ResultJson.Add('after', ResponseValue(ItemAttribute, ItemAttributeValue));
         ResultJson.Add('attributeId', ItemAttribute.ID);
         ResultJson.Add('valueId', ItemAttributeValue.ID);
     end;
