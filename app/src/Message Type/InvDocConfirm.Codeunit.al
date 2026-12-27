@@ -16,6 +16,7 @@ codeunit 10076952 "Inv. Doc Confirm ori" implements "Msg Confirm ori"
     procedure GetConfirmCount(var Argument: Record "Message Argument ori"; var Count: Integer; var Summary: Text): Boolean
     var
         DocumentNo: Code[20];
+        RecordName: Text;
         Ready: Boolean;
         SummaryLbl: Label 'record %1', Comment = '%1 = document or selection, is-IS=færsla %1';
     begin
@@ -35,28 +36,33 @@ codeunit 10076952 "Inv. Doc Confirm ori" implements "Msg Confirm ori"
             "Message Type ori"::"Inventory.PhysInventoryOrder.Post":
                 Ready := PhysOrderReady(Argument, DocumentNo);
             "Message Type ori"::"Inventory.Reclassification.Post":
-                Ready := ReclassReady(Argument);
+                Ready := ReclassReady(Argument, RecordName);
             "Message Type ori"::"Inventory.PhysInventory.Post":
-                Ready := PhysJournalReady(Argument);
+                Ready := PhysJournalReady(Argument, RecordName);
             "Message Type ori"::"Inventory.Revaluation.Post":
-                Ready := RevalReady(Argument);
+                Ready := RevalReady(Argument, RecordName);
             "Message Type ori"::"Inventory.AdjustCost.Run":
-                Ready := AdjustCostReady(Argument);
+                Ready := AdjustCostReady(Argument, Summary);
             "Message Type ori"::"Inventory.CostToGL.Post":
-                Ready := CostToGLReady(Argument);
+                Ready := CostToGLReady(Argument, Summary);
             "Message Type ori"::"Sales.Shipment.Undo":
-                Ready := PostedUndoReady(Argument, true);
+                Ready := PostedUndoReady(Argument, true, DocumentNo);
             "Message Type ori"::"Purchase.Receipt.Undo":
-                Ready := PostedUndoReady(Argument, false);
+                Ready := PostedUndoReady(Argument, false, DocumentNo);
             else
                 Ready := false;
         end;
         if not Ready then
             exit(false);
-        if DocumentNo = '' then
-            DocumentNo := CopyStr(Argument.Subject, 1, MaxStrLen(DocumentNo));
         Count := 1;
-        Summary := StrSubstNo(SummaryLbl, DocumentNo);
+        // The two costing runs have no single record and build their own text from the selection.
+        if Argument.Type in ["Message Type ori"::"Inventory.AdjustCost.Run", "Message Type ori"::"Inventory.CostToGL.Post"] then
+            exit(true);
+        if RecordName = '' then
+            RecordName := DocumentNo;
+        if RecordName = '' then
+            RecordName := Argument.Subject;
+        Summary := StrSubstNo(SummaryLbl, RecordName);
         exit(true);
     end;
 
@@ -115,32 +121,35 @@ codeunit 10076952 "Inv. Doc Confirm ori" implements "Msg Confirm ori"
     begin
         if not Process.ValidatePostForConfirm(Argument) then
             exit(false);
-        DocumentNo := CopyStr(Argument.Subject, 1, MaxStrLen(DocumentNo));
+        DocumentNo := Process.GetDocumentNo();
         exit(true);
     end;
 
-    local procedure ReclassReady(var Argument: Record "Message Argument ori"): Boolean
+    local procedure ReclassReady(var Argument: Record "Message Argument ori"; var RecordName: Text): Boolean
     var
         ReclassPost: Codeunit "Reclass Post Impl ori";
     begin
-        exit(ReclassPost.ValidateForConfirm(Argument));
+        if not ReclassPost.ValidateForConfirm(Argument) then
+            exit(false);
+        RecordName := ReclassPost.GetConfirmName();
+        exit(true);
     end;
 
-    local procedure PhysJournalReady(var Argument: Record "Message Argument ori"): Boolean
+    local procedure PhysJournalReady(var Argument: Record "Message Argument ori"; var RecordName: Text): Boolean
     var
         Journal: Codeunit "Inventory Native Journal ori";
     begin
-        exit(Journal.ConfirmPhysicalPost(Argument));
+        exit(Journal.ConfirmPhysicalPost(Argument, RecordName));
     end;
 
-    local procedure RevalReady(var Argument: Record "Message Argument ori"): Boolean
+    local procedure RevalReady(var Argument: Record "Message Argument ori"; var RecordName: Text): Boolean
     var
         Journal: Codeunit "Inventory Native Journal ori";
     begin
-        exit(Journal.ConfirmRevaluationPost(Argument));
+        exit(Journal.ConfirmRevaluationPost(Argument, RecordName));
     end;
 
-    local procedure AdjustCostReady(var Argument: Record "Message Argument ori"): Boolean
+    local procedure AdjustCostReady(var Argument: Record "Message Argument ori"; var Summary: Text): Boolean
     var
         DomainGate: Codeunit "Inventory Domain Gate ori";
         Process: Codeunit "Adjust Cost Run Process ori";
@@ -149,20 +158,23 @@ codeunit 10076952 "Inv. Doc Confirm ori" implements "Msg Confirm ori"
             exit(false);
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        exit(Process.ValidateForConfirm(Argument));
+        exit(Process.ValidateForConfirm(Argument, Summary));
     end;
 
-    local procedure CostToGLReady(var Argument: Record "Message Argument ori"): Boolean
+    local procedure CostToGLReady(var Argument: Record "Message Argument ori"; var Summary: Text): Boolean
     var
         CostToGL: Codeunit "Cost To GL Post Impl ori";
     begin
-        exit(CostToGL.ValidateForConfirm(Argument));
+        if not CostToGL.ValidateForConfirm(Argument) then
+            exit(false);
+        Summary := CostToGL.GetConfirmSummary(Argument);
+        exit(true);
     end;
 
-    local procedure PostedUndoReady(var Argument: Record "Message Argument ori"; Sales: Boolean): Boolean
+    local procedure PostedUndoReady(var Argument: Record "Message Argument ori"; Sales: Boolean; var DocumentNo: Code[20]): Boolean
     var
         PostedUndo: Codeunit "Posted Line Undo ori";
     begin
-        exit(PostedUndo.ValidateForConfirm(Argument, Sales));
+        exit(PostedUndo.ValidateForConfirm(Argument, Sales, DocumentNo));
     end;
 }

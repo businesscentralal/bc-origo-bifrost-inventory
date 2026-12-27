@@ -1,4 +1,4 @@
-namespace Origo.Bifrost.Inventory;
+﻿namespace Origo.Bifrost.Inventory;
 
 using Microsoft.Inventory.Costing;
 using Microsoft.Inventory.Item;
@@ -99,11 +99,11 @@ codeunit 10076858 "Adjust Cost Run Impl ori" implements "Msg Interface ori", "Ms
         Parameter: JsonObject;
     begin
         Clear(Parameters);
-        Parameter := ContractMgt.Parameter('itemNoFilter', 'string', false, 'Optional item number filter in Business Central filter syntax, for example 1000 or 1000..2000. It is cut to 250 characters before it is used, and the answer echoes the text you sent. Leave it empty to adjust all items, and do not send it together with itemCategoryFilter.');
+        Parameter := ContractMgt.Parameter('itemNoFilter', 'string', false, 'Optional item number filter in Business Central filter syntax, for example 1000 or 1000..2000. A filter longer than 250 characters is refused. The answer echoes the text you sent. Leave it empty to adjust all items, and do not send it together with itemCategoryFilter.');
         Parameter.Add('default', '');
         Parameters.Add(Parameter);
         Clear(Parameter);
-        Parameter := ContractMgt.Parameter('itemCategoryFilter', 'string', false, 'Optional item category filter in Business Central filter syntax. It is cut to 250 characters before it is used, and the answer echoes the text you sent. Do not send it together with itemNoFilter.');
+        Parameter := ContractMgt.Parameter('itemCategoryFilter', 'string', false, 'Optional item category filter in Business Central filter syntax. A filter longer than 250 characters is refused. The answer echoes the text you sent. Do not send it together with itemNoFilter.');
         Parameter.Add('default', '');
         Parameters.Add(Parameter);
         Clear(Parameter);
@@ -130,7 +130,7 @@ codeunit 10076858 "Adjust Cost Run Impl ori" implements "Msg Interface ori", "Ms
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
         Clear(Errors);
-        Errors.ReadFrom('[{"code":"InvalidParameterFormat","when":"A filter is not text or postToGL is not a JSON boolean.","fix":"Use the reported parameter, expected format and nextStep. No adjustment is run for invalid request values."},{"code":"MultipleErrors","when":"Several request values have invalid formats.","fix":"Correct every errors[] entry before retrying."},{"code":"InvalidParameter","when":"Both effective filters are nonempty, or a filter is invalid. Filter refusals happen before the report runs.","fix":"Send at most one valid item or category filter. No adjustment runs for an invalid selection."},{"code":"PermissionDenied","when":"The caller does not hold the Inv. Posting Gate permission set.","fix":"Ask an administrator to assign Inv. Posting Gate."},{"code":"BusinessCentralError","error":"The error text of the Adjust Cost - Item Entries batch job.","when":"The batch job stops with an error after request formats and filter selection have passed validation. The error text is returned with code BusinessCentralError.","fix":"Correct the filters or the cost data named in the error text and check the item entries before you retry; no rollback or safe retry is promised."},{"code":"BusinessCentralError","when":"Through the normal Foundation scheduled-task error-handler path, an uncollected task/report/conversion error is answered by Message Error as BusinessCentralError. Synchronous dispatcher execution does not itself invoke that scheduled failure handler. Both-filter and invalid-filter refusals are InvalidParameter before the report; scalar format refusals are InvalidParameterFormat.","fix":"Review the actual report or conversion error and current ledger state; no rollback or safe-retry guarantee is declared."}]');
+        Errors.ReadFrom('[{"code":"InvalidParameterFormat","when":"A filter is not text or postToGL is not a JSON boolean.","fix":"Use the reported parameter, expected format and nextStep. No adjustment is run for invalid request values."},{"code":"MultipleErrors","when":"Several request values have invalid formats.","fix":"Correct every errors[] entry before retrying."},{"code":"InvalidParameter","when":"Both filters are nonempty, a filter is longer than 250 characters, or a filter is invalid. Filter refusals happen before the report runs.","fix":"Send at most one valid item or category filter. No adjustment runs for an invalid selection."},{"code":"PermissionDenied","when":"The caller does not hold the Inv. Posting Gate permission set.","fix":"Ask an administrator to assign Inv. Posting Gate."},{"code":"BusinessCentralError","error":"The error text of the Adjust Cost - Item Entries batch job.","when":"The batch job stops with an error after request formats and filter selection have passed validation. The error text is returned with code BusinessCentralError.","fix":"Correct the filters or the cost data named in the error text and check the item entries before you retry; no rollback or safe retry is promised."},{"code":"BusinessCentralError","when":"Through the normal Foundation scheduled-task error-handler path, an uncollected task/report/conversion error is answered by Message Error as BusinessCentralError. Synchronous dispatcher execution does not itself invoke that scheduled failure handler. Both-filter and invalid-filter refusals are InvalidParameter before the report; scalar format refusals are InvalidParameterFormat.","fix":"Review the actual report or conversion error and current ledger state; no rollback or safe-retry guarantee is declared."}]');
         exit(true);
     end;
 
@@ -143,7 +143,7 @@ codeunit 10076858 "Adjust Cost Run Impl ori" implements "Msg Interface ori", "Ms
         Changes: JsonToken;
     begin
         Clear(Effect);
-        Effect.ReadFrom('{"effect":"irreversible","writes":true,"posts":true,"changes":"Adjusts the cost of the matching item entries by running the Adjust Cost - Item Entries batch job. When postToGL is true the batch job also posts the adjustments to the general ledger in the same run. Business Central commits the result when the call finishes; under Omit Commit the commit is left to the caller. There is no preview, and no rollback is promised if the job fails part way.","idempotent":false,"permissionSet":"BIFROST Full ori","preconditions":["The company Costing domain and existing posting gate permit execution.","Standard report setup and caller permissions permit execution.","Only one of itemNoFilter and itemCategoryFilter may remain nonempty after truncation to 250 characters; the cost adjustment rejects both nonempty."]}');
+        Effect.ReadFrom('{"effect":"irreversible","writes":true,"posts":true,"changes":"Adjusts the cost of the matching item entries by running the Adjust Cost - Item Entries batch job. When postToGL is true the batch job also posts the adjustments to the general ledger in the same run. Business Central commits the result when the call finishes; under Omit Commit the commit is left to the caller. There is no preview, and no rollback is promised if the job fails part way.","idempotent":false,"permissionSet":"BIFROST Full ori","preconditions":["The company Costing domain and existing posting gate permit execution.","Standard report setup and caller permissions permit execution.","Only one of itemNoFilter and itemCategoryFilter may be nonempty; the cost adjustment rejects both. Each filter is at most 250 characters."]}');
         Effect.Get('changes', Changes);
         Effect.Replace('changes', Changes.AsValue().AsText() + ' ' + ConfirmationCountNote());
         Parts.AddCountUnit(Parts.CountUnitAdjustCost(), Effect);
@@ -211,7 +211,7 @@ codeunit 10076858 "Adjust Cost Run Impl ori" implements "Msg Interface ori", "Ms
     procedure GetNotes(var Notes: Text): Boolean
     begin
         Clear(Notes);
-        Notes := 'With both filters empty the batch job runs for all items; send itemNoFilter or itemCategoryFilter to limit it, never both. Each filter is cut to 250 characters before it is used and the answer echoes the text you sent. ' +
+        Notes := 'With both filters empty the batch job runs for all items; send itemNoFilter or itemCategoryFilter to limit it, never both. A filter longer than 250 characters is refused before the confirmation, and the answer echoes the text you sent. ' +
             'postToGL defaults to false. With true the batch job posts the adjustments to the general ledger in the same run, so Inventory.CostToGL.Post is not needed afterwards. ' +
             'The batch job ends quietly when there are no item, application or value entries yet, and the answer is still Success: Success shows that the job finished, not that anything was adjusted or posted. ' +
             'Business Central commits the result when the call finishes; under Omit Commit the commit is left to the caller. There is no preview, the call is not idempotent, and no rollback or safe retry is promised if the job fails part way. ' +
@@ -222,7 +222,7 @@ codeunit 10076858 "Adjust Cost Run Impl ori" implements "Msg Interface ori", "Ms
 
     local procedure ConfirmationCountNote(): Text
     var
-        CountNoteLbl: Label 'For named requests, omitting expectedCount returns a confirmation preview only when the company setting Require Irreversible Confirm is enabled. When confirmation is not required, omitting expectedCount runs the operation immediately after normal validation and permission checks. For a named request subject, expectedCount counts the one cost adjustment run (1), not the items or value entries selected by the filters. It does not bound the number of entries changed. An unnamed request follows Foundation no-subject confirmation behavior; do not assume that omitting expectedCount previews an unnamed run.', Comment = 'is-IS=Fyrir nafngreindar beiðnir skilar það að sleppa expectedCount aðeins staðfestingarforskoðun þegar fyrirtækisstillingin Require Irreversible Confirm er virk. Þegar staðfestingar er ekki krafist keyrir aðgerðin strax eftir venjulega sannprófun og heimildaathuganir ef expectedCount er sleppt. Fyrir beiðni með nafngreindu subject telur expectedCount eina kostnaðarleiðréttingarkeyrslu (1), ekki vörurnar eða virðisfærslurnar sem síurnar velja. Það takmarkar ekki fjölda færslna sem breytast. Beiðni án subject fylgir staðfestingarhegðun Foundation fyrir ónafngreindar beiðnir; ekki gera ráð fyrir að það að sleppa expectedCount forskoði ónafngreinda keyrslu.';
+        CountNoteLbl: Label 'Omitting expectedCount returns a confirmation preview only when the company setting Require Irreversible Confirm is enabled, with or without a subject. When confirmation is not required, omitting expectedCount runs the operation immediately after normal validation and permission checks. expectedCount counts the one cost adjustment run (1), not the items or value entries selected by the filters. It does not bound the number of entries changed. The confirmation text does not show the subject. It names how many items are selected (all items when no filter is applied), the filter that is applied and postToGL.', Locked = true;
     begin
         exit(CountNoteLbl);
     end;

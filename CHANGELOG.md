@@ -40,6 +40,13 @@
 ### Fixed - journal line systemId is returned without braces (#340)
 
 - `result[].systemId` of `Inventory.PhysInventory.RecordCount`, `Inventory.PhysInventory.Record`, `Inventory.PhysInventory.PreviewPost`, `Inventory.PhysInventory.Post` and `Inventory.Reclassification.Post`, and `lines[].systemId` of `Inventory.Reclassification.PreviewPost`, are now 36 characters without braces, the same value that `Data.Records.Get` returns. A caller that compares with the braced form must change. An id with braces is still accepted as input. No new object IDs.
+### Fixed - confirmation text names what will be posted (#339)
+
+- `Inventory.PhysInventory.Post`, `Inventory.Revaluation.Post` and `Inventory.Reclassification.Post` name the resolved `TEMPLATE|BATCH` in full, also when the batch is sent in `data` or as a SystemId. `Sales.Shipment.Undo`, `Purchase.Receipt.Undo` and `Inventory.PhysInventoryOrder.Post` name the document number. Before, the text could say `record ` with no name, or cut a long one.
+- `Inventory.AdjustCost.Run` and `Inventory.CostToGL.Post` name the number of selected items or pending value entries and the filters that are applied. The subject is not shown.
+- `Inventory.AdjustCost.Run` refuses a filter longer than 250 characters instead of cutting it. `Inventory.CostToGL.Post` refuses an `itemNoFilter` or `postingDateFilter` that is not a JSON string or not a valid filter; before, a list was treated as no filter.
+- `Inventory.CostToGL.Post` adds a `warnings` array to the Success answer when `journalTemplateName` or `journalBatchName` is sent and General Ledger Setup does not require a journal template.
+- Help of the two costing types is corrected; the changed help-only text is English. Tests in codeunit 97903. No new object IDs.
 
 ### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
 
