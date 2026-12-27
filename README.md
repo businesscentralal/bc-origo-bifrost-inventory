@@ -41,7 +41,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.AvailabilityByEvent.Get` | Outbound | Read dated supply/demand events, source documents and running projected inventory |
 | `Inventory.ItemCategory.Get` | Outbound | Read the item category tree, optionally with category attributes |
 | `Inventory.ItemCategory.Set` | Inbound | Create or update item categories and their default attribute values |
-| `Inventory.Item.Create` | Inbound | Create an item from an item template (description, base unit of measure, unit price, GTIN); answers the item number and its units of measure. Gated by the Attributes domain |
+| `Inventory.Item.Create` | Inbound | Create an item from an item template (description, base unit of measure, unit price, GTIN); answers the item number and its units of measure. Listed when the Attributes domain is on |
 | `Inventory.NonstockItem.Create` | Inbound | Create an item from a catalog item with the catalog item's item template |
 | `Inventory.SKU.Get` | Outbound | Read stockkeeping units with their planning and cost fields |
 | `Inventory.SKU.Create` | Inbound | Create stockkeeping units per location and variant (report 5706), optionally replacing existing ones |
@@ -521,7 +521,7 @@ and changes no business data. Inspect the preview and repeat the same request wi
 A stale or wrong count returns `ConfirmationMismatch` and changes nothing. These types use
 Foundation's default single-subject count of **1** (one document, batch or invocation), not
 the number of journal lines or ledger entries; confirmation does not prove the target exists.
-The handler still validates the target, domain and native posting permissions afterwards.
+The handler still validates the target and the native posting permissions afterwards.
 Foundation's company confirmation setting controls whether an omitted count is required; a
 supplied count is always checked. Never disable confirmation to make a request succeed.
 The minimum supported Foundation remains 28.0.3.530, which predates this protocol; inspect

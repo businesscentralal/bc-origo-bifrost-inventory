@@ -6,7 +6,7 @@
 
 - The domain switch in Inventory Setup only decides whether a message type is listed; a call is not refused because of it (#267). The errors, preconditions, notes and effect chapters of every message type of this app no longer describe it as a refusal or a requirement. Permission refusals are unchanged; no runtime behavior changes.
 - The changed help-only labels are English only (locked). No new object IDs; the test extends codeunit 96970 `Inv. Contract Parity Tests ori`.
-- README and `docs/contracts.md` say the same.
+- README, `docs/contracts.md` and `docs/inventory.md` say the same.
 
 ### Fixed - Inventory.PhysInventoryOrder.Finish names the line without a count (#386)
 
