@@ -30,7 +30,7 @@ codeunit 10077024 "Partial Transfer Contract ori"
         NativeLbl: Label 'Business Central refused the posting; quantity changes and posting entries were rolled back.', Comment = 'is-IS=Business Central hafnaði bókuninni; magnbreytingar og bókunarfærslur voru afturkallaðar.';
         NativeNextLbl: Label 'Correct the order or posting setup according to the native error and retry.', Comment = 'is-IS=Leiðréttu pöntunina eða bókunaruppsetningu samkvæmt innbyggðu villunni og reyndu aftur.';
         PermissionLbl: Label 'The caller lacks the required permissions.', Locked = true;
-        PermissionNextLbl: Label 'Enable Transfer Orders in Inventory Setup and grant the required read, write and posting permissions.', Comment = 'is-IS=Virkjaðu flutningspantanir í birgðauppsetningu og veittu nauðsynlegar les-, skrif- og bókunarheimildir.';
+        PermissionNextLbl: Label 'Grant the required read, write and posting permissions.', Locked = true;
         DirectLbl: Label 'The selected order is a direct transfer, or a supplied expectedCount is not the integer 1.', Comment = 'is-IS=Valda pöntunin er beinn flutningur eða tilgreint expectedCount er ekki heiltalan 1.';
         DirectNextLbl: Label 'Use Inventory.TransferOrder.Post for a direct transfer; otherwise send expectedCount 1 for one order.', Comment = 'is-IS=Notaðu Inventory.TransferOrder.Post fyrir beinan flutning; annars skaltu senda expectedCount 1 fyrir eina pöntun.';
         NoLinesLbl: Label 'The transfer order has no lines to ship or receive.', Comment = 'is-IS=Flutningspöntunin hefur engar línur til afhendingar eða móttöku.';

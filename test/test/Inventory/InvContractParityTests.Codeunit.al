@@ -912,23 +912,27 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
     procedure Scenario_272_AC01_ErrorsListNoDomainOffRefusal()
     var
         MessageType: Enum "Message Type ori";
+        Phrases: List of [Text];
         Offenders: Text;
         SavedLanguage: Integer;
     begin
         // Issue346 AC04 | Time: no date dependency | Risk: metadata only, no data touched.
         Assert.IsTrue(InventoryTypes().Count() > 0, 'The message types of this app are found.');
         SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        Phrases := DomainRequirementPhrases();
+        Assert.IsTrue(Phrases.Contains('enable transfer orders'), 'The phrases cover the English domain captions.');
         foreach MessageType in InventoryTypes() do begin
             GlobalLanguage(1033);
-            CollectDomainRequirements(MessageType, '1033', Offenders);
+            CollectDomainRequirements(MessageType, '1033', Phrases, Offenders);
             GlobalLanguage(1039);
-            CollectDomainRequirements(MessageType, '1039', Offenders);
+            CollectDomainRequirements(MessageType, '1039', Phrases, Offenders);
         end;
         GlobalLanguage(SavedLanguage);
         Assert.AreEqual('', Offenders, 'No help chapter may require a domain to be turned on.');
     end;
 
-    local procedure CollectDomainRequirements(MessageType: Enum "Message Type ori"; Language: Text; var Offenders: Text)
+    local procedure CollectDomainRequirements(MessageType: Enum "Message Type ori"; Language: Text; Phrases: List of [Text]; var Offenders: Text)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Contract: JsonObject;
@@ -948,7 +952,7 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
         // The two correct statements about domains: what the switch does, and the permissions of a domain.
         ContractText := ContractText.Replace(LowerCase(DomainListingGuidanceTok), '');
         ContractText := ContractText.Replace('domain or native table permissions', '');
-        foreach Phrase in DomainRequirementPhrases() do begin
+        foreach Phrase in Phrases do begin
             Position := StrPos(ContractText, Phrase);
             if Position > 0 then
                 Offenders += TypeName + ' (' + CopyStr(ContractText, MaxValue(1, Position - 60), 100) + '); ';
@@ -994,18 +998,26 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
         Names.Add('Purchase.Receipt.Undo');
     end;
 
+    /// <summary>
+    /// Wording that makes a domain switch a requirement or a recovery step. Help chapters are English only, so call this
+    /// with GlobalLanguage 1033: the instruction to enable a domain is built from the English caption of every domain.
+    /// </summary>
     local procedure DomainRequirementPhrases() Phrases: List of [Text]
+    var
+        Domain: Enum "Inventory Domain ori";
+        DomainOrdinal: Integer;
     begin
+        foreach DomainOrdinal in Domain.Ordinals() do begin
+            Domain := "Inventory Domain ori".FromInteger(DomainOrdinal);
+            Phrases.Add('enable ' + LowerCase(Format(Domain)));
+            Phrases.Add('turn on ' + LowerCase(Format(Domain)));
+        end;
         Phrases.Add('domain');
         Phrases.Add('costing is ');
         Phrases.Add('costing must be');
-        Phrases.Add('enable costing');
-        Phrases.Add('turn on costing');
         Phrases.Add('availability is disabled');
-        Phrases.Add('enable availability');
         Phrases.Add('item tracking is enabled');
         Phrases.Add('item tracking is turned');
-        Phrases.Add('turn on item tracking');
     end;
 
     local procedure MaxValue(First: Integer; Second: Integer): Integer

@@ -8919,12 +8919,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Allar línur eru sannreyndar áður en magni er breytt. Tvítekningum, vöntun, núlli, neikvæðu magni og of miklu magni er hafnað. Móttaka takmarkast við afhent en ómóttekið magn. Beinir flutningar nota Inventory.TransferOrder.Post. Villur í innbyggðri bókun afturkalla magnbreytingar og færslur. Heppnað kall vistar og hunsar Omit Commit; ekki endurtaka heppnað kall í blindni. Lokamóttaka getur eytt fullgerðri pöntun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Partial Transfer Contract ori - NamedType NotesLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2953885794 - NamedType 3932376842" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Enable Transfer Orders in Inventory Setup and grant the required read, write and posting permissions.</source>
-          <target>Virkjaðu flutningspantanir í birgðauppsetningu og veittu nauðsynlegar les-, skrif- og bókunarheimildir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Virkjaðu flutningspantanir í birgðauppsetningu og veittu nauðsynlegar les-, skrif- og bókunarheimildir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Partial Transfer Contract ori - NamedType PermissionNextLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2953885794 - NamedType 1027969698" size-unit="char" translate="yes" xml:space="preserve">
           <source>Posting date in YYYY-MM-DD format.</source>
           <target>Bókunardagsetning á sniðinu YYYY-MM-DD.</target>
