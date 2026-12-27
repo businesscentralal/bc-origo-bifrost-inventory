@@ -643,11 +643,14 @@ codeunit 96921 "Inventory Contract Batch Tests"
         GlobalLanguage(SessionLanguageId);
         LibraryAssert.IsFalse(ContractInterface.GetWorkflow(Workflow), 'Attribute workflow is absent.');
         LibraryAssert.IsFalse(ContractInterface.GetMetering(Metering), 'Attribute app adds no metering chapter.');
+        // The example titles are translated: read the contract and the legacy parts in the same language.
+        GlobalLanguage(1033);
         LibraryAssert.IsTrue(ContractMgt.GetContract(MessageType, Contract), 'Real contract reader resolves the catalogue interface.');
         LibraryAssert.IsFalse(Contract.Contains('workflow'), 'Reader must omit workflow.');
         LibraryAssert.AreEqual(ExpectedNotes <> '', Contract.Contains('notes'), 'Reader notes presence.');
         LibraryAssert.IsTrue(Contract.Contains('metering'), 'Foundation composes metering even without app additions.');
         AssertAttributeLegacyPayloads(TypeName, Contract);
+        GlobalLanguage(SessionLanguageId);
     end;
 
     local procedure AssertAttributeParameters(Parameters: JsonArray; Spec: Text)
