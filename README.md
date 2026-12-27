@@ -190,7 +190,7 @@ Open **Assisted Setup → Set up Bifrost Inventory**, or **Inventory Setup → S
 
 ### Setja upp með uppsetningarleiðsögn
 
-Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Uppsetningu birgða → Uppsetningarleiðsögn**. Farðu yfir aðgerðir, HTTP-stöðu, aðgang og svið fyrirtækisins. Veldu **Ljúka** til að skrá að yfirferð sé lokið. HTTP-aðgerðin opnar uppsetningu Foundation; birgðaviðbótin breytir ekki HTTP-stillingunni. Aðeins `BIFROST InvPost ori` er sérstaklega úthlutanleg; les- og skrifheimildir vörueiginleika fylgja Read/Full-heimildum Foundation. Leiðarvísirinn úthlutar ekki aðgangi og breytir ekki sviðum. Ef lokað er fyrr helst fyrri lokastaða óbreytt.
+Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Uppsetningu birgða → Uppsetningarleiðsögn**. Farðu yfir aðgerðir, HTTP-stöðu, aðgang og svið fyrirtækisins. Veldu **Ljúka** til að skrá að yfirferð sé lokið. HTTP-aðgerðin opnar uppsetningu Foundation; birgðaviðbótin breytir ekki HTTP-stillingunni. Aðeins `BIFROST InvPost ori` er sérstaklega úthlutanleg; les- og skrifheimildir vörueiginda fylgja Read/Full-heimildum Foundation. Leiðarvísirinn úthlutar ekki aðgangi og breytir ekki sviðum. Ef lokað er fyrr helst fyrri lokastaða óbreytt.
 
 ## Setup & Configuration
 

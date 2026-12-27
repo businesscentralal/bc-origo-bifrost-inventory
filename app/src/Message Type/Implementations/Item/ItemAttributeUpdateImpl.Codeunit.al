@@ -25,21 +25,21 @@ codeunit 10076917 "Item Attribute Update Impl ori" implements "Msg Interface ori
 
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Updates an existing item attribute mapping and returns before/after values.', Comment = 'is-IS=Uppfærir fyrirliggjandi eiginleikatengingu vöru og skilar fyrra og nýju gildi. (uppfæra eiginleika vöru, breyta eiginleikagildi vöru, skipta um eiginleika vöru, breyta lýsigögnum vöru, skrifa yfir eiginleika vöru).';
+        DescriptionLbl: Label 'Updates an existing item attribute mapping and returns before/after values.', Comment = 'is-IS=Uppfærir fyrirliggjandi eigindatengingu vöru og skilar fyrra og nýju gildi. (uppfæra eiginleika vöru, breyta eigindagildi vöru, skipta um eigind vöru, breyta lýsigögnum vöru, skrifa yfir eigind vöru).';
     begin
         exit(DescriptionLbl);
     end;
 
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'update item attribute, change item attribute value, replace item characteristic, edit item metadata, overwrite item attribute', Comment = 'is-IS=uppfæra eiginleika vöru, breyta eiginleikagildi vöru, skipta um eiginleika vöru, breyta lýsigögnum vöru, skrifa yfir eiginleika vöru';
+        KeywordsLbl: Label 'update item attribute, change item attribute value, replace item characteristic, edit item metadata, overwrite item attribute', Comment = 'is-IS=uppfæra eiginleika vöru, breyta eigindagildi vöru, skipta um eigind vöru, breyta lýsigögnum vöru, skrifa yfir eigind vöru';
     begin
         exit(KeywordsLbl);
     end;
 
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Updates an existing item attribute mapping and returns before and after values; use Inventory.Attribute.Create when no mapping exists.', Comment = 'is-IS=Uppfærir núverandi eiginleikatengingu vöru og skilar fyrra og nýju gildi; notaðu Inventory.Attribute.Create þegar tenging er ekki til.';
+        SelectionDescriptionLbl: Label 'Updates an existing item attribute mapping and returns before and after values; use Inventory.Attribute.Create when no mapping exists.', Comment = 'is-IS=Uppfærir núverandi eigindatengingu vöru og skilar fyrra og nýju gildi; notaðu Inventory.Attribute.Create þegar tenging er ekki til.';
     begin
         exit(SelectionDescriptionLbl);
     end;
