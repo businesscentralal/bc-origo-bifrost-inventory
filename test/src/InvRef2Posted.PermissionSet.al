@@ -6,7 +6,7 @@ using Microsoft.Sales.History;
 using Origo.Bifrost.Inventory;
 
 /// <summary>Test caller rights for #351: posted docs, no posting.</summary>
-permissionset 97934 "Inv Ref2 Posted"
+permissionset 97952 "Inv Ref2 Posted"
 {
     Assignable = true;
     Caption = 'Inventory posted docs, no post', MaxLength = 30;

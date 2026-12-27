@@ -4,7 +4,7 @@ using Microsoft.Sales.Document;
 using Microsoft.Sales.History;
 
 /// <summary>Test caller rights for #351: read sales line.</summary>
-permissionset 97932 "Inv Ref2 SalesDoc"
+permissionset 97950 "Inv Ref2 SalesDoc"
 {
     Assignable = true;
     Caption = 'Inventory read sales line', MaxLength = 30;

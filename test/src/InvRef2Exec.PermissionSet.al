@@ -3,7 +3,7 @@ namespace Origo.Bifrost.Inventory.Test;
 using Origo.Bifrost.Inventory;
 
 /// <summary>Test caller rights for #351: refusal 2 execute.</summary>
-permissionset 97922 "Inv Ref2 Exec"
+permissionset 97940 "Inv Ref2 Exec"
 {
     Assignable = true;
     Caption = 'Inventory refusal 2 execute', MaxLength = 30;

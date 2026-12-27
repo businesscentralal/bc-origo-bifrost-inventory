@@ -4,7 +4,7 @@ using Microsoft.Inventory.Counting.Document;
 using Microsoft.Inventory.Counting.Recording;
 
 /// <summary>Test caller rights for #351: phys order all rights.</summary>
-permissionset 97929 "Inv Ref2 PhysAll"
+permissionset 97947 "Inv Ref2 PhysAll"
 {
     Assignable = true;
     Caption = 'Inventory phys order all right', MaxLength = 30;

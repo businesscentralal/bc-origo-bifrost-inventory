@@ -24,7 +24,7 @@ using System.TestLibraries.Utilities;
 /// Refusal tests for the message types of release test package M11 (#351, #357). Each caller lacks one stated right,
 /// runs the type and gets PermissionDenied without data. Company switches are on, so IsEnabled is false because of the right.
 /// </summary>
-codeunit 97922 "Inv. Type Refusal Tests"
+codeunit 97940 "Inv. Type Refusal Tests"
 {
     Subtype = Test;
     TestPermissions = Restrictive;

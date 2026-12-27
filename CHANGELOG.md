@@ -5,7 +5,7 @@
 ### Tests - permission refusal of the release test package M11 types (#351, #357)
 
 - One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.
-- New test codeunit 97922 and test permission sets 97922-97934. No product change.
+- New test codeunit 97940 and test permission sets 97940-97952. No product change.
 
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 

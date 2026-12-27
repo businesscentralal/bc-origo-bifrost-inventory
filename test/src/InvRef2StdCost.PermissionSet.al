@@ -4,7 +4,7 @@ using Microsoft.Inventory.Item;
 using Microsoft.Manufacturing.StandardCost;
 
 /// <summary>Test caller rights for #351: read standard cost wksh.</summary>
-permissionset 97930 "Inv Ref2 StdCost"
+permissionset 97948 "Inv Ref2 StdCost"
 {
     Assignable = true;
     Caption = 'Inventory read standard cost w', MaxLength = 30;

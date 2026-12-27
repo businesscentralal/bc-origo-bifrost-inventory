@@ -8,7 +8,7 @@ using Microsoft.Purchases.Document;
 using Microsoft.Sales.Document;
 
 /// <summary>Test caller rights for #351: no source line write.</summary>
-permissionset 97926 "Inv Ref2 Source"
+permissionset 97944 "Inv Ref2 Source"
 {
     Assignable = true;
     Caption = 'Inventory no source line write', MaxLength = 30;

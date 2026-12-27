@@ -6,7 +6,7 @@ using Microsoft.Purchases.History;
 using Microsoft.Purchases.Vendor;
 
 /// <summary>Test caller rights for #351: read purchase line.</summary>
-permissionset 97933 "Inv Ref2 PurchDoc"
+permissionset 97951 "Inv Ref2 PurchDoc"
 {
     Assignable = true;
     Caption = 'Inventory read purchase line', MaxLength = 30;
