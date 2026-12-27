@@ -316,14 +316,17 @@ codeunit 10076901 "Transf Doc Prev. Post Impl ori" implements "Msg Interface ori
         GenJnlPostPreview: Codeunit "Gen. Jnl.-Post Preview";
         TransferOrderPostYesNo: Codeunit "TransferOrder-Post (Yes/No)";
         TransferPostSubscriber: Codeunit "Transfer Post Subscriber ori";
+        TransferPreviewNo: Codeunit "Transfer Preview No. ori";
     begin
         TransferHeader.SetHideValidationDialog(true);
         TransferPostSubscriber.SetChoices(PostShipment, PostReceipt, PostTransfer);
         BindSubscription(TransferPostSubscriber);
+        BindSubscription(TransferPreviewNo);
         BindSubscription(TransferOrderPostYesNo);
         GenJnlPostPreview.SetContext(TransferOrderPostYesNo, TransferHeader);
         if GenJnlPostPreview.Run() then;
         UnbindSubscription(TransferOrderPostYesNo);
+        UnbindSubscription(TransferPreviewNo);
         UnbindSubscription(TransferPostSubscriber);
         if not GenJnlPostPreview.IsSuccess() then begin
             ErrorText := GetLastErrorText();

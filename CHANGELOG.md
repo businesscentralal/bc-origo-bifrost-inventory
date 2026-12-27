@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed - a posting preview uses up a posted document number (#377)
+
+- When the number series for posted documents had `Implementation` = `Sequence`, each `Inventory.AssemblyOrder.PreviewPost` and `Inventory.TransferOrder.PreviewPost` used one number, also when Business Central refused the preview. A rollback does not give such a number back, so the next posted document got a later number. The previews of an assembly order, a transfer shipment and a transfer receipt now post with the placeholder `***` and use no number. The answer is unchanged: `predictedNumbers` showed `***` before too. A posting number that is already stored on the assembly order is kept.
+- A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
+- The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
+- New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
+
 ### Fixed - a repeated revaluation or reclassification posting says the batch has no lines (#354)
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.
