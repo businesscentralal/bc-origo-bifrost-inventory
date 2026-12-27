@@ -780,7 +780,10 @@ codeunit 96921 "Inventory Contract Batch Tests"
             AssertChapterJson(Contract, 'target', Parts.GetTarget(Legacy).AsToken())
         else
             LibraryAssert.IsFalse(Contract.Contains('target'), 'Reader omits the Definition target.');
+        // Examples are help text: the contract reader serves them in English, the helper follows the session language.
+        GlobalLanguage(1033);
         AssertChapterJson(Contract, 'examples', Parts.GetExamples(Legacy).AsToken());
+        GlobalLanguage(SessionLanguageId);
     end;
 
 

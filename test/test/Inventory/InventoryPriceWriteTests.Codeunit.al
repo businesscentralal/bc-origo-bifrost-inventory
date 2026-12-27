@@ -17,6 +17,7 @@ codeunit 96939 "Inventory Price Write Tests"
         ContractLibrary: Codeunit "Inventory Test Library ori";
         LibraryInventory: Codeunit "Library - Inventory";
         PriceWrite: Codeunit "Inventory Card Write ori";
+        SessionLanguageId: Integer;
 
     /// <summary>Actual native validation updates the selected item and returns stored before/after prices.</summary>
     [Test]
@@ -97,6 +98,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         CreateItem(OtherItem);
         Item.SetFilter("No.", '%1|%2', Item."No.", OtherItem."No.");
@@ -104,7 +106,10 @@ codeunit 96939 "Inventory Price Write Tests"
         Request.Add('unitPrice', 99);
         InitArgument(TempArgument, '', Request);
         Commit();
+        // The refusal wording under test is English.
+        GlobalLanguage(1033);
         asserterror PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         Assert.ExpectedError('exactly one item');
         Item.Get(Item."No.");
         OtherItem.Get(OtherItem."No.");
@@ -148,8 +153,10 @@ codeunit 96939 "Inventory Price Write Tests"
         FieldAccess: TestPage "Field Accesses ori";
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         // Reuse a row left by an earlier run (same user, table and field) instead of inserting a duplicate key.
+        GlobalLanguage(1033);
         FieldAccess.OpenEdit();
         FieldAccess.CurrentUserName.SetValue(CurrentUserBufferName());
         FieldAccess.Filter.SetFilter("Table No.", Format(Database::Item));
@@ -161,13 +168,18 @@ codeunit 96939 "Inventory Price Write Tests"
         end;
         FieldAccess."Restriction Type".SetValue('Write');
         FieldAccess.Close();
+        GlobalLanguage(SessionLanguageId);
         Request.Add('unitPrice', 99);
         InitArgument(TempArgument, Item."No.", Request);
         Commit();
+        // The refusal wording under test is English.
+        GlobalLanguage(1033);
         asserterror PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         Assert.ExpectedError('Permission denied');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Restricted field unchanged.');
+        GlobalLanguage(1033);
         FieldAccess.OpenEdit();
         FieldAccess.CurrentUserName.SetValue(CurrentUserBufferName());
         FieldAccess.Filter.SetFilter("Table No.", Format(Database::Item));
@@ -175,6 +187,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Assert.IsTrue(FieldAccess.First(), 'Owned restriction found.');
         FieldAccess."Restriction Type".SetValue('None');
         FieldAccess.Close();
+        GlobalLanguage(SessionLanguageId);
     end;
 
     /// <summary>Blocked item needs explicit opt-in, which still uses native Validate.</summary>
@@ -185,13 +198,17 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Item.Validate(Blocked, true);
         Item.Modify(true);
         Request.Add('unitPrice', 20);
         InitArgument(TempArgument, Item."No.", Request);
         Commit();
+        // The refusal wording under test is English.
+        GlobalLanguage(1033);
         asserterror PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         Assert.ExpectedError('blocked');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'No implicit blocked-item update.');
@@ -266,11 +283,15 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99}');
         InitArgument(TempArgument, '', Request);
         Commit();
+        // The refusal wording under test is English.
+        GlobalLanguage(1033);
         asserterror PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         Assert.ExpectedError('exactly one item');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Refusal preserves stored price.');
@@ -284,11 +305,15 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99,"itemNo":""}');
         InitArgument(TempArgument, '', Request);
         Commit();
+        // The refusal wording under test is English.
+        GlobalLanguage(1033);
         asserterror PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         Assert.ExpectedError('nonempty text');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Refusal preserves stored price.');
@@ -302,11 +327,15 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99,"unitCost":44}');
         InitArgument(TempArgument, Item."No.", Request);
         Commit();
+        // The refusal wording under test is English.
+        GlobalLanguage(1033);
         asserterror PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         Assert.ExpectedError('Unsupported price parameter');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Refusal preserves stored price.');
@@ -320,11 +349,15 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99,"priceListCode":"NEW"}');
         InitArgument(TempArgument, Item."No.", Request);
         Commit();
+        // The refusal wording under test is English.
+        GlobalLanguage(1033);
         asserterror PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         Assert.ExpectedError('Unsupported price parameter');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Refusal preserves stored price.');
@@ -421,6 +454,14 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument.Subject := ItemNo;
         TempArgument.Insert(true);
         TempArgument.SetRequestJson(Request);
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 
     local procedure EnglishView(var Item: Record Item) View: Text

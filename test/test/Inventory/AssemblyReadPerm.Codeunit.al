@@ -30,7 +30,10 @@ codeunit 96967 "Assembly Read Perm"
         RequestJson.Add('documentNo', 'ANY');
         RequestJson.Add('lineNo', 10000);
         TempArgument.SetRequestJson(RequestJson);
+        // The permission set name in nextStep is checked in English.
+        GlobalLanguage(1033);
         AtoImpl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         AssertPermissionDenied(TempArgument.GetResponseJson());
     end;
 
@@ -46,7 +49,10 @@ codeunit 96967 "Assembly Read Perm"
         InitArgument(TempArgument);
         RequestJson.Add('itemNo', 'ANY');
         TempArgument.SetRequestJson(RequestJson);
+        // The permission set name in nextStep is checked in English.
+        GlobalLanguage(1033);
         BomImpl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         AssertPermissionDenied(TempArgument.GetResponseJson());
     end;
 
