@@ -14,6 +14,7 @@ codeunit 10076866 "Revaluation Post Impl ori" implements "Msg Interface ori", "M
         KeywordsLbl: Label 'inventory,revaluation,inventory value,calculate,preview,post', Comment = 'is-IS=birgðir,endurmat,birgðavirði,reikna,forskoða,bóka';
         OverviewLbl: Label 'Posts every line of an existing non-recurring Revaluation item journal batch in one run, and Business Central commits the posting. Name the batch with the subject (TEMPLATE|BATCH or a SystemId), a SystemId key, or templateName and batchName.', Comment = 'is-IS=Bókar allar línur í fyrirliggjandi endurmatsbókarkeyrslu vöru, sem er ekki ítrekunarbók, í einu lagi og Business Central staðfestir bókunina. Auðkenndu keyrsluna með subject (TEMPLATE|BATCH eða SystemId), SystemId-lykli, eða templateName og batchName.';
         NotesLbl: Label 'The whole batch is posted in one run; no subset of lines can be chosen, and a refusal posts nothing. The batch must be an existing non-recurring batch of a Revaluation journal template with Revaluation lines that have an item number. Name it with the subject (TEMPLATE|BATCH or the SystemId of the batch), one SystemId key, or templateName and batchName; with a subject the data keys are not used, and any other data key is refused. Posting commits: Business Central commits the posting when the call finishes, or the caller does under Omit Commit. It is irreversible and not idempotent: posted lines leave the batch, so a second call is refused. The caller needs the Bifrost "Full Access" permission set and Inv. Posting Gate, and the Costing domain must be on in Inventory Setup. Use Inventory.Revaluation.PreviewPost first to see the entries.', Comment = 'is-IS=Öll keyrslan er bókuð í einu lagi; ekki er hægt að velja hluta línanna og höfnun bókar ekkert. Keyrslan verður að vera til, ekki ítrekunarbók og af endurmatsbókarsniði, með endurmatslínum sem hafa vörunúmer. Auðkenndu hana með subject (TEMPLATE|BATCH eða SystemId keyrslunnar), einum SystemId-lykli, eða templateName og batchName; með subject eru data-lyklar ekki notaðir og öðrum data-lyklum er hafnað. Bókun er staðfest: Business Central staðfestir bókunina þegar kallinu lýkur, eða kallandinn gerir það með Omit Commit. Bókunin er óafturkræf og ekki endurtakanleg: bókaðar línur fara úr keyrslunni og því er öðru kalli hafnað. Kallandinn þarf heimildasafnið „Aðgangur að öllum hlutum“ í Bifröst og Bókunarhlið birgða og Costing-svið verður að vera virkt í uppsetningu birgða. Notaðu Inventory.Revaluation.PreviewPost fyrst til að sjá færslurnar.';
+        RetryNoteLbl: Label 'A batch that holds only the blank line left after posting has no lines to post. After a timeout, check the item register before sending again.', Locked = true;
 
     /// <summary>Requires company Costing, native journal writes and a posting token.</summary>
     procedure IsEnabled(): Boolean
@@ -226,7 +227,7 @@ codeunit 10076866 "Revaluation Post Impl ori" implements "Msg Interface ori", "M
     /// <summary>Explains native revaluation constraints.</summary>
     procedure GetNotes(var Value: Text): Boolean
     begin
-        Value := NotesLbl;
+        Value := NotesLbl + ' ' + RetryNoteLbl;
         exit(true);
     end;
 }
