@@ -7,6 +7,7 @@ using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
 using Microsoft.Inventory.Ledger;
 using Microsoft.Inventory.Location;
+using Microsoft.Inventory.Setup;
 using Microsoft.Inventory.Transfer;
 using Microsoft.Purchases.Document;
 using Microsoft.Purchases.History;
@@ -465,6 +466,7 @@ codeunit 97903 "Inv. Confirm Order Tests ori"
     local procedure VerifyUnusedJournalWarnings(LanguageId: Integer)
     var
         Item: Record Item;
+        InventorySetup: Record "Inventory Setup";
         LedgerSetup: Record "General Ledger Setup";
         Pending: Record "Post Value Entry to G/L";
         FoundationSetup: RecordRef;
@@ -474,6 +476,7 @@ codeunit 97903 "Inv. Confirm Order Tests ori"
         Warning: JsonToken;
         Value: JsonToken;
         WasMandatory: Boolean;
+        WasAutomaticCostPosting: Boolean;
         ExpectedMessage: Text;
         Changed: Boolean;
         Previous: Boolean;
@@ -483,7 +486,14 @@ codeunit 97903 "Inv. Confirm Order Tests ori"
         WasMandatory := LedgerSetup."Journal Templ. Name Mandatory";
         LedgerSetup."Journal Templ. Name Mandatory" := false;
         LedgerSetup.Modify();
+        InventorySetup.Get();
+        WasAutomaticCostPosting := InventorySetup."Automatic Cost Posting";
+        InventorySetup."Automatic Cost Posting" := false;
+        InventorySetup.Modify();
         CreateStockItem(Item);
+        InventorySetup.Get();
+        InventorySetup."Automatic Cost Posting" := WasAutomaticCostPosting;
+        InventorySetup.Modify();
         Pending.SetRange("Item No.", Item."No.");
         Assert.IsFalse(Pending.IsEmpty(), 'The stock posting leaves an entry pending for G/L.');
         Changed := EnableRequiredConfirmation(FoundationSetup, Previous);
@@ -495,6 +505,7 @@ codeunit 97903 "Inv. Confirm Order Tests ori"
         Response := Dispatch("Message Type ori"::"Inventory.CostToGL.Post", Request, LanguageId);
         AssertText(Response, 'status', 'Success');
         AssertText(Response, 'posted', 'true');
+        Assert.IsTrue(Pending.IsEmpty(), 'The call posts the owned pending cost despite the unused journal names.');
         Assert.IsTrue(Response.Get('warnings', Warnings), 'Unused names are reported.');
         Assert.AreEqual(2, Warnings.AsArray().Count(), 'One warning per unused name.');
         Warnings.AsArray().Get(0, Warning);
