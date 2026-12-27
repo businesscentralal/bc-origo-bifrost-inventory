@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.PhysInventoryOrder.Finish names the line without a count (#386)
+
+- A line in an open recording that was not marked as recorded and not in `counts` was answered with `BusinessCentralError` and Business Central's English field text. `Phys Order Process ori` (10076963) now checks this before anything is written and answers `PreconditionFailed` with `parameter` `counts`. The text, in English or Icelandic, names the first recording, line and item and the number of lines without a count; the next step says to send the counts (0 is valid) or mark the lines as recorded.
+- Finished recordings and empty lines are skipped, as in Business Central. Other Business Central errors in the same call are unchanged. The Finish help describes the refusal.
+- Tests in codeunit 96986. No new object IDs.
 ### Fixed - Inventory.Price.Update refuses a unit price below zero (#349)
 
 - A negative `unitPrice` answered `Success` and was stored on the Item card, although Business Central declares `MinValue = 0` on the field. The type now answers `Error` with code `InvalidParameter`, parameter `unitPrice`, the value received, expected `>= 0` and a next step, the same as `Inventory.Item.Create`. Nothing is changed. Zero and positive prices are stored as before. Tests in codeunit 96939. No new object IDs.
