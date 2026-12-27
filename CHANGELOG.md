@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed - a repeated revaluation or reclassification posting says the batch has no lines (#354)
+
+- Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.
+- The help of both `Post` types says to check the item register after a timeout before sending again. No new object IDs.
+### Fixed - Inventory.PhysInventoryOrder.Finish names the line without a count (#386)
+
+- A line in an open recording that was not marked as recorded and not in `counts` was answered with `BusinessCentralError` and Business Central's English field text. `Phys Order Process ori` (10076963) now checks this before anything is written and answers `PreconditionFailed` with `parameter` `counts`. The text, in English or Icelandic, names the first recording, line and item and the number of lines without a count; the next step says to send the counts (0 is valid) or mark the lines as recorded.
+- Finished recordings and empty lines are skipped, as in Business Central. Other Business Central errors in the same call are unchanged. The Finish help describes the refusal.
+- Tests in codeunit 96986. No new object IDs.
 ### Fixed - Sales.ReturnOrder.CreateFromPosted returns the requested quantity of a split shipment (#364)
 
 - A request for 2 pieces of an invoice line that was shipped as 4 + 6 gave a credit memo for all 10. The posted line was handed to the standard copy with the requested `Quantity` but the full `Quantity (Base)`, and the copy splits on the base quantity. `Sales Ret. Ord. Post. Impl ori` (10077032) now sets the base quantity for invoice and shipment lines, with and without item tracking, also when the same line is sent twice. A request for all that is left takes the base quantity that is left.
