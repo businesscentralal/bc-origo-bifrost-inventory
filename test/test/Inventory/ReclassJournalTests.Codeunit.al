@@ -403,10 +403,12 @@ codeunit 96925 "Reclass Journal Tests ori"
         Register: Record "Item Register";
         Ids: JsonArray;
         Request: JsonObject;
+        PreviewRequest: JsonObject;
         Response: JsonObject;
         Token: JsonToken;
         PreviousLanguage: Integer;
         ResponseText: Text;
+        ReturnedId: Text;
     begin
         EnableDomain();
         CreateStock(Item);
@@ -414,14 +416,30 @@ codeunit 96925 "Reclass Journal Tests ori"
         LibraryWarehouse.CreateLocationWMS(Location, false, false, false, false, false);
         CreateLine(Line, Batch, Item, Location, 2);
         CreateLine(SecondLine, Batch, Item, Location, 1);
-        Ids.Add(Format(Line.SystemId, 0, 4));
+        // Story #340 AC2/AC3: an id with braces is accepted and the answer has none.
+        Ids.Add(Format(Line.SystemId));
+        PreviewRequest.Add('journalTemplateName', Batch."Journal Template Name");
+        PreviewRequest.Add('journalBatchName', Batch.Name);
+        PreviewRequest.Add('lineSystemIds', Ids);
+        Commit();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reclassification.PreviewPost", PreviewRequest, Response);
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', Response.GetText('status'), ResponseText);
+        Response.Get('lines', Token);
+        Token.AsArray().Get(0, Token);
+        ReturnedId := Token.AsObject().GetText('systemId');
+        Assert.AreEqual(Format(Line.SystemId, 0, 4), ReturnedId, ResponseText);
+
+        // The returned id can be sent back.
+        Clear(Ids);
+        Ids.Add(ReturnedId);
         Request.Add('journalTemplateName', Batch."Journal Template Name");
         Request.Add('journalBatchName', Batch.Name);
         Request.Add('lineSystemIds', Ids);
         Request.Add('expectedCount', 1);
         Commit();
-        PreviousLanguage := GlobalLanguage();
-        GlobalLanguage(LanguageId);
         Helper.ProcessMessage("Message Type ori"::"Inventory.Reclassification.Post", Request, Response);
         GlobalLanguage(PreviousLanguage);
         Response.WriteTo(ResponseText);
@@ -433,6 +451,8 @@ codeunit 96925 "Reclass Journal Tests ori"
         Assert.IsTrue(Register.Get(Token.AsValue().AsInteger()), 'The item register exists.');
         Response.Get('result', Token);
         Assert.AreEqual(1, Token.AsArray().Count(), 'One result per posted line.');
+        Token.AsArray().Get(0, Token);
+        Assert.AreEqual(ReturnedId, Token.AsObject().GetText('systemId'), ResponseText);
         Assert.IsTrue(Response.Contains('journalBatchName'), 'Earlier response key is kept.');
         Entries.SetRange("Item No.", Item."No.");
         Entries.SetRange("Entry Type", Entries."Entry Type"::Transfer);
