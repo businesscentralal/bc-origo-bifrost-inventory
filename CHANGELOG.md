@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.ItemApplication.Get refuses an unknown entry or item (#338)
+
+- An unknown `itemLedgerEntryNo` (also 0 or negative) and an unknown `itemNo` answered `Success` with an empty list, the same as an entry without an application. `Item Appl. Get Impl ori` (10076867) now answers `RecordNotFound` with the parameter, the value received, expected and a next step; `itemLedgerEntryNo` is checked first. Existing records without a matching application still answer `Success` with `entries: []`, and the top-level `itemLedgerEntryNo` stays (0 means none was sent).
+- Table Item is read only for an item without ledger entries; without read permission the answer is `PermissionDenied` naming the table.
+- Help, contract document and README describe the answers; the notes text is now English only. New test objects: codeunit 97921 `Item Appl. 338 Perm Tests ori` and permission set 97921 `Inv Appl No Item`; further tests in codeunit 96994.
 ### Fixed - Inventory.AssemblyOrder.RefreshLines changes only the component lines (#334)
 
 - `Asm. Order RefreshLn Impl ori` (10076850) validated `Item No.` again to rebuild the lines. Business Central then reset the description, unit of measure and `quantityToAssemble` of the order and could recalculate its dates, bin and dimensions. The type now rebuilds only the component lines from the current BOM; the header values stay as the user left them.
