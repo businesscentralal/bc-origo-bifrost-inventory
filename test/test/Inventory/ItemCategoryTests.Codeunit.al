@@ -584,17 +584,14 @@ codeunit 96956 "Item Category Tests"
     local procedure AssertAttributeRefusal(LanguageId: Integer; AttributeName: Text; ExpectedCode: Text; ExpectedError: Text; ExpectedNextStep: Text)
     var
         ItemCategory: Record "Item Category";
+        Helper: Codeunit "Transfer Order Test Helper";
         CategoryCode: Code[20];
-        OriginalLanguage: Integer;
         ResponseJson: JsonObject;
         Attributes: JsonArray;
     begin
         CategoryCode := NewCode();
         Attributes.Add(AttributeByName(AttributeName, 'Blue'));
-        OriginalLanguage := GlobalLanguage();
-        GlobalLanguage(LanguageId);
-        ResponseJson := CallSet(CategoryRequest(CategoryCode, 'Refused', '', Attributes));
-        GlobalLanguage(OriginalLanguage);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.ItemCategory.Set", CategoryRequest(CategoryCode, 'Refused', '', Attributes), LanguageId, ResponseJson);
         Assert.AreEqual(ExpectedCode, ReadText(ResponseJson, 'code'), 'code');
         Assert.AreEqual(ExpectedError, ReadText(ResponseJson, 'error'), 'error');
         Assert.AreEqual(ExpectedNextStep, ReadText(ResponseJson, 'nextStep'), 'nextStep');
