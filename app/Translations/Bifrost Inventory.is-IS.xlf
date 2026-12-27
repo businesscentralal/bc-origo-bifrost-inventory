@@ -16359,6 +16359,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Býr til nýja millifærslupöntun og valkvæðar línur; notaðu TransferOrder.Release eða Post eftir stofnun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Order Create Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 528581501 - Method 3098132595 - NamedType 1246597665" size-unit="char" translate="yes" xml:space="preserve">
+          <source>receiptDate %1 does not fit shipmentDate %2. Business Central calculates receipt date %3 from this shipment date, the shipping time, the warehouse handling times and the calendars.</source>
+          <target>receiptDate %1 passar ekki við shipmentDate %2. Business Central reiknar móttökudagsetninguna %3 út frá þessari afhendingardagsetningu, afhendingartíma, afgreiðslutíma í vöruhúsi og dagatölum.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested receipt date, %2 = requested shipment date, %3 = calculated receipt date; is-IS=receiptDate %1 passar ekki við shipmentDate %2. Business Central reiknar móttökudagsetninguna %3 út frá þessari afhendingardagsetningu, afhendingartíma, afgreiðslutíma í vöruhúsi og dagatölum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Order Create Proc ori - Method ValidateDates - NamedType DatesDoNotFitErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 528581501 - Method 3098132595 - NamedType 2970920142" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send only one of the two dates, or send a pair that fits, for example this shipmentDate with receiptDate %1.</source>
+          <target>Sendu aðeins aðra dagsetninguna, eða tvær dagsetningar sem passa saman, til dæmis þetta shipmentDate með receiptDate %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = calculated receipt date; is-IS=Sendu aðeins aðra dagsetninguna, eða tvær dagsetningar sem passa saman, til dæmis þetta shipmentDate með receiptDate %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Order Create Proc ori - Method ValidateDates - NamedType DatesNextStepTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1887623995 - Method 3571782927 - NamedType 1294467649" size-unit="char" translate="yes" xml:space="preserve">
           <source>A transfer order that passes native posting validation.</source>
           <target>Flutningspöntun sem stenst innbyggða bókunarprófun.</target>
