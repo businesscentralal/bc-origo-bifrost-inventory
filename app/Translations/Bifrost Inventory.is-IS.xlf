@@ -2505,12 +2505,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnar samsetningarpöntun fyrir yfirvöru og endurnýjar valfrjálst íhlutalínur úr uppskrift hennar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType AssemblyCreateOverviewLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1115573132 - NamedType 1153550289" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Requires Inv. Posting Gate in addition to the Bifrost "Full Access" permission set. Optional postingDate replaces the posting date, and quantityToAssemble (used only when greater than zero) is written to the order before posting. The call commits: it commits the transaction before posting starts and Omit Commit is not honoured, so a quantityToAssemble change is kept even when the posting then fails. Use Inventory.AssemblyOrder.PreviewPost first to see the entries.</source>
-          <target>Krefst heimildasafnsins „Bókunarhlið birgða“ auk „Aðgangur að öllum hlutum“ í Bifröst. Valfrjáls postingDate kemur í stað bókunardagsetningar og quantityToAssemble (notað aðeins þegar það er stærra en núll) er vistað á pöntuninni fyrir bókun. Kallið vistar breytingar: það vistar færslu áður en bókun hefst og Omit Commit er ekki virt, svo breyting á quantityToAssemble helst þótt bókunin mistakist. Notaðu Inventory.AssemblyOrder.PreviewPost fyrst til að sjá færslurnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Krefst heimildasafnsins „Bókunarhlið birgða“ auk „Aðgangur að öllum hlutum“ í Bifröst. Valfrjáls postingDate kemur í stað bókunardagsetningar og quantityToAssemble (notað aðeins þegar það er stærra en núll) er vistað á pöntuninni fyrir bókun. Kallið vistar breytingar: það vistar færslu áður en bókun hefst og Omit Commit er ekki virt, svo breyting á quantityToAssemble helst þótt bókunin mistakist. Notaðu Inventory.AssemblyOrder.PreviewPost fyrst til að sjá færslurnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType AssemblyPostNotesLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1115573132 - NamedType 3670094209" size-unit="char" translate="yes" xml:space="preserve">
           <source>Posts an Assembly Order and returns the posted document number.</source>
           <target>Bókar samsetningarpöntun og skilar númeri bókaða skjalsins.</target>
