@@ -2597,14 +2597,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 1887328963" size-unit="char" translate="yes" xml:space="preserve">
           <source>write access to the Unit Price field</source>
-          <target>skrifaðgangur að reitnum Einingarverð</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=skrifaðgangur að reitnum Einingarverð</note>
+          <target>skrifaðgangur að reitnum Ein.verð</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skrifaðgangur að reitnum Ein.verð</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType PriceFieldExpectedTok</note>
         </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 4127391740" size-unit="char" translate="yes" xml:space="preserve">
           <source>Ask an administrator to remove the write restriction on the Unit Price field of items for this user.</source>
-          <target>Biddu stjórnanda um að fjarlægja skrifhömlun á reitnum Einingarverð á vörum fyrir þennan notanda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að fjarlægja skrifhömlun á reitnum Einingarverð á vörum fyrir þennan notanda.</note>
+          <target>Biddu stjórnanda um að fjarlægja skrifhömlun á reitnum Ein.verð á vörum fyrir þennan notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að fjarlægja skrifhömlun á reitnum Ein.verð á vörum fyrir þennan notanda.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType PriceFieldNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 1648259694" size-unit="char" translate="yes" xml:space="preserve">

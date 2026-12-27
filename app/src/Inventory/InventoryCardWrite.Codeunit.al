@@ -29,8 +29,8 @@ codeunit 10076837 "Inventory Card Write ori"
         ParameterNextStepLbl: Label 'Remove the key, or correct its name to one of the supported keys.', Comment = 'is-IS=Fjarlægðu lykilinn, eða leiðréttu heiti hans svo að það sé meðal studdra lykla.';
         ItemWriteExpectedTok: Label 'write permission on items', Comment = 'is-IS=skrifheimild fyrir vörur';
         ItemWriteNextStepLbl: Label 'Ask an administrator for a permission set that can change items.', Comment = 'is-IS=Biddu stjórnanda um heimildasamstæðu sem getur breytt vörum.';
-        PriceFieldExpectedTok: Label 'write access to the Unit Price field', Comment = 'is-IS=skrifaðgangur að reitnum Einingarverð';
-        PriceFieldNextStepLbl: Label 'Ask an administrator to remove the write restriction on the Unit Price field of items for this user.', Comment = 'is-IS=Biddu stjórnanda um að fjarlægja skrifhömlun á reitnum Einingarverð á vörum fyrir þennan notanda.';
+        PriceFieldExpectedTok: Label 'write access to the Unit Price field', Comment = 'is-IS=skrifaðgangur að reitnum Ein.verð';
+        PriceFieldNextStepLbl: Label 'Ask an administrator to remove the write restriction on the Unit Price field of items for this user.', Comment = 'is-IS=Biddu stjórnanda um að fjarlægja skrifhömlun á reitnum Ein.verð á vörum fyrir þennan notanda.';
         BlockedNextStepLbl: Label 'Send allowBlocked as true if the price of the blocked item is to change, or select another item.', Comment = 'is-IS=Sendu allowBlocked sem true ef breyta á verði lokuðu vörunnar, eða veldu aðra vöru.';
 
     /// <summary>Runs within the owning codeunit-run transaction; refuses unsupported selections, native permissions and field restrictions before any validation.</summary>
