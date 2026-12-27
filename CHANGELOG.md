@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed - help no longer says a turned-off domain refuses a call (#346)
+
+- The domain switch in Inventory Setup only decides whether a message type is listed; a call is not refused because of it (#267). The errors, preconditions, notes and effect chapters of every message type of this app no longer describe it as a refusal or a requirement. Permission refusals are unchanged; no runtime behavior changes.
+- The changed help-only labels are English only (locked). No new object IDs; the test extends codeunit 96970 `Inv. Contract Parity Tests ori`.
+- README and `docs/contracts.md` say the same.
+
 ### Fixed - English only count help on four posting and undo types (#344)
 
 - The help for `Inventory.TransferOrder.Post`, `Inventory.Transfer.UndoShipment`, `Inventory.Assembly.UndoPost` and `Inventory.Reclassification.Post` had Icelandic text inside the English sentence about `expectedCount`. The sentence is now English only in both languages, in `effect.changes` and in the `expectedCount` description of `Inventory.Reclassification.Post`. The four labels are locked. No behaviour changes and no new object IDs.

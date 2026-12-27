@@ -133,8 +133,8 @@ own them.
    itself) posts a message to Foundation's Queue → Task → Data route with an `Inventory.*` type.
 2. Foundation resolves the type to its implementation codeunit in this app through the
    `Message Type ori` enum and the `Msg Interface ori` interface.
-3. The implementation asks `Inventory Domain Gate ori` whether its domain is on in **Inventory
-   Setup** and whether the caller holds the needed permission. Posting types also need the
+3. The implementation asks `Inventory Domain Gate ori` whether the caller holds the needed permission;
+   the domain switch in **Inventory Setup** only decides whether the type is listed. Posting types also need the
    `BIFROST InvPost ori` permission set.
 4. The implementation reads the request, calls the matching Microsoft codeunit or report and writes
    a JSON response, or a structured error (`MissingParameter`, `InvalidParameterFormat`,
@@ -169,7 +169,7 @@ own them.
 | --- | --- | --- |
 | Registration | `Inventory Registration ori` (10076845) | Answers Foundation's `App Registry ori` `OnRegisterApps` and registers `Inventory Setup ori` as the app setup page. |
 | Install / upgrade | `Inventory Install ori` (10076835), `Inventory Upgrade ori` (10076836) | Sets the initial-release upgrade tag; install inserts the Inventory Setup record per company. |
-| Domain gate | `Inventory Domain Gate ori` (10076922) | `IsEnabled` / `AssertEnabled`: the domain flag must be on (a missing setup row counts as off) and the caller needs read, write or posting permission for the domain. |
+| Domain gate | `Inventory Domain Gate ori` (10076922) | `IsEnabled`: whether the type is listed (the domain flag is on, a missing setup row counts as off, and the caller has the permission). `AssertEnabled`: the caller needs read, write or posting permission for the domain; the flag does not refuse a call. |
 | Posting gate | `Inv. Posting Gate ori` (10076921), `Inv. Posting ori` (10076835) | Write permission on the token table `Inv. Posting ori` is the posting permission; only `BIFROST InvPost ori` grants it. |
 | Contracts | `Inventory Contract Parts ori` (10076919) | Shared contract chapters used by the implementation codeunits. |
 | Write restrictions | `Item Attr. Data Restrict ori` (10076846), `Inventory Setup Restrict ori` (10076923), `Tracking Data Restrict ori` (10076920), `Reservation WriteGuard ori` (10076843) | Subscribe to Foundation's `OnAfterIsTableWriteRestrictedForDataRecords` and close their tables to `Data.Records.Set`. |
@@ -215,9 +215,7 @@ Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Upps
    write when nothing changes. Later manual choices remain in place; the upgrade does not run
    again. A separate one-time upgrade, tag `Origo.Bifrost.Inventory-PlanningDomain-20261117`, turns on Planning only when a planning worksheet template exists. It does not turn other domains back on.
    If no setup row exists, every domain counts as off.
-   Calls that reach a disabled domain's implementation return a coded refusal with a next step
-   pointing to Inventory Setup. Foundation can omit disabled types from discovery and reject a
-   call before it reaches the implementation; this app cannot change that Foundation behavior.
+   The domain switch only decides whether a type is listed; a call is not refused because of it.
 
    | Domain | Usage that enables it (any listed signal is sufficient) |
    | --- | --- |
@@ -570,7 +568,7 @@ uses 10077021 for partial transfer receipt. The temporary table stays 10077020.
 
 `recreateOrder` is a JSON boolean, default false. Native undo recreates a missing original order when true, and updates an existing order regardless of the flag. Native reservation, consumption and output-bin checks still apply. Both types post corrective item ledger entries and retain the posted document. `expectedCount` counts one posted document, always 1, including when only selected shipment lines are undone. When Bifrost Setup requires irreversible confirmation, omit `expectedCount` to read the count without changing data. When that setting is off, omission executes the operation.
 
-The native APIs were checked against [StefanMaron w1-28 transfer source](https://github.com/StefanMaron/MSDyn365BC.Code.History/tree/w1-28/BaseApp/Source/Base%20Application/Inventory/Transfer) and assembly posting source, and the owned BC 29 symbols. Shipment undo is codeunit 9030, and assembly undo is `Assembly-Post.Undo(PostedAssemblyHeader, RecreateAsmOrder)`. Neither version has an `Undo Transfer Receipt` codeunit. Issue #39 remains partial until that receipt requirement and the requested `DomainDisabled` code (absent from the current Foundation enum) receive a disposition.
+The native APIs were checked against [StefanMaron w1-28 transfer source](https://github.com/StefanMaron/MSDyn365BC.Code.History/tree/w1-28/BaseApp/Source/Base%20Application/Inventory/Transfer) and assembly posting source, and the owned BC 29 symbols. Shipment undo is codeunit 9030, and assembly undo is `Assembly-Post.Undo(PostedAssemblyHeader, RecreateAsmOrder)`. Neither version has an `Undo Transfer Receipt` codeunit. Issue #39 remains partial until that receipt requirement receives a disposition.
 
 Foundation currently builds contract chapters in English for every LCID. The three changed irreversible count definitions include both English and Icelandic wording so the is-IS count unit is available even through that Foundation version.
 
