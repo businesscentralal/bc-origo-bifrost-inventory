@@ -8,6 +8,10 @@
 - Table Item is read only for an item without ledger entries; without read permission the answer is `PermissionDenied` naming the table.
 - Help, contract document and README describe the answers; the notes text is now English only. New test objects: codeunit 97921 `Item Appl. 338 Perm Tests ori` and permission set 97921 `Inv Appl No Item`; further tests in codeunit 96994.
 
+### Fixed - journal line systemId is returned without braces (#340)
+
+- `result[].systemId` of `Inventory.PhysInventory.RecordCount`, `Inventory.PhysInventory.Record`, `Inventory.PhysInventory.PreviewPost`, `Inventory.PhysInventory.Post` and `Inventory.Reclassification.Post`, and `lines[].systemId` of `Inventory.Reclassification.PreviewPost`, are now 36 characters without braces, the same value that `Data.Records.Get` returns. A caller that compares with the braced form must change. An id with braces is still accepted as input. No new object IDs.
+
 ### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
 
 - Every call with `lineNos` failed with the platform text "Unable to convert from ... NavJsonToken to ... NavJsonValue", because `Req. Worksheet Engine ori` read a list as a single value. The call now carries out exactly the named lines and leaves the other accepted lines on the worksheet. `lineNos: null` works as if it was left out; an empty list is refused with `InvalidParameter`, and an object or a list with text with `InvalidParameterFormat`. Foundation refuses an object that has keys first, with `UnknownParameter`.

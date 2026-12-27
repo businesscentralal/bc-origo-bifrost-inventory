@@ -556,7 +556,7 @@ codeunit 10076840 "Inventory Native Journal ori"
                 Line.Modify(true);
             end;
             Clear(Result);
-            Result.Add('systemId', Line.SystemId);
+            Result.Add('systemId', Format(Line.SystemId, 0, 4));
             Result.Add('lineNo', Line."Line No.");
             Result.Add('counted', Count.Contains('qtyCounted'));
             Result.Add('before', BeforeQuantity);
@@ -948,7 +948,7 @@ codeunit 10076840 "Inventory Native Journal ori"
                 if not TryCheckLine(Line, JournalType) then
                     RaiseRefusal(Argument, "Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), 'lineNo', Format(Line."Line No.", 0, 9), Line."Document No.");
             Clear(Result);
-            Result.Add('systemId', Line.SystemId);
+            Result.Add('systemId', Format(Line.SystemId, 0, 4));
             Result.Add('lineNo', Line."Line No.");
             Result.Add('itemNo', Line."Item No.");
             Result.Add('quantity', Line.Quantity);
