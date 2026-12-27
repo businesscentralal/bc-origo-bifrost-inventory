@@ -19,6 +19,12 @@
 - The source guard `Test-ContractParameterKeys.ps1` counts a call to `FindAssemblyHeader`, `FindTransferHeader` or `FindItemRange` of Foundation's `Document Lookup ori` as a read of exactly the keys that lookup reads.
 - Tests in codeunits 96908, 96910, 96921, 96922 and 96970. No new object IDs.
 
+### Fixed - Inventory.TransferOrder.Create refuses two dates that do not fit (#350, #356)
+
+- Behaviour change: when `shipmentDate` and `receiptDate` were both sent and did not fit, the call answered `Success` with another shipment date than the one requested. `Transfer Order Create Impl ori` (10076902) now answers `InvalidParameter` for `receiptDate`. `expected` holds the receipt date that Business Central calculates from the requested shipment date, the shipping time, the warehouse handling times and the calendars. No header and no line is created; the new codeunit `Transfer Order Create Proc ori` (10076967, in `BIFROST InvWrite ori`) creates the order in one transaction.
+- Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
+- The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.

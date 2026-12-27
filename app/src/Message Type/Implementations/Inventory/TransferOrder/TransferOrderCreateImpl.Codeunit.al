@@ -152,8 +152,8 @@ codeunit 10076902 "Transfer Order Create Impl ori" implements "Msg Interface ori
         DomainGate: Codeunit "Inventory Domain Gate ori";
         RequestValueReader: Codeunit "Request Value Reader ori";
         Parts: Codeunit "Inventory Contract Parts ori";
+        CreateProcess: Codeunit "Transfer Order Create Proc ori";
         RequestJson: JsonObject;
-        ResponseJson: JsonObject;
         Lines: JsonArray;
         TransferFromCode: Code[10];
         TransferToCode: Code[10];
@@ -214,112 +214,14 @@ codeunit 10076902 "Transfer Order Create Impl ori" implements "Msg Interface ori
         if PostingDate = 0D then
             PostingDate := WorkDate();
 
-        TransferHeader.Init();
-        TransferHeader."No." := '';
-        TransferHeader.Insert(true);
-
-        TransferHeader.Validate("Transfer-from Code", TransferFromCode);
-        TransferHeader.Validate("Transfer-to Code", TransferToCode);
-        // The location validations take Direct Transfer and In-Transit Code from the transfer route (BC 29), so the request values are validated after them.
-        // An order that is already non-direct is left alone: validating false again would refuse a receiving location with warehouse handling.
-        if DirectTransfer or TransferHeader."Direct Transfer" then
-            TransferHeader.Validate("Direct Transfer", DirectTransfer);
-        if not DirectTransfer then
-            TransferHeader.Validate("In-Transit Code", InTransitCode);
-        TransferHeader.Validate("Posting Date", PostingDate);
-        if ShipmentDate <> 0D then
-            TransferHeader.Validate("Shipment Date", ShipmentDate);
-        if ReceiptDate <> 0D then
-            TransferHeader.Validate("Receipt Date", ReceiptDate);
-        if ExternalDocNo <> '' then
-            TransferHeader.Validate("External Document No.", ExternalDocNo);
-        TransferHeader.Modify(true);
-
+        CreateProcess.Configure(TransferFromCode, TransferToCode, InTransitCode, DirectTransfer, ExternalDocNo);
+        CreateProcess.ConfigureDates(PostingDate, ShipmentDate, ReceiptDate);
         if HasLines then
-            InsertTransferLines(TransferHeader, Lines, Argument);
-
-        TransferHeader.Find();
-
-        BuildSuccessResponse(TransferHeader, ResponseJson);
-        if HasLines then
-            AddTransferLinesToResponse(TransferHeader, ResponseJson);
-        Argument.SetResponseJson(ResponseJson);
-        Argument."Content Type" := Argument.GetContentTypeJson();
-    end;
-
-    local procedure InsertTransferLines(TransferHeader: Record "Transfer Header"; Lines: JsonArray; var Argument: Record "Message Argument ori")
-    var
-        TransferLine: Record "Transfer Line";
-        RequestValueReader: Codeunit "Request Value Reader ori";
-        LineToken: JsonToken;
-        LineJson: JsonObject;
-        LineIndex: Integer;
-        NextLineNo: Integer;
-    begin
-        NextLineNo := 10000;
-        for LineIndex := 1 to Lines.Count() do begin
-            Lines.Get(LineIndex - 1, LineToken);
-            LineJson := LineToken.AsObject();
-            TransferLine.Init();
-            TransferLine."Document No." := TransferHeader."No.";
-            TransferLine."Line No." := NextLineNo;
-            TransferLine.Insert(true);
-            RequestValueReader.ValidateTransferLine(TransferLine, LineJson, LineIndex, Argument);
-            TransferLine.Modify(true);
-            NextLineNo += 10000;
-        end;
-    end;
-
-    local procedure AddTransferLinesToResponse(TransferHeader: Record "Transfer Header"; var ResponseJson: JsonObject)
-    var
-        TransferLine: Record "Transfer Line";
-        LinesArray: JsonArray;
-        LineJson: JsonObject;
-        TotalsJson: JsonObject;
-        TotalQuantity: Decimal;
-    begin
-        TransferLine.SetRange("Document No.", TransferHeader."No.");
-        if TransferLine.FindSet() then
-            repeat
-                Clear(LineJson);
-                LineJson.Add('lineNo', TransferLine."Line No.");
-                LineJson.Add('itemNo', TransferLine."Item No.");
-                LineJson.Add('description', TransferLine.Description);
-                LineJson.Add('quantity', TransferLine.Quantity);
-                LineJson.Add('unitOfMeasureCode', TransferLine."Unit of Measure Code");
-                LinesArray.Add(LineJson);
-                TotalQuantity += TransferLine.Quantity;
-            until TransferLine.Next() = 0;
-
-        TotalsJson.Add('quantity', TotalQuantity);
-        ResponseJson.Add('lines', LinesArray);
-        ResponseJson.Add('totals', TotalsJson);
-    end;
-
-    local procedure BuildSuccessResponse(TransferHeader: Record "Transfer Header"; var ResponseJson: JsonObject)
-    begin
-        ResponseJson.Add('status', 'Success');
-        ResponseJson.Add('documentNo', TransferHeader."No.");
-        ResponseJson.Add('systemId', Format(TransferHeader.SystemId, 0, 4));
-        ResponseJson.Add('transferFromCode', TransferHeader."Transfer-from Code");
-        ResponseJson.Add('transferToCode', TransferHeader."Transfer-to Code");
-        ResponseJson.Add('inTransitCode', TransferHeader."In-Transit Code");
-        ResponseJson.Add('directTransfer', TransferHeader."Direct Transfer");
-        ResponseJson.Add('postingDate', Format(TransferHeader."Posting Date", 0, 9));
-        ResponseJson.Add('shipmentDate', Format(TransferHeader."Shipment Date", 0, 9));
-        ResponseJson.Add('receiptDate', Format(TransferHeader."Receipt Date", 0, 9));
-        ResponseJson.Add('externalDocumentNo', TransferHeader."External Document No.");
-        ResponseJson.Add('statusAfter', StatusToText(TransferHeader.Status));
-    end;
-
-    local procedure StatusToText(StatusValue: Option Open,Released): Text
-    begin
-        case StatusValue of
-            StatusValue::Open:
-                exit('Open');
-            StatusValue::Released:
-                exit('Released');
-        end;
-        exit('');
+            CreateProcess.ConfigureLines(Lines);
+        if Argument."Omit Commit" then
+            CreateProcess.Run(Argument)
+        else
+            if not CreateProcess.Run(Argument) then
+                Argument.RespondWithLastError();
     end;
 }
