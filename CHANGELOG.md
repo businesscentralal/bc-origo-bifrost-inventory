@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed - generic writes work for a user without this app's permission sets (#389)
+
+- `Data.Records.Set` on any table, also one this app has nothing to do with, failed with "Sorry, the current permissions prevented the action" when the user had no execute right on this app's data guards. The 11 guard codeunits (10076838, 10076843, 10076846, 10076847, 10076848, 10076920, 10076923, 10076956, 10076984, 10076993 and 10076999) now have `InherentPermissions = X` and `InherentEntitlements = X`.
+- The guards refuse the same tables and fields as before. The properties give the right to run the guard, not to read or write data. No permission set of the app is changed.
+- New test objects: codeunit 97930 `Inv Guard Execute Tests ori`, permission sets 97930 `Inv Guard Excl Test` and 97931 `Inv Guard User Test`. One test fails when a codeunit with an automatic subscriber on `Message Argument ori` lacks the two properties. No docs impact.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.
