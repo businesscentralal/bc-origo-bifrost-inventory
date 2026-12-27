@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed - read and preview types refuse an unknown data key (#355)
+
+- `Inventory.Reservation.Get`, `TransferOrder.Statistics`, `TransferOrder.PreviewPost`, `Valuation.Get`, `Reclassification.PreviewPost`, `Revaluation.Calculate`, `Tracking.Get`, `TrackingAvailability.Get`, `TrackingInfo.Get` and `Transfer.UndoReceipt` answered a request with a misspelt or undeclared `data` key with only an `UnknownParameter` warning, so a misspelt filter returned the unfiltered result. **Behaviour change:** they now answer `Error` with `UnknownParameter`, before any record is read or changed. `parameter` and `received` name the first unknown key and `expected` lists the allowed keys. `Tracking.Get` also checks the keys inside `source` (`parameter` is `source.<key>`).
+- Every documented key and every older key that a type reads keeps working. `expectedCount` is still accepted on `Transfer.UndoReceipt`.
+- The help of the ten types describes the refusal. Tests in codeunit 97945. No new app object IDs.
+
 ### Fixed - a repeated revaluation or reclassification posting says the batch has no lines (#354)
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.

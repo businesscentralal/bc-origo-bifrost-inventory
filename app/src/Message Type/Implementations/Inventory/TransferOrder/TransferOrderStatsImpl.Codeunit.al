@@ -139,6 +139,7 @@ codeunit 10076905 "Transfer Order Stats Impl ori" implements "Msg Interface ori"
     var
         TransferHeader: Record "Transfer Header";
         TransferLine: Record "Transfer Line";
+        Parts: Codeunit "Inventory Contract Parts ori";
         DomainGate: Codeunit "Inventory Domain Gate ori";
         DocumentLookup: Codeunit "Document Lookup ori";
         ResponseJson: JsonObject;
@@ -149,11 +150,14 @@ codeunit 10076905 "Transfer Order Stats Impl ori" implements "Msg Interface ori"
         TotalGrossWeight: Decimal;
         TotalVolume: Decimal;
         LineCount: Integer;
+        AllowedKeysTok: Label 'documentNo, transferOrderNo, no, systemId, recordSystemId, id', Locked = true;
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::TransferOrders, Database::"Transfer Header", false, false) then
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
+        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+            exit;
         if not DocumentLookup.FindTransferHeader(Argument, TransferHeader) then
             exit;
         TransferLine.SetRange("Document No.", TransferHeader."No.");

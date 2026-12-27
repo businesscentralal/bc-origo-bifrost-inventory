@@ -106,6 +106,7 @@ codeunit 10076898 "Tracking Avail. Get Impl ori" implements "Msg Interface ori",
     /// <summary>Provides GetResponse for Inventory.TrackingAvailability.Get.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
         GroupFields: JsonArray;
@@ -131,12 +132,14 @@ codeunit 10076898 "Tracking Avail. Get Impl ori" implements "Msg Interface ori",
         Fields.Add(ContractMgt.ResponseField('noOfLines', 'integer', 'Rows returned after skip and take.'));
         Fields.Add(ContractMgt.ResponseField('totalNoOfLines', 'integer', 'All matching rows before paging.'));
         Response.Add('fields', Fields);
+        Parts.AddUnknownKeyWarnings(Response);
         exit(true);
     end;
 
     /// <summary>Provides GetErrors for Inventory.TrackingAvailability.Get.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         MissingItemErr: Label 'itemNo must be specified.', Comment = 'is-IS=itemNo verður að vera tilgreint.';
         MissingItemWhenTxt: Label 'data.itemNo was not sent or is blank.', Comment = 'is-IS=data.itemNo var ekki sent eða er autt.';
@@ -149,6 +152,7 @@ codeunit 10076898 "Tracking Avail. Get Impl ori" implements "Msg Interface ori",
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'A requested item identifier cannot be resolved by Foundation.', 'Correct the item selector; no tracked stock is a successful empty page.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks required domain or native table permissions.', 'Ask an administrator for the required permissions.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Native item selection or filter error.', 'Foundation rejects the item selector or a native filter cannot be evaluated.', 'Correct the item selection and Business Central filter syntax.'));
+        Parts.AddUnknownKeyError(Errors, '');
         exit(true);
     end;
 
@@ -226,16 +230,20 @@ codeunit 10076898 "Tracking Avail. Get Impl ori" implements "Msg Interface ori",
     /// <summary>Provides ExecuteBifrostTask for Inventory.TrackingAvailability.Get.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         DomainGate: Codeunit "Inventory Domain Gate ori";
         TrackingRead: Codeunit "Inventory Tracking Read ori";
         MissingItemErr: Label 'itemNo must be specified.', Comment = 'is-IS=itemNo verður að vera tilgreint.';
         ItemNoExpectedTxt: Label 'A non-empty item number in data.itemNo.', Comment = 'is-IS=Ótómt vörunúmer í data.itemNo.';
         ItemNoNextStepTxt: Label 'Send the item number in data.itemNo.', Comment = 'is-IS=Sendu vörunúmerið í data.itemNo.';
+        AllowedKeysTok: Label 'itemNo, itemId, id, systemId, recordSystemId, tableView, locationFilter, locationCode, variantCode, lotNo, serialNo, packageNo, skip, take', Locked = true;
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::ItemTracking, Database::"Item Ledger Entry", false, false) then
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
+        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+            exit;
         // #128: no item selection at all (or a blank itemNo alone) is MissingParameter on itemNo.
         if not TrackingRead.HasItemSelection(Argument) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingItemErr, 'itemNo', '', ItemNoExpectedTxt, ItemNoNextStepTxt);

@@ -181,11 +181,14 @@ codeunit 10076901 "Transf Doc Prev. Post Impl ori" implements "Msg Interface ori
         MissingPostingTypeErr: Label 'For a non-direct transfer order, postingType must be "Ship" or "Receive".', Comment = 'is-IS=Fyrir millifærslupöntun sem er ekki bein verður postingType að vera "Ship" eða "Receive".';
         InvalidPostingTypeErr: Label 'postingType must be "Ship" or "Receive". Received: %1', Comment = '%1 = received value, is-IS=postingType verður að vera "Ship" eða "Receive". Móttekið: %1';
         NothingToPostNextStepTok: Label 'No line has a quantity to ship or receive. Review with Inventory.TransferOrder.Statistics.', Comment = 'is-IS=Engin lína hefur magn til að senda eða móttaka. Skoðið með Inventory.TransferOrder.Statistics.';
+        AllowedKeysTok: Label 'postingType, documentNo, transferOrderNo, no, systemId, recordSystemId, id', Locked = true;
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::TransferOrders, Database::"Transfer Header", false, false) then
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
+        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+            exit;
         RequestJson := Argument.GetRequestJson();
         PostingTypeText := Parts.ReadRequestText(RequestJson, 'postingType', Argument, false, 30);
         if Parts.RespondToProblems(Argument) then

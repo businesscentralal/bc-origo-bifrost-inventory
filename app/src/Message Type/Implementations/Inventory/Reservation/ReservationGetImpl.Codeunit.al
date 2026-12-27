@@ -92,6 +92,7 @@ codeunit 10076894 "Reservation Get Impl ori" implements "Msg Interface ori", "Ms
 
     procedure GetResponse(var Response: JsonObject): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
         EntryFields: JsonArray;
@@ -123,6 +124,7 @@ codeunit 10076894 "Reservation Get Impl ori" implements "Msg Interface ori", "Ms
         EntriesField.Add('children', EntryFields);
         Fields.Add(EntriesField);
         Response.Add('fields', Fields);
+        Parts.AddUnknownKeyWarnings(Response);
         exit(true);
     end;
 
@@ -136,6 +138,7 @@ codeunit 10076894 "Reservation Get Impl ori" implements "Msg Interface ori", "Ms
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'entryNo, sourceType, sourceSubtype or sourceLineNo is not a whole number of 0 or more (entryNo above 0), or sourceNo is not text of at most 20 characters.', 'Send the integers as JSON numbers and sourceNo as a JSON string.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'Only one of sourceType and sourceNo was sent, or sourceSubtype or sourceLineNo was sent without them.', 'Send sourceType and sourceNo together to read a source line.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No reservation entry has the entryNo that was sent.', 'Read the entries by item or source line, or use the entryNo that Inventory.Reservation.Create returned.'));
+        ContractParts.AddUnknownKeyError(Errors, '');
         exit(true);
     end;
 
@@ -240,11 +243,14 @@ codeunit 10076894 "Reservation Get Impl ori" implements "Msg Interface ori", "Ms
         SourcePairErr: Label 'sourceType and sourceNo must be sent together to read a source line.', Comment = 'is-IS=sourceType og sourceNo verður að senda saman til að lesa upprunalínu.';
         SourcePairExpectedTok: Label 'sourceType and sourceNo', Comment = 'is-IS=sourceType og sourceNo';
         SourcePairNextStepLbl: Label 'Send both sourceType and sourceNo, or leave every source key out.', Comment = 'is-IS=Sendu bæði sourceType og sourceNo, eða slepptu öllum upprunalyklum.';
+        AllowedKeysTok: Label 'itemNo, entryNo, sourceType, sourceSubtype, sourceNo, sourceLineNo, sourceBatchName, sourceProdOrderLine', Locked = true;
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::Reservations, Database::"Reservation Entry", false, false) then
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
+        if not ContractParts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+            exit;
         RequestJson := Argument.GetRequestJson();
         if not ContractParts.TryResolveItemNo(Argument, RequestJson, false, ItemNo) then
             exit;

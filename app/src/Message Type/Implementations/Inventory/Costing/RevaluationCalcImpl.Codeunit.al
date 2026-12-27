@@ -68,6 +68,7 @@ codeunit 10076865 "Revaluation Calc Impl ori" implements "Msg Interface ori", "M
 
     procedure GetResponse(var Response: JsonObject): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
     begin
@@ -78,11 +79,13 @@ codeunit 10076865 "Revaluation Calc Impl ori" implements "Msg Interface ori", "M
         Fields.Add(ContractMgt.ResponseField('inventoryValue', 'decimal', 'The sum, over those entries, of the remaining quantity times the cost per unit of the entry, where the cost per unit is the actual plus expected cost amount divided by the quantity of the entry.'));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
+        Parts.AddUnknownKeyWarnings(Response);
         exit(true);
     end;
 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Clear(Errors);
@@ -90,6 +93,7 @@ codeunit 10076865 "Revaluation Calc Impl ori" implements "Msg Interface ori", "M
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No item has the number in itemNo.', 'Check the item number and send it again.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Costing domain is turned off in Inventory Setup.', 'Turn on the Costing domain in Inventory Setup.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read item ledger entries.', 'Request read permission on item ledger entries from an administrator.'));
+        Parts.AddUnknownKeyError(Errors, '');
         exit(true);
     end;
 
@@ -168,6 +172,7 @@ codeunit 10076865 "Revaluation Calc Impl ori" implements "Msg Interface ori", "M
     var
         Item: Record Item;
         ItemLedgerEntry: Record "Item Ledger Entry";
+        Parts: Codeunit "Inventory Contract Parts ori";
         DomainGate: Codeunit "Inventory Domain Gate ori";
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
@@ -181,11 +186,14 @@ codeunit 10076865 "Revaluation Calc Impl ori" implements "Msg Interface ori", "M
         NotFoundErr: Label 'Item %1 was not found.', Comment = '%1 = item no., is-IS=Vara %1 fannst ekki.';
         NotFoundExpectedTxt: Label 'The number of an existing item.', Comment = 'is-IS=Númer vöru sem er til.';
         NotFoundNextStepTxt: Label 'Check the item number and send it again.', Comment = 'is-IS=Athugaðu vörunúmerið og sendu það aftur.';
+        AllowedKeysTok: Label 'itemNo', Locked = true;
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::Costing, Database::"Item Ledger Entry", false, false) then
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
+        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+            exit;
         RequestJson := Argument.GetRequestJson();
         if RequestJson.Get('itemNo', Token) then
             if Token.IsValue() then
