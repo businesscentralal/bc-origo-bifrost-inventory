@@ -7,6 +7,10 @@
 - Test codeunit 97914 `Inv. Perm. Refusal Tests` runs 31 message types as a caller who has every right that the type checks except one, and expects `PermissionDenied` with only the standard error fields. `IsEnabled` is false for the same caller while the company switch is on.
 - Test permission sets 97914 `Inv Refuse Read`, 97915 `Inv Refuse Post`, 97916 `Inv Refuse Nonstock`, 97917 `Inv Refuse Exec`, 97918 `Inv Refuse Item` and 97919 `Inv Refuse No Item`. No product change.
 
+### Fixed - journal line systemId is returned without braces (#340)
+
+- `result[].systemId` of `Inventory.PhysInventory.RecordCount`, `Inventory.PhysInventory.Record`, `Inventory.PhysInventory.PreviewPost`, `Inventory.PhysInventory.Post` and `Inventory.Reclassification.Post`, and `lines[].systemId` of `Inventory.Reclassification.PreviewPost`, are now 36 characters without braces, the same value that `Data.Records.Get` returns. A caller that compares with the braced form must change. An id with braces is still accepted as input. No new object IDs.
+
 ### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
 
 - Every call with `lineNos` failed with the platform text "Unable to convert from ... NavJsonToken to ... NavJsonValue", because `Req. Worksheet Engine ori` read a list as a single value. The call now carries out exactly the named lines and leaves the other accepted lines on the worksheet. `lineNos: null` works as if it was left out; an empty list is refused with `InvalidParameter`, and an object or a list with text with `InvalidParameterFormat`. Foundation refuses an object that has keys first, with `UnknownParameter`.
