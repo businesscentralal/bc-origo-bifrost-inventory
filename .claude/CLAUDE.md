@@ -194,3 +194,7 @@ README "Objects" lists every object with its ID. In short:
 
 - Test codeunit 97914 `Inv. Perm. Refusal Tests`: one permission refusal test per message type.
 - Test permission sets 97914 `Inv Refuse Read`, 97915 `Inv Refuse Post`, 97916 `Inv Refuse Nonstock`, 97917 `Inv Refuse Exec`, 97918 `Inv Refuse Item` and 97919 `Inv Refuse No Item`. 97920 is claimed by PR #365.
+
+## Issue 361 object claims (Nár, 27.12.2026)
+
+- Test codeunit 97926 `Price List Product Tests ori` and test permission set 97926 `Inv Price Prod User`. PR #406 claims 97923-97925.

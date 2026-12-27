@@ -647,6 +647,8 @@ enum extension 10076849; tests 96947.
 | 10076980–10076984 | Codeunits | Price List Set Impl ori, Price List Activate Impl ori, Price List Process ori, Price List Contract ori, Price List Restrict ori |
 | 10076980 | Enum extension | MsgType.PriceList.Ext ori, values 10076980 and 10076981 |
 | 96987 | Test codeunit | Price List Tests ori |
+| 97926 | Test codeunit | `Price List Product Tests ori` (#361) |
+| 97926 | Test permission set | `Inv Price Prod User` (#361) |
 
 See [price-list maintenance](docs/price-lists.md) for native sales/purchase field mapping and activation refusals.
 

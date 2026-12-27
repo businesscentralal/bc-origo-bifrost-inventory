@@ -1,8 +1,11 @@
 namespace Origo.Bifrost.Inventory;
 
+using Microsoft.Finance.GeneralLedger.Account;
+using Microsoft.Inventory.Item;
 using Microsoft.Pricing.Asset;
 using Microsoft.Pricing.PriceList;
 using Microsoft.Pricing.Source;
+using Microsoft.Projects.Resources.Resource;
 using Origo.Bifrost;
 
 /// <summary>Runs native price-list upserts or activation in one Codeunit.Run transaction.</summary>
@@ -18,6 +21,8 @@ codeunit 10076982 "Price List Process ori"
         DraftNextLbl: Label 'Use the Price Lists page to review the list and change it to Draft before retrying.', Comment = 'is-IS=Notaðu síðuna Verðlistar til að yfirfara listann og breyta honum í Drög áður en reynt er aftur.';
         MissingListLbl: Label 'Price list %1 does not exist.', Comment = '%1 = list code, is-IS=Verðlisti %1 er ekki til.';
         MissingNextLbl: Label 'Create the list with Price.List.Set first.', Comment = 'is-IS=Stofnaðu listann fyrst með Price.List.Set.';
+        MissingProductLbl: Label 'Price list line %1: %2 %3 does not exist.', Comment = '%1 = line number, %2 = product type, %3 = product number, is-IS=Verðlistalína %1: %2 %3 er ekki til.';
+        MissingProductNextLbl: Label 'Send in productNo a number that exists for the type %1, or send the correct type in assetType.', Comment = '%1 = product type, is-IS=Sendu í productNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í assetType.';
         DuplicateLbl: Label 'Price list %1 has conflicting price lines.', Comment = '%1 = list code, is-IS=Verðlisti %1 inniheldur verðlínur sem stangast á.';
         DuplicateNextLbl: Label 'Review conflicts in the response and correct their product, source, quantity, unit or date ranges on the Price Lists page, then retry activation.', Comment = 'is-IS=Yfirfarðu árekstra í svarinu og leiðréttu vöru, uppruna, magn, einingu eða dagsetningabil á síðunni Verðlistar áður en virkjun er reynd aftur.';
         EmptyListLbl: Label 'The price list has no lines to activate.', Comment = 'is-IS=Verðlistinn hefur engar línur til að virkja.';
@@ -148,6 +153,10 @@ codeunit 10076982 "Price List Process ori"
                 Refuse(Argument, 'priceType (existing list)');
                 exit;
             end;
+        Request.Get('lines', Token);
+        Lines := Token.AsArray();
+        if not CheckProducts(Argument, ListCode, Lines) then
+            exit;
         if Created then begin
             Header.Init();
             Header."Price Type" := PriceType;
@@ -184,8 +193,6 @@ codeunit 10076982 "Price List Process ori"
         if Request.Contains('endingDate') then
             Header.Validate("Ending Date", DateValue(Request, 'endingDate'));
         Header.Modify(true);
-        Request.Get('lines', Token);
-        Lines := Token.AsArray();
         foreach Token in Lines do
             UpsertLine(Header, Token.AsObject());
         Response.Add('status', 'Success');
@@ -195,6 +202,91 @@ codeunit 10076982 "Price List Process ori"
         Response.Add('priceListStatus', 'Draft');
         Response.Add('linesWritten', Lines.Count());
         Argument.SetResponseJson(Response);
+    end;
+
+    /// <summary>Refuses the first line whose product number is unknown. Business Central clears such a number and then reports it as missing.</summary>
+    local procedure CheckProducts(var Argument: Record "Message Argument ori"; ListCode: Code[20]; Lines: JsonArray): Boolean
+    var
+        Line: Record "Price List Line";
+        Request: JsonObject;
+        Token: JsonToken;
+        AssetType: Enum "Price Asset Type";
+        LineNo: Integer;
+        ProductNo: Text;
+        Created: Boolean;
+    begin
+        foreach Token in Lines do begin
+            Request := Token.AsObject();
+            LineNo := NumberValue(Request, 'lineNo');
+            ProductNo := TextValue(Request, 'productNo');
+            Created := not Line.Get(ListCode, LineNo);
+            if Created then
+                Line.Init();
+            AssetType := RequestedAssetType(Request, Line."Asset Type");
+            // Same condition as UpsertLine: an unchanged product is not validated again.
+            if Created or (AssetType <> Line."Asset Type") or (Line."Product No." <> UpperCase(ProductNo)) then
+                if not ProductExists(AssetType, CopyStr(ProductNo, 1, MaxStrLen(Line."Product No."))) then begin
+                    Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(MissingProductLbl, Format(LineNo, 0, 9), AssetType, ProductNo), 'productNo', CopyStr(ProductNo, 1, 250), '', StrSubstNo(MissingProductNextLbl, AssetType));
+                    exit(false);
+                end;
+        end;
+        exit(true);
+    end;
+
+    local procedure ProductExists(AssetType: Enum "Price Asset Type"; ProductNo: Code[20]): Boolean
+    var
+        GLAccount: Record "G/L Account";
+        Item: Record Item;
+        ItemDiscountGroup: Record "Item Discount Group";
+        Resource: Record Resource;
+        ResourceGroup: Record "Resource Group";
+    begin
+        case AssetType of
+            AssetType::Item:
+                begin
+                    Item.SetLoadFields("No.");
+                    exit(Item.Get(ProductNo));
+                end;
+            AssetType::Resource:
+                begin
+                    Resource.SetLoadFields("No.");
+                    exit(Resource.Get(ProductNo));
+                end;
+            AssetType::"Resource Group":
+                begin
+                    ResourceGroup.SetLoadFields("No.");
+                    exit(ResourceGroup.Get(ProductNo));
+                end;
+            AssetType::"Item Discount Group":
+                begin
+                    ItemDiscountGroup.SetLoadFields(Code);
+                    exit(ItemDiscountGroup.Get(ProductNo));
+                end;
+            AssetType::"G/L Account":
+                begin
+                    GLAccount.SetLoadFields("No.");
+                    exit(GLAccount.Get(ProductNo));
+                end;
+        end;
+        // An existing line can have a type that the request cannot name; its native validation decides.
+        exit(true);
+    end;
+
+    local procedure RequestedAssetType(Request: JsonObject; CurrentAssetType: Enum "Price Asset Type"): Enum "Price Asset Type"
+    begin
+        case TextValue(Request, 'assetType') of
+            'Item':
+                exit("Price Asset Type"::Item);
+            'Resource':
+                exit("Price Asset Type"::Resource);
+            'Resource Group':
+                exit("Price Asset Type"::"Resource Group");
+            'Item Discount Group':
+                exit("Price Asset Type"::"Item Discount Group");
+            'G/L Account':
+                exit("Price Asset Type"::"G/L Account");
+        end;
+        exit(CurrentAssetType);
     end;
 
     local procedure UpsertLine(Header: Record "Price List Header"; Request: JsonObject)
@@ -212,20 +304,7 @@ codeunit 10076982 "Price List Process ori"
             Line."Line No." := LineNo;
             Line.CopyFrom(Header, true);
         end;
-        AssetType := Line."Asset Type";
-        if Request.Contains('assetType') then
-            case TextValue(Request, 'assetType') of
-                'Item':
-                    AssetType := "Price Asset Type"::Item;
-                'Resource':
-                    AssetType := "Price Asset Type"::Resource;
-                'Resource Group':
-                    AssetType := "Price Asset Type"::"Resource Group";
-                'Item Discount Group':
-                    AssetType := "Price Asset Type"::"Item Discount Group";
-                'G/L Account':
-                    AssetType := "Price Asset Type"::"G/L Account";
-            end;
+        AssetType := RequestedAssetType(Request, Line."Asset Type");
         if AssetType <> Line."Asset Type" then
             Line.Validate("Asset Type", AssetType);
         if Created or (Line."Product No." <> UpperCase(TextValue(Request, 'productNo'))) then

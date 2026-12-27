@@ -23,6 +23,8 @@ Set creates or updates a Draft list using native table validation. It upserts li
 
 Unknown keys and wrong JSON scalar types are refused. Omitted fields on an unchanged product are preserved. Changing the asset or header defaults follows native Business Central rules. A native error in a normal call rolls back the entire upsert, including earlier lines. An `Omit Commit` caller owns the transaction and must roll it back on error.
 
+A `productNo` that does not exist is refused with `RecordNotFound` before the list is created or changed. `parameter` is `productNo`, `received` is the number that was sent, and the text names the line and the product type. The type is `assetType`, otherwise the type of the existing line, otherwise `Item`. If one of several lines is wrong, the whole call is refused and nothing is written.
+
 ```json
 {"type":"Price.List.Activate","data":{"code":"AGENT-SALES"}}
 ```
@@ -31,7 +33,7 @@ Activate requires a non-empty Draft list. It uses **Price List Management** to v
 
 A duplicate refusal returns `PreconditionFailed`, localized `nextStep`, and `conflicts[]` entries with `code` and `lineNo`. Both the selected list and conflicting foreign list are identified. No duplicate is deleted or automatically resolved. Review the lines on the Price Lists page and correct them before retrying.
 
-Success returns `priceListCode`, `priceListStatus` and `linesWritten` (Set) or `linesActivated` (Activate). Set also returns `created` and `priceType`. Missing activation lists answer `RecordNotFound`. Non-Draft or empty activation lists answer `PreconditionFailed`. Invalid requests answer `InvalidParameter`; native failures answer `BusinessCentralError`. Every operation refusal supplies a `nextStep`.
+Success returns `priceListCode`, `priceListStatus` and `linesWritten` (Set) or `linesActivated` (Activate). Set also returns `created` and `priceType`. Missing activation lists answer `RecordNotFound`. So does Set when a `productNo` does not exist for the product type of its line (see below). Non-Draft or empty activation lists answer `PreconditionFailed`. Invalid requests answer `InvalidParameter`; native failures answer `BusinessCentralError`. Every operation refusal supplies a `nextStep`.
 
 Both types declare effect `write`, need the **Item Price** domain and write permission on **Price List Header** and **Price List Line**, and use Foundation licensing/version checks. `BIFROST Full ori` grants execution; native table permissions come from the caller. Generic writes to 7000/7001 are restricted even with `force`; generic reads remain available.
 
@@ -44,6 +46,8 @@ Both types declare effect `write`, need the **Item Price** domain and write perm
 ```
 
 `Price.List.Set` stofnar eða uppfærir sölu- eða innkaupaverðlista í **Drögum** með hefðbundinni sannprófun. Hver lína þarf einkvætt jákvætt heiltölugildi `lineNo` og `productNo`. Listi þarf 1..200 línur. Línum sem er sleppt er ekki eytt. `unitPrice` merkir einingarverð á sölulista og **beinan einingarkostnað** á innkaupalista. Tölur eru JSON-tölur og dagsetningar nota `yyyy-mm-dd`.
+
+Ef `productNo` er ekki til svarar `Price.List.Set` með `RecordNotFound` áður en listinn er stofnaður eða honum breytt. `parameter` er `productNo`, `received` er númerið sem var sent og textinn nefnir línuna og tegundina. Tegundin er `assetType`, annars tegund línunnar sem er til, annars `Item`. Ef ein lína af mörgum er röng er öllu kallinu hafnað og ekkert er skrifað.
 
 `Price.List.Activate` yfirfer allar línur, leitar að tvíteknum verðum innan listans og gagnvart öðrum listum og virkjar haus og línur með hefðbundinni stöðusannprófun. Árekstur svarar `PreconditionFailed`, `nextStep` á íslensku og `conflicts[]` með verðlistakóða (`code`) og línunúmeri (`lineNo`). Ekkert er leyst eða fjarlægt sjálfkrafa. Yfirfarðu listann á síðunni **Verðlistar**, leiðréttu árekstra og reyndu aftur.
 
