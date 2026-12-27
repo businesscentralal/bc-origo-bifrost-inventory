@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.Inventory;
 
 using Microsoft.Assembly.Document;
+using Microsoft.Inventory.Item;
 using Origo.Bifrost;
 
 codeunit 10076850 "Asm. Order RefreshLn Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
@@ -139,6 +140,7 @@ codeunit 10076850 "Asm. Order RefreshLn Impl ori" implements "Msg Interface ori"
     var
         AssemblyHeader: Record "Assembly Header";
         AssemblyLine: Record "Assembly Line";
+        AssemblyLineManagement: Codeunit "Assembly Line Management";
         DomainGate: Codeunit "Inventory Domain Gate ori";
         DocumentLookup: Codeunit "Document Lookup ori";
         ResponseJson: JsonObject;
@@ -157,9 +159,9 @@ codeunit 10076850 "Asm. Order RefreshLn Impl ori" implements "Msg Interface ori"
         AssemblyLine.SetRange("Document No.", AssemblyHeader."No.");
         LinesBefore := AssemblyLine.Count();
 
-        AssemblyHeader.SetHideValidationDialog(true);
-        AssemblyHeader.Validate("Item No.", AssemblyHeader."Item No.");
-        AssemblyHeader.Modify(true);
+        CheckCanRefresh(AssemblyHeader);
+        // Rebuild the lines only. Validating "Item No." again would reset the description, unit, bin, dates, dimensions and quantity to assemble.
+        AssemblyLineManagement.UpdateAssemblyLines(AssemblyHeader, AssemblyHeader, AssemblyHeader.FieldNo("Item No."), true, 0, AssemblyHeader.FieldNo("Item No."));
 
         LinesAfter := AssemblyLine.Count();
         AssemblyHeader.Get(AssemblyHeader."Document Type", AssemblyHeader."No.");
@@ -172,5 +174,15 @@ codeunit 10076850 "Asm. Order RefreshLn Impl ori" implements "Msg Interface ori"
         ResponseJson.Add('linesAfter', LinesAfter);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    local procedure CheckCanRefresh(AssemblyHeader: Record "Assembly Header")
+    var
+        ParentItem: Record Item;
+    begin
+        AssemblyHeader.CheckIsNotAsmToOrder();
+        AssemblyHeader.TestStatusOpen();
+        if ParentItem.Get(AssemblyHeader."Item No.") then
+            ParentItem.TestField(Blocked, false);
     end;
 }
