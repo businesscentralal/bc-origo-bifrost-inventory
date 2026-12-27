@@ -345,13 +345,15 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
 
     local procedure RejectUnknownKeys(var Argument: Record "Message Argument ori"; RequestJson: JsonObject): Boolean
     var
+        ValueToken: JsonToken;
         KeyName: Text;
         UnknownKeyErr: Label 'The key is not part of this message type.', Comment = 'is-IS=Lykillinn er ekki hluti af þessari skilaboðategund.';
         UnknownNextStepLbl: Label 'Remove the unknown key. Allowed keys are referenceNo, referenceType, referenceTypeNo, date and references.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru referenceNo, referenceType, referenceTypeNo, date og references.';
     begin
         foreach KeyName in RequestJson.Keys() do
             if not (KeyName in [ReferenceNoKeyTok, ReferenceTypeKeyTok, ReferenceTypeNoKeyTok, DateKeyTok, ReferencesKeyTok]) then begin
-                Refuse(Argument, "Bifrost Error Code ori"::UnknownParameter, UnknownKeyErr, KeyName, KeyName, AllowedKeysTok, UnknownNextStepLbl);
+                RequestJson.Get(KeyName, ValueToken);
+                Refuse(Argument, "Bifrost Error Code ori"::UnknownParameter, UnknownKeyErr, KeyName, ContractParts.ReceivedText(ValueToken), AllowedKeysTok, UnknownNextStepLbl);
                 exit(false);
             end;
         exit(true);

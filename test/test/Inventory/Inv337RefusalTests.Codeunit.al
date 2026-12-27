@@ -326,7 +326,7 @@ codeunit 97922 "Inv. 337 Refusal Tests ori"
         RefuseSet(Item, 'referenceNo', ItemReference."Reference No.", 'ConflictingIdentifiers', 'referenceNo', ItemReference."Reference No.");
         RefuseSet(Item, 'referenceNo', '', 'MissingParameter', 'referenceNo', '');
         RefuseSet(Item, 'startingDate', '2026-13-01', 'InvalidParameterFormat', 'startingDate', '2026-13-01');
-        RefuseSet(Item, 'colour', 'red', 'UnknownParameter', 'colour', 'colour');
+        RefuseSet(Item, 'colour', 'red', 'UnknownParameter', 'colour', 'red');
         Request := SetRequest(Item);
         Request.Add('description', 7);
         AssertRefused("Message Type ori"::"Inventory.ItemReference.Set", Request, 'InvalidParameterFormat', 'description', '7');
@@ -365,7 +365,7 @@ codeunit 97922 "Inv. 337 Refusal Tests ori"
         RefuseEntry(Item, '{"referenceNo":"N1","referenceType":"fish"}', 'InvalidParameter', 'references[2].referenceType', 'fish');
         RefuseEntry(Item, '{"referenceNo":"N1","date":"soon"}', 'InvalidParameterFormat', 'references[2].date', 'soon');
         RefuseEntry(Item, '{"referenceNo":"N1","referenceType":"barCode","referenceTypeNo":"X1"}', 'InvalidParameter', 'references[2].referenceTypeNo', 'X1');
-        RefuseEntry(Item, '{"referenceNo":"N1","colour":"red"}', 'UnknownParameter', 'references[2].colour', 'colour');
+        RefuseEntry(Item, '{"referenceNo":"N1","colour":"red"}', 'UnknownParameter', 'references[2].colour', 'red');
         RefuseEntry(Item, '"N1"', 'InvalidParameterFormat', 'references[2]', 'N1');
         // A single call keeps parameter referenceNo and now has received.
         Request.Add('referenceNo', 'NOREF337');
