@@ -8,6 +8,12 @@
 - The entry type of the line decides, whatever `sourceSubtype` was sent. The check comes after the line is found and before `itemNo`, `locationCode` and any write. A Transfer line with another `sourceSubtype`, an unknown line and a missing batch answer as before.
 - The help of `sourceSubtype` and the errors chapter say that only 4 (Transfer) can be reserved for `sourceType` 83; the help text of `sourceSubtype` is now English only. Tests in codeunit 96946. No new object IDs.
 
+### Fixed - Inventory.PhysInventoryOrder.Finish names the line without a count (#386)
+
+- A line in an open recording that was not marked as recorded and not in `counts` was answered with `BusinessCentralError` and Business Central's English field text. `Phys Order Process ori` (10076963) now checks this before anything is written and answers `PreconditionFailed` with `parameter` `counts`. The text, in English or Icelandic, names the first recording, line and item and the number of lines without a count; the next step says to send the counts (0 is valid) or mark the lines as recorded.
+- Finished recordings and empty lines are skipped, as in Business Central. Other Business Central errors in the same call are unchanged. The Finish help describes the refusal.
+- Tests in codeunit 96986. No new object IDs.
+
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
 - On Business Central 29 `directTransfer: true` created an order that was not direct, and a request with `lines` was refused because the in-transit code was missing. The location validation takes the value from the transfer route, and without a route it is false. `Transfer Order Create Impl ori` (10076902) now validates `Direct Transfer` after the two locations.
