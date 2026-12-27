@@ -227,10 +227,7 @@ codeunit 10076902 "Transfer Order Create Impl ori" implements "Msg Interface ori
         if not DirectTransfer then
             TransferHeader.Validate("In-Transit Code", InTransitCode);
         TransferHeader.Validate("Posting Date", PostingDate);
-        if ShipmentDate <> 0D then
-            TransferHeader.Validate("Shipment Date", ShipmentDate);
-        if ReceiptDate <> 0D then
-            TransferHeader.Validate("Receipt Date", ReceiptDate);
+        ValidateDates(TransferHeader, ShipmentDate, ReceiptDate, Argument);
         if ExternalDocNo <> '' then
             TransferHeader.Validate("External Document No.", ExternalDocNo);
         TransferHeader.Modify(true);
@@ -245,6 +242,33 @@ codeunit 10076902 "Transfer Order Create Impl ori" implements "Msg Interface ori
             AddTransferLinesToResponse(TransferHeader, ResponseJson);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    /// <summary>
+    /// Validates the requested dates. Business Central calculates the other date from each of them, so two dates are only
+    /// kept when they fit in one of the two directions. A pair that does not fit is refused, and the error rolls the header back.
+    /// </summary>
+    local procedure ValidateDates(var TransferHeader: Record "Transfer Header"; ShipmentDate: Date; ReceiptDate: Date; var Argument: Record "Message Argument ori")
+    var
+        CalculatedReceiptDate: Date;
+        RefusalText: Text;
+        DatesDoNotFitErr: Label 'receiptDate %1 does not fit shipmentDate %2. Business Central calculates receipt date %3 from this shipment date, the shipping time, the warehouse handling times and the calendars.', Comment = '%1 = requested receipt date, %2 = requested shipment date, %3 = calculated receipt date; is-IS=receiptDate %1 passar ekki við shipmentDate %2. Business Central reiknar móttökudagsetninguna %3 út frá þessari afhendingardagsetningu, afhendingartíma, afgreiðslutíma í vöruhúsi og dagatölum.';
+        DatesNextStepTxt: Label 'Send only one of the two dates, or send a pair that fits, for example this shipmentDate with receiptDate %1.', Comment = '%1 = calculated receipt date; is-IS=Sendu aðeins aðra dagsetninguna, eða tvær dagsetningar sem passa saman, til dæmis þetta shipmentDate með receiptDate %1.';
+    begin
+        if ShipmentDate <> 0D then
+            TransferHeader.Validate("Shipment Date", ShipmentDate);
+        if ReceiptDate = 0D then
+            exit;
+        CalculatedReceiptDate := TransferHeader."Receipt Date";
+        if (ShipmentDate <> 0D) and (CalculatedReceiptDate = ReceiptDate) then
+            exit;
+        TransferHeader.Validate("Receipt Date", ReceiptDate);
+        if (ShipmentDate = 0D) or (TransferHeader."Shipment Date" = ShipmentDate) then
+            exit;
+
+        RefusalText := StrSubstNo(DatesDoNotFitErr, Format(ReceiptDate, 0, 9), Format(ShipmentDate, 0, 9), Format(CalculatedReceiptDate, 0, 9));
+        Argument.AddError("Bifrost Error Code ori"::InvalidParameter, RefusalText, 'receiptDate', Format(ReceiptDate, 0, 9), Format(CalculatedReceiptDate, 0, 9), StrSubstNo(DatesNextStepTxt, Format(CalculatedReceiptDate, 0, 9)));
+        Argument.RaiseCollectedErrors("Bifrost Error Code ori"::InvalidParameter, RefusalText);
     end;
 
     local procedure InsertTransferLines(TransferHeader: Record "Transfer Header"; Lines: JsonArray; var Argument: Record "Message Argument ori")
