@@ -345,6 +345,9 @@ for lookup, keys in lookup_keys.items():
   ('other-codeunit', every_key, call.replace('Lookup.', 'Other.'), unread),
   ('comment-decoy', every_key, '        Clear(Header); // Lookup.%s(Argument, Header);' % lookup, unread),
   ('text-decoy', every_key, "        Error('Lookup.%s(Argument, Header)');" % lookup, unread),
+  ('block-comment-decoy', every_key, '        /* Lookup.%s(Argument, Header); */' % lookup, unread),
+  ('multiline-block-comment-decoy', every_key, "        /* not a lookup: 'text'\n        Lookup.%s(Argument, Header);\n        */" % lookup, unread),
+  ('block-comment-before-call', every_key, '        /* Lookup.Other(Argument); */\n' + call, []),
  ]:
   lookup_names.add('lookup-%s-%s' % (lookup, name))
   cases.append(('lookup-%s-%s' % (lookup, name), contract, execute, expected, ''))

@@ -15,7 +15,7 @@
 
 - The `parameters` chapter of `Inventory.AssemblyOrder.Release`, `Reopen`, `RefreshLines`, `Statistics`, `Post` and `PreviewPost` now lists `documentNo`, `systemId`, `assemblyOrderNo`, `no`, `recordSystemId` and `id`, before the other parameters. `Inventory.Attribute.Get`, `Create` and `Update` list `itemNo`, `itemId`, `id`, `systemId`, `recordSystemId` and `tableView`. Each entry says what applies when `subject` is sent. How the order or the item is selected does not change.
 - `Inventory.AssemblyOrder.Create` says that `subject` is not used and has no `target` chapter. A subject that is sent is still ignored.
-- Behaviour change on `Inventory.AssemblyOrder.Create`: `documentNo`, `assemblyOrderNo`, `no`, `systemId`, `recordSystemId` and `id` were ignored in `data`. They are no longer listed for this type, so Foundation refuses them with `UnknownParameter`, as every other unknown key, and creates nothing.
+- `Inventory.AssemblyOrder.Create` keeps all previously accepted request keys accepted. The former order keys remain ignored; validation-only declarations preserve compatibility without publishing them as selectors.
 - The source guard `Test-ContractParameterKeys.ps1` counts a call to `FindAssemblyHeader`, `FindTransferHeader` or `FindItemRange` of Foundation's `Document Lookup ori` as a read of exactly the keys that lookup reads.
 - Tests in codeunits 96908, 96910, 96921, 96922 and 96970. No new object IDs.
 

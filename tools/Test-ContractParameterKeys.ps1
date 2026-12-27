@@ -557,7 +557,7 @@ function Remove-TextStatements([string]$Body) {
 # of that codeunit counts: a procedure with the same name elsewhere, a comment and a text literal do not.
 function Get-DocumentLookupKeys($Object, [string]$Body) {
     $keys = New-Object 'System.Collections.Generic.HashSet[string]'
-    $code = [regex]::Replace($Body, "'(?:[^'\n]|'')*'|//[^\n]*", "''")
+    $code = [regex]::Replace($Body, "'(?:[^']|'')*'|//[^\r\n]*|/\*[\s\S]*?\*/", "''")
     foreach ($call in $callQualified.Matches($code)) {
         $receiver = $call.Groups[1].Value.ToLowerInvariant()
         $callee = $call.Groups[2].Value.ToLowerInvariant()
