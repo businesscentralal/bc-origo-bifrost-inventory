@@ -6,6 +6,12 @@
 
 - The help for `Inventory.TransferOrder.Post`, `Inventory.Transfer.UndoShipment`, `Inventory.Assembly.UndoPost` and `Inventory.Reclassification.Post` had Icelandic text inside the English sentence about `expectedCount`. The sentence is now English only in both languages, in `effect.changes` and in the `expectedCount` description of `Inventory.Reclassification.Post`. The four labels are locked. No behaviour changes and no new object IDs.
 
+### Fixed - Inventory.ItemApplication.Get refuses an unknown entry or item (#338)
+
+- An unknown `itemLedgerEntryNo` (also 0 or negative) and an unknown `itemNo` answered `Success` with an empty list, the same as an entry without an application. `Item Appl. Get Impl ori` (10076867) now answers `RecordNotFound` with the parameter, the value received, expected and a next step; `itemLedgerEntryNo` is checked first. Existing records without a matching application still answer `Success` with `entries: []`, and the top-level `itemLedgerEntryNo` stays (0 means none was sent).
+- Table Item is read only for an item without ledger entries; without read permission the answer is `PermissionDenied` naming the table.
+- Help, contract document and README describe the answers; the notes text is now English only. New test objects: codeunit 97921 `Item Appl. 338 Perm Tests ori` and permission set 97921 `Inv Appl No Item`; further tests in codeunit 96994.
+
 ### Fixed - journal line systemId is returned without braces (#340)
 
 - `result[].systemId` of `Inventory.PhysInventory.RecordCount`, `Inventory.PhysInventory.Record`, `Inventory.PhysInventory.PreviewPost`, `Inventory.PhysInventory.Post` and `Inventory.Reclassification.Post`, and `lines[].systemId` of `Inventory.Reclassification.PreviewPost`, are now 36 characters without braces, the same value that `Data.Records.Get` returns. A caller that compares with the braced form must change. An id with braces is still accepted as input. No new object IDs.
