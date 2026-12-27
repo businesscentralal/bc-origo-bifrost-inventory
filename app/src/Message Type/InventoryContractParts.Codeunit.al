@@ -472,7 +472,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
         Children.Add(ContractMgt.ResponseField('type', 'string', 'Option, Text, Integer, Decimal or Date.'));
         Children.Add(ContractMgt.ResponseField('unitOfMeasure', 'string', 'Unit of measure of the definition.'));
         Children.Add(ContractMgt.ResponseField('valueId', 'integer', 'Id of the assigned value; 0 when no value is assigned.'));
-        Children.Add(ContractMgt.ResponseField('value', 'string', 'The assigned value as text; empty when none.'));
+        Children.Add(ContractMgt.ResponseField('value', 'string', 'The assigned value as text, a date as YYYY-MM-DD; empty when none.'));
         Children.Add(ContractMgt.ResponseField('numericValue', 'decimal', 'The number for Integer and Decimal attributes with a value; empty text otherwise.'));
         Children.Add(ContractMgt.ResponseField('dateValue', 'string', 'The date in YYYY-MM-DD format for Date attributes with a value; empty text otherwise.'));
     end;
@@ -485,12 +485,12 @@ codeunit 10076919 "Inventory Contract Parts ori"
         Children.Add(ContractMgt.ResponseField('attributeId', 'integer', 'Numeric attribute id.'));
         Children.Add(ContractMgt.ResponseField('valueId', 'integer', 'Id of the value now assigned.'));
         if ForUpdate then begin
-            Children.Add(ContractMgt.ResponseField('before', 'string', 'The value before the change; empty when it could not be read.'));
-            Children.Add(ContractMgt.ResponseField('after', 'string', 'The value after the change.'));
+            Children.Add(ContractMgt.ResponseField('before', 'string', 'The value before the change, a date as YYYY-MM-DD; empty when it could not be read.'));
+            Children.Add(ContractMgt.ResponseField('after', 'string', 'The value after the change, a date as YYYY-MM-DD.'));
         end else begin
-            Children.Add(ContractMgt.ResponseField('value', 'string', 'The value now assigned.'));
+            Children.Add(ContractMgt.ResponseField('value', 'string', 'The value now assigned, a date as YYYY-MM-DD.'));
             Children.Add(ContractMgt.ResponseField('changed', 'boolean', 'False when the item already had this value.'));
-            Children.Add(ContractMgt.ResponseField('before', 'string', 'The replaced value; only when overwrite replaced a different value.'));
+            Children.Add(ContractMgt.ResponseField('before', 'string', 'The replaced value, a date as YYYY-MM-DD; only when overwrite replaced a different value.'));
         end;
     end;
 

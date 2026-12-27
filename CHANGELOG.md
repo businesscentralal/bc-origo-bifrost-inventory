@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - Item attribute dates are always YYYY-MM-DD (#341)
+
+- `Inventory.Attribute.Create` (`value`, `before`), `Inventory.Attribute.Update` (`before`, `after`) and `Inventory.Attribute.Get` (`value`) return a date attribute as `YYYY-MM-DD`. They returned the text that Business Central stores, such as `03/04/26`, which follows the language of the session that created the value. The stored text, empty dates, the other attribute types and the fields of each answer do not change. The response help names the format.
+- Test codeunit 96900 covers first assignment, equal value, overwrite, update and read in 1033 and 1039, empty and unassigned dates, the other attribute types and a caller without SUPER. No new object IDs.
+
 ### Fixed - Inventory.PlanningWorksheet.CarryOut accepts lineNos (#331, #353)
 
 - Every call with `lineNos` failed with the platform text "Unable to convert from ... NavJsonToken to ... NavJsonValue", because `Req. Worksheet Engine ori` read a list as a single value. The call now carries out exactly the named lines and leaves the other accepted lines on the worksheet. `lineNos: null` works as if it was left out; an empty list is refused with `InvalidParameter`, and an object or a list with text with `InvalidParameterFormat`. Foundation refuses an object that has keys first, with `UnknownParameter`.
