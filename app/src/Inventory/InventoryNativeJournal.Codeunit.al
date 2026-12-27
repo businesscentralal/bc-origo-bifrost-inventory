@@ -50,6 +50,9 @@ codeunit 10076840 "Inventory Native Journal ori"
         LineParameterTok: Label 'line %1', Locked = true;
         EmptyExpectedLbl: Label 'at least one journal line', Comment = 'is-IS=a.m.k. ein bókarlína';
         RevalBatchErr: Label 'Identify a revaluation batch using subject TEMPLATE|BATCH, its SystemId or templateName and batchName.', Comment = 'is-IS=Auðkenndu endurmatskeyrslu með subject TEMPLATE|BATCH, SystemId eða templateName og batchName.';
+        ReclassEmptyErr: Label 'Reclassification batch %1 %2 has no lines.', Comment = '%1 = template, %2 = batch, is-IS=Endurflokkunarkeyrsla %1 %2 hefur engar línur.';
+        ReclassExpectedLbl: Label 'a nonempty Transfer journal batch that passes native posting', Comment = 'is-IS=millifærslubókarkeyrsla með línum sem stenst hefðbundna bókun';
+        ReclassNextLbl: Label 'Check the selected batch and correct the posting error before retrying.', Comment = 'is-IS=Athugaðu valda bókarkeyrslu og leiðréttu bókunarvilluna áður en reynt er aftur.';
         RevalEmptyErr: Label 'The revaluation batch has no lines to post.', Comment = 'is-IS=Endurmatskeyrslan hefur engar línur til að bóka.';
         RevalParameterErr: Label 'Unsupported revaluation parameter %1.', Comment = '%1 = parameter name; is-IS=Endurmatsfæribreytan %1 er ekki studd.';
         RevalNextStepLbl: Label 'Review the revaluation journal lines before posting.', Comment = 'is-IS=Farðu yfir línur endurmatsbókarinnar áður en bókað er.';
@@ -169,6 +172,8 @@ codeunit 10076840 "Inventory Native Journal ori"
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, EmptyErr, 'journalBatchName', Batch.Name, EmptyExpectedLbl, NextStepLbl);
             exit;
         end;
+        if RefuseLeftoverSelection(Argument, JournalType, Batch, Line) then
+            exit;
         ReadLines(Argument, Line, JournalType, Results);
         PostBatch.SetSuppressCommit(true);
         PostBatch.Run(Line);
@@ -213,6 +218,8 @@ codeunit 10076840 "Inventory Native Journal ori"
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, EmptyErr, 'journalBatchName', Batch.Name, EmptyExpectedLbl, NextStepLbl);
             exit;
         end;
+        if RefuseLeftoverSelection(Argument, JournalType, Batch, Line) then
+            exit;
         ReadLines(Argument, Line, JournalType, Results);
         BindSubscription(ItemPost);
         NativePreview.SetContext(ItemPost, Line);
@@ -923,6 +930,33 @@ codeunit 10076840 "Inventory Native Journal ori"
         exit(not Specification.IsEmpty());
     end;
 
+    /// <summary>True when the filtered lines hold nothing to post: no line at all, or only the blank lines that Business Central leaves after posting.</summary>
+    procedure HasNoPostableLines(var Line: Record "Item Journal Line"): Boolean
+    var
+        Candidate: Record "Item Journal Line";
+    begin
+        Candidate.CopyFilters(Line);
+        if Candidate.FindSet() then
+            repeat
+                if not IsPlaceholderValues(Candidate) then
+                    exit(false);
+                if IsTrackingLinked(Candidate) then
+                    exit(false);
+            until Candidate.Next() = 0;
+        exit(true);
+    end;
+
+    // A lineSystemIds selection of leftover lines only is refused like the empty batch; physical inventory has its own filter.
+    local procedure RefuseLeftoverSelection(var Argument: Record "Message Argument ori"; JournalType: Enum "Item Journal Template Type"; Batch: Record "Item Journal Batch"; var Line: Record "Item Journal Line"): Boolean
+    begin
+        if JournalType <> JournalType::Transfer then
+            exit(false);
+        if not HasNoPostableLines(Line) then
+            exit(false);
+        Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(ReclassEmptyErr, Batch."Journal Template Name", Batch.Name), 'journalBatchName', Batch.Name, ReclassExpectedLbl, ReclassNextLbl);
+        exit(true);
+    end;
+
     local procedure ExcludeEmptyPhysicalLines(var Line: Record "Item Journal Line")
     begin
         if Line.FindSet() then
@@ -1211,8 +1245,9 @@ codeunit 10076840 "Inventory Native Journal ori"
 
     local procedure ReadTotals(var Argument: Record "Message Argument ori"; var Line: Record "Item Journal Line"; var LinesToPost: Integer; var TotalQuantity: Decimal; var TotalAmount: Decimal)
     begin
-        if not Line.FindSet() then
+        if HasNoPostableLines(Line) then
             RaiseRefusal(Argument, "Bifrost Error Code ori"::PreconditionFailed, RevalEmptyErr, 'batchName', Line."Journal Batch Name", EmptyExpectedLbl);
+        Line.FindSet();
         repeat
             if not TryCheckRevaluationLine(Line) then
                 RaiseRefusal(Argument, "Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), 'lineNo', Format(Line."Line No.", 0, 9), Line."Document No.");
