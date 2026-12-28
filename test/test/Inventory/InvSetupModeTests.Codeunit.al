@@ -23,10 +23,12 @@ codeunit 96929 "Inv Setup Mode Tests"
 {
     Subtype = Test;
     TestPermissions = Disabled;
+    EventSubscriberInstance = Manual;
 
     var
         Assert: Codeunit "Library Assert";
         ConfirmReply: Boolean;
+        StatusQuestionDeclined: Boolean;
         WriteGuardSaved: Boolean;
         WriteGuardBefore: Integer;
         WindowState: Option Active,Expired,ApprovedBeforeWindow,Off;
@@ -124,6 +126,7 @@ codeunit 96929 "Inv Setup Mode Tests"
         Item: Record Item;
         Header: Record "Price List Header";
         Line: Record "Price List Line";
+        Vendor: Record Vendor;
         LibraryInventory: Codeunit "Library - Inventory";
         LibrarySales: Codeunit "Library - Sales";
         ListCode: Code[20];
@@ -140,6 +143,19 @@ codeunit 96929 "Inv Setup Mode Tests"
         Header.Get(ListCode);
         Assert.AreEqual(Customer.SystemId, Header."Source ID", 'The source checks run: Source ID is filled.');
         Assert.AreEqual(Customer."No.", Header."Assign-to No.", 'The source checks run: Assign-to No. is filled.');
+
+        // [THEN] Without lines, a changed source type with the number of the old type runs the source check: Business Central
+        // finds no such vendor and blanks the source, so the customer number is never stored for a vendor.
+        if Vendor.Get(Customer."No.") then
+            Vendor.Delete(false);
+        AssertWritten(SetRecord('Price List Header', OneField('Code', ListCode), Fields('SourceType', 'Vendor', 'SourceNo_', Customer."No.")));
+        Header.Get(ListCode);
+        Assert.AreEqual(Header."Source Type"::Vendor, Header."Source Type", 'Source type changed.');
+        Assert.AreEqual('', Header."Source No.", 'The customer number is not stored for a vendor.');
+        Assert.IsTrue(IsNullGuid(Header."Source ID"), 'The customer ID is not stored for a vendor.');
+        AssertWritten(SetRecord('Price List Header', OneField('Code', ListCode), Fields('SourceType', 'Customer', 'SourceNo_', Customer."No.")));
+        Header.Get(ListCode);
+        Assert.AreEqual(Customer.SystemId, Header."Source ID", 'The customer is set again.');
 
         AssertWritten(SetRecord('Price List Line', LineKey(ListCode, 10000), Fields('SourceType', 'Customer', 'SourceNo_', Customer."No.")));
         AssertWritten(SetRecord('Price List Line', LineKey(ListCode, 10000), Fields('AssetType', 'Item', 'AssetNo_', Item."No.")));
@@ -159,13 +175,13 @@ codeunit 96929 "Inv Setup Mode Tests"
     end;
 
     [Test]
-    [HandlerFunctions('SetupModeConfirm')]
     procedure Setup414_AC1_PriceListStatus_DeclinedOrInvalidIsRefused()
     var
         Item: Record Item;
         Header: Record "Price List Header";
         Line: Record "Price List Line";
         LibraryInventory: Codeunit "Library - Inventory";
+        Response: JsonObject;
         ListCode: Code[20];
     begin
         // [SCENARIO #414] A status that Business Central declines, or whose checks fail, never answers Success.
@@ -177,8 +193,15 @@ codeunit 96929 "Inv Setup Mode Tests"
         AssertWritten(SetRecord('Price List Line', LineKey(ListCode, 10000), Fields('AmountType', 'Price', 'UnitPrice', '12')));
         Commit();
 
-        ConfirmReply := false;
-        AssertRefused(SetRecord('Price List Header', OneField('Code', ListCode), OneField('Status', 'Active')), '');
+        // [WHEN] The status question is declined. The event gives the answer, so it does not depend on the session having a UI.
+        BindSubscription(this);
+        Response := SetRecord('Price List Header', OneField('Code', ListCode), OneField('Status', 'Active'));
+        UnbindSubscription(this);
+
+        // [THEN] Business Central puts the old status back without an error, and this app refuses the write.
+        Assert.IsTrue(StatusQuestionDeclined, 'The status question was reached and declined.');
+        AssertRefused(Response, '');
+        Assert.IsTrue(IsDeclinedStatusRefusal(Response), 'The refusal is the one this app raises.');
         Header.Get(ListCode);
         Line.Get(ListCode, 10000);
         Assert.AreEqual(Header.Status::Draft, Header.Status, 'Header stays Draft.');
@@ -188,8 +211,9 @@ codeunit 96929 "Inv Setup Mode Tests"
         ListCode := NewListCode();
         AssertWritten(SetRecord('Price List Header', OneField('Code', ListCode), Fields('PriceType', 'Sale', 'SourceType', 'Customer')));
         Commit();
-        ConfirmReply := true;
-        AssertRefused(SetRecord('Price List Header', OneField('Code', ListCode), OneField('Status', 'Active')), '');
+        Response := SetRecord('Price List Header', OneField('Code', ListCode), OneField('Status', 'Active'));
+        AssertRefused(Response, '');
+        Assert.IsFalse(IsDeclinedStatusRefusal(Response), 'The refusal is the source check of Business Central.');
         Header.Get(ListCode);
         Assert.AreEqual(Header.Status::Draft, Header.Status, 'Invalid list stays Draft.');
         StopSetupMode();
@@ -380,6 +404,23 @@ codeunit 96929 "Inv Setup Mode Tests"
     procedure SetupModeConfirm(Question: Text[1024]; var Reply: Boolean)
     begin
         Reply := ConfirmReply;
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"Price List Header", OnUpdateStatusOnBeforeConfirmStatus, '', false, false)]
+    local procedure DeclineStatusQuestion(var Confirmed: Boolean; var IsHandled: Boolean)
+    begin
+        Confirmed := false;
+        IsHandled := true;
+        StatusQuestionDeclined := true;
+    end;
+
+    local procedure IsDeclinedStatusRefusal(Response: JsonObject): Boolean
+    var
+        ErrorText: Text;
+    begin
+        // English and Icelandic text of StatusNotChangedErr in Price List Restrict ori.
+        ErrorText := TextOf(Response, 'error');
+        exit(ErrorText.Contains('keeps the status') or ErrorText.Contains('heldur stöðunni'));
     end;
 
     local procedure "Window States"() States: List of [Integer]
