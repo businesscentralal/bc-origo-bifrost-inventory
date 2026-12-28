@@ -20,7 +20,7 @@ codeunit 10076965 "Asm. To Order Get Impl ori" implements "Msg Interface ori", "
         TextExpectedTok: Label 'text', Locked = true;
         IntegerExpectedTok: Label 'integer', Locked = true;
         DocumentTypeExpectedLbl: Label 'Quote, Order or Blanket Order', Comment = 'is-IS=Quote, Order eða Blanket Order';
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
 
     /// <summary>Reports discovery availability without reading setup for an unauthorized caller.</summary>
     procedure IsEnabled(): Boolean

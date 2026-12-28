@@ -26,8 +26,8 @@ codeunit 10076875 "Item Charge Get Impl ori" implements "Msg Interface ori", "Ms
         NumberExpectedTok: Label 'number', Locked = true;
         GuidExpectedTok: Label 'GUID', Locked = true;
         ChargeItemExpectedTok: Label 'Charge (Item)', Locked = true;
-        ReadPermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
-        WritePermissionSetTok: Label 'BIFROST InvWrite ori', Locked = true;
+        ReadPermissionSetTok: Label 'BIFROST Read ori', Locked = true;
+        WritePermissionSetTok: Label 'BIFROST Full ori', Locked = true;
 
     procedure IsEnabled(): Boolean
     var
@@ -333,7 +333,7 @@ codeunit 10076875 "Item Charge Get Impl ori" implements "Msg Interface ori", "Ms
     /// Answers PermissionDenied with the permission set the caller needs.
     /// </summary>
     /// <param name="Argument">The message argument that receives the refusal.</param>
-    /// <param name="ForWrite">True names BIFROST InvWrite ori, false names BIFROST InvRead ori.</param>
+    /// <param name="ForWrite">True names BIFROST Full ori, false names BIFROST Read ori.</param>
     procedure RespondPermissionDenied(var Argument: Record "Message Argument ori"; ForWrite: Boolean)
     var
         PermissionDeniedErr: Label 'Permission denied for this inventory message type.', Comment = 'is-IS=Heimild hafnað fyrir þessa birgðaskilaboðategund.';

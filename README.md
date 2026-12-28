@@ -98,7 +98,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.ItemCharge.Assign` | Inbound | Assign an item charge over purchase or sales item lines |
 | `Inventory.ItemCharge.Get` | Outbound | Read item charge assignment rows and the unassigned quantity |
 | `Sales.SalesInvoice.GetShipmentLines` | Inbound | Pull posted, not invoiced sales shipment lines into an open sales invoice (`shipmentNos` or `allShipments`), as the Get Shipment Lines action does; refuses another bill-to customer with `InvalidLine` and lists skipped lines |
-| `Sales.ReturnOrder.CreateFromPosted` | Inbound | Create a sales return order or credit memo, or fill an open one, from posted invoice or shipment lines with quantities, as Get Posted Document Lines to Reverse does; item lines get Appl.-from Item Entry; refuses too large a quantity and lines of another customer with `InvalidLine` |
+| `Sales.ReturnOrder.CreateFromPosted` | Inbound | Create a sales return order or credit memo, or fill an open one, from posted invoice or shipment lines with quantities, as Get Posted Document Lines to Reverse does; item lines get Appl.-from Item Entry (on the item tracking lines for tracked items); a line shipped in parts can give several item lines that together hold the requested quantity; refuses too large a quantity and lines of another customer with `InvalidLine` |
 | `Inventory.Revaluation.Calculate` | Inbound | Calculate remaining quantity and inventory value |
 | `Inventory.Revaluation.PreviewPost` | Outbound | Preview posting a revaluation journal batch; nothing is kept |
 | `Inventory.Revaluation.Post` | Inbound | Post a revaluation journal batch through Item Jnl.-Post Batch |
@@ -257,6 +257,8 @@ Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Upps
      documents and to read posted purchase receipts, invoices and item entries.
    - Assign **`BIFROST InvPost ori`** (*Inv. Posting Gate*) to users or service principals that may
      post, run cost adjustment or post to G/L. It also grants the Inventory Setup page and table.
+   - A `PermissionDenied` answer names the missing permission set in `expected` and says in `nextStep`
+     what to ask the administrator for.
 5. The underlying Business Central setup still applies: locations and transfer routes, assembly
    setup, item tracking codes, inventory periods, journal templates and batches, and posting setup.
 
@@ -647,6 +649,9 @@ enum extension 10076849; tests 96947.
 | 10076980–10076984 | Codeunits | Price List Set Impl ori, Price List Activate Impl ori, Price List Process ori, Price List Contract ori, Price List Restrict ori |
 | 10076980 | Enum extension | MsgType.PriceList.Ext ori, values 10076980 and 10076981 |
 | 96987 | Test codeunit | Price List Tests ori |
+| 97923 | Test codeunit | `Price Feature Handler ori` (#392) |
+| 97924 | Test codeunit | `Price Feature Perm Tests ori` (#392) |
+| 97924, 97925 | Test permission sets | `Inv Price List User`, `Inv Feature Status` (#392) |
 
 See [price-list maintenance](docs/price-lists.md) for native sales/purchase field mapping and activation refusals.
 
