@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added - Inventory.TransferOrder.Create accepts the lines as a staged file (#416)
+
+- New optional `stagingId`: a staged JSON file with an array of `{"fields":{"<jsonName>":<value>}}` records, with no limit on the number of records. Any field that a user can change on a transfer line can be sent. `stagingId` cannot be sent with `lines`. Every record is checked before the order is created; a refusal names `stagingId[n].fields.<jsonName>`, nothing is written and the file is kept. After success the file is gone.
+- New optional `output`: `inline` (default) or `staged`, also for `lines`. With `staged` the created lines go to a new staged file.
+- With either parameter the answer also has `noOfLines`; with `stagingId` it has `stagingConsumed`. Without them nothing changes, and `lines` keeps its limit of 200.
+- A record may not set the header copies (`TransferfromCode`, `TransfertoCode`, `InTransitCode`, `DirectTransfer`, `Status`; `InvalidParameter`) or the fields that Business Central maintains, such as `QuantityShipped` and `QuantityBase` (`PermissionDenied`). The help lists all of them.
+- Uses Foundation's public `Staged Lines ori`, so it needs a Foundation 28.0.26 build that contains core#2138. New codeunit 10076971 `Transfer Create Staged ori`. Test codeunit 97953 and test permission sets 97953-97956.
+
 ### Fixed - Sales.ReturnOrder.CreateFromPosted names the posted document in Icelandic (#420)
 
 - Four refusals (line not found, line of another customer, text line, quantity above what is left) put the English word "Invoice" or "Shipment" into the Icelandic sentence. `Sales Ret. Ord. Post. Impl ori` (10077032) now has a separate text for the invoice and for the shipment, for example "Lína 10000 í bókuðum reikningi NOPE fannst ekki." The English texts, the codes and the parameters do not change.

@@ -111,6 +111,23 @@ Attribute creation accepts `overwrite` **inside an object in `attributes`**, not
 root. Use that flag intentionally to replace an existing value, or use
 `Inventory.Attribute.Update`. Help examples use the registered `Inventory.Attribute.*` names.
 
+## Create a transfer order from a staged file
+
+`Inventory.TransferOrder.Create` takes at most 200 `lines`. For more lines, or for line fields that `lines` does not offer, stage a JSON file and send its `stagingId` instead:
+
+```json
+[{"fields":{"ItemNo_":"XITEM","Quantity":"2","Description2":"Pallet 7"}}]
+```
+
+```json
+{"type":"Inventory.TransferOrder.Create","data":{"transferFromCode":"BLUE","transferToCode":"RED","directTransfer":true,"stagingId":"6f1c2b0e-3a5d-4c1e-9b7a-2d4e6f8a0b1c","output":"staged"}}
+```
+
+- `ItemNo_` and `Quantity` are required in every record. The field names are the jsonNames of the Transfer Line table.
+- Every record is checked before the order is created. After a refusal nothing is written and the file is kept; after success the file is gone.
+- A record may not send values that come from the header, or fields that Business Central maintains. The help of the message type lists them.
+- `output` `staged` stores the created lines in a new staged file. It also works with `lines`. The answer then has `noOfLines`, `staged` and the new `stagingId` instead of the lines.
+
 ## Post part of a transfer order
 
 Send `Inventory.TransferOrder.Ship` with this data:

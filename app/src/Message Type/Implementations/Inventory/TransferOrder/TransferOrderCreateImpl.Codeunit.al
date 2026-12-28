@@ -153,6 +153,7 @@ codeunit 10076902 "Transfer Order Create Impl ori" implements "Msg Interface ori
         RequestValueReader: Codeunit "Request Value Reader ori";
         Parts: Codeunit "Inventory Contract Parts ori";
         CreateProcess: Codeunit "Transfer Order Create Proc ori";
+        StagedInput: Codeunit "Transfer Create Staged ori";
         RequestJson: JsonObject;
         Lines: JsonArray;
         TransferFromCode: Code[10];
@@ -196,11 +197,17 @@ codeunit 10076902 "Transfer Order Create Impl ori" implements "Msg Interface ori
             Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(MissingLocationErr, 'transferToCode', TransferToCode), 'transferToCode', TransferToCode, LocationExpectedTxt, LocationNextStepTxt);
         if (InTransitCode <> '') and not Location.Get(InTransitCode) then
             Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(MissingLocationErr, 'inTransitCode', InTransitCode), 'inTransitCode', InTransitCode, LocationExpectedTxt, LocationNextStepTxt);
-        if not RequestValueReader.TryReadLines(RequestJson, Lines, HasLines, Argument) then
-            ReadOk := false;
-        if HasLines then
-            if not RequestValueReader.PrecheckTransferLines(Lines, Argument) then
-                ReadOk := false;
+        if not StagedInput.ReadRequest(RequestJson, Argument) then
+            exit;
+        if not StagedInput.HasStagedInput() then begin
+            if not RequestValueReader.TryReadLines(RequestJson, Lines, HasLines, Argument) then
+                ReadOk := false
+            else
+                StagedInput.CheckOutputHasLines(Lines.Count(), Argument);
+            if HasLines then
+                if not RequestValueReader.PrecheckTransferLines(Lines, Argument) then
+                    ReadOk := false;
+        end;
         if Parts.RespondToProblems(Argument) or not ReadOk then
             exit;
         if RequestValueReader.IsFieldWriteRestricted(Database::"Transfer Header", TransferHeader.FieldNo("Transfer-from Code")) then begin
@@ -216,9 +223,11 @@ codeunit 10076902 "Transfer Order Create Impl ori" implements "Msg Interface ori
 
         CreateProcess.Configure(TransferFromCode, TransferToCode, InTransitCode, DirectTransfer, ExternalDocNo);
         CreateProcess.ConfigureDates(PostingDate, ShipmentDate, ReceiptDate);
+        CreateProcess.ConfigureStaged(StagedInput);
         if HasLines then
             CreateProcess.ConfigureLines(Lines);
-        if Argument."Omit Commit" then
+        // An error on a staged record is not caught: Foundation rolls the call back and names the record and the field in the answer.
+        if Argument."Omit Commit" or StagedInput.HasStagedInput() then
             CreateProcess.Run(Argument)
         else
             if not CreateProcess.Run(Argument) then
