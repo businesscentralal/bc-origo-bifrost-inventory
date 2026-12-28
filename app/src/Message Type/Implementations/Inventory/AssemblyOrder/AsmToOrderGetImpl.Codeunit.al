@@ -20,7 +20,7 @@ codeunit 10076965 "Asm. To Order Get Impl ori" implements "Msg Interface ori", "
         TextExpectedTok: Label 'text', Locked = true;
         IntegerExpectedTok: Label 'integer', Locked = true;
         DocumentTypeExpectedLbl: Label 'Quote, Order or Blanket Order', Comment = 'is-IS=Quote, Order eða Blanket Order';
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
 
     /// <summary>Reports discovery availability without reading setup for an unauthorized caller.</summary>
     procedure IsEnabled(): Boolean
@@ -121,8 +121,6 @@ codeunit 10076965 "Asm. To Order Get Impl ori" implements "Msg Interface ori", "
         UnknownFixLbl: Label 'Remove the unknown key. Allowed keys are documentType, documentNo and lineNo.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru documentType, documentNo og lineNo.';
         NotFoundWhenLbl: Label 'The sales line does not exist, or the linked assembly order is missing.', Comment = 'is-IS=Sölulínan er ekki til, eða tengda samsetningarpöntunin vantar.';
         NotFoundFixLbl: Label 'Check documentType, documentNo and lineNo.', Comment = 'is-IS=Athugaðu documentType, documentNo og lineNo.';
-        DomainWhenLbl: Label 'The Assembly domain is turned off in Inventory Setup.', Comment = 'is-IS=Slökkt er á samsetningarsviðinu í Uppsetningu birgða.';
-        DomainFixLbl: Label 'Ask an administrator to turn the Assembly domain on from the Inventory Setup page.', Comment = 'is-IS=Biddu kerfisstjóra að kveikja á samsetningarsviðinu á síðunni Uppsetning birgða.';
         PermissionWhenLbl: Label 'The caller cannot read sales lines, assemble-to-order links, assembly headers or assembly lines.', Comment = 'is-IS=Kallandinn getur ekki lesið sölulínur, tengingar samsetningar eftir pöntun, samsetningarhausa eða samsetningarlínur.';
         PermissionFixLbl: Label 'Assign the Bifrost "Read-Only" permission set (extended by Inventory read permissions) and a Business Central permission set that can read these tables.', Comment = 'is-IS=Úthlutaðu heimildasafninu „Lesaðgangur“ í Bifröst (með viðbótinni lesheimildir birgða) og Business Central heimildasafni sem getur lesið þessar töflur.';
     begin
@@ -130,7 +128,6 @@ codeunit 10076965 "Asm. To Order Get Impl ori" implements "Msg Interface ori", "
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenLbl, FormatFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownWhenLbl, UnknownFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundWhenLbl, NotFoundFixLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, DomainWhenLbl, DomainFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionWhenLbl, PermissionFixLbl));
         exit(true);
     end;
@@ -146,7 +143,6 @@ codeunit 10076965 "Asm. To Order Get Impl ori" implements "Msg Interface ori", "
         Effect.Add('changes', 'None. The call only reads the sales line, the assemble-to-order link and the assembly order.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Read ori');
-        Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
         Preconditions.Add('The caller can read sales lines, assemble-to-order links, assembly headers and assembly lines.');
         Effect.Add('preconditions', Preconditions);
         exit(true);

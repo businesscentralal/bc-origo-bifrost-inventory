@@ -643,23 +643,23 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::LimitExceeded, 'A request can contain at most 200 lines.', 'Send no more than 200 lines.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'Field %1 is restricted for write. Cannot use value ''%2''.', 'A field-level write restriction blocks the requested value.', 'Remove the restricted field or grant the required permission.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own validation error text.', 'Transfer Header validation rejected a location, date or other value.', 'Read the error text and correct the request.'));
-                    AddDomainErrors(Errors, 'Transfer Orders', 'the caller cannot write Transfer Header records');
+                    AddPermissionError(Errors, 'The caller cannot write Transfer Header records');
                 end;
             'Inventory.TransferOrder.Release':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own release error text.', 'Business Central refused to release the order.', 'Read the error text and correct the order.'));
-                    AddDomainErrors(Errors, 'Transfer Orders', 'the caller cannot write Transfer Header records');
+                    AddPermissionError(Errors, 'The caller cannot write Transfer Header records');
                 end;
             'Inventory.TransferOrder.Reopen':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own reopen error text.', 'Business Central refused to reopen the order.', 'Read the error text and correct the order.'));
-                    AddDomainErrors(Errors, 'Transfer Orders', 'the caller cannot write Transfer Header records');
+                    AddPermissionError(Errors, 'The caller cannot write Transfer Header records');
                 end;
             'Inventory.TransferOrder.Post':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'postingType must be "Ship" or "Receive". "ShipReceive" is not accepted on a non-direct transfer. Received: %1', 'postingType is not Ship or Receive (ShipReceive is refused too).', 'Send Ship or Receive in two separate calls.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own posting error text.', 'Business Central refused the posting, for example because the order is not ready to ship or receive.', 'Read the error text and correct the order or setup.'));
-                    AddDomainErrors(Errors, 'Transfer Orders', 'the caller lacks Inv. Posting Gate, which posting requires in addition to the Bifrost "Full Access" permission set');
+                    AddPermissionError(Errors, 'The caller lacks Inv. Posting Gate, which posting requires in addition to the Bifrost "Full Access" permission set');
                 end;
             'Inventory.TransferOrder.PreviewPost':
                 begin
@@ -667,10 +667,10 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::NothingToPreview, 'Transfer order %1 has no lines to post.', 'The order has no lines.', 'Create the lines first and retry.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'postingType must be "Ship" or "Receive". Received: %1', 'postingType is neither Ship nor Receive.', 'Send Ship or Receive.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own posting error text.', 'The transfer posting preview failed.', 'Read the error text and correct the order or setup.'));
-                    AddDomainErrors(Errors, 'Transfer Orders', 'the caller cannot read Transfer Header records');
+                    AddPermissionError(Errors, 'The caller cannot read Transfer Header records');
                 end;
             'Inventory.TransferOrder.Statistics':
-                AddDomainErrors(Errors, 'Transfer Orders', 'the caller cannot read Transfer Header records');
+                AddPermissionError(Errors, 'The caller cannot read Transfer Header records');
             'Inventory.AssemblyOrder.Create':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'A supplied quantity is zero or negative.', 'Send a quantity greater than zero.'));
@@ -679,37 +679,37 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'quantity or quantityToAssemble is not a number, refreshLines is not a boolean, or a date key is not YYYY-MM-DD.', 'Send numbers as JSON numbers, true or false for refreshLines and dates as YYYY-MM-DD.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'Field %1 is restricted for write. Cannot use value ''%2''.', 'A field-level write restriction blocks the requested value.', 'Remove the restricted field or grant the required permission.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own validation error text.', 'Assembly Header validation rejected the request.', 'Read the error text and correct the item, location, dates or quantity.'));
-                    AddDomainErrors(Errors, 'Assembly', 'the caller cannot write Assembly Header records');
+                    AddPermissionError(Errors, 'The caller cannot write Assembly Header records');
                 end;
             'Inventory.AssemblyOrder.RefreshLines':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own validation error text.', 'The order is not Open, it is an assemble-to-order order linked to a sales line, the parent item is blocked, or Business Central refused to rebuild the component lines.', 'Read the error text and correct the order.'));
-                    AddDomainErrors(Errors, 'Assembly', 'the caller cannot write Assembly Header records');
+                    AddPermissionError(Errors, 'The caller cannot write Assembly Header records');
                 end;
             'Inventory.AssemblyOrder.Release':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own release error text.', 'Business Central refused to release the order.', 'Read the error text and correct the order.'));
-                    AddDomainErrors(Errors, 'Assembly', 'the caller cannot write Assembly Header records');
+                    AddPermissionError(Errors, 'The caller cannot write Assembly Header records');
                 end;
             'Inventory.AssemblyOrder.Reopen':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own reopen error text.', 'Business Central refused to reopen the order.', 'Read the error text and correct the order.'));
-                    AddDomainErrors(Errors, 'Assembly', 'the caller cannot write Assembly Header records');
+                    AddPermissionError(Errors, 'The caller cannot write Assembly Header records');
                 end;
             'Inventory.AssemblyOrder.Post':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own posting error text.', 'Business Central refused the posting, for example because the components are not available or the posting date is not allowed. The order is unchanged.', 'Read the error text and correct the order or setup.'));
-                    AddDomainErrors(Errors, 'Assembly', 'the caller lacks Inv. Posting Gate, which posting requires in addition to the Bifrost "Full Access" permission set');
+                    AddPermissionError(Errors, 'The caller lacks Inv. Posting Gate, which posting requires in addition to the Bifrost "Full Access" permission set');
                 end;
             'Inventory.AssemblyOrder.PreviewPost':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::NothingToPreview, 'The preview produced no entries. Nothing would be posted.', 'Add a quantity to assemble and retry.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::NothingToPreview, 'Assembly order %1 has no lines to post.', 'The order has no component lines.', 'Refresh the lines with Inventory.AssemblyOrder.RefreshLines and retry.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own posting error text.', 'The assembly posting preview failed.', 'Read the error text and correct the order or setup.'));
-                    AddDomainErrors(Errors, 'Assembly', 'the caller cannot read Assembly Header records');
+                    AddPermissionError(Errors, 'The caller cannot read Assembly Header records');
                 end;
             'Inventory.AssemblyOrder.Statistics':
-                AddDomainErrors(Errors, 'Assembly', 'the caller cannot read Assembly Header records');
+                AddPermissionError(Errors, 'The caller cannot read Assembly Header records');
         end;
         if MessageType in ['Item.Attribute.Create', 'Inventory.Attribute.Create', 'Item.Attribute.Update', 'Inventory.Attribute.Update', 'Item.AttributeDefinition.Create', 'Inventory.AttributeDefinition.Create',
             'Inventory.TransferOrder.Create', 'Inventory.TransferOrder.Release', 'Inventory.TransferOrder.Reopen', 'Inventory.TransferOrder.Post',
@@ -728,16 +728,13 @@ codeunit 10076919 "Inventory Contract Parts ori"
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenLbl, UnknownParameterFixLbl));
     end;
 
-    local procedure AddDomainErrors(var Errors: JsonArray; DomainCaption: Text; PermissionReason: Text)
+    local procedure AddPermissionError(var Errors: JsonArray; PermissionReason: Text)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter,
-            'The ' + DomainCaption + ' domain is turned off for this company. Turn it on from Inventory Setup.',
-            'The ' + DomainCaption + ' domain is turned off on the Inventory Setup page.', 'Turn the domain on from the Inventory Setup page.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied,
             'Permission denied for this inventory message type.',
-            'The domain is on, but ' + PermissionReason + '.', 'Assign the missing permission set to the caller.'));
+            PermissionReason + '.', 'Assign the missing permission set to the caller.'));
     end;
 
     local procedure AddDocumentLookupErrors(var Errors: JsonArray; RecordName: Text; DocumentAlias: Text; ExtraWhen: Text; ExtraNextStep: Text; NeedsPostingType: Boolean)
@@ -788,108 +785,91 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Item.Attribute.Get', 'Inventory.Attribute.Get':
                 begin
                     SetEffect(Effect, 'read', 'Reads Item attribute definitions and the values assigned to the resolved Items. Nothing is changed.', true, 'BIFROST Read ori');
-                    Preconditions.Add('The Attributes domain is turned on in Inventory Setup.');
                     Preconditions.Add('At least one Item matches the subject, identifiers or tableView.');
                 end;
             'Item.Attribute.Create', 'Inventory.Attribute.Create':
                 begin
                     SetEffect(Effect, 'write', 'Assigns attribute values to one Item. A missing value is created (an Option value only when createValueIfMissing is set) and an existing different value is replaced only when overwrite is set. The Item must not be blocked unless allowBlocked is set.', false, 'BIFROST Full ori');
-                    Preconditions.Add('The Attributes domain is turned on in Inventory Setup.');
                     Preconditions.Add('The Item exists and is not blocked, or allowBlocked is true.');
                     Preconditions.Add('Each attribute definition already exists; create it with Inventory.AttributeDefinition.Create.');
                 end;
             'Item.Attribute.Update', 'Inventory.Attribute.Update':
                 begin
                     SetEffect(Effect, 'write', 'Replaces the value of attribute mappings the Item already has. A missing value is created (an Option value only when createValueIfMissing is set). The Item must not be blocked unless allowBlocked is set.', false, 'BIFROST Full ori');
-                    Preconditions.Add('The Attributes domain is turned on in Inventory Setup.');
                     Preconditions.Add('The Item exists and is not blocked, or allowBlocked is true.');
                     Preconditions.Add('The Item already has a mapping for each attribute; use Inventory.Attribute.Create for a new one.');
                 end;
             'Item.AttributeDefinition.Create', 'Inventory.AttributeDefinition.Create':
                 begin
                     SetEffect(Effect, 'write', 'Creates one Item Attribute definition and, for type Option, the listed option values. No Item is changed.', false, 'BIFROST Full ori');
-                    Preconditions.Add('The Attributes domain is turned on in Inventory Setup.');
                     Preconditions.Add('No attribute definition with the same name exists.');
                 end;
             'Inventory.TransferOrder.Create':
                 begin
                     SetEffect(Effect, 'write', 'Creates a Transfer Header with a new number from the number series and, when lines are sent, the Transfer Lines. Nothing is posted.', false, 'BIFROST Full ori');
-                    Preconditions.Add('The Transfer Orders domain is turned on in Inventory Setup.');
                     Preconditions.Add('The locations and items sent exist.');
                 end;
             'Inventory.TransferOrder.Release':
                 begin
                     SetEffect(Effect, 'write', 'Changes the status of the Transfer Header from Open to Released. An order that is already Released is returned unchanged.', true, 'BIFROST Full ori');
-                    Preconditions.Add('The Transfer Orders domain is turned on in Inventory Setup.');
                     Preconditions.Add('The order exists and passes the release checks of Business Central.');
                 end;
             'Inventory.TransferOrder.Reopen':
                 begin
                     SetEffect(Effect, 'write', 'Changes the status of the Transfer Header from Released to Open. An order that is already Open is returned unchanged.', true, 'BIFROST Full ori');
-                    Preconditions.Add('The Transfer Orders domain is turned on in Inventory Setup.');
                     Preconditions.Add('The order exists.');
                 end;
             'Inventory.TransferOrder.Post':
                 begin
                     SetEffect(Effect, 'irreversible', 'Posts the Transfer Order as a shipment, a receipt or a direct transfer: creates the posted transfer shipment, receipt or direct transfer document with its item ledger and value entries, and updates or deletes the order. The call commits and ignores Omit Commit; the posting cannot be rolled back afterwards.', false, 'BIFROST Full ori');
-                    Preconditions.Add('The Transfer Orders domain is turned on in Inventory Setup.');
                     Preconditions.Add('The caller holds Inv. Posting Gate in addition to the Bifrost "Full Access" permission set.');
                     Preconditions.Add('The order has lines and is ready to be shipped or received.');
                 end;
             'Inventory.TransferOrder.PreviewPost':
                 begin
                     SetEffect(Effect, 'read', 'Simulates posting inside a transaction that is always rolled back. Nothing is written, including posted document numbers.', true, 'BIFROST Full ori');
-                    Preconditions.Add('The Transfer Orders domain is turned on in Inventory Setup.');
                     Preconditions.Add('The order has at least one line.');
                 end;
             'Inventory.TransferOrder.Statistics':
                 begin
                     SetEffect(Effect, 'read', 'Reads the lines of the Transfer Order and sums quantity, parcels, weights and volume. Nothing is changed.', true, 'BIFROST Read ori');
-                    Preconditions.Add('The Transfer Orders domain is turned on in Inventory Setup.');
                     Preconditions.Add('The order exists.');
                 end;
             'Inventory.AssemblyOrder.Create':
                 begin
                     SetEffect(Effect, 'write', 'Creates an Assembly Header with a new number from the number series and its component lines from the BOM of the parent item. Nothing is posted.', false, 'BIFROST Full ori');
-                    Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
                     Preconditions.Add('The parent item exists and has an assembly BOM.');
                 end;
             'Inventory.AssemblyOrder.RefreshLines':
                 begin
                     SetEffect(Effect, 'write', 'Deletes the component lines of an Open assembly order and inserts them again from the BOM of the parent item. The order header is not changed by the request.', true, 'BIFROST Full ori');
-                    Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
                     Preconditions.Add('The order exists.');
                 end;
             'Inventory.AssemblyOrder.Release':
                 begin
                     SetEffect(Effect, 'write', 'Changes the status of the Assembly Header from Open to Released. An order that is already Released is returned unchanged.', true, 'BIFROST Full ori');
-                    Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
                     Preconditions.Add('The order exists and passes the release checks of Business Central.');
                 end;
             'Inventory.AssemblyOrder.Reopen':
                 begin
                     SetEffect(Effect, 'write', 'Changes the status of the Assembly Header from Released to Open. An order that is already Open is returned unchanged.', true, 'BIFROST Full ori');
-                    Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
                     Preconditions.Add('The order exists.');
                 end;
             'Inventory.AssemblyOrder.Post':
                 begin
                     SetEffect(Effect, 'irreversible', 'Posts the Assembly Order: creates the posted assembly order with the item ledger and value entries for consumption and output. quantityToAssemble and postingDate, when sent, are written to the order together with the posting. A refused or failed call changes nothing. A successful call commits and ignores Omit Commit; the posting cannot be rolled back afterwards.', false, 'BIFROST Full ori');
                     AddCountUnit(CountUnitAssemblyOrder(), Effect);
-                    Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
                     Preconditions.Add('The caller holds Inv. Posting Gate in addition to the Bifrost "Full Access" permission set.');
                     Preconditions.Add('The components are available and the order has a quantity to assemble.');
                 end;
             'Inventory.AssemblyOrder.PreviewPost':
                 begin
                     SetEffect(Effect, 'read', 'Simulates posting inside a transaction that is always rolled back. Nothing is written, including posted document numbers.', true, 'BIFROST Full ori');
-                    Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
                     Preconditions.Add('The order has at least one component line.');
                 end;
             'Inventory.AssemblyOrder.Statistics':
                 begin
                     SetEffect(Effect, 'read', 'Reads the Assembly Header, counts the component lines and sums the expected and actual cost. Nothing is changed.', true, 'BIFROST Read ori');
-                    Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
                     Preconditions.Add('The order exists.');
                 end;
         end;

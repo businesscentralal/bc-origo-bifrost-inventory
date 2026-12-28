@@ -18,7 +18,7 @@ codeunit 10077011 "Item UoM Get Impl ori" implements "Msg Interface ori", "Msg D
         CodeKeyTok: Label 'code', Locked = true;
         AllowedKeysTok: Label 'itemNo, code', Locked = true;
         TextExpectedTok: Label 'text', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
 
     /// <summary>True when the caller can read items, item units of measure and item ledger entries.</summary>
     /// <returns>True when the type may run for the current user.</returns>

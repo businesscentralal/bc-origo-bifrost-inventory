@@ -15,7 +15,7 @@ This applies to the eleven TransferOrder and AssemblyOrder types that look up a 
 - #34 reclassification check refuses a non-Transfer template and accepts `templateName` and `batchName`. Preview and post are implemented.
 - #35 adjust cost runs report 795. Cost to G/L post and test are implemented.
 - #36 domain flags and the domain gate are implemented. Inventory Setup is blocked from `Data.Records.Set`.
-- #37 tracking assign and delete use native item tracking and include package, assembly and item journal sources. Delete accepts one entryNo, an entryNos array, or omitted entry numbers for all unreserved source tracking (maximum 200). Disabled tracking writes return PreconditionFailed, per Claude Code's acceptance correction of 16.11.2026, with localized Inventory Setup recovery guidance. Other domain error contracts are unchanged.
+- #37 tracking assign and delete use native item tracking and include package, assembly and item journal sources. Delete accepts one entryNo, an entryNos array, or omitted entry numbers for all unreserved source tracking (maximum 200). The domain switch in Inventory Setup only decides whether a type is listed; a call is not refused because of it.
 - #38 attribute types use `Inventory.Attribute.*`.
 - #39 is partial: shipment selection and assembly recreation call the native undo paths. Receipt undo remains disabled because the BC 28 source and BC 29 symbols have no native receipt-undo codeunit; see merged PR #185.
 - #40 item application unapply and reapply call `Item Jnl.-Post Line`.
@@ -36,7 +36,7 @@ Inventory Contract Batch Tests (96921) contains six costing metadata regressions
 - Unapply accepts `itemLedgerEntryNo` for all linked real applications in one transaction. Legacy `entryNo` still selects one application; do not send both forms. Inbound self-applications are not real applications and cannot be unapplied. Native refusal rolls back all changes.
 - Reapply accepts `outboundEntryNo`, `inboundEntryNo`, and positive `quantity` in base units. Both entries must have sufficient unreserved remaining quantity and matching item, location and variant. Native `Item Jnl.-Post Line.ReApply` runs with a scoped quantity event and validates both resulting ledger deltas before success. Legacy `itemLedgerEntryNo`/`applyToEntryNo` retains native remaining-quantity behavior without `quantity`.
 - The BC 28 Application Worksheet uses codeunit 22 (`Item Jnl.-Post Line`), confirmed on StefanMaron `w1-28` before implementation. Table 339 is changed only by native application logic. Cost adjustment is separate; effect remains `read` for Get and `write` for Unapply/Reapply.
-- Pending AC: Foundation's non-extensible error enum does not contain `DomainDisabled`; the shared gate still returns `InvalidParameter` for a disabled domain. This is not a completed #40 acceptance claim.
+- The domain switch in Inventory Setup only decides whether a type is listed; a call is not refused because of it.
 
 ## Inventory.ItemSubstitution.Get
 
@@ -55,6 +55,6 @@ Each substitute includes `substituteType` (`item` or `nonstockItem`), `substitut
 
 The effect is `read`. No item is created, cached quantity updated, or reciprocal/recursive relationship inferred. Enable **Item Substitution** on **Inventory Setup**; the setup guide displays the switch without changing it. Read access is required for Inventory Setup, Item Substitution, Item, Item Variant and Item Ledger Entry.
 
-Unknown items and variants return `RecordNotFound`. Missing, wrongly typed, overlong or unknown parameters return `MissingParameter`, `InvalidParameterFormat`, `InvalidParameter` or `UnknownParameter`. Disabled domains and missing read permissions return `InvalidParameter` and `PermissionDenied`. Every refusal includes a translated `nextStep`. Use `Help.MessageType` for the complete contract; Foundation returns public help chapters in English for either LCID. App help labels and refusal guidance have is-IS translations. Use `Inventory.AvailabilityByPeriod.Get` for projected availability by period.
+Unknown items and variants return `RecordNotFound`. Missing, wrongly typed, overlong or unknown parameters return `MissingParameter`, `InvalidParameterFormat`, `InvalidParameter` or `UnknownParameter`. Missing read permissions return `PermissionDenied`. The domain switch in Inventory Setup only decides whether a type is listed; a call is not refused because of it. Every refusal includes a translated `nextStep`. Use `Help.MessageType` for the complete contract; Foundation returns public help chapters in English for either LCID. Refusal guidance has is-IS translations; help chapters are English only. Use `Inventory.AvailabilityByPeriod.Get` for projected availability by period.
 
 Bifrost Inventory reports its company domain setup to `Help.Apps.Get`: enable the domains you need in Inventory Setup; optional domains may stay off.

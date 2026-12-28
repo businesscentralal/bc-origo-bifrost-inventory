@@ -3,6 +3,8 @@ namespace Origo.Bifrost.Inventory.Test;
 using Microsoft.Foundation.UOM;
 using Microsoft.Inventory.Item;
 using Microsoft.Pricing.PriceList;
+using Microsoft.Sales.Customer;
+using Microsoft.Sales.Document;
 using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
 using System.TestLibraries.Utilities;
@@ -18,6 +20,8 @@ codeunit 96987 "Price List Tests ori"
         Assert: Codeunit "Library Assert";
         Library: Codeunit "Inventory Test Library ori";
         Inventory: Codeunit "Library - Inventory";
+        PriceFeature: Codeunit "Price Feature Handler ori";
+        PriceFeatureBound: Boolean;
 
     /// <summary>AC01: Sales Price And Dates Are Stored Natively.</summary>
     [Test]
@@ -437,6 +441,7 @@ codeunit 96987 "Price List Tests ori"
         Line: Record "Price List Line";
         Setup: Record "Inventory Setup ori";
         Lines: JsonArray;
+        LineJson: JsonObject;
         Request: JsonObject;
         Response: JsonObject;
         ListCode: Code[20];
@@ -454,7 +459,9 @@ codeunit 96987 "Price List Tests ori"
         Item.Insert(true);
         ListCode := NewCode();
         Lines.Add(LineRequest(Item."No.", 10000, 10));
-        Lines.Add(LineRequest(NewCode(), 20000, 20));
+        LineJson := LineRequest(Item."No.", 20000, 20);
+        LineJson.Add('unitOfMeasureCode', CopyStr(NewCode(), 1, 10));
+        Lines.Add(LineJson);
         Request := SetRequest(ListCode, 'Sales', Lines);
         Commit();
         Response := Library.ExecuteType("Message Type ori"::"Price.List.Set", '', Request, false);
@@ -473,6 +480,265 @@ codeunit 96987 "Price List Tests ori"
         AssertRefusal(Response, 'BusinessCentralError');
         Assert.IsFalse(HeaderRemains, 'Failed native second line rolls back the new header.');
         Assert.IsFalse(LineRemains, 'Failed native second line rolls back the valid first line.');
+    end;
+
+    /// <summary>Issue 392 AC1: feature off, Set refuses new sales and purchase lists and creates nothing.</summary>
+    [Test]
+    procedure Issue392_AC1_FeatureOff_SetCreatesNothing()
+    var
+        Item: Record Item;
+        Lines: JsonArray;
+        ListCode: Code[20];
+        PriceType: Text;
+        PriceTypes: List of [Text];
+    begin
+        Initialize();
+        Inventory.CreateItem(Item);
+        Lines.Add(LineRequest(Item."No.", 10000, 77.25));
+        PriceFeature.SetEnabled(false);
+        PriceTypes.AddRange('Sales', 'Purchase');
+        foreach PriceType in PriceTypes do begin
+            ListCode := NewCode();
+            AssertFeatureRefusal(CallSet(SetRequest(ListCode, PriceType, Lines)));
+            Assert.AreEqual('', Snapshot(ListCode), PriceType + ': no header and no line is created.');
+        end;
+    end;
+
+    /// <summary>Issue 392 AC1: feature off, Set refuses an existing Draft list and changes nothing on it.</summary>
+    [Test]
+    procedure Issue392_AC1_FeatureOff_SetChangesNothingOnDraftList()
+    var
+        Item: Record Item;
+        Lines: JsonArray;
+        Request: JsonObject;
+        ListCode: Code[20];
+        Before: Text;
+        PriceType: Text;
+        PriceTypes: List of [Text];
+    begin
+        Initialize();
+        Inventory.CreateItem(Item);
+        PriceTypes.AddRange('Sales', 'Purchase');
+        foreach PriceType in PriceTypes do begin
+            ListCode := CreateDraftList(Item."No.", PriceType, 20);
+            Before := Snapshot(ListCode);
+            Assert.AreNotEqual('', Before, 'The Draft list exists.');
+            Clear(Lines);
+            Lines.Add(LineRequest(Item."No.", 10000, 77.25));
+            Lines.Add(LineRequest(Item."No.", 20000, 88));
+            Clear(Request);
+            Request := SetRequest(ListCode, PriceType, Lines);
+            Request.Add('description', 'Changed while the feature is off');
+            PriceFeature.SetEnabled(false);
+            AssertFeatureRefusal(CallSet(Request));
+            Assert.AreEqual(Before, Snapshot(ListCode), PriceType + ': header, line and status are unchanged.');
+            PriceFeature.SetEnabled(true);
+        end;
+    end;
+
+    /// <summary>Issue 392 AC2: feature off, Activate refuses a Draft, an Active and a missing list with the same answer.</summary>
+    [Test]
+    [HandlerFunctions('ConfirmActivation')]
+    procedure Issue392_AC2_FeatureOff_ActivateChangesNothing()
+    var
+        Item: Record Item;
+        ActiveCode: Code[20];
+        DraftCode: Code[20];
+        PurchaseCode: Code[20];
+        ActiveBefore: Text;
+        DraftBefore: Text;
+        PurchaseBefore: Text;
+    begin
+        Initialize();
+        Inventory.CreateItem(Item);
+        ActiveCode := CreateDraftList(Item."No.", 'Sales', 20);
+        AssertSuccess(CallActivate(ActiveCode), "Message Type ori"::"Price.List.Activate");
+        PurchaseCode := CreateDraftList(Item."No.", 'Purchase', 20);
+        Inventory.CreateItem(Item);
+        DraftCode := CreateDraftList(Item."No.", 'Sales', 20);
+        ActiveBefore := Snapshot(ActiveCode);
+        DraftBefore := Snapshot(DraftCode);
+        PurchaseBefore := Snapshot(PurchaseCode);
+        PriceFeature.SetEnabled(false);
+        AssertFeatureRefusal(CallActivate(DraftCode));
+        AssertFeatureRefusal(CallActivate(PurchaseCode));
+        AssertFeatureRefusal(CallActivate(ActiveCode));
+        AssertFeatureRefusal(CallActivate(NewCode()));
+        Assert.AreEqual(DraftBefore, Snapshot(DraftCode), 'The Draft sales list is unchanged.');
+        Assert.AreEqual(PurchaseBefore, Snapshot(PurchaseCode), 'The Draft purchase list is unchanged.');
+        Assert.AreEqual(ActiveBefore, Snapshot(ActiveCode), 'The Active list is unchanged.');
+    end;
+
+    /// <summary>Issue 392: request errors are still reported before the feature is checked.</summary>
+    [Test]
+    procedure Issue392_FeatureOff_RequestErrorsComeFirst()
+    var
+        Lines: JsonArray;
+    begin
+        Initialize();
+        PriceFeature.SetEnabled(false);
+        AssertRefusal(CallActivate(''), 'InvalidParameter');
+        AssertRefusal(CallSet(SetRequest(NewCode(), 'Sales', Lines)), 'InvalidParameter');
+    end;
+
+    /// <summary>Issue 392 AC3: feature on, a new sales order line gets the price only after the list is activated.</summary>
+    [Test]
+    [HandlerFunctions('ConfirmActivation')]
+    procedure Issue392_AC3_FeatureOn_OrderLineGetsActivatedPrice()
+    var
+        Customer: Record Customer;
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        LibrarySales: Codeunit "Library - Sales";
+        ListCode: Code[20];
+    begin
+        Initialize();
+        Inventory.CreateItem(Item);
+        Item.Validate("Unit Price", 100);
+        Item.Modify(true);
+        LibrarySales.CreateCustomer(Customer);
+        LibrarySales.CreateSalesHeader(SalesHeader, SalesHeader."Document Type"::Order, Customer."No.");
+        ListCode := CreateDraftList(Item."No.", 'Sales', 77.25);
+        LibrarySales.CreateSalesLine(SalesLine, SalesHeader, SalesLine.Type::Item, Item."No.", 1);
+        Assert.AreEqual(100, SalesLine."Unit Price", 'A Draft list does not change the price.');
+        AssertSuccess(CallActivate(ListCode), "Message Type ori"::"Price.List.Activate");
+        LibrarySales.CreateSalesLine(SalesLine, SalesHeader, SalesLine.Type::Item, Item."No.", 1);
+        Assert.AreEqual(77.25, SalesLine."Unit Price", 'The activated list gives the price.');
+    end;
+
+    /// <summary>Issue 392 AC4: error and next step are in English and Icelandic and name the page as each language shows it.</summary>
+    [Test]
+    procedure Issue392_AC4_FeatureOff_RefusalIsTranslated()
+    var
+        Lines: JsonArray;
+        ActivateRequest: JsonObject;
+        ListRequest: JsonObject;
+    begin
+        Initialize();
+        PriceFeature.SetEnabled(false);
+        Lines.Add(LineRequest('ANY', 10000, 77.25));
+        ListRequest := SetRequest(NewCode(), 'Sales', Lines);
+        ActivateRequest.Add('code', NewCode());
+        AssertRefusalInBothLanguages("Message Type ori"::"Price.List.Set", ListRequest);
+        AssertRefusalInBothLanguages("Message Type ori"::"Price.List.Activate", ActivateRequest);
+    end;
+
+    /// <summary>Issue 392 AC5: the help of both types names the feature in the preconditions and in the PreconditionFailed entry.</summary>
+    [Test]
+    procedure Issue392_AC5_Help_NamesFeatureAsPrecondition()
+    var
+        Contract: Codeunit "Msg Contract Mgt ori";
+        Help: JsonObject;
+        Entry: JsonToken;
+        Token: JsonToken;
+        MessageType: Enum "Message Type ori";
+        MessageTypes: List of [Enum "Message Type ori"];
+        InErrors: Boolean;
+        InPreconditions: Boolean;
+    begin
+        Initialize();
+        MessageTypes.Add("Message Type ori"::"Price.List.Set");
+        MessageTypes.Add("Message Type ori"::"Price.List.Activate");
+        foreach MessageType in MessageTypes do begin
+            InErrors := false;
+            InPreconditions := false;
+            Contract.GetContract(MessageType, Help);
+            Help.SelectToken('effect.preconditions', Token);
+            foreach Entry in Token.AsArray() do
+                InPreconditions := InPreconditions or NamesFeature(Entry.AsValue().AsText());
+            Help.SelectToken('errors', Token);
+            foreach Entry in Token.AsArray() do
+                if TextField(Entry.AsObject(), 'code') = 'PreconditionFailed' then
+                    InErrors := InErrors or NamesFeature(TextField(Entry.AsObject(), 'when'));
+            Assert.IsTrue(InPreconditions, Format(MessageType) + ': precondition names the feature.');
+            Assert.IsTrue(InErrors, Format(MessageType) + ': PreconditionFailed names the feature.');
+        end;
+    end;
+
+    /// <summary>Issue 392: a call that commits itself gets the refusal, and a failed feature read is not reported as a feature that is off.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure Issue392_CommittingCall_RefusesAndReportsFailedRead()
+    var
+        Setup: Record "Inventory Setup ori";
+        Lines: JsonArray;
+        FailedRead: JsonObject;
+        Refused: JsonObject;
+        ListCode: Code[20];
+        OriginalDomain: Boolean;
+        Remains: Text;
+    begin
+        // Explicit commits; the switch is restored before assertions.
+        Setup.InsertIfNotExists();
+        OriginalDomain := Setup."Item Price";
+        Initialize();
+        Commit();
+        ListCode := NewCode();
+        Lines.Add(LineRequest('ANY', 10000, 77.25));
+        PriceFeature.SetEnabled(false);
+        Refused := Library.ExecuteType("Message Type ori"::"Price.List.Set", '', SetRequest(ListCode, 'Sales', Lines), false);
+        PriceFeature.SetFailedRead();
+        FailedRead := Library.ExecuteType("Message Type ori"::"Price.List.Set", '', SetRequest(ListCode, 'Sales', Lines), false);
+        Remains := Snapshot(ListCode);
+        Setup.Get('');
+        Setup."Item Price" := OriginalDomain;
+        Setup.Modify(true);
+        Commit();
+        AssertFeatureRefusal(Refused);
+        AssertRefusal(FailedRead, 'BusinessCentralError');
+        Assert.IsTrue(TextField(FailedRead, 'error').Contains(PriceFeature.GetFailedReadText()), 'The read error reaches the caller.');
+        Assert.AreEqual('', Remains, 'Nothing is written.');
+    end;
+
+    local procedure AssertRefusalInBothLanguages(MessageType: Enum "Message Type ori"; Request: JsonObject)
+    var
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        English := CallInLanguage(MessageType, Request, 1033);
+        Icelandic := CallInLanguage(MessageType, Request, 1039);
+        AssertFeatureRefusal(English);
+        AssertFeatureRefusal(Icelandic);
+        Assert.IsTrue(TextField(English, 'nextStep').Contains('Feature Management'), 'English next step names the page.');
+        Assert.IsTrue(TextField(Icelandic, 'nextStep').Contains('Eiginleikastjórnun'), 'Icelandic next step names the page.');
+        Assert.AreNotEqual(TextField(English, 'error'), TextField(Icelandic, 'error'), 'The error is translated.');
+    end;
+
+    local procedure AssertFeatureRefusal(Response: JsonObject)
+    begin
+        AssertRefusal(Response, 'PreconditionFailed');
+        Assert.IsTrue(NamesFeature(TextField(Response, 'error')), 'The error names the feature.');
+        Assert.IsTrue(NamesFeature(TextField(Response, 'nextStep')), 'The next step names the feature.');
+    end;
+
+    local procedure NamesFeature(Value: Text): Boolean
+    begin
+        exit(Value.Contains('New sales pricing experience'));
+    end;
+
+    local procedure CreateDraftList(ItemNo: Code[20]; PriceType: Text; Price: Decimal) ListCode: Code[20]
+    var
+        Lines: JsonArray;
+    begin
+        ListCode := NewCode();
+        Lines.Add(LineRequest(ItemNo, 10000, Price));
+        AssertSuccess(CallSet(SetRequest(ListCode, PriceType, Lines)), "Message Type ori"::"Price.List.Set");
+    end;
+
+    /// <summary>All stored values of a list, its lines and their modification times; empty when nothing is stored.</summary>
+    local procedure Snapshot(ListCode: Code[20]) Result: Text
+    var
+        Header: Record "Price List Header";
+        Line: Record "Price List Line";
+    begin
+        if Header.Get(ListCode) then
+            Result := Format(Header) + Format(Header.SystemModifiedAt, 0, 9);
+        Line.SetRange("Price List Code", ListCode);
+        if Line.FindSet() then
+            repeat
+                Result += '|' + Format(Line) + Format(Line.SystemModifiedAt, 0, 9);
+            until Line.Next() = 0;
     end;
 
     local procedure VerifyActivation(PriceType: Text)
@@ -506,6 +772,10 @@ codeunit 96987 "Price List Tests ori"
     begin
         Library.Initialize();
         Library.EnableItemPrice();
+        // The feature is one way, so the tests never turn it on. One binding answers for it in the whole codeunit.
+        if not PriceFeatureBound then
+            PriceFeatureBound := BindSubscription(PriceFeature);
+        PriceFeature.SetEnabled(true);
     end;
 
     local procedure NewCode(): Code[20]
@@ -540,13 +810,20 @@ codeunit 96987 "Price List Tests ori"
         exit(Library.ExecuteType("Message Type ori"::"Price.List.Activate", '', Request, true));
     end;
 
-    local procedure CallActivateInLanguage(ListCode: Code[20]; LanguageId: Integer) Response: JsonObject
+    local procedure CallActivateInLanguage(ListCode: Code[20]; LanguageId: Integer): JsonObject
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('code', ListCode);
+        exit(CallInLanguage("Message Type ori"::"Price.List.Activate", Request, LanguageId));
+    end;
+
+    local procedure CallInLanguage(MessageType: Enum "Message Type ori"; Request: JsonObject; LanguageId: Integer) Response: JsonObject
     var
         Dispatcher: Codeunit "Dispatcher ori";
         ResponseBlob: Codeunit "Temp Blob";
         RequestContent: BigText;
         ResponseContent: BigText;
-        Request: JsonObject;
         ResponseStream: InStream;
         RequestText: Text;
         ResponseText: Text;
@@ -555,10 +832,9 @@ codeunit 96987 "Price List Tests ori"
         ResponseType: Text[100];
         ResponseTime: Duration;
     begin
-        Request.Add('code', ListCode);
         Request.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
-        Dispatcher.EnqueueAndProcess("Message Type ori"::"Price.List.Activate", "Message Version ori"::"1.0", '', '', 'application/json', RequestContent, EmptyTaskId, LanguageId, MessageId, ResponseBlob, ResponseType, ResponseTime, true);
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', '', 'application/json', RequestContent, EmptyTaskId, LanguageId, MessageId, ResponseBlob, ResponseType, ResponseTime, true);
         ResponseBlob.CreateInStream(ResponseStream, TextEncoding::UTF8);
         ResponseContent.Read(ResponseStream);
         ResponseContent.GetSubText(ResponseText, 1);

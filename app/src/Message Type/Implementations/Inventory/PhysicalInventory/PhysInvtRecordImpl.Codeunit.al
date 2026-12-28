@@ -200,7 +200,6 @@ codeunit 10076882 "Phys. Invt. Record Impl ori" implements "Msg Interface ori", 
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidLine, 'A counts entry names a missing line or a line outside the selected batch.', 'Use a lineNo or systemId from the selected physical inventory batch; nothing is changed.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Inventory.PhysInventory.Record only: journalTemplateName (or templateName), journalBatchName (or batchName) and lineNo are sent in data and name a journal line that does not exist.', 'Check the batch and lineNo, or run Inventory.PhysInventory.Calculate first.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Physical Inventory domain is turned off for this company in Inventory Setup.', 'Turn the domain on from the Inventory Setup page.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller has no write permission on the Item Journal Line table.', 'Ask an administrator for a permission set that grants it, for example the Bifrost "Full Access" permission set.'));
         Journal.AddPhysicalCountErrors(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Unsupported journal parameter %1.', 'A key is sent that this type does not read, including a key inside a counts entry, or lineNo and quantity at the top level of Inventory.PhysInventory.RecordCount.', 'Remove the key; Inventory.PhysInventory.RecordCount takes counts only.'));
@@ -294,7 +293,7 @@ codeunit 10076882 "Phys. Invt. Record Impl ori" implements "Msg Interface ori", 
             'After the count is set Business Central recalculates the adjustment quantity (adjustmentQuantity) and the entry type of the line; result reports before, after, quantityCalculated and adjustmentQuantity per line. ' +
             'Inventory.PhysInventory.RecordCount refuses lineNo and quantity at the top level as unsupported keys. Inventory.PhysInventory.Record adds lineNo, quantity and quantityCalculated of the last counted line to the answer, and answers InvalidParameter for lineNo when data names a template, a batch and a lineNo that do not exist. Any other key is refused. ' +
             'The counts are committed with the answer; under Omit Commit the caller''s transaction commits instead. Under Omit Commit an error is raised to the caller instead of being answered with the error text. ' +
-            'The Physical Inventory domain must be turned on in Inventory Setup (a missing setup row counts as off) and the caller needs write permission on the Item Journal Line table. Use Inventory.PhysInventory.Calculate first to create the lines and Inventory.PhysInventory.Check afterwards.';
+            'The caller needs write permission on the Item Journal Line table. Use Inventory.PhysInventory.Calculate first to create the lines and Inventory.PhysInventory.Check afterwards.';
         exit(true);
     end;
 }
