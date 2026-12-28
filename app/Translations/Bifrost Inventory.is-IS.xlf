@@ -2541,6 +2541,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = current method; is-IS=expectedCostingMethod passar ekki við núverandi kostnaðaraðferð %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType MethodErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 257595117" size-unit="char" translate="yes" xml:space="preserve">
+          <source>unitPrice is below zero.</source>
+          <target>unitPrice er undir núlli.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=unitPrice er undir núlli.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType NegativePriceErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 2412022675" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send unitPrice as zero or more.</source>
+          <target>Sendu unitPrice sem núll eða meira.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu unitPrice sem núll eða meira.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType NegativePriceNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 3660386871" size-unit="char" translate="yes" xml:space="preserve">
           <source>Supply unitCost, lastDirectCost or standardCost.</source>
           <target>Tilgreindu unitCost, lastDirectCost eða standardCost.</target>
@@ -3002,6 +3014,24 @@
           <target>Heimild hafnað fyrir þessa birgðaskilaboðategund.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Heimild hafnað fyrir þessa birgðaskilaboðategund.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Domain Gate ori - Method AssertEnabled - NamedType PermissionDeniedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2425877499 - Method 726736690 - NamedType 19541545" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask your administrator for the permission set %1.</source>
+          <target>Biddu kerfisstjóra um heimildasafnið %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = permission set name; is-IS=Biddu kerfisstjóra um heimildasafnið %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Domain Gate ori - Method PermissionNextStep - NamedType PostNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2425877499 - Method 726736690 - NamedType 225315183" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask your administrator for the permission set %1 and for a Business Central permission set that can read the table %2.</source>
+          <target>Biddu kerfisstjóra um heimildasafnið %1 og um Business Central heimildasafn sem getur lesið töfluna %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = permission set name, %2 = table caption; is-IS=Biddu kerfisstjóra um heimildasafnið %1 og um Business Central heimildasafn sem getur lesið töfluna %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Domain Gate ori - Method PermissionNextStep - NamedType ReadNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2425877499 - Method 726736690 - NamedType 3562499966" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask your administrator for the permission set %1 and for a Business Central permission set that can change the table %2.</source>
+          <target>Biddu kerfisstjóra um heimildasafnið %1 og um Business Central heimildasafn sem getur breytt töflunni %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = permission set name, %2 = table caption; is-IS=Biddu kerfisstjóra um heimildasafnið %1 og um Business Central heimildasafn sem getur breytt töflunni %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Domain Gate ori - Method PermissionNextStep - NamedType WriteNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 40274530 - NamedType 3138712269" size-unit="char" translate="yes" xml:space="preserve">
           <source>A parameter listed in the message contract.</source>
@@ -9704,6 +9734,24 @@
           <target>Sendu talningu fyrir þessar línur í counts (0 er gild talning) eða merktu þær sem skráðar í Business Central.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu talningu fyrir þessar línur í counts (0 er gild talning) eða merktu þær sem skráðar í Business Central.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - NamedType UnrecordedLineNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 483258861 - Method 2166794465 - NamedType 4030903664" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Location %1 was not found.</source>
+          <target>Birgðageymslan %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code sent; is-IS=Birgðageymslan %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - Method AssertLocationExists - NamedType MissingLocationErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 483258861 - Method 2166794465 - NamedType 1606299280" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The code of an existing location.</source>
+          <target>Kóði birgðageymslu sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóði birgðageymslu sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - Method AssertLocationExists - NamedType ExistingLocationLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 483258861 - Method 2166794465 - NamedType 1017105382" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the code of an existing location in locationCode, or leave the key out to count all locations.</source>
+          <target>Sendu kóða birgðageymslu sem er til í locationCode eða slepptu lyklinum til að telja í öllum birgðageymslum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu kóða birgðageymslu sem er til í locationCode eða slepptu lyklinum til að telja í öllum birgðageymslum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Phys Order Process ori - Method AssertLocationExists - NamedType LocationNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 483258861 - Method 1325208923 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
           <source>Native physical inventory permissions are required.</source>

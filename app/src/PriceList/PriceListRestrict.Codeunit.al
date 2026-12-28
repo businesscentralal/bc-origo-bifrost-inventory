@@ -7,6 +7,8 @@ using Origo.Bifrost;
 codeunit 10076984 "Price List Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", OnAfterIsTableWriteRestrictedForDataRecords, '', false, false)]
     local procedure RestrictPriceLists(TableNo: Integer; var IsRestricted: Boolean)

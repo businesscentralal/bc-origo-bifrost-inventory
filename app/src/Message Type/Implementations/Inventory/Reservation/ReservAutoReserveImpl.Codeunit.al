@@ -15,7 +15,7 @@ codeunit 10076895 "Reserv. AutoReserve Impl ori" implements "Msg Interface ori",
     Access = Internal;
 
     var
-        PermissionSetTok: Label 'BIFROST InvWrite ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Full ori', Locked = true;
         AllowedKeysTok: Label 'documentType, documentNo, lineNo, systemId, quantity', Locked = true;
         OrderTok: Label 'Order', Locked = true;
 

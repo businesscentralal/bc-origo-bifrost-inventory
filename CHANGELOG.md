@@ -2,10 +2,24 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.PhysInventoryOrder.Create refuses an unknown location (#382)
+
+- An unknown `locationCode` answered `BusinessCentralError` with English platform text. It now answers `RecordNotFound` with `parameter` `locationCode`, the code received, a translated message and a next step. Nothing is written. A location in transit is still accepted, and an omitted or empty code still means all locations. No new object IDs. No docs impact.
+
 ### Fixed - a repeated revaluation or reclassification posting says the batch has no lines (#354)
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.
 - The help of both `Post` types says to check the item register after a timeout before sending again. No new object IDs.
+### Tests - permission refusal of the release test package M11 types (#351, #357)
+
+- One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.
+- New test codeunit 97940 and test permission sets 97940-97952. No product change.
+### Fixed - A permission refusal names the missing permission set and the next step (#368)
+
+- The shared permission check (`Inventory Domain Gate ori`, 10076922) refused with an empty `expected` and `nextStep`. `expected` now names the permission set: `BIFROST Read ori` for reading, `BIFROST Full ori` for writing and `BIFROST InvPost ori` for posting. `nextStep` says what to ask the administrator for; for reading and writing it also names the Business Central table that the caller cannot read or change. A caller who lacks both posting and writing gets the posting set, because posting is checked first. `Inventory.Assembly.UndoPost` and `Inventory.Transfer.UndoShipment` check writing in a separate step before posting, so they name the write set first. The code and the error text are unchanged.
+- `Inventory.AssemblyBOM.Get` and `Inventory.Reservation.AutoReserve` named `BIFROST InvRead ori` and `BIFROST InvWrite ori`, which are permission set extensions and cannot be assigned. They now name `BIFROST Read ori` and `BIFROST Full ori`. The same is corrected in 16 other types with their own check: `Inventory.AssemblyToOrder.Get`, `Inventory.AvailabilityByPeriod.Get`, `Inventory.AvailableToPromise.Get`, `Inventory.Item.Create`, `Inventory.ItemCategory.Get`/`.Set`, `Inventory.ItemCharge.Get`/`.Assign`, `Inventory.ItemReference.Resolve`, `Inventory.ItemUnitOfMeasure.Get`/`.Create`, `Inventory.ItemVariant.Get`/`.Create`, `Inventory.NonstockItem.Create`, `Inventory.OrderTracking.Get` and `Purchase.ReturnOrder.CreateFromPosted`.
+- Tests: new codeunit 97935 `Inv. Perm. Next Step Tests`.
+
 ### Fixed - Inventory.PhysInventoryOrder.Finish names the line without a count (#386)
 
 - A line in an open recording that was not marked as recorded and not in `counts` was answered with `BusinessCentralError` and Business Central's English field text. `Phys Order Process ori` (10076963) now checks this before anything is written and answers `PreconditionFailed` with `parameter` `counts`. The text, in English or Icelandic, names the first recording, line and item and the number of lines without a count; the next step says to send the counts (0 is valid) or mark the lines as recorded.
@@ -22,6 +36,15 @@
 - Business Central sets Reserve to Never itself on a service or non-inventory item, a drop shipment line and a special order line, so those lines were refused as Reserve Never. They are now refused for the real reason; the code is still `PreconditionFailed`.
 - `Inventory.Reservation.Create` shares these checks for sales lines and answers the same next steps. The help of both types is updated.
 - Tests in codeunits 96958 and 96946. No new object IDs.
+
+### Fixed - generic writes work for a user without this app's permission sets (#389)
+
+- `Data.Records.Set` on any table, also one this app has nothing to do with, failed with "Sorry, the current permissions prevented the action" when the user had no execute right on this app's data guards. The 11 guard codeunits (10076838, 10076843, 10076846, 10076847, 10076848, 10076920, 10076923, 10076956, 10076984, 10076993 and 10076999) now have `InherentPermissions = X` and `InherentEntitlements = X`.
+- The guards refuse the same tables and fields as before. The properties give the right to run the guard, not to read or write data. No permission set of the app is changed.
+- New test objects: codeunit 97930 `Inv Guard Execute Tests ori`, permission sets 97930 `Inv Guard Excl Test` and 97931 `Inv Guard User Test`. One test fails when a codeunit with an automatic subscriber on `Message Argument ori` lacks the two properties. No docs impact.
+### Fixed - Inventory.Price.Update refuses a unit price below zero (#349)
+
+- A negative `unitPrice` answered `Success` and was stored on the Item card, although Business Central declares `MinValue = 0` on the field. The type now answers `Error` with code `InvalidParameter`, parameter `unitPrice`, the value received, expected `>= 0` and a next step, the same as `Inventory.Item.Create`. Nothing is changed. Zero and positive prices are stored as before. Tests in codeunit 96939. No new object IDs.
 
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 
