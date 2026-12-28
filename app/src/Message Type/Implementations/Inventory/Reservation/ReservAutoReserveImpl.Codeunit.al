@@ -149,8 +149,6 @@ codeunit 10076895 "Reserv. AutoReserve Impl ori" implements "Msg Interface ori",
         ConflictFixLbl: Label 'Send systemId or the document keys, not both.', Comment = 'is-IS=Sendu systemId eða lykla fylgiskjalsins, ekki hvort tveggja.';
         NotFoundWhenLbl: Label 'No sales line matches the identifiers.', Comment = 'is-IS=Engin sölulína passar við auðkennin.';
         NotFoundFixLbl: Label 'Check the document and line no.', Comment = 'is-IS=Athugaðu fylgiskjalið og línunúmerið.';
-        PreconditionWhenLbl: Label 'The item or the line has Reserve set to Never, or the line cannot be reserved: it is not an item line on a sales order, the item is not an inventory item, it is a drop shipment or special order, it has no shipment date, or nothing is outstanding.', Comment = 'is-IS=Frátekning er stillt á Aldrei á vörunni eða línunni, eða ekki er hægt að taka línuna frá: hún er ekki vörulína á sölupöntun, varan er ekki birgðavara, hún er bein afhending eða sérpöntun, hún hefur engan afhendingardag, eða ekkert er útistandandi.';
-        PreconditionFixLbl: Label 'Change the item''s Reserve setting or reserve manually.', Comment = 'is-IS=Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.';
         PartialWhenLbl: Label 'Only part of the quantity could be reserved. The partial reservation is rolled back. Nothing is written.', Comment = 'is-IS=Aðeins var hægt að taka hluta magnsins frá. Hlutafrátekningin er afturkölluð. Ekkert er skrifað.';
         PartialFixLbl: Label 'Read Inventory.Reservation.Get for what was reserved.', Comment = 'is-IS=Lestu Inventory.Reservation.Get til að sjá hvað er tekið frá.';
         PermissionWhenLbl: Label 'The caller cannot change reservation entries or read sales lines and items.', Comment = 'is-IS=Kallandinn getur ekki breytt frátekningarfærslum eða lesið sölulínur og vörur.';
@@ -162,7 +160,10 @@ codeunit 10076895 "Reserv. AutoReserve Impl ori" implements "Msg Interface ori",
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownWhenLbl, UnknownFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenLbl, ConflictFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundWhenLbl, NotFoundFixLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenLbl, PreconditionFixLbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The item or the line has Reserve set to Never.', 'Change the item''s Reserve setting or reserve manually.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The line is not on a sales order, is not an item line, has an item that is not an inventory item, or is a drop shipment or special order.', 'Choose an item line on a sales order that has an inventory item and is not a drop shipment or special order.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The line has no shipment date.', 'Enter a shipment date on the line, then try again.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The line has no outstanding quantity, for example because it is fully shipped.', 'Choose a sales order line with an outstanding quantity.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::LinesSkipped, PartialWhenLbl, PartialFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionWhenLbl, PermissionFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The native reservation error text.', 'Business Central refuses the reservation while it runs; the answer carries its text.', 'Read the error text and correct the line or the supply it names.'));

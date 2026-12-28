@@ -80,17 +80,18 @@ codeunit 10076896 "Reserv. AutoReserve Proc ori"
     var
         NotOrderErr: Label 'Only sales order lines can be auto-reserved.', Comment = 'is-IS=Aðeins er hægt að taka sölupöntunarlínur sjálfvirkt frá.';
         NothingOutstandingErr: Label 'The line has no outstanding quantity.', Comment = 'is-IS=Línan hefur ekkert útistandandi magn.';
-        ReservableExpectedLbl: Label 'a reservable item line on a sales order', Comment = 'is-IS=vörulína á sölupöntun sem má taka frá';
-        PreconditionNextStepLbl: Label 'Change the item''s Reserve setting or reserve manually.', Comment = 'is-IS=Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.';
+        OutstandingExpectedLbl: Label 'a sales order line with an outstanding quantity', Comment = 'is-IS=sölupöntunarlína sem hefur útistandandi magn';
+        NotOrderNextStepLbl: Label 'Choose a line on a sales order.', Comment = 'is-IS=Veldu línu á sölupöntun.';
+        OutstandingNextStepLbl: Label 'Choose a sales order line with an outstanding quantity.', Comment = 'is-IS=Veldu sölupöntunarlínu sem hefur útistandandi magn.';
     begin
         if SalesLine."Document Type" <> SalesLine."Document Type"::Order then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NotOrderErr, 'documentType', '', OrderTok, PreconditionNextStepLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NotOrderErr, 'documentType', '', OrderTok, NotOrderNextStepLbl);
             exit(false);
         end;
         if not CheckSalesLinePolicy(Argument, SalesLine) then
             exit(false);
         if SalesLine."Outstanding Qty. (Base)" <= 0 then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NothingOutstandingErr, 'lineNo', Format(SalesLine."Line No.", 0, 9), ReservableExpectedLbl, PreconditionNextStepLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NothingOutstandingErr, 'lineNo', Format(SalesLine."Line No.", 0, 9), OutstandingExpectedLbl, OutstandingNextStepLbl);
             exit(false);
         end;
         exit(true);
@@ -168,31 +169,36 @@ codeunit 10076896 "Reserv. AutoReserve Proc ori"
         DropShipmentErr: Label 'The line is a drop shipment or special order line.', Comment = 'is-IS=Línan er bein afhending eða sérpöntunarlína.';
         NoShipmentDateErr: Label 'The line has no shipment date.', Comment = 'is-IS=Línan hefur engan afhendingardag.';
         ReservableExpectedLbl: Label 'a reservable item line on a sales order', Comment = 'is-IS=vörulína á sölupöntun sem má taka frá';
-        PreconditionNextStepLbl: Label 'Change the item''s Reserve setting or reserve manually.', Comment = 'is-IS=Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.';
+        ReserveNeverNextStepLbl: Label 'Change the item''s Reserve setting or reserve manually.', Comment = 'is-IS=Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.';
+        NotItemNextStepLbl: Label 'Choose an item line.', Comment = 'is-IS=Veldu vörulínu.';
+        NotInventoryNextStepLbl: Label 'Choose a line with an inventory item.', Comment = 'is-IS=Veldu línu með birgðavöru.';
+        DropShipmentNextStepLbl: Label 'Choose a line that is not a drop shipment or special order.', Comment = 'is-IS=Veldu línu sem er hvorki bein afhending né sérpöntun.';
+        NoShipmentDateNextStepLbl: Label 'Enter a shipment date on the line, then try again.', Comment = 'is-IS=Skráðu afhendingardag á línuna og reyndu aftur.';
     begin
         if (SalesLine.Type <> SalesLine.Type::Item) or (SalesLine."No." = '') then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NotItemErr, 'lineNo', Format(SalesLine."Line No.", 0, 9), ReservableExpectedLbl, PreconditionNextStepLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NotItemErr, 'lineNo', Format(SalesLine."Line No.", 0, 9), ReservableExpectedLbl, NotItemNextStepLbl);
             exit(false);
         end;
         Item.SetLoadFields(Type, Reserve);
         if not Item.Get(SalesLine."No.") then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotInventoryErr, SalesLine."No."), 'lineNo', SalesLine."No.", ReservableExpectedLbl, PreconditionNextStepLbl);
-            exit(false);
-        end;
-        if (Item.Reserve = Item.Reserve::Never) or (SalesLine.Reserve = SalesLine.Reserve::Never) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(ReserveNeverErr, Item."No."), 'lineNo', Item."No.", ReservableExpectedLbl, PreconditionNextStepLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotInventoryErr, SalesLine."No."), 'lineNo', SalesLine."No.", ReservableExpectedLbl, NotInventoryNextStepLbl);
             exit(false);
         end;
         if Item.Type <> Item.Type::Inventory then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotInventoryErr, Item."No."), 'lineNo', Item."No.", ReservableExpectedLbl, PreconditionNextStepLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotInventoryErr, Item."No."), 'lineNo', Item."No.", ReservableExpectedLbl, NotInventoryNextStepLbl);
             exit(false);
         end;
         if SalesLine."Drop Shipment" or SalesLine."Special Order" then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, DropShipmentErr, 'lineNo', Format(SalesLine."Line No.", 0, 9), ReservableExpectedLbl, PreconditionNextStepLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, DropShipmentErr, 'lineNo', Format(SalesLine."Line No.", 0, 9), ReservableExpectedLbl, DropShipmentNextStepLbl);
+            exit(false);
+        end;
+        // Business Central sets Reserve to Never itself on a line with a non-inventory item, a drop shipment or a special order, so this check comes after those.
+        if (Item.Reserve = Item.Reserve::Never) or (SalesLine.Reserve = SalesLine.Reserve::Never) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(ReserveNeverErr, Item."No."), 'lineNo', Item."No.", ReservableExpectedLbl, ReserveNeverNextStepLbl);
             exit(false);
         end;
         if SalesLine."Shipment Date" = 0D then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NoShipmentDateErr, 'lineNo', Format(SalesLine."Line No.", 0, 9), ReservableExpectedLbl, PreconditionNextStepLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NoShipmentDateErr, 'lineNo', Format(SalesLine."Line No.", 0, 9), ReservableExpectedLbl, NoShipmentDateNextStepLbl);
             exit(false);
         end;
         exit(true);
