@@ -38,6 +38,13 @@
 - `Inventory.Reservation.Cancel` gives a next step when `entryNo` is missing or malformed, or when the entry is not a reservation. The codes are unchanged.
 - The help errors lists and the Icelandic texts follow. Tests in codeunits 96914, 96915, 96933, 96939, 96946 and 96970. No new object IDs.
 
+### Fixed - Sales.ReturnOrder.CreateFromPosted returns the requested quantity of a split shipment (#364)
+
+- A request for 2 pieces of an invoice line that was shipped as 4 + 6 gave a credit memo for all 10. The posted line was handed to the standard copy with the requested `Quantity` but the full `Quantity (Base)`, and the copy splits on the base quantity. `Sales Ret. Ord. Post. Impl ori` (10077032) now sets the base quantity for invoice and shipment lines, with and without item tracking, also when the same line is sent twice. A request for all that is left takes the base quantity that is left.
+- The line discount, invoice discount and VAT amounts follow the requested quantity. The standard copy scaled the invoice discount of a split line with item tracking by the shipped entry, so the credited amount was wrong also for a full return; the discount is now shared by quantity.
+- After the copy the item lines are compared with the requested quantity of each posted line. A difference is refused with `BusinessCentralError` and nothing is created or changed.
+- The notes text of the help is now English only and says that one posted line can give several item lines. The notes and the response field `applFromItemEntryNo` say where the cost link of a tracked item is.
+- Tests in codeunit 96991. No new object IDs.
 ### Fixed - price lists are refused while Business Central does not use them (#392)
 
 - Behaviour change: `Price.List.Set` and `Price.List.Activate` now answer `PreconditionFailed` while the Business Central feature "New sales pricing experience" is off or its data update is not finished. Before, they answered `Success`, but Business Central ignored the list and orders kept the old prices. This applies to sales and purchase lists; no price-list header, line or status is written.
