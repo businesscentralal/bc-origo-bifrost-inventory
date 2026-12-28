@@ -7,6 +7,8 @@ using Origo.Bifrost;
 codeunit 10076843 "Reservation WriteGuard ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     var
         WriteHintTok: Label 'Inventory.Reservation.Create / Inventory.Reservation.Cancel', Locked = true;
