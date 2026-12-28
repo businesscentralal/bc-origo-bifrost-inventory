@@ -25,7 +25,7 @@ codeunit 10076897 "Tracking Assign Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Returns the localized discovery description.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.', Comment = 'is-IS=Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, lota við móttöku, lota á birgðabókarlínu).';
+        DescriptionLbl: Label 'Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.', Comment = 'is-IS=Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu).';
     begin
         exit(DescriptionLbl);
     end;
@@ -33,7 +33,7 @@ codeunit 10076897 "Tracking Assign Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Returns localized discovery keywords.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'assign lot, assign serial, assign package, item tracking, expiration date, expiry, best before, lot on purchase receipt, lot on item journal', Comment = 'is-IS=úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, lota við móttöku, lota á birgðabókarlínu';
+        KeywordsLbl: Label 'assign lot, assign serial, assign package, item tracking, expiration date, expiry, best before, lot on purchase receipt, lot on item journal', Comment = 'is-IS=úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu';
     begin
         exit(KeywordsLbl);
     end;

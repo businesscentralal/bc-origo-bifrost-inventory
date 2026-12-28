@@ -444,7 +444,7 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
         AssertContainsAll(Discovery.GetKeywords(), 'expiration date|expiry|best before|lot on purchase receipt|lot on item journal');
         AssertContainsAll(Implementation.GetDescription(), 'expiration dates');
         GlobalLanguage(1039);
-        AssertContainsAll(Discovery.GetKeywords(), 'fyrningardagsetning|síðasti neysludagur|lota við móttöku|lota á birgðabókarlínu');
+        AssertContainsAll(Discovery.GetKeywords(), 'fyrningardagsetning|síðasti neysludagur|best fyrir|lota við móttöku|lota á birgðabókarlínu');
         AssertContainsAll(Implementation.GetDescription(), 'fyrningardagsetning');
 
         Contract.GetExamples(Examples);

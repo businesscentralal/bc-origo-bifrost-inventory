@@ -15521,8 +15521,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.</source>
-          <target>Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, lota við móttöku, lota á birgðabókarlínu).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, lota við móttöku, lota á birgðabókarlínu).</note>
+          <target>Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Assign Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 3255554567 - NamedType 318667182" size-unit="char" translate="yes" xml:space="preserve">
@@ -15533,8 +15533,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>assign lot, assign serial, assign package, item tracking, expiration date, expiry, best before, lot on purchase receipt, lot on item journal</source>
-          <target>úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, lota við móttöku, lota á birgðabókarlínu</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, lota við móttöku, lota á birgðabókarlínu</note>
+          <target>úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Assign Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
