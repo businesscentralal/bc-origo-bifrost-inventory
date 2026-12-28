@@ -4,6 +4,7 @@ using Microsoft.Inventory.Counting.Document;
 using Microsoft.Inventory.Counting.History;
 using Microsoft.Inventory.Counting.Recording;
 using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Location;
 using Origo.Bifrost;
 
 /// <summary>Runs the native physical inventory order lifecycle in a rollback boundary.</summary>
@@ -105,6 +106,8 @@ codeunit 10076963 "Phys Order Process ori"
         if not ReadText(Argument, Request, 'locationCode', 10, false, Value) then
             exit(false);
         LocationCode := CopyStr(Value, 1, MaxStrLen(LocationCode));
+        if not AssertLocationExists(Argument, Value) then
+            exit(false);
         if not ReadText(Argument, Request, 'description', 100, false, Value) then
             exit(false);
         DescriptionText := CopyStr(Value, 1, MaxStrLen(DescriptionText));
@@ -122,6 +125,22 @@ codeunit 10076963 "Phys Order Process ori"
            Reader.IsFieldWriteRestricted(Database::"Phys. Invt. Order Line", Line.FieldNo("Item No.")) then
             exit(Refuse(Argument, "Bifrost Error Code ori"::BlockedByWriteGuard, RestrictedErr, '', InputNextStepLbl));
         exit(true);
+    end;
+
+    local procedure AssertLocationExists(var Argument: Record "Message Argument ori"; Received: Text): Boolean
+    var
+        Location: Record Location;
+        MissingLocationErr: Label 'Location %1 was not found.', Comment = '%1 = location code sent; is-IS=Birgðageymslan %1 fannst ekki.';
+        ExistingLocationLbl: Label 'The code of an existing location.', Comment = 'is-IS=Kóði birgðageymslu sem er til.';
+        LocationNextStepLbl: Label 'Send the code of an existing location in locationCode, or leave the key out to count all locations.', Comment = 'is-IS=Sendu kóða birgðageymslu sem er til í locationCode eða slepptu lyklinum til að telja í öllum birgðageymslum.';
+    begin
+        // Without read permission the native calculation answers as before.
+        if (LocationCode = '') or not Location.ReadPermission() then
+            exit(true);
+        if Location.Get(LocationCode) then
+            exit(true);
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(MissingLocationErr, Received), 'locationCode', Received, ExistingLocationLbl, LocationNextStepLbl);
+        exit(false);
     end;
 
     /// <summary>Checks the recording identifiers, every count and that no line is left without a count before native finishing.</summary>

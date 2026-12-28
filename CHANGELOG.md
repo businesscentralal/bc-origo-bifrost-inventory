@@ -8,6 +8,10 @@
 - This covers Item, Resource, Resource Group, Item Discount Group and G/L Account. Without `assetType` the type of the existing line is used, otherwise Item. The check runs before the price list is created or changed; one wrong line refuses the whole call.
 - The Set help and `docs/price-lists.md` describe the refusal. New test objects: codeunit 97926 `Price List Product Tests ori` and permission set 97926 `Inv Price Prod User`. No new app object IDs.
 
+### Fixed - Inventory.PhysInventoryOrder.Create refuses an unknown location (#382)
+
+- An unknown `locationCode` answered `BusinessCentralError` with English platform text. It now answers `RecordNotFound` with `parameter` `locationCode`, the code received, a translated message and a next step. Nothing is written. A location in transit is still accepted, and an omitted or empty code still means all locations. No new object IDs. No docs impact.
+
 ### Fixed - a repeated revaluation or reclassification posting says the batch has no lines (#354)
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.
