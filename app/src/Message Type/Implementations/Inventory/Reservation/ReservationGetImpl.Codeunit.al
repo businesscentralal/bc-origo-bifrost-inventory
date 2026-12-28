@@ -249,7 +249,7 @@ codeunit 10076894 "Reservation Get Impl ori" implements "Msg Interface ori", "Ms
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not ContractParts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+        if not ContractParts.CheckUnknownKeys(Argument, AllowedKeysTok) then
             exit;
         RequestJson := Argument.GetRequestJson();
         if not ContractParts.TryResolveItemNo(Argument, RequestJson, false, ItemNo) then

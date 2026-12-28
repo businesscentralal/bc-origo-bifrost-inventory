@@ -272,7 +272,7 @@ codeunit 10077010 "Tracking Info Get Impl ori" implements "Msg Interface ori", "
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
             exit;
         if not TrackingRead.HasItemSelection(Argument) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingItemErr, 'itemNo', '', ItemNoExpectedTxt, ItemNoNextStepTxt);

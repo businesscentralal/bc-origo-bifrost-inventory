@@ -192,7 +192,7 @@ codeunit 10076865 "Revaluation Calc Impl ori" implements "Msg Interface ori", "M
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
             exit;
         RequestJson := Argument.GetRequestJson();
         if RequestJson.Get('itemNo', Token) then

@@ -157,7 +157,7 @@ codeunit 10076905 "Transfer Order Stats Impl ori" implements "Msg Interface ori"
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok + ', ' + NoKeyTok) then
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok + ', ' + NoKeyTok) then
             exit;
         if not DocumentLookup.FindTransferHeader(Argument, TransferHeader) then
             exit;

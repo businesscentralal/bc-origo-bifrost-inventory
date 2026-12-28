@@ -72,7 +72,7 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
             exit;
         ReadValuation(Argument);
     end;

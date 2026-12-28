@@ -180,7 +180,7 @@ codeunit 10076911 "Transf Undo Rcpt Impl ori" implements "Msg Interface ori", "M
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
             exit;
         RequestJson := Argument.GetRequestJson();
         if not RequestJson.Get('documentNo', Token) then begin

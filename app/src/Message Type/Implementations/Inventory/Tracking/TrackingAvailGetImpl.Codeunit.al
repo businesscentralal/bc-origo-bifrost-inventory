@@ -242,7 +242,7 @@ codeunit 10076898 "Tracking Avail. Get Impl ori" implements "Msg Interface ori",
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
             exit;
         // #128: no item selection at all (or a blank itemNo alone) is MissingParameter on itemNo.
         if not TrackingRead.HasItemSelection(Argument) then begin

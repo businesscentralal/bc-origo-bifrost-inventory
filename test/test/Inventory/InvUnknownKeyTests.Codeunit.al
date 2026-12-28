@@ -10,6 +10,7 @@ using Microsoft.Purchases.Document;
 using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
 using System.TestLibraries.Utilities;
+using System.Utilities;
 
 /// <summary>Issue 355: read and preview types refuse an unknown data key and accept every documented one.</summary>
 codeunit 97945 "Inv Unknown Key Tests"
@@ -56,11 +57,13 @@ codeunit 97945 "Inv Unknown Key Tests"
         AssertText(Response, 'parameter', 'source.transferDirektion');
         AssertText(Response, 'received', 'transferDirektion');
         AssertText(Response, 'expected', 'type, systemId, transferDirection');
+        AssertNoWarnings(Response);
 
         // A data key is checked before any key of source, also when source comes first.
         Request.Add('bogus', 1);
         Execute("Message Type ori"::"Inventory.Tracking.Get", Request, 1039, Response);
         AssertText(Response, 'parameter', 'bogus');
+        AssertNoWarnings(Response);
 
         // A source that is not an object keeps its own refusal.
         Clear(Request);
@@ -88,6 +91,53 @@ codeunit 97945 "Inv Unknown Key Tests"
 
         AssertText(Response, 'code', 'UnknownParameter');
         AssertText(Response, 'parameter', 'itemNo');
+    end;
+
+    [Test]
+    procedure DataThatIsNotAnObjectIsLeftToTheFormatValidation()
+    var
+        Payload: Text;
+        Payloads: List of [Text];
+        Response: JsonObject;
+        MessageId: Guid;
+    begin
+        // The key check runs first and must not hide the typed answer to a wrong JSON shape.
+        Initialize();
+        Payloads.Add('[]');
+        Payloads.Add('[{"bogus":1}]');
+        Payloads.Add('not json');
+        foreach Payload in Payloads do begin
+            Response := Dispatch("Message Type ori"::"Inventory.TransferOrder.Statistics", Payload, MessageId);
+            AssertText(Response, 'code', 'InvalidParameterFormat');
+            AssertText(Response, 'parameter', 'data');
+            AssertText(Response, 'expected', 'a JSON object');
+        end;
+    end;
+
+    [Test]
+    procedure RefusalKeepsTheStoredRequest()
+    var
+        TempBlob: Codeunit "Temp Blob";
+        MessageRef: RecordRef;
+        Response: JsonObject;
+        InStream: InStream;
+        MessageId: Guid;
+        StoredRequest: Text;
+        PayloadTok: Label '{"itemNo":"ANY","bogus":1}', Locked = true;
+    begin
+        Initialize();
+        Response := Dispatch("Message Type ori"::"Inventory.TrackingAvailability.Get", PayloadTok, MessageId);
+        AssertText(Response, 'code', 'UnknownParameter');
+        AssertNoWarnings(Response);
+
+        // Foundation's message table (10077897) is internal: field 1 is Id and field 8 is Request Data.
+        MessageRef.Open(10077897);
+        MessageRef.Field(1).SetRange(MessageId);
+        MessageRef.FindFirst();
+        TempBlob.FromRecordRef(MessageRef, 8);
+        TempBlob.CreateInStream(InStream, TextEncoding::UTF8);
+        InStream.Read(StoredRequest);
+        Assert.AreEqual(PayloadTok, StoredRequest, 'The message log keeps the request as it was sent.');
     end;
 
     [Test]
@@ -362,6 +412,7 @@ codeunit 97945 "Inv Unknown Key Tests"
             AssertText(Response, 'code', 'UnknownParameter');
             AssertText(Response, 'parameter', 'bogus');
             AssertText(Response, 'received', 'bogus');
+            AssertNoWarnings(Response);
             Assert.IsTrue(Response.Get('expected', Token) and (Token.AsValue().AsText() <> ''), 'The allowed keys are listed.');
             if LanguageId = 1039 then begin
                 AssertContains(Response, 'error', 'óþekktan lykil');
@@ -456,6 +507,33 @@ codeunit 97945 "Inv Unknown Key Tests"
         Assert.IsTrue(Response.Get('status', Token), ResponseText);
         Assert.AreEqual('Success', Token.AsValue().AsText(), Format(MessageType) + ' ' + RequestText + ' ' + ResponseText);
         Assert.IsFalse(ResponseText.Contains('UnknownParameter'), ResponseText);
+    end;
+
+    local procedure Dispatch(MessageType: Enum "Message Type ori"; Payload: Text; var MessageId: Guid) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        EmptyTaskId: Guid;
+        ResponseTime: Duration;
+        ResponseText: Text;
+    begin
+        Clear(MessageId);
+        RequestContent.AddText(Payload);
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", '', '', '', RequestContent,
+            EmptyTaskId, 1033, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), ResponseText);
+    end;
+
+    local procedure AssertNoWarnings(Response: JsonObject)
+    var
+        ResponseText: Text;
+    begin
+        // Foundation's warning says that the key may be ignored, which contradicts the refusal.
+        Response.WriteTo(ResponseText);
+        Assert.IsFalse(Response.Contains('warnings'), ResponseText);
     end;
 
     local procedure AssertText(Response: JsonObject; KeyName: Text; Expected: Text)

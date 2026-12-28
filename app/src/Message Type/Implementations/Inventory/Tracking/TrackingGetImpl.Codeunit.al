@@ -301,9 +301,9 @@ codeunit 10076900 "Tracking Get Impl ori" implements "Msg Interface ori", "Msg D
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok) then
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
             exit;
-        if not Parts.CheckUnknownObjectKeys(Argument, Argument.GetRequestJson(), 'source', SourceKeysTok) then
+        if not Parts.CheckUnknownObjectKeys(Argument, 'source', SourceKeysTok) then
             exit;
         TrackingRead.ReadTracking(Argument);
     end;

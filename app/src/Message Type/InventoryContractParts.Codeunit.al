@@ -1604,20 +1604,19 @@ codeunit 10076919 "Inventory Contract Parts ori"
 
     /// <summary>
     /// Refuses the first data key, in request order, that is not in AllowedKeys, so that a misspelt key is not
-    /// silently ignored (#355). Call it before any record is read or changed.
+    /// silently ignored (#355). Call it before any record is read or changed. Data that is not a JSON object is
+    /// left to the format validation of the message type.
     /// </summary>
     /// <param name="Argument">The message argument; receives the refusal.</param>
-    /// <param name="Request">The data object.</param>
-    /// <param name="AllowedKeys">The keys the type reads, separated by comma and space.</param>
+    /// <param name="AllowedKeys">The keys the type reads. The separator must be exactly comma and space.</param>
     /// <returns>False when the call is refused.</returns>
-    procedure CheckUnknownKeys(var Argument: Record "Message Argument ori"; Request: JsonObject; AllowedKeys: Text): Boolean
+    procedure CheckUnknownKeys(var Argument: Record "Message Argument ori"; AllowedKeys: Text): Boolean
     var
-        KeyName: Text;
+        Request: JsonObject;
     begin
-        foreach KeyName in Request.Keys() do
-            if not AllowedKeys.Split(', ').Contains(KeyName) then
-                exit(RefuseUnknownKey(Argument, KeyName, KeyName, AllowedKeys));
-        exit(true);
+        if not TryReadRequest(Argument, Request) then
+            exit(true);
+        exit(CheckKeys(Argument, Request, '', AllowedKeys));
     end;
 
     /// <summary>
@@ -1625,31 +1624,49 @@ codeunit 10076919 "Inventory Contract Parts ori"
     /// ObjectName.key. A value that is not an object is left to the reader of the parameter.
     /// </summary>
     /// <param name="Argument">The message argument; receives the refusal.</param>
-    /// <param name="Request">The data object.</param>
     /// <param name="ObjectName">The name of the object parameter.</param>
-    /// <param name="AllowedKeys">The keys read inside the object, separated by comma and space.</param>
+    /// <param name="AllowedKeys">The keys read inside the object. The separator must be exactly comma and space.</param>
     /// <returns>False when the call is refused.</returns>
-    procedure CheckUnknownObjectKeys(var Argument: Record "Message Argument ori"; Request: JsonObject; ObjectName: Text; AllowedKeys: Text): Boolean
+    procedure CheckUnknownObjectKeys(var Argument: Record "Message Argument ori"; ObjectName: Text; AllowedKeys: Text): Boolean
     var
+        Request: JsonObject;
         Token: JsonToken;
-        KeyName: Text;
     begin
+        if not TryReadRequest(Argument, Request) then
+            exit(true);
         if not Request.Get(ObjectName, Token) then
             exit(true);
         if not Token.IsObject() then
             exit(true);
-        foreach KeyName in Token.AsObject().Keys() do
+        exit(CheckKeys(Argument, Token.AsObject(), ObjectName + '.', AllowedKeys));
+    end;
+
+    [TryFunction]
+    local procedure TryReadRequest(var Argument: Record "Message Argument ori"; var Request: JsonObject)
+    begin
+        Request := Argument.GetRequestJson();
+    end;
+
+    local procedure CheckKeys(var Argument: Record "Message Argument ori"; Object: JsonObject; Prefix: Text; AllowedKeys: Text): Boolean
+    var
+        KeyName: Text;
+    begin
+        foreach KeyName in Object.Keys() do
             if not AllowedKeys.Split(', ').Contains(KeyName) then
-                exit(RefuseUnknownKey(Argument, ObjectName + '.' + KeyName, KeyName, AllowedKeys));
+                exit(RefuseUnknownKey(Argument, Prefix + KeyName, KeyName, AllowedKeys));
         exit(true);
     end;
 
     local procedure RefuseUnknownKey(var Argument: Record "Message Argument ori"; Parameter: Text; Received: Text; AllowedKeys: Text): Boolean
     var
+        EmptyRequest: JsonObject;
         UnknownKeyErr: Label 'The request contains an unknown key: %1.', Comment = '%1 = request key; is-IS=Beiðnin inniheldur óþekktan lykil: %1.';
         UnknownKeyNextStepLbl: Label 'Remove or correct the key %1. Allowed keys: %2.', Comment = '%1 = request key, %2 = allowed keys; is-IS=Fjarlægðu eða leiðréttu lykilinn %1. Leyfðir lyklar: %2.';
     begin
         Argument.RespondWithError("Bifrost Error Code ori"::UnknownParameter, StrSubstNo(UnknownKeyErr, Parameter), CopyStr(Parameter, 1, 250), CopyStr(Received, 1, 250), AllowedKeys, StrSubstNo(UnknownKeyNextStepLbl, Parameter, AllowedKeys));
+        // Foundation warns after the handler that an undeclared key "may be ignored", which is untrue for a refused
+        // request. It reads this working copy; the stored request is not changed.
+        Argument.SetRequestJson(EmptyRequest);
         exit(false);
     end;
 
@@ -1674,7 +1691,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Fields: JsonToken;
-        WarningsLbl: Label 'Optional warnings, each with code, message and, when they apply, parameter and nextStep. An unknown data key is not only warned about: it is refused with UnknownParameter and nothing is executed.', Locked = true;
+        WarningsLbl: Label 'Optional warnings, each with code, message and, when they apply, parameter and nextStep. A data key outside the allowed keys is not warned about: the request is refused with UnknownParameter and nothing is executed.', Locked = true;
     begin
         Response.Get('fields', Fields);
         Fields.AsArray().Add(ContractMgt.ResponseField('warnings', 'array', WarningsLbl));

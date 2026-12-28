@@ -188,7 +188,7 @@ codeunit 10076901 "Transf Doc Prev. Post Impl ori" implements "Msg Interface ori
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
-        if not Parts.CheckUnknownKeys(Argument, Argument.GetRequestJson(), AllowedKeysTok + ', ' + NoKeyTok) then
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok + ', ' + NoKeyTok) then
             exit;
         RequestJson := Argument.GetRequestJson();
         PostingTypeText := Parts.ReadRequestText(RequestJson, 'postingType', Argument, false, 30);
