@@ -22,7 +22,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         TextExpectedTok: Label 'text', Locked = true;
         DateExpectedTok: Label 'date', Locked = true;
         ArrayExpectedTok: Label 'array', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
 
     procedure IsEnabled(): Boolean
     var
@@ -188,7 +188,6 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::AmbiguousRecord, AmbiguousWhenLbl, AmbiguousFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, TypeNoWhenLbl, TypeNoFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'referenceType is not barCode, customer, vendor or blank.', 'Send barCode, customer, vendor or blank, or leave referenceType out.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Item Reference domain is turned off for this company.', 'Turn the domain on from the Inventory Setup page, then send the call again.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionWhenLbl, PermissionFixLbl));
         exit(true);
     end;

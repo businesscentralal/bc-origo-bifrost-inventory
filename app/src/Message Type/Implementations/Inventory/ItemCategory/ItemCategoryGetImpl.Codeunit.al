@@ -21,7 +21,7 @@ codeunit 10076870 "Item Category Get Impl ori" implements "Msg Interface ori", "
         TextExpectedTok: Label 'text', Locked = true;
         BooleanExpectedTok: Label 'boolean', Locked = true;
         GuidExpectedTok: Label 'guid', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
 
     /// <summary>True when the Item Category domain is on and the caller can read categories and attributes.</summary>
     /// <returns>True when the type may run for the current user.</returns>
@@ -158,8 +158,8 @@ codeunit 10076870 "Item Category Get Impl ori" implements "Msg Interface ori", "
         UnknownWhenLbl: Label 'The request contains a key this type does not read.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund les ekki.';
         NotFoundWhenLbl: Label 'No item category matched code or systemId.', Comment = 'is-IS=Enginn vöruflokkur passaði við code eða systemId.';
         ConflictWhenLbl: Label 'code and systemId were both sent.', Comment = 'is-IS=code og systemId voru bæði send.';
-        InvalidWhenLbl: Label 'code is longer than 20 characters, or the Item Category domain is turned off.', Comment = 'is-IS=code er lengra en 20 stafir, eða vöruflokkasviðið er óvirkt.';
-        InvalidFixLbl: Label 'Send a code of at most 20 characters, or turn the domain on from the Inventory Setup page.', Comment = 'is-IS=Sendu kóða sem er mest 20 stafir, eða kveiktu á sviðinu á síðunni Uppsetning birgða.';
+        InvalidWhenLbl: Label 'code is longer than 20 characters.', Locked = true;
+        InvalidFixLbl: Label 'Send a code of at most 20 characters.', Locked = true;
         PermissionWhenLbl: Label 'The caller cannot read item categories or item attributes.', Comment = 'is-IS=Kallandinn getur ekki lesið vöruflokka eða vörueiginleika.';
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingWhenLbl, MissingFixLbl));

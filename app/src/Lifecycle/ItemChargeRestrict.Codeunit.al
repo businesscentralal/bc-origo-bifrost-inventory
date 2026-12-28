@@ -11,6 +11,8 @@ using Origo.Bifrost;
 codeunit 10076848 "Item Charge Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     var
         WriteHintTok: Label 'Inventory.ItemCharge.Assign / Inventory.ItemCharge.Get', Locked = true;

@@ -10,6 +10,8 @@ using Origo.Bifrost;
 codeunit 10076846 "Item Attr. Data Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", 'OnAfterIsTableWriteRestrictedForDataRecords', '', false, false)]
     local procedure RestrictAttributeTablesFromWrite(TableNo: Integer; var IsRestricted: Boolean)

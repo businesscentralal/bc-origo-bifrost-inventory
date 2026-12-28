@@ -198,7 +198,9 @@ codeunit 96949 "Item Tracing Get Tests"
         GlobalLanguage(1039);
         Assert.IsTrue(TracingImpl.GetNotes(IcelandicNotes), 'Icelandic notes');
         GlobalLanguage(PreviousLanguage);
-        Assert.AreNotEqual(EnglishNotes, IcelandicNotes, 'notes follow LCID 1039');
+        // Help chapters are English only in both languages.
+        Assert.AreNotEqual('', EnglishNotes, 'English notes are not empty');
+        Assert.AreEqual(EnglishNotes, IcelandicNotes, 'help notes are English only at LCID 1039');
     end;
 
     [Test]

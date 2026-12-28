@@ -29,7 +29,7 @@ codeunit 10076857 "Avail. By Period Impl ori" implements "Msg Interface ori", "M
         DateExpectedTok: Label 'date', Locked = true;
         IntegerExpectedTok: Label 'integer', Locked = true;
         ArrayExpectedTok: Label 'array', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
         NetChangeTok: Label 'netChange', Locked = true;
         BalanceAtDateTok: Label 'balanceAtDate', Locked = true;
 
@@ -174,7 +174,7 @@ codeunit 10076857 "Avail. By Period Impl ori" implements "Msg Interface ori", "M
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundWhenLbl, NotFoundFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenLbl, ConflictFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, PeriodTypeWhenLbl, PeriodTypeFixLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Availability domain is turned off in Inventory Setup, periods is below 1, or the calendar cannot build every requested period.', 'Turn on the Availability domain, or use a periods value from 1 to 53 and a from date inside the calendar.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'periods is below 1, or the calendar cannot build every requested period.', 'Use a periods value from 1 to 53 and a from date inside the calendar.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::LimitExceeded, LimitWhenLbl, LimitFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, StockWhenLbl, StockFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionWhenLbl, PermissionFixLbl));
@@ -192,7 +192,6 @@ codeunit 10076857 "Avail. By Period Impl ori" implements "Msg Interface ori", "M
         Effect.Add('changes', 'None. Reads projected availability by calendar period for one or more items.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Read ori');
-        Preconditions.Add('The Availability domain is turned on in Inventory Setup.');
         Preconditions.Add('The caller can read items, item variants and locations.');
         Effect.Add('preconditions', Preconditions);
         exit(true);
