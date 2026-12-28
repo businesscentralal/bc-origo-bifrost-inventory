@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.PhysInventoryOrder.Create refuses an unknown location (#382)
+
+- An unknown `locationCode` answered `BusinessCentralError` with English platform text. It now answers `RecordNotFound` with `parameter` `locationCode`, the code received, a translated message and a next step. Nothing is written. A location in transit is still accepted, and an omitted or empty code still means all locations. No new object IDs. No docs impact.
+
 ### Fixed - a repeated revaluation or reclassification posting says the batch has no lines (#354)
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.
@@ -10,6 +14,11 @@
 
 - One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.
 - New test codeunit 97940 and test permission sets 97940-97952. No product change.
+### Fixed - A permission refusal names the missing permission set and the next step (#368)
+
+- The shared permission check (`Inventory Domain Gate ori`, 10076922) refused with an empty `expected` and `nextStep`. `expected` now names the permission set: `BIFROST Read ori` for reading, `BIFROST Full ori` for writing and `BIFROST InvPost ori` for posting. `nextStep` says what to ask the administrator for; for reading and writing it also names the Business Central table that the caller cannot read or change. A caller who lacks both posting and writing gets the posting set, because posting is checked first. `Inventory.Assembly.UndoPost` and `Inventory.Transfer.UndoShipment` check writing in a separate step before posting, so they name the write set first. The code and the error text are unchanged.
+- `Inventory.AssemblyBOM.Get` and `Inventory.Reservation.AutoReserve` named `BIFROST InvRead ori` and `BIFROST InvWrite ori`, which are permission set extensions and cannot be assigned. They now name `BIFROST Read ori` and `BIFROST Full ori`. The same is corrected in 16 other types with their own check: `Inventory.AssemblyToOrder.Get`, `Inventory.AvailabilityByPeriod.Get`, `Inventory.AvailableToPromise.Get`, `Inventory.Item.Create`, `Inventory.ItemCategory.Get`/`.Set`, `Inventory.ItemCharge.Get`/`.Assign`, `Inventory.ItemReference.Resolve`, `Inventory.ItemUnitOfMeasure.Get`/`.Create`, `Inventory.ItemVariant.Get`/`.Create`, `Inventory.NonstockItem.Create`, `Inventory.OrderTracking.Get` and `Purchase.ReturnOrder.CreateFromPosted`.
+- Tests: new codeunit 97935 `Inv. Perm. Next Step Tests`.
 
 ### Fixed - Inventory.PhysInventoryOrder.Finish names the line without a count (#386)
 
@@ -28,6 +37,27 @@
 - Behaviour change: when `shipmentDate` and `receiptDate` were both sent and did not fit, the call answered `Success` with another shipment date than the one requested. `Transfer Order Create Impl ori` (10076902) now answers `InvalidParameter` for `receiptDate`. `expected` holds the receipt date that Business Central calculates from the requested shipment date, the shipping time, the warehouse handling times and the calendars. No header and no line is created; the new codeunit `Transfer Order Create Proc ori` (10076967, in `BIFROST InvWrite ori`) creates the order in one transaction.
 - Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
 - The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
+### Fixed - Sales.ReturnOrder.CreateFromPosted returns the requested quantity of a split shipment (#364)
+
+- A request for 2 pieces of an invoice line that was shipped as 4 + 6 gave a credit memo for all 10. The posted line was handed to the standard copy with the requested `Quantity` but the full `Quantity (Base)`, and the copy splits on the base quantity. `Sales Ret. Ord. Post. Impl ori` (10077032) now sets the base quantity for invoice and shipment lines, with and without item tracking, also when the same line is sent twice. A request for all that is left takes the base quantity that is left.
+- The line discount, invoice discount and VAT amounts follow the requested quantity. The standard copy scaled the invoice discount of a split line with item tracking by the shipped entry, so the credited amount was wrong also for a full return; the discount is now shared by quantity.
+- After the copy the item lines are compared with the requested quantity of each posted line. A difference is refused with `BusinessCentralError` and nothing is created or changed.
+- The notes text of the help is now English only and says that one posted line can give several item lines. The notes and the response field `applFromItemEntryNo` say where the cost link of a tracked item is.
+- Tests in codeunit 96991. No new object IDs.
+### Fixed - price lists are refused while Business Central does not use them (#392)
+
+- Behaviour change: `Price.List.Set` and `Price.List.Activate` now answer `PreconditionFailed` while the Business Central feature "New sales pricing experience" is off or its data update is not finished. Before, they answered `Success`, but Business Central ignored the list and orders kept the old prices. This applies to sales and purchase lists; no price-list header, line or status is written.
+- The next step names the Feature Management page, in English and Icelandic. An already active or a missing list gets the same answer, not a next step to a price-list page that cannot be opened.
+- The help of both types and `docs/price-lists.md` name the feature as a precondition.
+- New test objects: codeunits 97923 `Price Feature Handler ori` and 97924 `Price Feature Perm Tests ori`, permission sets 97924 `Inv Price List User` and 97925 `Inv Feature Status`; further tests in codeunit 96987. No new app object IDs.
+### Fixed - generic writes work for a user without this app's permission sets (#389)
+
+- `Data.Records.Set` on any table, also one this app has nothing to do with, failed with "Sorry, the current permissions prevented the action" when the user had no execute right on this app's data guards. The 11 guard codeunits (10076838, 10076843, 10076846, 10076847, 10076848, 10076920, 10076923, 10076956, 10076984, 10076993 and 10076999) now have `InherentPermissions = X` and `InherentEntitlements = X`.
+- The guards refuse the same tables and fields as before. The properties give the right to run the guard, not to read or write data. No permission set of the app is changed.
+- New test objects: codeunit 97930 `Inv Guard Execute Tests ori`, permission sets 97930 `Inv Guard Excl Test` and 97931 `Inv Guard User Test`. One test fails when a codeunit with an automatic subscriber on `Message Argument ori` lacks the two properties. No docs impact.
+### Fixed - Inventory.Price.Update refuses a unit price below zero (#349)
+
+- A negative `unitPrice` answered `Success` and was stored on the Item card, although Business Central declares `MinValue = 0` on the field. The type now answers `Error` with code `InvalidParameter`, parameter `unitPrice`, the value received, expected `>= 0` and a next step, the same as `Inventory.Item.Create`. Nothing is changed. Zero and positive prices are stored as before. Tests in codeunit 96939. No new object IDs.
 
 ### Fixed - Inventory.TransferOrder.Create keeps the requested direct transfer (#348)
 

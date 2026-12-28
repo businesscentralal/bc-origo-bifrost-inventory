@@ -27,7 +27,7 @@ codeunit 10077000 "Avail. To Promise Impl ori" implements "Msg Interface ori", "
         DateExpectedTok: Label 'date', Locked = true;
         DecimalExpectedTok: Label 'decimal', Locked = true;
         BooleanExpectedTok: Label 'boolean', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
         AvailableBasisTok: Label 'availableToPromise', Locked = true;
         CapableBasisTok: Label 'capableToPromise', Locked = true;
 
