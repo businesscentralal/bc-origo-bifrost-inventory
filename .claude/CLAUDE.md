@@ -198,3 +198,8 @@ README "Objects" lists every object with its ID. In short:
 ## Issue 337 object claim (Nár, 27.12.2026)
 
 - Test codeunit 97922 `Inv. 337 Refusal Tests ori`. Checked main `99c227f` and the open PRs #381, #387, #388, #390 and #391 before allocation.
+
+## Issue 351 object claims (Hanarr, 27.12.2026)
+
+- Test codeunit 97940 `Inv. Type Refusal Tests`: permission refusal tests for the M11 types (#351, #357).
+- Test permission sets 97940-97952 `Inv Ref2 *`. PR #395 claims codeunit 97922 and PR #399 claims 97930-97931.
