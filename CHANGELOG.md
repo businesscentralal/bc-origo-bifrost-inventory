@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added - Price.List.Set accepts the lines as a staged file (#417)
+
+- New optional `stagingId`: a staged JSON file with an array of `{"fields":{"<jsonName>":<value>}}` records, with no fixed limit on the number of records. Send exactly one of `lines` and `stagingId`. `LineNo_` and `ProductNo_` are required in every record; other fields of the line may be sent, for example `VariantCode`. Every record is checked before anything is written. A refusal names `stagingId[n].fields.<jsonName>` and the file is kept. After success the file is gone.
+- A record that repeats the product of an existing line keeps the values that it does not send, as `lines` does.
+- A record may not send the fields of the price list, `AssetNo_`, `AssetID`, `VariantCodeLookup`, `UnitofMeasureCodeLookup`, or the price fields of the other price type.
+- New optional `output`: `inline` (default) or `staged`, also for `lines`. With `staged` a new file, `price-list-lines.json`, holds the line number of each written line and whether it was created.
+- The `lines` path keeps its limit of 200 and its answers. When neither `lines` nor `stagingId` is sent, the next step names both. The changed help texts are English only (locked).
+- Uses Foundation's public `Staged Lines ori`, so it needs a Foundation 28.0.26 build that contains core#2138. New codeunit 10076972 `Price List Staged ori`. Test codeunit and test permission set 97957. `docs/price-lists.md` is updated.
+
 ### Fixed - refusals name the parameter, the value received, what was expected and the next step (#337)
 
 - Four refusals now answer a typed code instead of `BusinessCentralError`, checked before anything is written:

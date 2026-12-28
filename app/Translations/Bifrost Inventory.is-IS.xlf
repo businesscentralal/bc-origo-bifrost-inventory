@@ -10599,12 +10599,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Einkvætt jákvætt heiltölulínunúmer innan listans. Línunúmer sem eru til eru uppfærð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Contract ori - NamedType LineNumberLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 4073803195 - NamedType 4178900354" size-unit="char" translate="yes" xml:space="preserve">
-          <source>1..200 objects: required lineNo (unique positive integer) and productNo (text up to 20 characters); optional assetType, unitOfMeasureCode, minimumQuantity, unitPrice, lineDiscountPercent (0..100), startingDate and endingDate. See notes for native field mapping and defaults.</source>
-          <target>1..200 hlutir: lineNo (einkvætt jákvætt heiltölugildi) og productNo (texti að 20 stöfum) eru nauðsynleg; valfrjálst assetType, unitOfMeasureCode, minimumQuantity, unitPrice, lineDiscountPercent (0..100), startingDate og endingDate. Sjá athugasemdir um vörpun hefðbundinna reita og sjálfgefin gildi.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=1..200 hlutir: lineNo (einkvætt jákvætt heiltölugildi) og productNo (texti að 20 stöfum) eru nauðsynleg; valfrjálst assetType, unitOfMeasureCode, minimumQuantity, unitPrice, lineDiscountPercent (0..100), startingDate og endingDate. Sjá athugasemdir um vörpun hefðbundinna reita og sjálfgefin gildi.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Contract ori - NamedType LinesParameterLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 4073803195 - NamedType 2612954968" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the native validation error on the Price Lists page or in the request, then retry. A normal failed call rolls back; an Omit Commit caller must roll back its transaction.</source>
           <target>Leiðréttu hefðbundna sannprófunarvilluna á síðunni Verðlistar eða í beiðninni og reyndu aftur. Venjulegt misheppnað kall bakfærir; kallandi með Omit Commit verður að bakfæra sína færslu.</target>
@@ -10664,12 +10658,6 @@
           <target>verðlisti,söluverð,innkaupaverð,afslættir</target>
           <note from="Developer" annotates="general" priority="2">is-IS=verðlisti,söluverð,innkaupaverð,afslættir</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Contract ori - NamedType SetKeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4073803195 - NamedType 4101911061" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send code, priceType (Sales or Purchase), and 1..200 lines. Each line needs a unique positive integer lineNo and productNo. New lines default to Item; assetType also accepts Resource, Resource Group, Item Discount Group or G/L Account. Optional line fields: unitOfMeasureCode, minimumQuantity, unitPrice, lineDiscountPercent, startingDate and endingDate. unitPrice updates Unit Price for Sales and Direct Unit Cost for Purchase. Numbers must be JSON numbers; dates use yyyy-mm-dd. Omitted fields and omitted lines are preserved; no line is deleted. Only Draft lists can be changed; the existing priceType cannot change. New lists default to All Customers or All Vendors; sourceType can instead be Customer or Vendor with sourceNo. Header fields description, currencyCode and dates are optional and native header-default rules apply. Native validation runs for every change. An unknown key, oversized text, duplicate lineNo or invalid scalar is refused. A normal failed native operation rolls back the entire call. With Omit Commit, the caller owns the transaction and must roll it back on an error.</source>
-          <target>Sendu code, priceType (Sales eða Purchase) og 1..200 línur. Hver lína þarf einkvætt jákvætt heiltölugildi lineNo og productNo. Nýjar línur miðast við Item; assetType samþykkir einnig Resource, Resource Group, Item Discount Group eða G/L Account. Valfrjálsir línureitir: unitOfMeasureCode, minimumQuantity, unitPrice, lineDiscountPercent, startingDate og endingDate. unitPrice uppfærir einingarverð fyrir Sales og beinan einingarkostnað fyrir Purchase. Tölur verða að vera JSON-tölur; dagsetningar nota yyyy-mm-dd. Reitir og línur sem er sleppt haldast óbreytt; engri línu er eytt. Aðeins má breyta listum í Drögum; ekki má breyta priceType sem er til. Nýir listar miðast við All Customers eða All Vendors; sourceType getur í staðinn verið Customer eða Vendor með sourceNo. Hausreitirnir description, currencyCode og dagsetningar eru valfrjálsir og hefðbundnar reglur um sjálfgefin hausgildi gilda. Hefðbundin sannprófun keyrir fyrir hverja breytingu. Óþekktum lykli, of löngum texta, tvíteknu lineNo eða ógildu skalgildi er hafnað. Venjuleg mistök í staðlaðri aðgerð bakfæra allt kallið. Með Omit Commit ber kallandi ábyrgð á færslunni og verður að bakfæra hana við villu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu code, priceType (Sales eða Purchase) og 1..200 línur. Hver lína þarf einkvætt jákvætt heiltölugildi lineNo og productNo. Nýjar línur miðast við Item; assetType samþykkir einnig Resource, Resource Group, Item Discount Group eða G/L Account. Valfrjálsir línureitir: unitOfMeasureCode, minimumQuantity, unitPrice, lineDiscountPercent, startingDate og endingDate. unitPrice uppfærir einingarverð fyrir Sales og beinan einingarkostnað fyrir Purchase. Tölur verða að vera JSON-tölur; dagsetningar nota yyyy-mm-dd. Reitir og línur sem er sleppt haldast óbreytt; engri línu er eytt. Aðeins má breyta listum í Drögum; ekki má breyta priceType sem er til. Nýir listar miðast við All Customers eða All Vendors; sourceType getur í staðinn verið Customer eða Vendor með sourceNo. Hausreitirnir description, currencyCode og dagsetningar eru valfrjálsir og hefðbundnar reglur um sjálfgefin hausgildi gilda. Hefðbundin sannprófun keyrir fyrir hverja breytingu. Óþekktum lykli, of löngum texta, tvíteknu lineNo eða ógildu skalgildi er hafnað. Venjuleg mistök í staðlaðri aðgerð bakfæra allt kallið. Með Omit Commit ber kallandi ábyrgð á færslunni og verður að bakfæra hana við villu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Contract ori - NamedType SetNotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4073803195 - NamedType 3723614281" size-unit="char" translate="yes" xml:space="preserve">
           <source>Customer or vendor number for the selected sourceType, at most 20 characters.</source>
@@ -10773,6 +10761,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = parameter, is-IS=Ógild verðlistafæribreyta: %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType InvalidRequestLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1169295852 - NamedType 86950748" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send 1 to 200 lines in lines, or stage a file with the lines and send its stagingId.</source>
+          <target>Sendu 1 til 200 línur í lines eða vistaðu skrá með línunum og sendu stagingId hennar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu 1 til 200 línur í lines eða vistaðu skrá með línunum og sendu stagingId hennar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType LinesNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1169295852 - NamedType 260497352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Price list %1 does not exist.</source>
           <target>Verðlisti %1 er ekki til.</target>
@@ -10796,6 +10790,174 @@
           <target>Sendu í productNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í assetType.</target>
           <note from="Developer" annotates="general" priority="2">%1 = product type, is-IS=Sendu í productNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í assetType.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType MissingProductNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2666727039 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1 has no value in %2.</source>
+          <target>Færslu %1 vantar gildi í %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, %2 = jsonName, is-IS=Færslu %1 vantar gildi í %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method AddMissing - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2666727039 - NamedType 737838878" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a value in every record</source>
+          <target>gildi í hverri færslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=gildi í hverri færslu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method AddMissing - NamedType MissingExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2666727039 - NamedType 2016197661" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send %1 in every record, also for a line that exists.</source>
+          <target>Sendu %1 í hverri færslu, líka fyrir línu sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = jsonName, is-IS=Sendu %1 í hverri færslu, líka fyrir línu sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method AddMissing - NamedType MissingNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 3856236562 - NamedType 4287114607" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1 has a product type that this message type does not accept.</source>
+          <target>Færsla %1 er með tegund sem þessi skilaboðategund tekur ekki við.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, is-IS=Færsla %1 er með tegund sem þessi skilaboðategund tekur ekki við.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckAssetType - NamedType AssetTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 3856236562 - NamedType 995864369" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send one of the expected names exactly as written, or leave %1 out to keep the type of the line. A new line is then an item.</source>
+          <target>Sendu eitt af heitunum sem búist er við, nákvæmlega eins ritað, eða slepptu %1 til að halda tegund línunnar. Ný lína verður þá vara.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = jsonName, is-IS=Sendu eitt af heitunum sem búist er við, nákvæmlega eins ritað, eða slepptu %1 til að halda tegund línunnar. Ný lína verður þá vara.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckAssetType - NamedType AssetTypeNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2898449923 - NamedType 3074671870" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The line number in record %1 is not a whole number from 1.</source>
+          <target>Línunúmerið í færslu %1 er ekki heil tala frá og með 1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, is-IS=Línunúmerið í færslu %1 er ekki heil tala frá og með 1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckLineNo - NamedType LineNoErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2898449923 - NamedType 3473044811" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a whole number from 1</source>
+          <target>heil tala frá og með 1</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=heil tala frá og með 1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckLineNo - NamedType LineNoExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2898449923 - NamedType 3141578300" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send in %1 the number of the line to add or change.</source>
+          <target>Sendu í %1 númer línunnar sem á að bæta við eða breyta.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = jsonName, is-IS=Sendu í %1 númer línunnar sem á að bæta við eða breyta.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckLineNo - NamedType LineNoNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2898449923 - NamedType 624188174" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Records %1 and %2 have the same line number.</source>
+          <target>Færslur %1 og %2 hafa sama línunúmer.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based index of the first record, %2 = 1-based index of the later record, is-IS=Færslur %1 og %2 hafa sama línunúmer.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckLineNo - NamedType DuplicateErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2898449923 - NamedType 344109595" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a line number that no other record has</source>
+          <target>línunúmer sem engin önnur færsla hefur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=línunúmer sem engin önnur færsla hefur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckLineNo - NamedType DuplicateExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2898449923 - NamedType 81240876" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send one record for each line.</source>
+          <target>Sendu eina færslu fyrir hverja línu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu eina færslu fyrir hverja línu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckLineNo - NamedType DuplicateNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 3335388476 - NamedType 1222039610" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1 has a negative number in %2.</source>
+          <target>Færsla %1 er með neikvæða tölu í %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, %2 = jsonName, is-IS=Færsla %1 er með neikvæða tölu í %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckNotNegative - NamedType NegativeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 3335388476 - NamedType 2080164487" size-unit="char" translate="yes" xml:space="preserve">
+          <source>0 or a higher number</source>
+          <target>0 eða hærri tala</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=0 eða hærri tala</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckNotNegative - NamedType NegativeExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 3335388476 - NamedType 3452238648" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send 0 or a higher number in %1.</source>
+          <target>Sendu 0 eða hærri tölu í %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = jsonName, is-IS=Sendu 0 eða hærri tölu í %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckNotNegative - NamedType NegativeNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2506678738 - NamedType 479657420" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The line discount in record %1 is not from 0 to 100.</source>
+          <target>Línuafslátturinn í færslu %1 er ekki á bilinu 0 til 100.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, is-IS=Línuafslátturinn í færslu %1 er ekki á bilinu 0 til 100.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckNumbers - NamedType DiscountErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2506678738 - NamedType 1627998813" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a number from 0 to 100</source>
+          <target>tala frá 0 til 100</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=tala frá 0 til 100</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckNumbers - NamedType DiscountExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 2506678738 - NamedType 3435153902" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the discount as a percentage from 0 to 100.</source>
+          <target>Sendu afsláttinn sem prósentu frá 0 til 100.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu afsláttinn sem prósentu frá 0 til 100.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckNumbers - NamedType DiscountNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 4210663391 - NamedType 1998566486" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1: %2 %3 does not exist.</source>
+          <target>Færsla %1: %2 %3 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, %2 = product type, %3 = product number, is-IS=Færsla %1: %2 %3 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckProduct - NamedType MissingProductErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 4210663391 - NamedType 4110855299" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a product that exists</source>
+          <target>vara eða forði sem er til</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=vara eða forði sem er til</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckProduct - NamedType MissingProductExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 4210663391 - NamedType 1403522116" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send in %1 a number that exists for the type %2, or send the correct type in %3.</source>
+          <target>Sendu í %1 númer sem er til fyrir tegundina %2 eða sendu rétta tegund í %3.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = jsonName of the product number, %2 = product type, %3 = jsonName of the product type, is-IS=Sendu í %1 númer sem er til fyrir tegundina %2 eða sendu rétta tegund í %3.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckProduct - NamedType MissingProductNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 1334366339 - NamedType 1484815012" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1 sends %2. This value belongs to the price list, not to a record.</source>
+          <target>Færsla %1 sendir %2. Þetta gildi tilheyrir verðlistanum, ekki færslu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, %2 = jsonName, is-IS=Færsla %1 sendir %2. Þetta gildi tilheyrir verðlistanum, ekki færslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckRefusedFields - NamedType HeaderFieldErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 1334366339 - NamedType 3246085653" size-unit="char" translate="yes" xml:space="preserve">
+          <source>no field that belongs to the price list</source>
+          <target>enginn reitur sem tilheyrir verðlistanum</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=enginn reitur sem tilheyrir verðlistanum</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckRefusedFields - NamedType HeaderFieldExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 1334366339 - NamedType 4121187254" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove %1 from the record. The parameters of the request set the price list.</source>
+          <target>Fjarlægðu %1 úr færslunni. Færibreytur beiðninnar stilla verðlistann.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = jsonName, is-IS=Fjarlægðu %1 úr færslunni. Færibreytur beiðninnar stilla verðlistann.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckRefusedFields - NamedType HeaderFieldNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 1334366339 - NamedType 2194135246" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1 sends %2, which is another name for %3.</source>
+          <target>Færsla %1 sendir %2, sem er annað heiti á %3.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, %2 = jsonName that was sent, %3 = jsonName to use, is-IS=Færsla %1 sendir %2, sem er annað heiti á %3.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckRefusedFields - NamedType SecondNameErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 1334366339 - NamedType 700261126" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1 sends %2, but the price of a line in this list is in %3.</source>
+          <target>Færsla %1 sendir %2, en verð línu í þessum lista er í %3.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, %2 = jsonName that was sent, %3 = jsonName to use, is-IS=Færsla %1 sendir %2, en verð línu í þessum lista er í %3.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckRefusedFields - NamedType PriceFieldErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 1334366339 - NamedType 1577408938" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove %1 from the record and send %2 instead.</source>
+          <target>Fjarlægðu %1 úr færslunni og sendu %2 í staðinn.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = jsonName that was sent, %2 = jsonName to use, is-IS=Fjarlægðu %1 úr færslunni og sendu %2 í staðinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckRefusedFields - NamedType UseFieldNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 696595748 - NamedType 2157559283" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The records of the staged file could not be prepared. Nothing was written and the file was kept.</source>
+          <target>Ekki tókst að undirbúa færslur vistuðu skrárinnar. Ekkert var skrifað og skráin var ekki notuð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki tókst að undirbúa færslur vistuðu skrárinnar. Ekkert var skrifað og skráin var ekki notuð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CreateWorkingCopy - NamedType WorkingCopyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4224110997 - Method 77833744 - NamedType 2153692098" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the value in the staged file and send the file again. After a normal call nothing was written and the file was kept. With Omit Commit the caller must roll back.</source>
+          <target>Leiðréttu gildið í vistuðu skránni og sendu skrána aftur. Eftir venjulegt kall var ekkert skrifað og skráin ekki notuð. Með Omit Commit verður kallandi að bakfæra.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu gildið í vistuðu skránni og sendu skrána aftur. Eftir venjulegt kall var ekkert skrifað og skráin ekki notuð. Með Omit Commit verður kallandi að bakfæra.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method NativeNextStep - NamedType NativeNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2602827820 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Updates an item unit price.</source>
