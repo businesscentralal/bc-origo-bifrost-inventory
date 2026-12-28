@@ -139,7 +139,7 @@ codeunit 10076936 "Std. Cost Contract ori"
     var
         MissingLbl: Label 'A required text parameter is missing or empty.', Comment = 'is-IS=Áskilin textafæribreyta vantar eða er tóm.';
         FormatLbl: Label 'A parameter has the wrong JSON type, an invalid filter or a non-ISO date.', Comment = 'is-IS=Færibreyta hefur ranga JSON-gerð, ógilda síu eða dagsetningu sem er ekki á ISO-formi.';
-        InvalidLbl: Label 'A value is too long, the factor is not positive, the journal type is wrong, or Costing is disabled.', Comment = 'is-IS=Gildi er of langt, stuðull er ekki jákvæður, gerð bókar er röng eða kostnaðarsviðið er óvirkt.';
+        InvalidLbl: Label 'A value is too long, the factor is not positive, or the journal type is wrong.', Locked = true;
         UnknownLbl: Label 'The request includes an unknown parameter.', Comment = 'is-IS=Beiðnin inniheldur óþekkta færibreytu.';
         MissingRecordLbl: Label 'A worksheet, matching item, journal template or batch does not exist.', Comment = 'is-IS=Vinnublað, samsvarandi vara, bókarsniðmát eða keyrsla er ekki til.';
         PreconditionLbl: Label 'The batch is not empty, the worksheet is empty or already implemented, or a selected line is not an unblocked Standard-cost inventory item.', Comment = 'is-IS=Keyrslan er ekki tóm, vinnublaðið er tómt eða þegar framkvæmt, eða valin lína er ekki ólokuð birgðavara með staðalkostnað.';
@@ -176,7 +176,7 @@ codeunit 10076936 "Std. Cost Contract ori"
     procedure GetEffect(var Effect: JsonObject; Implement: Boolean): Boolean
     var
         Preconditions: JsonArray;
-        PreconditionsLbl: Label 'Costing is enabled and the caller has native read/write permissions on all affected records.', Comment = 'is-IS=Kostnaðarsviðið er virkt og kallandi hefur les- og skrifheimildir á allar færslur sem verða fyrir áhrifum.';
+        PreconditionsLbl: Label 'The caller has native read/write permissions on all affected records.', Locked = true;
     begin
         Clear(Effect);
         Effect.Add('effect', 'write');

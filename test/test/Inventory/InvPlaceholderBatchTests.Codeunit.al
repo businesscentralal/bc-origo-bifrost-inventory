@@ -229,21 +229,21 @@ codeunit 97911 "Inv Placeholder Batch Tests"
     procedure Help_CycleCalc_PlaceholderAndPermissionDenied()
     begin
         // Story 301, AC42a | Time: none | Risk: bilingual permission guidance.
-        VerifyHelp("Message Type ori"::"Inventory.CycleCount.Calculate");
+        VerifyHelp("Message Type ori"::"Inventory.CycleCount.Calculate", false);
     end;
 
     [Test]
     procedure Help_PhysCalc_PlaceholderAndPermissionDenied()
     begin
         // Story 301, AC42b | Time: none | Risk: bilingual permission guidance.
-        VerifyHelp("Message Type ori"::"Inventory.PhysInventory.Calculate");
+        VerifyHelp("Message Type ori"::"Inventory.PhysInventory.Calculate", false);
     end;
 
     [Test]
     procedure Help_StdCostImplement_PlaceholderAndPermissionDenied()
     begin
         // Story 301, AC42c | Time: none | Risk: bilingual permission guidance.
-        VerifyHelp("Message Type ori"::"Inventory.StandardCost.Implement");
+        VerifyHelp("Message Type ori"::"Inventory.StandardCost.Implement", true);
     end;
 
     [Test]
@@ -262,7 +262,7 @@ codeunit 97911 "Inv Placeholder Batch Tests"
         Assert.AreEqual(0, StrPos(TextValue, 'Item Journal Line'), 'Suggest has no journal gate.');
     end;
 
-    local procedure VerifyHelp(MessageType: Enum "Message Type ori")
+    local procedure VerifyHelp(MessageType: Enum "Message Type ori"; NotesTranslated: Boolean)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Contract: Interface "Msg Contract ori";
@@ -288,13 +288,14 @@ codeunit 97911 "Inv Placeholder Batch Tests"
             Assert.IsTrue(StrPos(ErrorText, 'Reservation Entry') > 0, 'Reservation read is documented.');
             Assert.IsTrue(StrPos(ErrorText, 'Tracking Specification') > 0, 'Tracking read is documented.');
             Assert.IsTrue(StrPos(ErrorText, 'Item Journal Line') > 0, 'Journal write is documented.');
-            if Index = 1 then begin
-                Assert.IsTrue(StrPos(Notes, 'An empty batch avoids these additional tracking-read checks.') > 0, Notes);
-                Assert.IsTrue(StrPos(Notes, 'Every batch still requires the existing Item Journal Line write permission') > 0, Notes);
-            end else begin
+            // Locked help notes are English at both LCIDs; notes that still have a translation follow the session language.
+            if (Index = 2) and NotesTranslated then begin
                 Assert.IsTrue(StrPos(Notes, 'stoðlín') > 0, 'Icelandic placeholder explanation.');
                 Assert.IsTrue(StrPos(Notes, 'Tóm keyrsla sleppur við þessar viðbótarathuganir') > 0, Notes);
                 Assert.IsTrue(StrPos(Notes, 'Allar keyrslur krefjast enn skrifheimildar') > 0, Notes);
+            end else begin
+                Assert.IsTrue(StrPos(Notes, 'An empty batch avoids these additional tracking-read checks.') > 0, Notes);
+                Assert.IsTrue(StrPos(Notes, 'Every batch still requires the existing Item Journal Line write permission') > 0, Notes);
             end;
         end;
         GlobalLanguage(SavedLanguage);

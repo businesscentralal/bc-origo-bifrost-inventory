@@ -153,7 +153,6 @@ codeunit 10076884 "Phys. Inv. Check Impl ori" implements "Msg Interface ori", "M
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Unsupported journal parameter %1.', 'A key is sent that this type does not read.', 'Remove the key; only the batch selectors and the declared parameters are accepted.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'lineSystemIds must be a nonempty array of distinct SystemIds belonging to the identified journal batch.', 'lineSystemIds is not an array, is empty, repeats an id, or names a line outside the selected batch.', 'Send distinct SystemIds of lines in the selected batch, or omit lineSystemIds.'));
         Journal.AddPhysicalBatchErrors(Errors);
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Physical Inventory domain is turned off for this company in Inventory Setup.', 'Turn the domain on from the Inventory Setup page.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller has no read permission on the Item Journal Line table.', 'Ask an administrator for a permission set that grants it, for example the Bifrost "Read-Only" permission set.'));
         exit(true);
     end;
@@ -234,7 +233,7 @@ codeunit 10076884 "Phys. Inv. Check Impl ori" implements "Msg Interface ori", "M
         Notes := 'Read only: nothing is written, posted or rolled back. Every line of the batch, or only the lines in lineSystemIds, gets the standard item journal line checks and the physical inventory rules: the line has an item that is not blocked, is a physical inventory line, has the entry type Positive Adjmt. or Negative Adjmt., the value entry type Direct Cost and no item charge. ' +
             'A failing line is added to errors with code BusinessCentralError and parameter line N, and the check continues with the next line. A posting date after the work date is added to warnings with code InvalidLine. ' +
             'The answer is Success whatever the verdict: read validationResult (Ready, ReadyWithWarnings or NotReady), errorCount and warningCount. A batch without lines is not refused but answered NotReady with one PreconditionFailed entry in errors. ' +
-            'An unidentifiable batch, a template that is not a non-recurring Phys. Inventory template, a lineSystemIds value that does not fit the batch and any key that is not declared are refused with BusinessCentralError. The Physical Inventory domain must be turned on in Inventory Setup (a missing setup row counts as off). ' +
+            'An unidentifiable batch, a template that is not a non-recurring Phys. Inventory template, a lineSystemIds value that does not fit the batch and any key that is not declared are refused with BusinessCentralError. ' +
             'Use Inventory.PhysInventory.PreviewPost to see the entries and Inventory.PhysInventory.Post to post.';
         exit(true);
     end;

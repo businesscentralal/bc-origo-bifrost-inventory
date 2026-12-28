@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - help no longer says a turned-off domain refuses a call (#346)
+
+- The domain switch in Inventory Setup only decides whether a message type is listed; a call is not refused because of it (#267). The errors, preconditions, notes and effect chapters of every message type of this app no longer describe it as a refusal or a requirement. Permission refusals are unchanged; no runtime behavior changes.
+- The changed help-only labels are English only (locked). No new object IDs; the test extends codeunit 96970 `Inv. Contract Parity Tests ori`.
+- README, `docs/contracts.md` and `docs/inventory.md` say the same.
 ### Fixed - Price.List.Set names an unknown product number (#361)
 
 - An unknown `productNo` was answered with `BusinessCentralError` "Product No. (custom) must have a value", although the caller had sent a number. `Price List Process ori` (10076982) now answers `RecordNotFound` with `parameter` `productNo` and `received`. The text, in English or Icelandic, names the line and the product type, and the next step says to send a number that exists for that type or the correct `assetType`.
@@ -41,6 +46,8 @@
 - Behaviour change: when `shipmentDate` and `receiptDate` were both sent and did not fit, the call answered `Success` with another shipment date than the one requested. `Transfer Order Create Impl ori` (10076902) now answers `InvalidParameter` for `receiptDate`. `expected` holds the receipt date that Business Central calculates from the requested shipment date, the shipping time, the warehouse handling times and the calendars. No header and no line is created; the new codeunit `Transfer Order Create Proc ori` (10076967, in `BIFROST InvWrite ori`) creates the order in one transaction.
 - Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
 - The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
+
+
 ### Fixed - Sales.ReturnOrder.CreateFromPosted returns the requested quantity of a split shipment (#364)
 
 - A request for 2 pieces of an invoice line that was shipped as 4 + 6 gave a credit memo for all 10. The posted line was handed to the standard copy with the requested `Quantity` but the full `Quantity (Base)`, and the copy splits on the base quantity. `Sales Ret. Ord. Post. Impl ori` (10077032) now sets the base quantity for invoice and shipment lines, with and without item tracking, also when the same line is sent twice. A request for all that is left takes the base quantity that is left.
@@ -48,6 +55,7 @@
 - After the copy the item lines are compared with the requested quantity of each posted line. A difference is refused with `BusinessCentralError` and nothing is created or changed.
 - The notes text of the help is now English only and says that one posted line can give several item lines. The notes and the response field `applFromItemEntryNo` say where the cost link of a tracked item is.
 - Tests in codeunit 96991. No new object IDs.
+
 ### Fixed - price lists are refused while Business Central does not use them (#392)
 
 - Behaviour change: `Price.List.Set` and `Price.List.Activate` now answer `PreconditionFailed` while the Business Central feature "New sales pricing experience" is off or its data update is not finished. Before, they answered `Success`, but Business Central ignored the list and orders kept the old prices. This applies to sales and purchase lists; no price-list header, line or status is written.
@@ -59,6 +67,7 @@
 - `Data.Records.Set` on any table, also one this app has nothing to do with, failed with "Sorry, the current permissions prevented the action" when the user had no execute right on this app's data guards. The 11 guard codeunits (10076838, 10076843, 10076846, 10076847, 10076848, 10076920, 10076923, 10076956, 10076984, 10076993 and 10076999) now have `InherentPermissions = X` and `InherentEntitlements = X`.
 - The guards refuse the same tables and fields as before. The properties give the right to run the guard, not to read or write data. No permission set of the app is changed.
 - New test objects: codeunit 97930 `Inv Guard Execute Tests ori`, permission sets 97930 `Inv Guard Excl Test` and 97931 `Inv Guard User Test`. One test fails when a codeunit with an automatic subscriber on `Message Argument ori` lacks the two properties. No docs impact.
+
 ### Fixed - Inventory.Price.Update refuses a unit price below zero (#349)
 
 - A negative `unitPrice` answered `Success` and was stored on the Item card, although Business Central declares `MinValue = 0` on the field. The type now answers `Error` with code `InvalidParameter`, parameter `unitPrice`, the value received, expected `>= 0` and a next step, the same as `Inventory.Item.Create`. Nothing is changed. Zero and positive prices are stored as before. Tests in codeunit 96939. No new object IDs.
