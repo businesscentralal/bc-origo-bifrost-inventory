@@ -134,8 +134,8 @@ codeunit 10076996 "SKU Get Impl ori" implements "Msg Interface ori", "Msg Discov
         FormatFixLbl: Label 'Send itemNo, locationCode and variantCode as text.', Comment = 'is-IS=Sendu itemNo, locationCode og variantCode sem texta.';
         UnknownWhenLbl: Label 'The request contains a key this type does not read.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund les ekki.';
         UnknownFixLbl: Label 'Remove the unknown key. Allowed keys are itemNo, locationCode and variantCode.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru itemNo, locationCode og variantCode.';
-        InvalidWhenLbl: Label 'A code is too long, or the Availability domain is turned off.', Comment = 'is-IS=Kóði er of langur, eða framboðssviðið er óvirkt.';
-        InvalidFixLbl: Label 'Shorten the code, or turn the Availability domain on from the Inventory Setup page.', Comment = 'is-IS=Styttu kóðann, eða kveiktu á framboðssviðinu á síðunni Uppsetning birgða.';
+        InvalidWhenLbl: Label 'A code is too long.', Locked = true;
+        InvalidFixLbl: Label 'Shorten the code.', Locked = true;
         PermissionWhenLbl: Label 'The caller cannot read stockkeeping units.', Comment = 'is-IS=Kallandinn getur ekki lesið birgðageymsluvörur.';
         PermissionFixLbl: Label 'Assign a permission set that reads stockkeeping units.', Comment = 'is-IS=Úthlutaðu heimildasafni sem les birgðageymsluvörur.';
     begin
@@ -150,7 +150,6 @@ codeunit 10076996 "SKU Get Impl ori" implements "Msg Interface ori", "Msg Discov
     var
         Preconditions: JsonArray;
     begin
-        Preconditions.Add('The Availability domain is turned on in Inventory Setup.');
         Preconditions.Add('The caller can read stockkeeping units.');
         Effect.Add('effect', 'read');
         Effect.Add('writes', false);

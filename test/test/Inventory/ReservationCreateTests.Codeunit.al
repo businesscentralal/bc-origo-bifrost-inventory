@@ -1230,6 +1230,18 @@ codeunit 96946 "Reservation Create Tests"
             Assert.IsTrue(Response.Get('code', Token), 'Eligibility refusal is coded.');
             Assert.AreEqual('PreconditionFailed', Token.AsValue().AsText(), 'Shared eligibility policy.');
             Assert.IsTrue(ReservationEntry.IsEmpty(), 'Refusal writes no reservation pair.');
+            // Issue 383: the shared policy answers a next step that fits the fault.
+            Clear(Response);
+            Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, 1033, Response);
+            Response.Get('nextStep', Token);
+            case CaseName of
+                'drop', 'special':
+                    Assert.AreEqual('Choose a line that is not a drop shipment or special order.', Token.AsValue().AsText(), CaseName);
+                'date':
+                    Assert.AreEqual('Enter a shipment date on the line, then try again.', Token.AsValue().AsText(), CaseName);
+                else
+                    Assert.AreEqual('Change the item''s Reserve setting or reserve manually.', Token.AsValue().AsText(), CaseName);
+            end;
         end;
     end;
 
