@@ -83,7 +83,7 @@ codeunit 10076886 "Price Update Impl ori" implements "Msg Interface ori", "Msg D
         Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'Alias for the Item SystemId.'));
         Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'Alias for the Item SystemId.'));
         Parameters.Add(ContractMgt.Parameter('tableView', 'string', false, 'An Item table view; it must select exactly one item.'));
-        Parameters.Add(ContractMgt.Parameter('unitPrice', 'number', true, 'The new Unit Price of the item, as a JSON number or an invariant decimal text such as 25.5.'));
+        Parameters.Add(ContractMgt.Parameter('unitPrice', 'number', true, 'The new Unit Price of the item, as a JSON number or an invariant decimal text such as 25.5. It must be zero or more.'));
         Parameters.Add(ContractMgt.Parameter('allowBlocked', 'boolean', false, 'true permits changing a blocked item; default false.'));
         exit(true);
     end;
@@ -113,6 +113,7 @@ codeunit 10076886 "Price Update Impl ori" implements "Msg Interface ori", "Msg D
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'unitPrice is absent, null or empty.', 'Supply the new unit price.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'unitPrice is below zero.', 'Send unitPrice as zero or more.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The subject, itemNo, SystemId key or tableView matches no item.', 'Select an existing item.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller has no write permission on items.', 'Request the required permission from an administrator.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'unitPrice is not a number, allowBlocked is not a Boolean, or an item SystemId key is not a GUID and no valid selection is sent.', 'Use a JSON number or invariant decimal text for unitPrice, and JSON true or false for allowBlocked. For the item, send its SystemId, or an item number as data.itemNo.'));
