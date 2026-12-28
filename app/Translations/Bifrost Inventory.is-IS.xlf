@@ -10413,6 +10413,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu listann fyrst með Price.List.Set.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType MissingNextLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1169295852 - NamedType 2466788519" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Price list line %1: %2 %3 does not exist.</source>
+          <target>Verðlistalína %1: %2 %3 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line number, %2 = product type, %3 = product number, is-IS=Verðlistalína %1: %2 %3 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType MissingProductLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1169295852 - NamedType 2596022430" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send in productNo a number that exists for the type %1, or send the correct type in assetType.</source>
+          <target>Sendu í productNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í assetType.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = product type, is-IS=Sendu í productNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í assetType.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType MissingProductNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2602827820 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Updates an item unit price.</source>
           <target>Uppfærir einingarverð vöru. (uppfæra vöruverð).</target>

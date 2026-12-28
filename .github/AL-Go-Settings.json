@@ -7,6 +7,9 @@
     "**"
   ],
   "type": "AppSource App",
+  "incrementalBuilds": {
+    "onPull_Request": false
+  },
   "artifact": "/sandbox/28.0.46665.54008/w1/latest",
   "templateUrl": "https://github.com/cosmoconsult/Alpaca-AppSource@main",
   "templateSha": "4cd474c40c167da7b929d5032d30c23a6bb3b225",

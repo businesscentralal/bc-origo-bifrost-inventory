@@ -7,6 +7,16 @@
 - The domain switch in Inventory Setup only decides whether a message type is listed; a call is not refused because of it (#267). The errors, preconditions, notes and effect chapters of every message type of this app no longer describe it as a refusal or a requirement. Permission refusals are unchanged; no runtime behavior changes.
 - The changed help-only labels are English only (locked). No new object IDs; the test extends codeunit 96970 `Inv. Contract Parity Tests ori`.
 - README, `docs/contracts.md` and `docs/inventory.md` say the same.
+### Fixed - Price.List.Set names an unknown product number (#361)
+
+- An unknown `productNo` was answered with `BusinessCentralError` "Product No. (custom) must have a value", although the caller had sent a number. `Price List Process ori` (10076982) now answers `RecordNotFound` with `parameter` `productNo` and `received`. The text, in English or Icelandic, names the line and the product type, and the next step says to send a number that exists for that type or the correct `assetType`.
+- This covers Item, Resource, Resource Group, Item Discount Group and G/L Account. Without `assetType` the type of the existing line is used, otherwise Item. The check runs before the price list is created or changed; one wrong line refuses the whole call.
+- The Set help and `docs/price-lists.md` describe the refusal. New test objects: codeunit 97926 `Price List Product Tests ori` and permission set 97926 `Inv Price Prod User`. No new app object IDs.
+### Fixed - CI resumes after a dropped test session (#419)
+
+- The test runner opens a fresh client session after a transport drop and resumes at the first incomplete codeunit, sharing at most two recoveries across opening, test-list loading and execution. Completed results stay once; recorded failures and incomplete results fail the job. Offline recovery checks run in the pipeline guard.
+- Pull requests build the product app from their own source instead of reusing a previous main build. No AL objects or object IDs changed.
+
 
 ### Fixed - Inventory.PhysInventoryOrder.Create refuses an unknown location (#382)
 
