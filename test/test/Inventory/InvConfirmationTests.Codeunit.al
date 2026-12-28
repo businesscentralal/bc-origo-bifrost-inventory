@@ -390,9 +390,12 @@ codeunit 96978 "Inv. Confirmation Tests ori"
         Location: Record Location;
         Setup: Record "Inventory Setup ori";
         GLSetup: Record "General Ledger Setup";
+        InventorySetup: Record "Inventory Setup";
+        ValueEntryBoundary: Record "Value Entry";
         InventoryLibrary: Codeunit "Inventory Test Library ori";
         LibraryInventory: Codeunit "Library - Inventory";
         PreviousLanguage: Integer;
+        BoundaryEntryNo: Integer;
         Request: JsonObject;
         Answer: JsonObject;
         Help: JsonObject;
@@ -406,6 +409,7 @@ codeunit 96978 "Inv. Confirmation Tests ori"
         // [GIVEN] One owned item with stock and one owned Transfer batch that moves two pieces to an owned location.
         TypeName := 'Inventory.Reclassification.Post';
         InventoryLibrary.PrepareLibraryGLAccountNumbers();
+        BoundaryEntryNo := PrepareNativeValueEntryNumbers();
         Setup.InsertIfNotExists();
         Setup.Reclassification := true;
         Setup.Modify();
@@ -414,6 +418,10 @@ codeunit 96978 "Inv. Confirmation Tests ori"
         GLSetup."Allow Posting From" := 0D;
         GLSetup."Allow Posting To" := 0D;
         GLSetup.Modify();
+        InventorySetup.Get();
+        InventorySetup."Automatic Cost Posting" := false;
+        InventorySetup."Automatic Cost Adjustment" := InventorySetup."Automatic Cost Adjustment"::Never;
+        InventorySetup.Modify();
         CreateStock(Item, 10);
         CreateBatch(Batch, "Item Journal Template Type"::Transfer);
         CreateOwnedLocation(Location, Item."Inventory Posting Group");
@@ -433,6 +441,10 @@ codeunit 96978 "Inv. Confirmation Tests ori"
         Request.Add('lcid', LanguageId);
         Help := DispatchWithSubject("Message Type ori"::"Help.Implementation.Get", CopyStr(TypeName, 1, 250), Request);
         GlobalLanguage(PreviousLanguage);
+        if BoundaryEntryNo <> 0 then begin
+            ValueEntryBoundary.Get(BoundaryEntryNo);
+            ValueEntryBoundary.Delete();
+        end;
         Assert.IsTrue(Help.Get('result', Token), 'The help has a result.');
         Token.AsArray().Get(0, Token);
         Help := Token.AsObject();
