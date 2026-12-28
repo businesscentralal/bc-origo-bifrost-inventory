@@ -3,6 +3,7 @@ namespace Origo.Bifrost.Inventory;
 using Microsoft.Finance.GeneralLedger.Account;
 using Microsoft.Inventory.Item;
 using Microsoft.Pricing.Asset;
+using Microsoft.Pricing.Calculation;
 using Microsoft.Pricing.PriceList;
 using Microsoft.Pricing.Source;
 using Microsoft.Projects.Resources.Resource;
@@ -27,9 +28,19 @@ codeunit 10076982 "Price List Process ori"
         DuplicateNextLbl: Label 'Review conflicts in the response and correct their product, source, quantity, unit or date ranges on the Price Lists page, then retry activation.', Comment = 'is-IS=Yfirfarðu árekstra í svarinu og leiðréttu vöru, uppruna, magn, einingu eða dagsetningabil á síðunni Verðlistar áður en virkjun er reynd aftur.';
         EmptyListLbl: Label 'The price list has no lines to activate.', Comment = 'is-IS=Verðlistinn hefur engar línur til að virkja.';
         EmptyNextLbl: Label 'Add lines with Price.List.Set before activation.', Comment = 'is-IS=Bættu við línum með Price.List.Set áður en virkjað er.';
+        FeatureOffLbl: Label 'Business Central does not use price lists in this company: the feature "New sales pricing experience" is off or its data update is not finished.', Comment = 'is-IS=Business Central notar ekki verðlista í þessu fyrirtæki: slökkt er á eiginleikanum "New sales pricing experience" eða gagnauppfærslu hans er ekki lokið.';
+        FeatureNextLbl: Label 'Ask an administrator to turn on "New sales pricing experience" on the Feature Management page and to finish its data update, then retry. The feature cannot be turned off again.', Comment = 'is-IS=Biddu kerfisstjóra um að kveikja á "New sales pricing experience" á síðunni Eiginleikastjórnun og ljúka gagnauppfærslu eiginleikans og reyndu svo aftur. Ekki er hægt að slökkva aftur á eiginleikanum.';
 
     trigger OnRun()
+    var
+        PriceCalculationMgt: Codeunit "Price Calculation Mgt.";
     begin
+        // First, and inside this codeunit: the platform can insert its feature status record on the first read in a
+        // company, and an open write transaction in the caller would make its Codeunit.Run fail.
+        if not PriceCalculationMgt.IsExtendedPriceCalculationEnabled() then begin
+            Rec.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, FeatureOffLbl, '', '', '', FeatureNextLbl);
+            exit;
+        end;
         if Rec.Type = Rec.Type::"Price.List.Activate" then
             Activate(Rec)
         else

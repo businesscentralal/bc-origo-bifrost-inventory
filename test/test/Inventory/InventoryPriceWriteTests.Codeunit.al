@@ -358,6 +358,106 @@ codeunit 96939 "Inventory Price Write Tests"
         Assert.AreEqual(PreviousValue, Item."Unit Price", 'Translated refusal does not change the stored value.');
     end;
 
+    /// <summary>A negative number is refused with a typed error and the stored price stays (#349).</summary>
+    [Test]
+    procedure UpdatePrice_NegativeNumber_RefusesWithoutWrites()
+    begin
+        VerifyNegative('{"unitPrice":-1}', '-1', 1033);
+    end;
+
+    /// <summary>A negative invariant decimal text is refused like a number (#349).</summary>
+    [Test]
+    procedure UpdatePrice_NegativeText_RefusesWithoutWrites()
+    begin
+        VerifyNegative('{"unitPrice":"-1"}', '-1', 1033);
+    end;
+
+    /// <summary>The smallest step below zero is refused (#349).</summary>
+    [Test]
+    procedure UpdatePrice_SmallNegative_RefusesWithoutWrites()
+    begin
+        VerifyNegative('{"unitPrice":-0.01}', '-0.01', 1033);
+    end;
+
+    /// <summary>The refusal and next step are Icelandic in an Icelandic session (#349).</summary>
+    [Test]
+    procedure UpdatePrice_NegativeIcelandic_ReturnsTranslatedRefusal()
+    begin
+        VerifyNegative('{"unitPrice":-1}', '-1', 1039);
+    end;
+
+    /// <summary>The price check runs before the item lookup, and gives the same answer with Omit Commit (#349).</summary>
+    [Test]
+    procedure UpdatePrice_NegativeUnknownItemOmitCommit_RefusesPrice()
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        Request: JsonObject;
+    begin
+        Request.ReadFrom('{"unitPrice":-1,"itemNo":"NO-SUCH-ITEM-349"}');
+        InitArgument(TempArgument, '', Request);
+        TempArgument."Omit Commit" := true;
+        PriceWrite.UpdatePrice(TempArgument);
+        AssertText(TempArgument.GetResponseJson(), 'code', 'InvalidParameter');
+        AssertText(TempArgument.GetResponseJson(), 'parameter', 'unitPrice');
+    end;
+
+    /// <summary>Help states the lower limit and declares the refusal (#349).</summary>
+    [Test]
+    procedure UpdatePrice_Help_DeclaresNegativePriceRefusal()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        Token: JsonToken;
+        Serialized: Text;
+    begin
+        ContractMgt.GetContract("Message Type ori"::"Inventory.Price.Update", Contract);
+        Contract.Get('errors', Token);
+        Token.WriteTo(Serialized);
+        Assert.IsTrue(Serialized.Contains('unitPrice is below zero.'), 'Error row for a negative price.');
+        Contract.WriteTo(Serialized);
+        Assert.IsTrue(Serialized.Contains('It must be zero or more.'), 'Parameter states the lower limit.');
+    end;
+
+    local procedure VerifyNegative(JsonText: Text; ExpectedReceived: Text; LanguageId: Integer)
+    var
+        Item: Record Item;
+        TempArgument: Record "Message Argument ori" temporary;
+        Request: JsonObject;
+        Response: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        CreateItem(Item);
+        Request.ReadFrom(JsonText);
+        InitArgument(TempArgument, Item."No.", Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        Response := TempArgument.GetResponseJson();
+        AssertText(Response, 'status', 'Error');
+        AssertText(Response, 'code', 'InvalidParameter');
+        AssertText(Response, 'parameter', 'unitPrice');
+        AssertText(Response, 'received', ExpectedReceived);
+        AssertText(Response, 'expected', '>= 0');
+        if LanguageId = 1039 then begin
+            AssertText(Response, 'error', 'unitPrice er undir núlli.');
+            AssertText(Response, 'nextStep', 'Sendu unitPrice sem núll eða meira.');
+        end else begin
+            AssertText(Response, 'error', 'unitPrice is below zero.');
+            AssertText(Response, 'nextStep', 'Send unitPrice as zero or more.');
+        end;
+        Item.Get(Item."No.");
+        Assert.AreEqual(10, Item."Unit Price", 'Refusal preserves the stored price.');
+    end;
+
+    local procedure AssertText(Response: JsonObject; Name: Text; Expected: Text)
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Response.Get(Name, Token), Name + ' is missing.');
+        Assert.AreEqual(Expected, Token.AsValue().AsText(), Name);
+    end;
+
     local procedure VerifyMalformed(JsonText: Text)
     var
         Item: Record Item;

@@ -20,6 +20,8 @@ codeunit 97926 "Price List Product Tests ori"
         Assert: Codeunit "Library Assert";
         Inventory: Codeunit "Library - Inventory";
         Library: Codeunit "Inventory Test Library ori";
+        PriceFeature: Codeunit "Price Feature Handler ori";
+        PriceFeatureBound: Boolean;
 
     /// <summary>An unknown item number.</summary>
     [Test]
@@ -276,6 +278,7 @@ codeunit 97926 "Price List Product Tests ori"
         UnknownNo := NewCode('NO');
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
         LowerPermissions.AddPermissionSet('Inv Price Prod User');
+        LowerPermissions.AddPermissionSet('Inv Feature Status');
         MayWriteItem := Item.WritePermission();
         AddLine(Lines, 10000, 'Item', UnknownNo);
         Refused := Library.ExecuteType("Message Type ori"::"Price.List.Set", '', RequestOf(ListCode, 'Sales', Lines), true);
@@ -350,6 +353,10 @@ codeunit 97926 "Price List Product Tests ori"
     begin
         Library.Initialize();
         Library.EnableItemPrice();
+        // Price.List.Set needs the one-way price list feature (#392). The tests never turn it on; one binding answers for it.
+        if not PriceFeatureBound then
+            PriceFeatureBound := BindSubscription(PriceFeature);
+        PriceFeature.SetEnabled(true);
     end;
 
     local procedure NewCode(Prefix: Text): Code[20]
