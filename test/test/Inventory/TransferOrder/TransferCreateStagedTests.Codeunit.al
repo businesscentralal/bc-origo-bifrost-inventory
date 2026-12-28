@@ -586,6 +586,7 @@ codeunit 97953 "Transfer Create Staged Tests"
         foreach FieldName in StagedInput.GetMaintainedFieldNames() do
             Assert.IsTrue(Notes.Contains(FieldName), FieldName);
         Assert.IsTrue(Notes.Contains('not to stagingId'), Notes);
+        AssertRelated(GetArray(Contract, 'related'), 'Data.Content.Convert');
         GetArray(Contract, 'examples').WriteTo(Examples);
         Assert.IsTrue(Examples.Contains('stagingConsumed'), Examples);
     end;
@@ -804,6 +805,14 @@ codeunit 97953 "Transfer Create Staged Tests"
         Assert.AreEqual(ExpectedCode, GetText(Problem, 'code'), Parameter);
         Assert.AreNotEqual('', GetText(Problem, 'error'), Parameter);
         Assert.AreNotEqual('', GetText(Problem, 'nextStep'), Parameter);
+    end;
+
+    local procedure AssertRelated(Entries: JsonArray; MessageType: Text)
+    var
+        EntriesText: Text;
+    begin
+        Entries.WriteTo(EntriesText);
+        Assert.IsTrue(EntriesText.Contains('"' + MessageType + '"'), EntriesText);
     end;
 
     // One problem is the answer itself, several are in errors.

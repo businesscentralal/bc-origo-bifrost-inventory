@@ -113,7 +113,7 @@ root. Use that flag intentionally to replace an existing value, or use
 
 ## Create a transfer order from a staged file
 
-`Inventory.TransferOrder.Create` takes at most 200 `lines`. For more lines, or for line fields that `lines` does not offer, stage a JSON file and send its `stagingId` instead:
+`Inventory.TransferOrder.Create` takes at most 200 `lines`. For more lines, or for line fields that `lines` does not offer, stage a JSON file (for example with `Data.Content.Convert`, `output` `staged`) and send its `stagingId` instead:
 
 ```json
 [{"fields":{"ItemNo_":"XITEM","Quantity":"2","Description2":"Pallet 7"}}]

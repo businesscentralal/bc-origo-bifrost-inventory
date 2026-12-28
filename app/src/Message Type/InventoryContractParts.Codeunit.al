@@ -992,6 +992,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 begin
                     Related.Add(ContractMgt.RelatedEntry('Inventory.TransferOrder.Release', 'Release the order after its lines are ready.'));
                     Related.Add(ContractMgt.RelatedEntry('Inventory.TransferOrder.Statistics', 'Inspect line totals.'));
+                    Related.Add(ContractMgt.RelatedEntry('Data.Content.Convert', 'Stage the JSON text of the records (text, output staged) to get a stagingId.'));
                 end;
             'Inventory.TransferOrder.Release':
                 begin
