@@ -83,7 +83,6 @@ codeunit 10076911 "Transf Undo Rcpt Impl ori" implements "Msg Interface ori", "M
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Transfer Orders domain is turned off for this company.', 'Turn the domain on from the Inventory Setup page, then send the call again.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller does not hold the Inv. Posting Gate permission set.', 'Assign Inv. Posting Gate. Note that the type refuses every receipt anyway.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'documentNo must be specified.', 'documentNo was not sent.', 'Send documentNo, the number of the posted transfer receipt.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'Posted transfer receipt %1 was not found.', 'No Transfer Receipt Header has that number.', 'Check the number of the posted transfer receipt.'));
@@ -146,7 +145,7 @@ codeunit 10076911 "Transf Undo Rcpt Impl ori" implements "Msg Interface ori", "M
 
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Disabled in the active message roster; the released identifier is retained for compatibility only. Success is never returned: a posted transfer receipt that exists is answered with an error, and one that does not exist is answered with a not found error. The codes are PreconditionFailed and RecordNotFound, respectively. Nothing is changed, so nothing is committed and the call can be repeated. The caller needs the Transfer Orders domain turned on in Inventory Setup and the Inv. Posting Gate permission set, although nothing is posted. Use Inventory.Transfer.UndoShipment to undo a posted transfer shipment. The type does not read subject.', Comment = 'is-IS=Óvirkt í virka skilaboðalistanum; útgefið auðkenni er haldið eingöngu vegna samhæfni. Success er aldrei skilað: bókaðri millifærslumóttöku sem er til er svarað með villu og þeirri sem er ekki til er svarað með villu um að hún finnist ekki. Kóðarnir eru PreconditionFailed og RecordNotFound. Móttökur sem eru til skila PreconditionFailed. Engu er breytt, svo ekkert er staðfest og kallið má endurtaka. Kallandinn þarf að hafa flutningspöntunarsviðið kveikt í Inventory Setup og heimildasafnið Bókunarhlið birgða, þótt ekkert sé bókað. Notaðu Inventory.Transfer.UndoShipment til að afturkalla bókaða millifærsluafhendingu. Tegundin les ekki subject.';
+        NotesLbl: Label 'Disabled in the active message roster; the released identifier is retained for compatibility only. Success is never returned: a posted transfer receipt that exists is answered with an error, and one that does not exist is answered with a not found error. The codes are PreconditionFailed and RecordNotFound, respectively. Nothing is changed, so nothing is committed and the call can be repeated. The caller needs the Inv. Posting Gate permission set, although nothing is posted. Use Inventory.Transfer.UndoShipment to undo a posted transfer shipment. The type does not read subject.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);

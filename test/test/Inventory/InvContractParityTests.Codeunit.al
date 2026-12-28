@@ -20,6 +20,7 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
 
     var
         Assert: Codeunit "Library Assert";
+        DomainListingGuidanceTok: Label 'The domain switch in Inventory Setup only decides whether the type is listed; a call is not refused because of it.', Locked = true;
 
     /// <summary>Every Inventory type declares the envelope, target, response, errors, effect, related, overview, notes and examples chapters.</summary>
     [Test]
@@ -903,36 +904,136 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
             Result := Token.AsArray();
     end;
 
-    /// <summary>Issue272 AC1: a turned-off domain never refuses execution (#267), so these error chapters no longer describe such a refusal.</summary>
+    /// <summary>
+    /// Issue272 AC1 and Issue346: a turned-off domain never refuses execution (#267), so no help chapter of any
+    /// message type of this app describes it as a refusal or as a requirement, in English and in an Icelandic session.
+    /// </summary>
     [Test]
     procedure Scenario_272_AC01_ErrorsListNoDomainOffRefusal()
+    var
+        MessageType: Enum "Message Type ori";
+        Phrases: List of [Text];
+        Offenders: Text;
+        SavedLanguage: Integer;
     begin
-        // Issue272 AC01 | Time: no date dependency | Risk: metadata only, no data touched.
-        AssertNoDomainOffRefusal("Message Type ori"::"Inventory.AdjustCost.Run");
-        AssertNoDomainOffRefusal("Message Type ori"::"Inventory.CostToGL.Post");
-        AssertNoDomainOffRefusal("Message Type ori"::"Inventory.ItemCharge.Get");
-        AssertNoDomainOffRefusal("Message Type ori"::"Inventory.ItemSubstitution.Get");
-        AssertNoDomainOffRefusal("Message Type ori"::"Inventory.Tracking.Get");
-        AssertNoDomainOffRefusal("Message Type ori"::"Inventory.TrackingAvailability.Get");
+        // Issue346 AC04 | Time: no date dependency | Risk: metadata only, no data touched.
+        Assert.IsTrue(InventoryTypes().Count() > 0, 'The message types of this app are found.');
+        SavedLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        Phrases := DomainRequirementPhrases();
+        Assert.IsTrue(Phrases.Contains('enable transfer orders'), 'The phrases cover the English domain captions.');
+        foreach MessageType in InventoryTypes() do begin
+            GlobalLanguage(1033);
+            CollectDomainRequirements(MessageType, '1033', Phrases, Offenders);
+            GlobalLanguage(1039);
+            CollectDomainRequirements(MessageType, '1039', Phrases, Offenders);
+        end;
+        GlobalLanguage(SavedLanguage);
+        Assert.AreEqual('', Offenders, 'No help chapter may require a domain to be turned on.');
     end;
 
-    local procedure AssertNoDomainOffRefusal(MessageType: Enum "Message Type ori")
+    local procedure CollectDomainRequirements(MessageType: Enum "Message Type ori"; Language: Text; Phrases: List of [Text]; var Offenders: Text)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Contract: JsonObject;
-        Errors: JsonArray;
-        ErrorsText: Text;
+        ContractText: Text;
         TypeName: Text;
+        Phrase: Text;
+        Position: Integer;
     begin
-        TypeName := TypeNameOf(MessageType);
+        TypeName := TypeNameOf(MessageType) + ' ' + Language;
         ContractMgt.GetContract(MessageType, Contract);
-        Errors := ArrayOf(Contract, 'errors');
-        Assert.IsTrue(Errors.Count() > 0, TypeName + ' still lists the refusals that can happen.');
-        Errors.WriteTo(ErrorsText);
-        ErrorsText := LowerCase(ErrorsText);
-        Assert.IsFalse(ErrorsText.Contains('domain is turned off'), TypeName + ' errors must not describe a turned-off domain refusal: ' + ErrorsText);
-        Assert.IsFalse(ErrorsText.Contains('domain is disabled'), TypeName + ' errors must not describe a disabled domain refusal: ' + ErrorsText);
-        Assert.IsFalse(ErrorsText.Contains('enable costing'), TypeName + ' errors must not ask to enable Costing: ' + ErrorsText);
-        Assert.IsFalse(ErrorsText.Contains('turn on costing'), TypeName + ' errors must not ask to turn on Costing: ' + ErrorsText);
+        if ArrayOf(Contract, 'errors').Count() = 0 then
+            Offenders += TypeName + ' (no errors); ';
+        if (ArrayOf(ObjectOf(Contract, 'effect'), 'preconditions').Count() = 0) and not TypesWithoutPreconditions().Contains(TypeNameOf(MessageType)) then
+            Offenders += TypeName + ' (no preconditions); ';
+        Contract.WriteTo(ContractText);
+        ContractText := LowerCase(ContractText);
+        // The two correct statements about domains: what the switch does, and the permissions of a domain.
+        ContractText := ContractText.Replace(LowerCase(DomainListingGuidanceTok), '');
+        ContractText := ContractText.Replace('domain or native table permissions', '');
+        foreach Phrase in Phrases do begin
+            Position := StrPos(ContractText, Phrase);
+            if Position > 0 then
+                Offenders += TypeName + ' (' + CopyStr(ContractText, MaxValue(1, Position - 60), 100) + '); ';
+        end;
+    end;
+
+    /// <summary>Types whose effect chapter listed no preconditions before Issue346; every other type keeps at least one.</summary>
+    local procedure TypesWithoutPreconditions() Names: List of [Text]
+    begin
+        Names.Add('Inventory.AvailabilityByEvent.Get');
+        Names.Add('Inventory.Valuation.Get');
+        Names.Add('Inventory.Reclassification.Check');
+        Names.Add('Inventory.Transfer.UndoReceipt');
+        Names.Add('Inventory.Reclassification.Post');
+        Names.Add('Inventory.Period.Get');
+        Names.Add('Inventory.Period.Close');
+        Names.Add('Inventory.Period.Reopen');
+        Names.Add('Inventory.TransferOrder.Ship');
+        Names.Add('Inventory.TransferOrder.Receive');
+        Names.Add('Inventory.ItemCategory.Get');
+        Names.Add('Inventory.ItemCharge.Get');
+        Names.Add('Inventory.ItemReference.Resolve');
+        Names.Add('Inventory.ItemReference.Set');
+        Names.Add('Inventory.ItemSubstitution.Get');
+        Names.Add('Inventory.PhysInventory.Calculate');
+        Names.Add('Inventory.PhysInventory.Post');
+        Names.Add('Inventory.PhysInventory.Check');
+        Names.Add('Inventory.PhysInventory.PreviewPost');
+        Names.Add('Inventory.PhysInventory.RecordCount');
+        Names.Add('Inventory.PhysInventory.Record');
+        Names.Add('Inventory.Reclassification.PreviewPost');
+        Names.Add('Inventory.TrackingAvailability.Get');
+        Names.Add('Inventory.Tracking.Get');
+        Names.Add('Inventory.PhysInventoryOrder.Create');
+        Names.Add('Inventory.PhysInventoryOrder.Finish');
+        Names.Add('Inventory.PhysInventoryOrder.Post');
+        Names.Add('Inventory.CycleCount.Calculate');
+        Names.Add('Inventory.ItemVariant.Get');
+        Names.Add('Inventory.TrackingInfo.Get');
+        Names.Add('Inventory.PlanningWorksheet.Calculate');
+        Names.Add('Inventory.ItemUnitOfMeasure.Get');
+        Names.Add('Sales.Shipment.Undo');
+        Names.Add('Purchase.Receipt.Undo');
+    end;
+
+    /// <summary>
+    /// Wording that makes a domain switch a requirement or a recovery step. Help chapters are English only, so call this
+    /// with GlobalLanguage 1033: the instruction to enable a domain is built from the English caption of every domain.
+    /// </summary>
+    local procedure DomainRequirementPhrases() Phrases: List of [Text]
+    var
+        Domain: Enum "Inventory Domain ori";
+        DomainOrdinal: Integer;
+    begin
+        foreach DomainOrdinal in Domain.Ordinals() do begin
+            Domain := "Inventory Domain ori".FromInteger(DomainOrdinal);
+            Phrases.Add('enable ' + LowerCase(Format(Domain)));
+            Phrases.Add('turn on ' + LowerCase(Format(Domain)));
+        end;
+        Phrases.Add('domain');
+        Phrases.Add('costing is ');
+        Phrases.Add('costing must be');
+        Phrases.Add('availability is disabled');
+        Phrases.Add('item tracking is enabled');
+        Phrases.Add('item tracking is turned');
+    end;
+
+    local procedure MaxValue(First: Integer; Second: Integer): Integer
+    begin
+        if First > Second then
+            exit(First);
+        exit(Second);
+    end;
+
+    local procedure ObjectOf(Source: JsonObject; KeyName: Text) Result: JsonObject
+    var
+        Token: JsonToken;
+    begin
+        if not Source.Get(KeyName, Token) then
+            exit;
+        if Token.IsObject() then
+            Result := Token.AsObject();
     end;
 }
