@@ -67,7 +67,7 @@ The order and its lines are stored as usual. Business Central's own message box 
 {"type":"Inventory.ItemReference.Set","data":{"itemNo":"1000","referenceType":"barCode","referenceNo":"5901234123457","description":"Case barcode"}}
 ```
 
-Enable the Item Reference domain and use `BIFROST Full ori`. The item must exist. Supply `variantCode` and `unitOfMeasure` when needed; an omitted unit uses the item's base unit. `referenceType` accepts `barCode`, `customer`, `vendor` or `blank`. Customer and vendor references require the matching `referenceTypeNo`.
+Use `BIFROST Full ori`. The Item Reference domain switch only decides whether the type is listed. The item must exist. Supply `variantCode` and `unitOfMeasure` when needed; an omitted unit uses the item's base unit. `referenceType` accepts `barCode`, `customer`, `vendor` or `blank`. Customer and vendor references require the matching `referenceTypeNo`.
 
 Omitted descriptions and validity dates retain their saved values. Send `startingDate` and `endingDate` as `yyyy-mm-dd`, or an empty string to clear them. A reference already assigned to another item returns `ConflictingIdentifiers` and a `nextStep`. Generic writes to Item Reference (table 5777) are refused and name this dedicated type. Use `Inventory.ItemReference.Resolve` to read back the saved reference. Runtime catalogue descriptions and errors are available in English and Icelandic.
 

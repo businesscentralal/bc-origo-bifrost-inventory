@@ -384,7 +384,9 @@ codeunit 96962 "Order Tracking Get Tests"
         GlobalLanguage(1039);
         Assert.IsTrue(TrackImpl.GetNotes(IcelandicNotes), 'Icelandic notes');
         GlobalLanguage(PreviousLanguage);
-        Assert.AreNotEqual(EnglishNotes, IcelandicNotes, 'notes follow LCID 1039');
+        // Help chapters are English only in both languages.
+        Assert.AreNotEqual('', EnglishNotes, 'English notes are not empty');
+        Assert.AreEqual(EnglishNotes, IcelandicNotes, 'help notes are English only at LCID 1039');
     end;
 
     local procedure FindEntry(ResponseJson: JsonObject; ForType: Integer; ForNo: Code[20]; ForLineNo: Integer; FromType: Integer; var Found: JsonObject): Boolean
