@@ -617,7 +617,10 @@ codeunit 10076919 "Inventory Contract Parts ori"
         end;
         case MessageType of
             'Item.Attribute.Get', 'Inventory.Attribute.Get':
-                Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No items found matching the specified criteria.', 'The Item range resolved to no records.', 'Send a subject, item identifier or tableView that matches an Item.'));
+                begin
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No items found matching the specified criteria.', 'The Item range resolved to no records.', 'Send a subject, item identifier or tableView that matches an Item.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'includeUnassigned is not true or false.', 'Send true or false, or leave includeUnassigned out.'));
+                end;
             'Item.Attribute.Create', 'Inventory.Attribute.Create', 'Item.Attribute.Update', 'Inventory.Attribute.Update':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidLine, 'attributes is absent, empty, not an array, or contains an entry that is not an object.', 'Send at least one attribute object in data.attributes.'));
@@ -676,6 +679,8 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Inventory.AssemblyOrder.Create':
                 begin
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'A supplied quantity is zero or negative.', 'Send a quantity greater than zero.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'quantityToAssemble is higher than quantity.', 'Send a quantityToAssemble that is not higher than quantity, or leave it out.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The item does not have the variantCode or unitOfMeasureCode, or binCode does not exist at the location of the order. Without locationCode the default location for orders in Assembly Setup is used.', 'Send values that exist for the item and the location, or leave them out.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'itemNo must be specified in the request JSON.', 'Send the parent item number.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'quantity must be specified and greater than 0 in the request JSON.', 'Send a positive quantity.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'quantity or quantityToAssemble is not a number, refreshLines is not a boolean, or a date key is not YYYY-MM-DD.', 'Send numbers as JSON numbers, true or false for refreshLines and dates as YYYY-MM-DD.'));
@@ -685,7 +690,8 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 end;
             'Inventory.AssemblyOrder.RefreshLines':
                 begin
-                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own validation error text.', 'The order is not Open, it is an assemble-to-order order linked to a sales line, the parent item is blocked, or Business Central refused to rebuild the component lines.', 'Read the error text and correct the order.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The order is released.', 'Reopen the order with Inventory.AssemblyOrder.Reopen, then refresh the lines.'));
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own validation error text.', 'The order is an assemble-to-order order linked to a sales line, the parent item is blocked, or Business Central refused to rebuild the component lines.', 'Read the error text and correct the order.'));
                     AddPermissionError(Errors, 'The caller cannot write Assembly Header records');
                 end;
             'Inventory.AssemblyOrder.Release':
@@ -700,11 +706,13 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 end;
             'Inventory.AssemblyOrder.Post':
                 begin
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'quantityToAssemble is higher than the remaining quantity of the order. The order is unchanged.', 'Send a quantityToAssemble that is not higher than the remaining quantity, or leave it out.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own posting error text.', 'Business Central refused the posting, for example because the components are not available or the posting date is not allowed. The order is unchanged.', 'Read the error text and correct the order or setup.'));
                     AddPermissionError(Errors, 'The caller lacks Inv. Posting Gate, which posting requires in addition to the Bifrost "Full Access" permission set');
                 end;
             'Inventory.AssemblyOrder.PreviewPost':
                 begin
+                    Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'quantityToAssemble is higher than the remaining quantity of the order.', 'Send a quantityToAssemble that is not higher than the remaining quantity, or leave it out.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::NothingToPreview, 'The preview produced no entries. Nothing would be posted.', 'Add a quantity to assemble and retry.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::NothingToPreview, 'Assembly order %1 has no lines to post.', 'The order has no component lines.', 'Refresh the lines with Inventory.AssemblyOrder.RefreshLines and retry.'));
                     Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central''s own posting error text.', 'The assembly posting preview failed.', 'Read the error text and correct the order or setup.'));
@@ -1367,7 +1375,11 @@ codeunit 10076919 "Inventory Contract Parts ori"
         Keys.Add('recordSystemId');
     end;
 
-    local procedure IsSent(Request: JsonObject; KeyName: Text): Boolean
+    /// <summary>True when the key has a value; null and an empty text count as not sent.</summary>
+    /// <param name="Request">The data object.</param>
+    /// <param name="KeyName">The request key.</param>
+    /// <returns>True when a value was sent.</returns>
+    procedure IsSent(Request: JsonObject; KeyName: Text): Boolean
     var
         Token: JsonToken;
     begin
@@ -1378,6 +1390,16 @@ codeunit 10076919 "Inventory Contract Parts ori"
         if Token.AsValue().IsNull() then
             exit(false);
         exit(Token.AsValue().AsText() <> '');
+    end;
+
+    /// <summary>Returns a sent value as the received text of a refusal: the text itself, or the JSON of any other value.</summary>
+    /// <param name="Token">The value the caller sent.</param>
+    /// <returns>The text for received.</returns>
+    procedure ReceivedText(Token: JsonToken) Received: Text
+    begin
+        Token.WriteTo(Received);
+        if Received.StartsWith('"') then
+            Received := Token.AsValue().AsText();
     end;
 
     /// <summary>A non-blank value that is not an object or an array. An item number may be sent as a JSON number.</summary>
