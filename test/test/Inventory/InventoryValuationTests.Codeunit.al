@@ -208,7 +208,9 @@ codeunit 96989 "Inventory Valuation Tests ori"
         Assert.IsTrue(Errors.Count() >= 5, 'Every refusal class is documented.');
         GlobalLanguage(1039);
         Contract.GetNotes(IcelandicText);
-        Assert.AreNotEqual(EnglishText, IcelandicText, 'Icelandic notes differ.');
+        // Help chapters are English only in both languages.
+        Assert.AreNotEqual('', EnglishText, 'English notes are not empty.');
+        Assert.AreEqual(EnglishText, IcelandicText, 'Help notes are English only at LCID 1039.');
         Assert.AreNotEqual('', Discovery.GetSelectionDescription(), 'Translated discovery is available.');
         GlobalLanguage(OriginalLanguage);
     end;

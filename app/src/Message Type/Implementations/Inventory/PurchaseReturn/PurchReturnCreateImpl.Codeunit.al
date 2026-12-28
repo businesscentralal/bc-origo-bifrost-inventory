@@ -38,7 +38,7 @@ codeunit 10076930 "Purch. Return Create Impl ori" implements "Msg Interface ori"
         ArrayExpectedTok: Label 'array', Locked = true;
         ObjectExpectedTok: Label 'object', Locked = true;
         OpenTok: Label 'Open', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvWrite ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Full ori', Locked = true;
         AppliedLines: JsonArray;
         PendingRequest: JsonObject;
         ApplyReady: Boolean;
@@ -192,8 +192,8 @@ codeunit 10076930 "Purch. Return Create Impl ori" implements "Msg Interface ori"
         NotFoundFixLbl: Label 'Check the vendor number, the document number, and the posted document number and line number.', Comment = 'is-IS=Athugaðu númer lánardrottins, númer skjalsins og númer og línunúmer bókaða skjalsins.';
         ConflictWhenLbl: Label 'vendorNo was sent with documentNo and it is not the buy-from vendor of that document.', Comment = 'is-IS=vendorNo var sent með documentNo og er ekki lánardrottinn sem keypt er frá á því skjali.';
         ConflictFixLbl: Label 'Omit vendorNo, or send the buy-from vendor of that document.', Comment = 'is-IS=Slepptu vendorNo, eða sendu lánardrottin sem keypt er frá á því skjali.';
-        InvalidWhenLbl: Label 'documentType is not ReturnOrder or CreditMemo, sourceType is not Receipt or Invoice, lineNo is not a positive whole number, or the Purchase Returns domain is turned off.', Comment = 'is-IS=documentType er ekki ReturnOrder eða CreditMemo, sourceType er ekki Receipt eða Invoice, lineNo er ekki jákvæð heiltala, eða innkaupaskilasviðið er óvirkt.';
-        InvalidFixLbl: Label 'Send ReturnOrder or CreditMemo, Receipt or Invoice, and a positive line number, or turn Purchase Returns on from the Inventory Setup page.', Comment = 'is-IS=Sendu ReturnOrder eða CreditMemo, Receipt eða Invoice og jákvætt línunúmer, eða kveiktu á innkaupaskilum á síðunni Uppsetning birgða.';
+        InvalidWhenLbl: Label 'documentType is not ReturnOrder or CreditMemo, sourceType is not Receipt or Invoice, or lineNo is not a positive whole number.', Locked = true;
+        InvalidFixLbl: Label 'Send ReturnOrder or CreditMemo, Receipt or Invoice, and a positive line number.', Locked = true;
         LineWhenLbl: Label 'The quantity is not greater than zero, is above the quantity left to reverse, the posted line is not an item line, it belongs to another vendor, the same posted line is sent twice, or a partial quantity was asked for a line that is split across several item entries.', Comment = 'is-IS=Magnið er ekki stærra en núll, er yfir magninu sem eftir er að bakfæra, bókaða línan er ekki vörulína, hún tilheyrir öðrum lánardrottni, sama bókaða línan er send tvisvar, eða beðið var um hlutamagn af línu sem skiptist á fleiri en eina vörufærslu.';
         LineFixLbl: Label 'Send a quantity greater than zero and at most the quantity still left to reverse, from an item line of the same vendor. Send the full remaining quantity when the line is split across several item entries.', Comment = 'is-IS=Sendu magn sem er stærra en núll og mest það magn sem enn er eftir að bakfæra, af vörulínu sama lánardrottins. Sendu allt magnið sem eftir er þegar línan skiptist á fleiri en eina vörufærslu.';
         OpenWhenLbl: Label 'The purchase document named by documentNo is not open.', Comment = 'is-IS=Innkaupaskjalið sem documentNo nefnir er ekki opið.';
@@ -226,7 +226,6 @@ codeunit 10076930 "Purch. Return Create Impl ori" implements "Msg Interface ori"
         Preconditions: JsonArray;
         ChangesLbl: Label 'Creates an open purchase return order or credit memo, or adds lines to an existing open one, and copies the selected posted item lines onto it. Each new item line applies back to the original item entry. A smaller quantity is stored when the posted line applies to one item entry. Nothing is posted, and a refusal saves nothing.', Comment = 'is-IS=Stofnar opna innkaupaskilapöntun eða kreditreikning, eða bætir línum á opið skjal sem er til, og afritar valdar bókaðar vörulínur á það. Hver ný vörulína tengist aftur við upphaflegu vörufærsluna. Minna magn er vistað þegar bókaða línan tengist einni vörufærslu. Ekkert er bókað og höfnun vistar ekkert.';
     begin
-        Preconditions.Add('The Purchase Returns domain is on.');
         Preconditions.Add('Each posted line is an item line of the same vendor, and the quantity is still left to reverse.');
         Preconditions.Add('An existing document is open and has the same document type.');
         Effect.Add('effect', 'write');

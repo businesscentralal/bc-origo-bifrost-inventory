@@ -146,7 +146,6 @@ codeunit 10076894 "Reservation Get Impl ori" implements "Msg Interface ori", "Ms
     var
         Preconditions: JsonArray;
     begin
-        Preconditions.Add('The Reservations domain is turned on in Inventory Setup.');
         Preconditions.Add('The caller can read the Reservation Entry table.');
         Effect.Add('effect', 'read');
         Effect.Add('changes', 'Nothing. The reservation entries are read as they are; nothing is reserved, cancelled or posted.');
