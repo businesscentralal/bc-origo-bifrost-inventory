@@ -76,9 +76,13 @@ codeunit 96909 "Assembly Order Post Tests"
         Request.Add('documentNo', Header."No.");
         Request.Add('quantityToAssemble', 5);
         Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, Response);
-        // [THEN] Business Central's validation refuses it and nothing is changed
+        // [THEN] The quantity is refused before anything is written (#337) and nothing is changed
         Assert.AreEqual('Error', GetText(Response, 'status'), 'Too large quantity is refused.');
-        Assert.AreEqual('BusinessCentralError', GetText(Response, 'code'), 'Refusal code.');
+        Assert.AreEqual('InvalidParameter', GetText(Response, 'code'), 'Refusal code.');
+        Assert.AreEqual('quantityToAssemble', GetText(Response, 'parameter'), 'Refused parameter.');
+        Assert.AreEqual('5', GetText(Response, 'received'), 'Received value.');
+        Assert.IsTrue(GetText(Response, 'expected').Contains('4'), 'The remaining quantity is named.');
+        Assert.AreNotEqual('', GetText(Response, 'nextStep'), 'Next step.');
         Assert.AreEqual(Before, Snapshot(Header, ParentItem."No.", ComponentItem."No."), 'The refused call changes nothing.');
     end;
 
