@@ -95,6 +95,11 @@ code; Item Charge an item charge; Inventory Period an inventory period; every ot
 upgrade run the same suggestion once per company, without confirmation, and only for a company that has no setup row yet; an
 existing row is never changed.
 
+When an item has an item tracking code and Item Tracking is off, Inventory Setup shows a notification when it is opened. The
+switch is not turned on automatically. `Inventory.Tracking.Assign` accepts `expirationDate`; if the item tracking code requires a
+manual expiration date and it was left out, remove the tracking with `Inventory.Tracking.Delete`, assign again with the date and
+post.
+
 ## Statistics and counting compatibility
 
 Assembly and transfer statistics are read-only **requests**: they retain their published Inbound

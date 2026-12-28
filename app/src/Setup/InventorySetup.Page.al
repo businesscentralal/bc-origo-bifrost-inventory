@@ -1,5 +1,7 @@
 namespace Origo.Bifrost.Inventory;
 
+using Microsoft.Inventory.Item;
+
 /// <summary>
 /// Company page for turning Bifrost Inventory domains on or off.
 /// </summary>
@@ -134,5 +136,24 @@ page 10076835 "Inventory Setup ori"
     trigger OnOpenPage()
     begin
         Rec.InsertIfNotExists();
+        NotifyTrackedItemsWhileOff();
+    end;
+
+    // The switch is never turned on here: a switch that is off cannot be told apart from one an administrator turned off.
+    local procedure NotifyTrackedItemsWhileOff()
+    var
+        Item: Record Item;
+        TrackingNotification: Notification;
+        TrackedItemsLbl: Label 'Items use item tracking, but Item Tracking is off, so the item tracking message types are not listed. Use Suggest Setup or turn on Item Tracking.', Comment = 'is-IS=Vörur nota vörurakningu en Vörurakning er óvirk og því eru skilaboðategundir vörurakningar ekki listaðar. Notaðu Tillögu að uppsetningu eða kveiktu á Vörurakningu.';
+    begin
+        if Rec."Item Tracking" or not Item.ReadPermission() then
+            exit;
+        Item.SetFilter("Item Tracking Code", '<>%1', '');
+        if Item.IsEmpty() then
+            exit;
+        TrackingNotification.Id := '3f0f6f0b-5a0e-4a53-9a43-6b0c1f0e4231';
+        TrackingNotification.Message := TrackedItemsLbl;
+        TrackingNotification.Scope := NotificationScope::LocalScope;
+        TrackingNotification.Send();
     end;
 }

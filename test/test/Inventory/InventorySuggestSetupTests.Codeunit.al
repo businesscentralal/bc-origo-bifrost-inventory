@@ -1,4 +1,4 @@
-namespace Origo.Bifrost.Inventory.Test;
+﻿namespace Origo.Bifrost.Inventory.Test;
 
 using Microsoft.Inventory.BOM;
 using Microsoft.Inventory.Item;
@@ -6,6 +6,7 @@ using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Setup;
 using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
+using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Upgrade;
 using System.TestLibraries.Utilities;
 using System.Upgrade;
@@ -22,6 +23,8 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         ConfirmReply: Boolean;
         ConfirmCount: Integer;
         ConfirmText: Text;
+        NotificationCount: Integer;
+        NotificationText: Text;
 
     [Test]
     procedure Default_NewSetupHasEveryDomainOff()
@@ -317,6 +320,88 @@ codeunit 97901 "Inventory Suggest Setup Tests"
     local procedure IsItemRuleDomain(Domain: Enum "Inventory Domain ori"): Boolean
     begin
         exit(not (Domain in [Domain::TransferOrders, Domain::Assembly, Domain::ItemTracking, Domain::ItemCharge, Domain::InventoryPeriod]));
+    end;
+
+    [Test]
+    [HandlerFunctions('TrackingNotificationHandler')]
+    procedure Scenario423_AC01_TrackedItemAndDomainOff_Notifies()
+    var
+        Setup: Record "Inventory Setup ori";
+    begin
+        // [SCENARIO #423] AC1 | Opening Inventory Setup names the switched-off domain; the switch stays off.
+        PrepareTracking(false, true);
+        OpenSetupPage();
+        Assert.AreEqual(1, NotificationCount, 'One notification.');
+        Assert.IsTrue(NotificationText.Contains('Item Tracking') or NotificationText.Contains('Vörurakning'), NotificationText);
+        Setup.Get();
+        Assert.IsFalse(Setup."Item Tracking", 'Opening the page does not turn the domain on.');
+    end;
+
+    [Test]
+    procedure Scenario423_AC01_DomainOn_NoNotification()
+    begin
+        // [SCENARIO #423] AC1 | Without a handler any notification fails the test.
+        PrepareTracking(true, true);
+        OpenSetupPage();
+    end;
+
+    [Test]
+    procedure Scenario423_AC01_NoTrackedItem_NoNotification()
+    begin
+        // [SCENARIO #423] AC1 | An item without a tracking code is not enough.
+        PrepareTracking(false, false);
+        OpenSetupPage();
+    end;
+
+    [Test]
+    procedure Scenario423_AC01_NoItemReadPermission_NoNotification()
+    var
+        Item: Record Item;
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+    begin
+        // [SCENARIO #423] AC1 | A caller who cannot read Item gets no notification and no error.
+        PrepareTracking(false, true);
+        Commit();
+        LowerPermissions.StartLoggingNAVPermissions();
+        LowerPermissions.SetExactPermissionSet('Inv Setup No Item');
+        LowerPermissions.AddPermissionSet('Test Runner - Exec');
+        Assert.IsFalse(Item.ReadPermission(), 'The caller cannot read Item.');
+        OpenSetupPage();
+        LowerPermissions.StopLoggingNAVPermissions();
+    end;
+
+    [SendNotificationHandler]
+    procedure TrackingNotificationHandler(var TrackingNotification: Notification): Boolean
+    begin
+        NotificationCount += 1;
+        NotificationText := TrackingNotification.Message;
+    end;
+
+    local procedure PrepareTracking(DomainOn: Boolean; Tracked: Boolean)
+    var
+        Setup: Record "Inventory Setup ori";
+        Item: Record Item;
+    begin
+        NotificationCount := 0;
+        ClearSources();
+        CreateItem();
+        if Tracked then begin
+            Item.Get('ZZ267ITEM');
+            Item."Item Tracking Code" := 'ZZ423';
+            Item.Modify(false);
+        end;
+        Setup.InsertIfNotExists();
+        Setup.Get();
+        Setup."Item Tracking" := DomainOn;
+        Setup.Modify(false);
+    end;
+
+    local procedure OpenSetupPage()
+    var
+        SetupPage: TestPage "Inventory Setup ori";
+    begin
+        SetupPage.OpenView();
+        SetupPage.Close();
     end;
 
     local procedure ClearSources()

@@ -349,6 +349,243 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
         Assert.IsTrue(ReceiptUndo.GetEffect(Contract), 'Released interface remains available for compatibility.');
     end;
 
+    /// <summary>Two lots with different expiration dates on a purchase line reach the item ledger, and a later sale posts without a lot.</summary>
+    [Test]
+    procedure Scenario423_AC05_AC07_PurchaseLineExpirationDates()
+    var
+        Item: Record Item;
+        Line: Record "Purchase Line";
+    begin
+        CreateExpiryPurchase(Item, Line);
+        AssertStatus(AssignExpiryLots(SourceObject(Line), true), 'Success');
+        AssertExpiryReservations(Item."No.", Database::"Purchase Line");
+
+        ReceiveCurrentTracking(Line, 10);
+
+        AssertExpiryLedger(Item."No.");
+        AssertSaleWithoutLot(Item);
+    end;
+
+    /// <summary>The same on an item journal purchase line.</summary>
+    [Test]
+    procedure Scenario423_AC05_AC07_ItemJournalExpirationDates()
+    var
+        Item: Record Item;
+        Line: Record "Item Journal Line";
+    begin
+        CreateExpiryJournal(Item, Line);
+        AssertStatus(AssignExpiryLots(GenericSource('ItemJournalLine', Line.SystemId), true), 'Success');
+        AssertExpiryReservations(Item."No.", Database::"Item Journal Line");
+
+        LibraryInventory.PostItemJournalLine(Line."Journal Template Name", Line."Journal Batch Name");
+
+        AssertExpiryLedger(Item."No.");
+        AssertSaleWithoutLot(Item);
+    end;
+
+    /// <summary>Without expirationDate the assignment succeeds and the receipt stops; delete, assign with dates and post.</summary>
+    [Test]
+    procedure Scenario423_AC06_PurchaseWithoutExpirationDate()
+    var
+        Item: Record Item;
+        Line: Record "Purchase Line";
+    begin
+        CreateExpiryPurchase(Item, Line);
+        AssertStatus(AssignExpiryLots(SourceObject(Line), false), 'Success');
+        AssertExcess(AssignExpiryLots(SourceObject(Line), true), 'entries', 0);
+        Commit();
+
+        asserterror ReceiveCurrentTracking(Line, 10);
+        Assert.ExpectedError('Expiration Date');
+
+        Line.Get(Line."Document Type", Line."Document No.", Line."Line No.");
+        RecoverWithDates(SourceObject(Line));
+        ReceiveCurrentTracking(Line, 10);
+        AssertExpiryLedger(Item."No.");
+    end;
+
+    /// <summary>The same refusal and recovery on the item journal line.</summary>
+    [Test]
+    procedure Scenario423_AC06_ItemJournalWithoutExpirationDate()
+    var
+        Item: Record Item;
+        Line: Record "Item Journal Line";
+    begin
+        CreateExpiryJournal(Item, Line);
+        AssertStatus(AssignExpiryLots(GenericSource('ItemJournalLine', Line.SystemId), false), 'Success');
+        Commit();
+
+        asserterror LibraryInventory.PostItemJournalLine(Line."Journal Template Name", Line."Journal Batch Name");
+        Assert.ExpectedError('Expiration Date');
+
+        RecoverWithDates(GenericSource('ItemJournalLine', Line.SystemId));
+        LibraryInventory.PostItemJournalLine(Line."Journal Template Name", Line."Journal Batch Name");
+        AssertExpiryLedger(Item."No.");
+    end;
+
+    /// <summary>Search words, short description and the two help examples, in English and Icelandic.</summary>
+    [Test]
+    procedure Scenario423_AC03_AC04_SearchWordsAndExamples()
+    var
+        Implementation: Interface "Msg Interface ori";
+        Discovery: Interface "Msg Discovery ori";
+        Contract: Interface "Msg Contract ori";
+        Examples: JsonArray;
+        ExamplesText: Text;
+        Notes: Text;
+        SavedLanguage: Integer;
+    begin
+        SavedLanguage := GlobalLanguage();
+        Implementation := "Message Type ori"::"Inventory.Tracking.Assign";
+        Discovery := "Message Type ori"::"Inventory.Tracking.Assign";
+        Contract := "Message Type ori"::"Inventory.Tracking.Assign";
+
+        GlobalLanguage(1033);
+        AssertContainsAll(Discovery.GetKeywords(), 'expiration date|expiry|best before|lot on purchase receipt|lot on item journal');
+        AssertContainsAll(Implementation.GetDescription(), 'expiration dates');
+        GlobalLanguage(1039);
+        AssertContainsAll(Discovery.GetKeywords(), 'fyrningardagsetning|síðasti neysludagur|lota við móttöku|lota á birgðabókarlínu');
+        AssertContainsAll(Implementation.GetDescription(), 'fyrningardagsetning');
+
+        Contract.GetExamples(Examples);
+        Examples.WriteTo(ExamplesText);
+        AssertContainsAll(ExamplesText, 'Two lots with different expiration dates on one purchase line|on an item journal line|2027-03-31|2027-06-30|ItemJournalLine');
+        Contract.GetNotes(Notes);
+        AssertContainsAll(Notes, 'posting the inbound purchase or item journal line stops|Inventory.Tracking.Delete, assign again with expirationDate');
+        GlobalLanguage(SavedLanguage);
+    end;
+
+    local procedure AssertContainsAll(Value: Text; Phrases: Text)
+    var
+        Phrase: Text;
+    begin
+        foreach Phrase in Phrases.Split('|') do
+            Assert.IsTrue(Value.Contains(Phrase), Phrase + ' is missing in: ' + Value);
+    end;
+
+    local procedure CreateExpiryItem(var Item: Record Item)
+    var
+        ItemTrackingCode: Record "Item Tracking Code";
+    begin
+        RemoveOrphanEntryRelations();
+        LibraryInventory.CreateItemTrackingCode(ItemTrackingCode);
+        ItemTrackingCode.Validate("Use Expiration Dates", true);
+        ItemTrackingCode.Validate("Man. Expir. Date Entry Reqd.", true);
+        ItemTrackingCode.Validate("Lot Specific Tracking", false);
+        ItemTrackingCode.Validate("Lot Purchase Inbound Tracking", true);
+        ItemTrackingCode.Modify(true);
+        LibraryInventory.CreateItem(Item);
+        Item.Validate("Item Tracking Code", ItemTrackingCode.Code);
+        Item.Modify(true);
+    end;
+
+    local procedure CreateExpiryPurchase(var Item: Record Item; var Line: Record "Purchase Line")
+    var
+        Header: Record "Purchase Header";
+    begin
+        CreateExpiryItem(Item);
+        LibraryPurchase.CreatePurchHeader(Header, Header."Document Type"::Order, '');
+        LibraryPurchase.CreatePurchaseLine(Line, Header, Line.Type::Item, Item."No.", 10);
+    end;
+
+    local procedure CreateExpiryJournal(var Item: Record Item; var Line: Record "Item Journal Line")
+    var
+        JournalTemplate: Record "Item Journal Template";
+        Batch: Record "Item Journal Batch";
+    begin
+        CreateExpiryItem(Item);
+        LibraryInventory.CreateItemJournalTemplate(JournalTemplate);
+        LibraryInventory.CreateItemJournalBatch(Batch, JournalTemplate.Name);
+        LibraryInventory.CreateItemJournalLine(Line, Batch."Journal Template Name", Batch.Name, Line."Entry Type"::Purchase, Item."No.", 10);
+    end;
+
+    local procedure AssignExpiryLots(Source: JsonObject; WithDates: Boolean): JsonObject
+    var
+        Request: JsonObject;
+        Entries: JsonArray;
+        First: JsonObject;
+        Second: JsonObject;
+        Response: JsonObject;
+    begin
+        First := TrackingObject('EXP-A', '', 4);
+        Second := TrackingObject('EXP-B', '', 6);
+        if WithDates then begin
+            First.Add('expirationDate', Format(ExpiryDate(1), 0, 9));
+            Second.Add('expirationDate', Format(ExpiryDate(2), 0, 9));
+        end;
+        Entries.Add(First);
+        Entries.Add(Second);
+        Request.Add('source', Source);
+        Request.Add('entries', Entries);
+        ExecuteTracking(Request, false, Response);
+        exit(Response);
+    end;
+
+    local procedure RecoverWithDates(Source: JsonObject)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        Request.Add('source', Source);
+        ExecuteTracking(Request, true, Response);
+        AssertStatus(Response, 'Success');
+        AssertStatus(AssignExpiryLots(Source, true), 'Success');
+    end;
+
+    local procedure ExpiryDate(Index: Integer): Date
+    begin
+        exit(WorkDate() + 100 * Index);
+    end;
+
+    local procedure AssertExpiryReservations(ItemNo: Code[20]; SourceTable: Integer)
+    var
+        Entry: Record "Reservation Entry";
+    begin
+        Entry.SetRange("Item No.", ItemNo);
+        Entry.SetRange("Source Type", SourceTable);
+        Assert.AreEqual(2, Entry.Count(), 'Two tracking entries.');
+        Entry.SetRange("Lot No.", 'EXP-A');
+        Entry.FindFirst();
+        Assert.AreEqual(4, Entry."Quantity (Base)", 'First lot quantity.');
+        Assert.AreEqual(ExpiryDate(1), Entry."Expiration Date", 'First lot date.');
+        Entry.SetRange("Lot No.", 'EXP-B');
+        Entry.FindFirst();
+        Assert.AreEqual(6, Entry."Quantity (Base)", 'Second lot quantity.');
+        Assert.AreEqual(ExpiryDate(2), Entry."Expiration Date", 'Second lot date.');
+    end;
+
+    local procedure AssertExpiryLedger(ItemNo: Code[20])
+    var
+        Ledger: Record "Item Ledger Entry";
+    begin
+        Ledger.SetRange("Item No.", ItemNo);
+        Ledger.SetRange("Lot No.", 'EXP-A');
+        Ledger.FindFirst();
+        Assert.AreEqual(4, Ledger.Quantity, 'First lot quantity posted.');
+        Assert.AreEqual(ExpiryDate(1), Ledger."Expiration Date", 'First lot date posted.');
+        Ledger.SetRange("Lot No.", 'EXP-B');
+        Ledger.FindFirst();
+        Assert.AreEqual(6, Ledger.Quantity, 'Second lot quantity posted.');
+        Assert.AreEqual(ExpiryDate(2), Ledger."Expiration Date", 'Second lot date posted.');
+    end;
+
+    local procedure AssertSaleWithoutLot(Item: Record Item)
+    var
+        Header: Record "Sales Header";
+        Line: Record "Sales Line";
+        Ledger: Record "Item Ledger Entry";
+        LibrarySales: Codeunit "Library - Sales";
+    begin
+        LibrarySales.CreateSalesHeader(Header, Header."Document Type"::Order, '');
+        LibrarySales.CreateSalesLine(Line, Header, Line.Type::Item, Item."No.", 1);
+        LibrarySales.PostSalesDocument(Header, true, false);
+        Ledger.SetRange("Item No.", Item."No.");
+        Ledger.SetRange("Entry Type", Ledger."Entry Type"::Sale);
+        Ledger.FindFirst();
+        Assert.AreEqual(-1, Ledger.Quantity, 'Sale posted.');
+        Assert.AreEqual('', Ledger."Lot No.", 'The sale posts without a lot.');
+    end;
+
     local procedure PostTrackedReceipt(var PurchaseLine: Record "Purchase Line"; ReceiveQuantity: Decimal)
     var
         Header: Record "Purchase Header";

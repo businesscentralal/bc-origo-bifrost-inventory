@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.Tracking.Assign is easier to find for lots and expiration dates (#423)
+
+- Inventory Setup shows a notification when an item has an item tracking code and Item Tracking is off. The switch is not turned on automatically, because an off switch cannot be told apart from one an administrator turned off.
+- The `Data.Records.Set` refusals on Reservation Entry (337) and Tracking Specification (336) name `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete`.
+- New search words in English and Icelandic, the short description names expiration dates, the help has two expiration date examples and says what to do when `expirationDate` was left out.
+- Tests in codeunits 96974, `Inv. Guard Execute` and 97901. No new object IDs, message types or parameters. No docs impact.
+
 ### Fixed - Sales.ReturnOrder.CreateFromPosted names the posted document in Icelandic (#420)
 
 - Four refusals (line not found, line of another customer, text line, quantity above what is left) put the English word "Invoice" or "Shipment" into the Icelandic sentence. `Sales Ret. Ord. Post. Impl ori` (10077032) now has a separate text for the invoice and for the shipment, for example "Lína 10000 í bókuðum reikningi NOPE fannst ekki." The English texts, the codes and the parameters do not change.
