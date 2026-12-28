@@ -164,7 +164,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Request.Add('unitPrice', 99);
         InitArgument(TempArgument, Item."No.", Request);
         Commit();
-        VerifyRefused(TempArgument, 'PermissionDenied', 'unitPrice', 'Permission denied');
+        VerifyRefusedBilingual(TempArgument, 'PermissionDenied', 'unitPrice', '99', 'Permission denied');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Restricted field unchanged.');
         FieldAccess.OpenEdit();
@@ -626,6 +626,36 @@ codeunit 96939 "Inventory Price Write Tests"
         Assert.AreEqual(ExpectedParameter, ResponseText(Response, 'parameter'), 'parameter');
         Assert.IsTrue(ResponseText(Response, 'error').Contains(ExpectedText), 'The refusal keeps its text: ' + ResponseText(Response, 'error'));
         Assert.AreNotEqual('', ResponseText(Response, 'nextStep'), 'nextStep');
+    end;
+
+    // Runs the same refusal in English and Icelandic: same code, parameter and received value, translated error and next step.
+    local procedure VerifyRefusedBilingual(var TempArgument: Record "Message Argument ori" temporary; ExpectedCode: Text; ExpectedParameter: Text; ExpectedReceived: Text; ExpectedText: Text)
+    var
+        English: JsonObject;
+        Icelandic: JsonObject;
+        Request: JsonObject;
+        ItemNo: Code[20];
+        PreviousLanguage: Integer;
+    begin
+        Request := TempArgument.GetRequestJson();
+        ItemNo := CopyStr(TempArgument.Subject, 1, MaxStrLen(ItemNo));
+        VerifyRefused(TempArgument, ExpectedCode, ExpectedParameter, ExpectedText);
+        English := TempArgument.GetResponseJson();
+        // An argument keeps the errors it has answered, so each language gets its own.
+        InitArgument(TempArgument, ItemNo, Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        Icelandic := TempArgument.GetResponseJson();
+        Assert.AreEqual('Error', ResponseText(Icelandic, 'status'), 'The request is refused in Icelandic.');
+        Assert.AreEqual(ExpectedCode, ResponseText(Icelandic, 'code'), 'code in Icelandic');
+        Assert.AreEqual(ExpectedParameter, ResponseText(Icelandic, 'parameter'), 'parameter in Icelandic');
+        Assert.AreEqual(ExpectedReceived, ResponseText(English, 'received'), 'received');
+        Assert.AreEqual(ExpectedReceived, ResponseText(Icelandic, 'received'), 'received in Icelandic');
+        Assert.AreNotEqual('', ResponseText(Icelandic, 'nextStep'), 'nextStep in Icelandic');
+        Assert.AreNotEqual(ResponseText(English, 'error'), ResponseText(Icelandic, 'error'), 'The error text is translated.');
+        Assert.AreNotEqual(ResponseText(English, 'nextStep'), ResponseText(Icelandic, 'nextStep'), 'The next step is translated.');
     end;
 
     local procedure ResponseText(Response: JsonObject; Name: Text): Text
