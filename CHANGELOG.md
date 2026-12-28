@@ -30,6 +30,12 @@
 - Behaviour change: when `shipmentDate` and `receiptDate` were both sent and did not fit, the call answered `Success` with another shipment date than the one requested. `Transfer Order Create Impl ori` (10076902) now answers `InvalidParameter` for `receiptDate`. `expected` holds the receipt date that Business Central calculates from the requested shipment date, the shipping time, the warehouse handling times and the calendars. No header and no line is created; the new codeunit `Transfer Order Create Proc ori` (10076967, in `BIFROST InvWrite ori`) creates the order in one transaction.
 - Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
 - The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
+### Fixed - price lists are refused while Business Central does not use them (#392)
+
+- Behaviour change: `Price.List.Set` and `Price.List.Activate` now answer `PreconditionFailed` while the Business Central feature "New sales pricing experience" is off or its data update is not finished. Before, they answered `Success`, but Business Central ignored the list and orders kept the old prices. This applies to sales and purchase lists; no price-list header, line or status is written.
+- The next step names the Feature Management page, in English and Icelandic. An already active or a missing list gets the same answer, not a next step to a price-list page that cannot be opened.
+- The help of both types and `docs/price-lists.md` name the feature as a precondition.
+- New test objects: codeunits 97923 `Price Feature Handler ori` and 97924 `Price Feature Perm Tests ori`, permission sets 97924 `Inv Price List User` and 97925 `Inv Feature Status`; further tests in codeunit 96987. No new app object IDs.
 ### Fixed - Inventory.Reservation.AutoReserve suggests a next step that fits the refusal (#383)
 
 - Every `PreconditionFailed` refusal of a sales line told the caller to change the item's Reserve setting. Only the refusal for Reserve set to Never still does. A line without an outstanding quantity asks for a sales order line with an outstanding quantity (also in `expected`). A line that is not on a sales order, is not an item line, has no inventory item, is a drop shipment or special order, or has no shipment date gets its own next step, in English and Icelandic. Codeunit `Reserv. AutoReserve Proc ori` (10076896).
