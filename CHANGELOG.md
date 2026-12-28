@@ -30,6 +30,12 @@
 - Behaviour change: when `shipmentDate` and `receiptDate` were both sent and did not fit, the call answered `Success` with another shipment date than the one requested. `Transfer Order Create Impl ori` (10076902) now answers `InvalidParameter` for `receiptDate`. `expected` holds the receipt date that Business Central calculates from the requested shipment date, the shipping time, the warehouse handling times and the calendars. No header and no line is created; the new codeunit `Transfer Order Create Proc ori` (10076967, in `BIFROST InvWrite ori`) creates the order in one transaction.
 - Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
 - The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
+### Fixed - price lists are refused while Business Central does not use them (#392)
+
+- Behaviour change: `Price.List.Set` and `Price.List.Activate` now answer `PreconditionFailed` while the Business Central feature "New sales pricing experience" is off or its data update is not finished. Before, they answered `Success`, but Business Central ignored the list and orders kept the old prices. This applies to sales and purchase lists; no price-list header, line or status is written.
+- The next step names the Feature Management page, in English and Icelandic. An already active or a missing list gets the same answer, not a next step to a price-list page that cannot be opened.
+- The help of both types and `docs/price-lists.md` name the feature as a precondition.
+- New test objects: codeunits 97923 `Price Feature Handler ori` and 97924 `Price Feature Perm Tests ori`, permission sets 97924 `Inv Price List User` and 97925 `Inv Feature Status`; further tests in codeunit 96987. No new app object IDs.
 ### Fixed - generic writes work for a user without this app's permission sets (#389)
 
 - `Data.Records.Set` on any table, also one this app has nothing to do with, failed with "Sorry, the current permissions prevented the action" when the user had no execute right on this app's data guards. The 11 guard codeunits (10076838, 10076843, 10076846, 10076847, 10076848, 10076920, 10076923, 10076956, 10076984, 10076993 and 10076999) now have `InherentPermissions = X` and `InherentEntitlements = X`.

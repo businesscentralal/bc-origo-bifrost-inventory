@@ -35,6 +35,8 @@ codeunit 10076983 "Price List Contract ori"
         SetChangesLbl: Label 'Creates or updates Draft price-list headers and numbered lines using native validation; does not activate, delete or post.', Comment = 'is-IS=Stofnar eða uppfærir verðlistahausa í Drögum og númeraðar línur með hefðbundinni sannprófun; virkjar ekki, eyðir ekki eða bókar.';
         ActivateChangesLbl: Label 'Activates one verified Draft price list and its lines using native status validation; changes subsequent price calculations without posting or deleting.', Comment = 'is-IS=Virkjar einn yfirfarinn verðlista í Drögum og línur hans með hefðbundinni stöðusannprófun; breytir síðari verðútreikningum án bókunar eða eyðingar.';
         PreconditionsLbl: Label 'The Item Price domain must be enabled. The caller needs write permission on both Price List Header and Price List Line.', Comment = 'is-IS=Kveikt verður að vera á sviðinu Vöruverð. Kallandi þarf skrifheimild á bæði verðlistahausa og verðlistalínur.';
+        FeaturePreconditionLbl: Label 'The Business Central feature "New sales pricing experience" must be enabled in Feature Management and its data update finished. Until then Business Central does not use price lists, and the call answers PreconditionFailed without writing anything.', Locked = true;
+        FeatureFixLbl: Label 'Ask an administrator to turn on the feature on the Feature Management page and to finish its data update, then retry. The feature cannot be turned off again.', Locked = true;
         ErrorWhenLbl: Label 'The request is malformed, the list is missing or not Draft, lines conflict, permissions or the domain prevent the operation, or native validation fails.', Comment = 'is-IS=Beiðnin er ógild, listann vantar eða hann er ekki í Drögum, línur stangast á, heimildir eða sviðið hindra aðgerðina eða hefðbundin sannprófun bregst.';
         ErrorFixLbl: Label 'Use the returned parameter and nextStep to correct the request or review the list on the Price Lists page before retrying.', Comment = 'is-IS=Notaðu færibreytuna og nextStep í svarinu til að leiðrétta beiðnina eða yfirfarðu listann á síðunni Verðlistar áður en reynt er aftur.';
         PermissionErrLbl: Label 'Write permission is required on Price List Header and Price List Line.', Comment = 'is-IS=Skrifheimild þarf á verðlistahausa og verðlistalínur.';
@@ -170,6 +172,7 @@ codeunit 10076983 "Price List Contract ori"
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, ErrorWhenLbl, ErrorFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorWhenLbl, MissingNextStep()));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorWhenLbl, ErrorFixLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, FeaturePreconditionLbl, FeatureFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErrLbl, PermissionNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, ErrorWhenLbl, NativeNextLbl));
         exit(true);
@@ -191,6 +194,7 @@ codeunit 10076983 "Price List Contract ori"
         Effect.Add('idempotent', not Activating);
         Effect.Add('permissionSet', 'BIFROST Full ori');
         Preconditions.Add(PreconditionsLbl);
+        Preconditions.Add(FeaturePreconditionLbl);
         Effect.Add('preconditions', Preconditions);
         exit(true);
     end;
