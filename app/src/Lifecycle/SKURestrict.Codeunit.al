@@ -18,7 +18,11 @@ codeunit 10076999 "SKU Restrict ori"
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", OnAfterIsTableWriteRestrictedForDataRecords, '', false, false)]
     local procedure RestrictStockkeepingUnit(TableNo: Integer; var IsRestricted: Boolean)
+    var
+        SetupMode: Codeunit "Bifrost Setup Mode ori";
     begin
+        if SetupMode.IsActive() then
+            exit;
         if TableNo = Database::"Stockkeeping Unit" then
             IsRestricted := true;
     end;
@@ -30,5 +34,42 @@ codeunit 10076999 "SKU Restrict ori"
             exit;
         if TableNo = Database::"Stockkeeping Unit" then
             Hint := SKUWriteHintTxt;
+    end;
+
+    // Setup mode: Data.Records.Set assigns a value before it calls Validate, so xRec already holds the new value
+    // and a Business Central trigger that compares with xRec would skip its check. These subscribers give xRec the
+    // stored value of that one field. An ordinary Validate (xRec differs from Rec) is left alone.
+
+    [EventSubscriber(ObjectType::Table, Database::"Stockkeeping Unit", OnBeforeValidateEvent, "Vendor No.", false, false)]
+    local procedure KeepSKUVendorNo(var Rec: Record "Stockkeeping Unit"; var xRec: Record "Stockkeeping Unit")
+    var
+        Stored: Record "Stockkeeping Unit";
+    begin
+        if Rec.IsTemporary() or (xRec."Vendor No." <> Rec."Vendor No.") then
+            exit;
+        if not IsSetupModeActive() then
+            exit;
+        if Stored.Get(Rec."Location Code", Rec."Item No.", Rec."Variant Code") then
+            xRec."Vendor No." := Stored."Vendor No.";
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"Stockkeeping Unit", OnBeforeValidateEvent, "Phys Invt Counting Period Code", false, false)]
+    local procedure KeepSKUPhysInvtCountingPeriodCode(var Rec: Record "Stockkeeping Unit"; var xRec: Record "Stockkeeping Unit")
+    var
+        Stored: Record "Stockkeeping Unit";
+    begin
+        if Rec.IsTemporary() or (xRec."Phys Invt Counting Period Code" <> Rec."Phys Invt Counting Period Code") then
+            exit;
+        if not IsSetupModeActive() then
+            exit;
+        if Stored.Get(Rec."Location Code", Rec."Item No.", Rec."Variant Code") then
+            xRec."Phys Invt Counting Period Code" := Stored."Phys Invt Counting Period Code";
+    end;
+
+    local procedure IsSetupModeActive(): Boolean
+    var
+        SetupMode: Codeunit "Bifrost Setup Mode ori";
+    begin
+        exit(SetupMode.IsActive());
     end;
 }
