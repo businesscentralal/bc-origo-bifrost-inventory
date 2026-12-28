@@ -101,3 +101,7 @@ Require (!$settings.skipUpgrade -and !($defaultSettings.settings.skipUpgrade -co
 
 if ($failures.Count) { throw ("Bifrost pipeline contract failed:`n- " + ($failures -join "`n- ")) }
 Write-Host 'Bifrost pipeline contract passed: sequential builds, shared identity, Test republish wiring, production internals stripping, cleanup, signing request, settings sync and upgrade modes.'
+
+# Inventory #419: deterministic transport recovery checks, without a BC connection.
+& (Join-Path $PSScriptRoot 'Test-ClientServicesOpenRetry.ps1')
+& (Join-Path $PSScriptRoot 'Test-ClientServicesResume.ps1')

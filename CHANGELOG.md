@@ -7,6 +7,11 @@
 - An unknown `productNo` was answered with `BusinessCentralError` "Product No. (custom) must have a value", although the caller had sent a number. `Price List Process ori` (10076982) now answers `RecordNotFound` with `parameter` `productNo` and `received`. The text, in English or Icelandic, names the line and the product type, and the next step says to send a number that exists for that type or the correct `assetType`.
 - This covers Item, Resource, Resource Group, Item Discount Group and G/L Account. Without `assetType` the type of the existing line is used, otherwise Item. The check runs before the price list is created or changed; one wrong line refuses the whole call.
 - The Set help and `docs/price-lists.md` describe the refusal. New test objects: codeunit 97926 `Price List Product Tests ori` and permission set 97926 `Inv Price Prod User`. No new app object IDs.
+### Fixed - CI resumes after a dropped test session (#419)
+
+- The test runner opens a fresh client session after a transport drop and resumes at the first incomplete codeunit, sharing at most two recoveries across opening, test-list loading and execution. Completed results stay once; recorded failures and incomplete results fail the job. Offline recovery checks run in the pipeline guard.
+- Pull requests build the product app from their own source instead of reusing a previous main build. No AL objects or object IDs changed.
+
 
 ### Fixed - Inventory.PhysInventoryOrder.Create refuses an unknown location (#382)
 
@@ -36,6 +41,13 @@
 - Behaviour change: when `shipmentDate` and `receiptDate` were both sent and did not fit, the call answered `Success` with another shipment date than the one requested. `Transfer Order Create Impl ori` (10076902) now answers `InvalidParameter` for `receiptDate`. `expected` holds the receipt date that Business Central calculates from the requested shipment date, the shipping time, the warehouse handling times and the calendars. No header and no line is created; the new codeunit `Transfer Order Create Proc ori` (10076967, in `BIFROST InvWrite ori`) creates the order in one transaction.
 - Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
 - The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
+### Fixed - Sales.ReturnOrder.CreateFromPosted returns the requested quantity of a split shipment (#364)
+
+- A request for 2 pieces of an invoice line that was shipped as 4 + 6 gave a credit memo for all 10. The posted line was handed to the standard copy with the requested `Quantity` but the full `Quantity (Base)`, and the copy splits on the base quantity. `Sales Ret. Ord. Post. Impl ori` (10077032) now sets the base quantity for invoice and shipment lines, with and without item tracking, also when the same line is sent twice. A request for all that is left takes the base quantity that is left.
+- The line discount, invoice discount and VAT amounts follow the requested quantity. The standard copy scaled the invoice discount of a split line with item tracking by the shipped entry, so the credited amount was wrong also for a full return; the discount is now shared by quantity.
+- After the copy the item lines are compared with the requested quantity of each posted line. A difference is refused with `BusinessCentralError` and nothing is created or changed.
+- The notes text of the help is now English only and says that one posted line can give several item lines. The notes and the response field `applFromItemEntryNo` say where the cost link of a tracked item is.
+- Tests in codeunit 96991. No new object IDs.
 ### Fixed - price lists are refused while Business Central does not use them (#392)
 
 - Behaviour change: `Price.List.Set` and `Price.List.Activate` now answer `PreconditionFailed` while the Business Central feature "New sales pricing experience" is off or its data update is not finished. Before, they answered `Success`, but Business Central ignored the list and orders kept the old prices. This applies to sales and purchase lists; no price-list header, line or status is written.
