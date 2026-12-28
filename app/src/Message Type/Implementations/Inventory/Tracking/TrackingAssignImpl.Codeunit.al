@@ -196,7 +196,7 @@ codeunit 10076897 "Tracking Assign Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Describes the overview chapter of the public tracking contract.</summary>
     procedure GetOverview(var Overview: Text): Boolean
     begin
-        Overview := 'Assigns lot, serial or package tracking to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.';
+        Overview := 'Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.';
         exit(true);
     end;
 
