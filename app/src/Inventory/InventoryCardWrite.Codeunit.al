@@ -20,6 +20,9 @@ codeunit 10076837 "Inventory Card Write ori"
         CostWriteDeniedErr: Label 'Permission denied to update item costs.', Comment = 'is-IS=Heimild hafnað til að uppfæra vörukostnað.';
         ParameterErr: Label 'Unsupported price parameter %1.', Comment = '%1 = parameter name; is-IS=Verðfæribreytan %1 er ekki studd.';
         IdentifierErr: Label 'Item selection parameter %1 must be nonempty text.', Comment = '%1 = parameter name; is-IS=Vöruvalsfæribreytan %1 verður að vera texti sem er ekki tómur.';
+        NegativePriceErr: Label 'unitPrice is below zero.', Comment = 'is-IS=unitPrice er undir núlli.';
+        NegativePriceNextStepLbl: Label 'Send unitPrice as zero or more.', Comment = 'is-IS=Sendu unitPrice sem núll eða meira.';
+        NonNegativeExpectedTok: Label '>= 0', Locked = true;
         PriceWriteDeniedErr: Label 'Permission denied to update item unit price.', Comment = 'is-IS=Heimild hafnað til að uppfæra einingarverð vöru.';
         OneItemExpectedTok: Label 'exactly one item', Comment = 'is-IS=nákvæmlega ein vara';
         SelectItemNextStepLbl: Label 'Send subject, itemNo, itemId or a tableView that selects one item.', Comment = 'is-IS=Sendu subject, itemNo, itemId eða tableView sem velur eina vöru.';
@@ -225,6 +228,10 @@ codeunit 10076837 "Inventory Card Write ori"
             exit;
         if Reader.IsFieldWriteRestricted(Database::Item, Item.FieldNo("Unit Price")) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, PriceWriteDeniedErr, 'unitPrice', Format(UnitPrice, 0, 9), PriceFieldExpectedTok, PriceFieldNextStepLbl);
+            exit;
+        end;
+        if UnitPrice < 0 then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, NegativePriceErr, 'unitPrice', Format(UnitPrice, 0, 9), NonNegativeExpectedTok, NegativePriceNextStepLbl);
             exit;
         end;
         Item.LockTable();

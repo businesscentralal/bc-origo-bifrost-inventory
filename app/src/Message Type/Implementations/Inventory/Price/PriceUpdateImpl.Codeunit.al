@@ -83,7 +83,7 @@ codeunit 10076886 "Price Update Impl ori" implements "Msg Interface ori", "Msg D
         Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'Alias for the Item SystemId.'));
         Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'Alias for the Item SystemId.'));
         Parameters.Add(ContractMgt.Parameter('tableView', 'string', false, 'An Item table view; it must select exactly one item.'));
-        Parameters.Add(ContractMgt.Parameter('unitPrice', 'number', true, 'The new Unit Price of the item, as a JSON number or an invariant decimal text such as 25.5.'));
+        Parameters.Add(ContractMgt.Parameter('unitPrice', 'number', true, 'The new Unit Price of the item, as a JSON number or an invariant decimal text such as 25.5. It must be zero or more.'));
         Parameters.Add(ContractMgt.Parameter('allowBlocked', 'boolean', false, 'true permits changing a blocked item; default false.'));
         exit(true);
     end;
@@ -115,6 +115,7 @@ codeunit 10076886 "Price Update Impl ori" implements "Msg Interface ori", "Msg D
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'No item is selected: the subject is blank and no selection key is sent.', 'Send subject, itemNo, itemId or a tableView that selects one item.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'unitPrice is absent, null or empty.', 'Supply the new unit price.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Item Price domain is turned off in Inventory Setup.', 'Turn on the Item Price domain in Inventory Setup.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'unitPrice is below zero.', 'Send unitPrice as zero or more.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The subject, itemNo, SystemId key or tableView matches no item.', 'Select an existing item.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::AmbiguousRecord, 'Several items match the selection.', 'Send subject, itemNo, itemId or a tableView that selects one item.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The item is blocked and allowBlocked is not true.', 'Send allowBlocked as true if the price of the blocked item is to change, or select another item.'));
