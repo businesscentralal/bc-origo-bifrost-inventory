@@ -19,6 +19,7 @@ codeunit 96908 "Assembly Order Create Tests"
     var
         Assert: Codeunit "Library Assert";
         Helper: Codeunit "Assembly Order Test Helper";
+        MessageCount: Integer;
 
     [Test]
     procedure Create_AllRequiredFields_ReturnsSuccess()
@@ -453,6 +454,33 @@ codeunit 96908 "Assembly Order Create Tests"
         Assert.IsFalse(Response.Contains('warnings'), 'An error answer has no warnings field.');
     end;
 
+    /// <summary>Issue 369: a blocked parent item fails while the header is validated. The message box is not left switched off for later work in the session.</summary>
+    [Test]
+    [HandlerFunctions('CountMessageHandler')]
+    procedure Issue369_MessageBoxIsBackAfterAnError()
+    var
+        ParentItem, ComponentItem : Record Item;
+        Header: Record "Assembly Header";
+        AssemblyLineManagement: Codeunit "Assembly Line Management";
+        Request, Response : JsonObject;
+    begin
+        Response := CreateIssue369Order(WorkDate() - 1, 0, 1033);
+        Header.Get(Header."Document Type"::Order, GetResponseText(Response, 'documentNo'));
+        CreateDescriptionFixture(ParentItem, ComponentItem, Request);
+        ParentItem.Validate(Blocked, true);
+        ParentItem.Modify(true);
+        Commit(); // Keep the fixture across the rollback of the refused call.
+        MessageCount := 0;
+
+        asserterror Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", Request, Response);
+        Assert.IsTrue(GetLastErrorText().Contains(ParentItem."No."), GetLastErrorText());
+        Assert.AreEqual(0, MessageCount, 'No message box during the call.');
+
+        AssemblyLineManagement.UpdateAssemblyLines(Header, Header, Header.FieldNo("Item No."), true, 0, Header.FieldNo("Item No."));
+
+        Assert.AreEqual(1, MessageCount, 'The native message box is back after the error.');
+    end;
+
     /// <summary>Issue 369: the help lists the field warnings, in English for both languages.</summary>
     [Test]
     procedure Issue369_Help_ListsWarnings()
@@ -684,6 +712,12 @@ codeunit 96908 "Assembly Order Create Tests"
         Assert.AreEqual(ParameterName, GetResponseText(Response, 'parameter'), 'Exact invalid parameter.');
         Header.SetRange("Item No.", ParentItemNo);
         Assert.IsTrue(Header.IsEmpty(), 'Refused input must not create any header for the uniquely seeded item.');
+    end;
+
+    [MessageHandler]
+    procedure CountMessageHandler(Message: Text[1024])
+    begin
+        MessageCount += 1;
     end;
 
     [ConfirmHandler]

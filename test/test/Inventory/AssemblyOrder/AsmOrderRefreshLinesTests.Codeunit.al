@@ -262,6 +262,37 @@ codeunit 96906 "Asm. Order RefreshLines Tests"
         Assert.AreEqual(1, MessageCount, 'The native message box is back after the call.');
     end;
 
+    /// <summary>Issue 369: an error while the lines are built does not leave the message box switched off for later work in the session.</summary>
+    [Test]
+    [HandlerFunctions('CountMessageHandler')]
+    procedure Issue369_MessageBoxIsBackAfterAnError()
+    var
+        ComponentItem: Record Item;
+        FailingHeader, Header : Record "Assembly Header";
+        FailingLine: Record "Assembly Line";
+        AssemblyLineManagement: Codeunit "Assembly Line Management";
+    begin
+        CreateIssue369Order(Header, WorkDate() - 1);
+        CreateIssue369Order(FailingHeader, WorkDate() - 1);
+        // The check of the parent item passes. The blocked component is refused while Business Central builds the lines.
+        FailingLine.SetRange("Document Type", FailingHeader."Document Type");
+        FailingLine.SetRange("Document No.", FailingHeader."No.");
+        FailingLine.FindLast();
+        ComponentItem.Get(FailingLine."No.");
+        ComponentItem.Validate(Blocked, true);
+        ComponentItem.Modify(true);
+        Commit(); // Keep the fixture across the rollback of the refused call.
+        MessageCount := 0;
+
+        asserterror Refresh(FailingHeader);
+        Assert.IsTrue(GetLastErrorText().Contains(ComponentItem."No."), GetLastErrorText());
+        Assert.AreEqual(0, MessageCount, 'No message box during the call.');
+
+        AssemblyLineManagement.UpdateAssemblyLines(Header, Header, Header.FieldNo("Item No."), true, 0, Header.FieldNo("Item No."));
+
+        Assert.AreEqual(1, MessageCount, 'The native message box is back after the error.');
+    end;
+
     /// <summary>Issue 369: the help lists the field warnings, in English for both languages.</summary>
     [Test]
     procedure Issue369_Help_ListsWarnings()
