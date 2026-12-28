@@ -122,7 +122,6 @@ codeunit 10076878 "Period Get Impl ori" implements "Msg Interface ori", "Msg Dis
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Clear(Errors);
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Inventory Period domain is turned off for this company in Inventory Setup.', 'Turn the domain on from the Inventory Setup page.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller has no read permission on the Inventory Period table.', 'Ask an administrator for a permission set that grants it, for example the Bifrost "Read-Only" permission set.'));
         exit(true);
     end;
@@ -180,7 +179,7 @@ codeunit 10076878 "Period Get Impl ori" implements "Msg Interface ori", "Msg Dis
     procedure GetNotes(var Notes: Text): Boolean
     begin
         Notes := 'Read only. Every Inventory Period of the company is returned in the order of the ending date, with no filter and no limit; a company without periods gets an empty periods array. ' +
-            'The Inventory Period domain must be turned on in Inventory Setup (a missing setup row counts as off) and the caller needs read permission on the Inventory Period table. ' +
+            'The caller needs read permission on the Inventory Period table. ' +
             'Use Inventory.Period.Close or Inventory.Period.Reopen to change a period.';
         exit(true);
     end;

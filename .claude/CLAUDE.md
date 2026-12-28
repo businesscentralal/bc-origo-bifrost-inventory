@@ -203,6 +203,11 @@ README "Objects" lists every object with its ID. In short:
 
 - Test codeunit 97940 `Inv. Type Refusal Tests`: permission refusal tests for the M11 types (#351, #357).
 - Test permission sets 97940-97952 `Inv Ref2 *`. PR #395 claims codeunit 97922 and PR #399 claims 97930-97931.
+
+## Issue 361 object claims (Nár, 27.12.2026)
+
+- Test codeunit 97926 `Price List Product Tests ori` and test permission set 97926 `Inv Price Prod User`. PR #406 claims 97923-97925.
+
 ## Issue 392 object claims (Nýráðr, 27.12.2026)
 
 - Test codeunits 97923 `Price Feature Handler ori` (manual subscriber; answers for the one-way feature, never turn the feature on) and 97924 `Price Feature Perm Tests ori`; test permission sets 97924 `Inv Price List User` and 97925 `Inv Feature Status`.

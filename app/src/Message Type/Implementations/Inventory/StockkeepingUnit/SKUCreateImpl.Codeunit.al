@@ -122,8 +122,8 @@ codeunit 10076995 "SKU Create Impl ori" implements "Msg Interface ori", "Msg Dis
         FormatFixLbl: Label 'Send the filters and createPer as text, and itemInInventoryOnly and replaceExisting as true or false.', Comment = 'is-IS=Sendu síurnar og createPer sem texta, og itemInInventoryOnly og replaceExisting sem true eða false.';
         UnknownWhenLbl: Label 'The request contains a key this type does not read.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund les ekki.';
         UnknownFixLbl: Label 'Remove the unknown key. Allowed keys are itemFilter, locationFilter, variantFilter, createPer, itemInInventoryOnly and replaceExisting.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru itemFilter, locationFilter, variantFilter, createPer, itemInInventoryOnly og replaceExisting.';
-        InvalidWhenLbl: Label 'createPer is not Location, Variant or LocationAndVariant, a filter is not valid, or the Availability domain is turned off.', Comment = 'is-IS=createPer er ekki Location, Variant eða LocationAndVariant, sía er ógild, eða framboðssviðið er óvirkt.';
-        InvalidFixLbl: Label 'Correct the value, or turn the Availability domain on from the Inventory Setup page.', Comment = 'is-IS=Leiðréttu gildið, eða kveiktu á framboðssviðinu á síðunni Uppsetning birgða.';
+        InvalidWhenLbl: Label 'createPer is not Location, Variant or LocationAndVariant, or a filter is not valid.', Locked = true;
+        InvalidFixLbl: Label 'Correct the value.', Locked = true;
         NotFoundWhenLbl: Label 'itemFilter matches no item.', Comment = 'is-IS=itemFilter passar ekki við neina vöru.';
         NotFoundFixLbl: Label 'Check the item filter, or read items with Data.Records.Get.', Comment = 'is-IS=Athugaðu vörusíuna, eða lestu vörur með Data.Records.Get.';
         PermissionWhenLbl: Label 'The caller cannot write stockkeeping units.', Comment = 'is-IS=Kallandinn getur ekki skrifað birgðageymsluvörur.';
@@ -142,7 +142,6 @@ codeunit 10076995 "SKU Create Impl ori" implements "Msg Interface ori", "Msg Dis
     var
         Preconditions: JsonArray;
     begin
-        Preconditions.Add('The Availability domain is turned on in Inventory Setup.');
         Preconditions.Add('itemFilter matches at least one item.');
         Preconditions.Add('The caller can read items and change stockkeeping units.');
         Effect.Add('effect', 'write');

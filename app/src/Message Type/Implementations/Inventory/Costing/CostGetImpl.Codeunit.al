@@ -97,7 +97,6 @@ codeunit 10076860 "Cost Get Impl ori" implements "Msg Interface ori", "Msg Disco
         Clear(Errors);
         ContractParts.AddItemNoSubjectErrors(Errors, true);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundErr, NotFoundWhenTxt, NotFoundFixTxt));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Costing domain is turned off in Inventory Setup.', 'Turn on the Costing domain in Inventory Setup.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'locationFilter or variantCode is not text, asOfDate is not YYYY-MM-DD, or an identifier is invalid.', 'Send locationFilter and variantCode as JSON text, asOfDate as YYYY-MM-DD and valid identifiers.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'Native Item read permission is absent.', 'Assign the appropriate read role.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Native inventory filter error.','A location or inventory filter cannot be applied.','Correct the native filter syntax.'));
@@ -115,7 +114,6 @@ codeunit 10076860 "Cost Get Impl ori" implements "Msg Interface ori", "Msg Disco
         Effect.Add('changes', 'None. Reads the current Item cost fields and the filtered inventory quantity.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Read ori');
-        Preconditions.Add('The Costing domain is turned on in Inventory Setup.');
         Preconditions.Add('The caller can read items.');
         Effect.Add('preconditions', Preconditions);
         exit(true);

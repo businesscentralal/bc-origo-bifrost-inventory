@@ -119,8 +119,6 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         ErrorHelp1Lbl: Label 'Neither itemLedgerEntryNo nor itemNo is sent. null and an empty text count as not sent.', Locked = true;
         ErrorHelp2Lbl: Label 'Send the Entry No. of the item ledger entry in data.itemLedgerEntryNo, or send itemNo.', Locked = true;
-        ErrorHelp3Lbl: Label 'The Item Application domain is turned off in Inventory Setup.', Comment = 'is-IS=Slökkt er á vörujöfnun í birgðauppsetningu.';
-        ErrorHelp4Lbl: Label 'Turn on the Item Application domain in Inventory Setup.', Comment = 'is-IS=Kveiktu á vörujöfnun í birgðauppsetningu.';
         ErrorHelp5Lbl: Label 'The caller cannot read item application entries.', Comment = 'is-IS=Kallandi getur ekki lesið vörujöfnunarfærslur.';
         ErrorHelp6Lbl: Label 'Request read permission on item application entries from an administrator.', Comment = 'is-IS=Biddu stjórnanda um lesheimild á vörujöfnunarfærslum.';
         ErrorHelp7Lbl: Label 'itemLedgerEntryNo is not a JSON integer.', Comment = 'is-IS=itemLedgerEntryNo er ekki JSON-heiltala.';
@@ -134,7 +132,6 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, ErrorHelp1Lbl, ErrorHelp2Lbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorHelp3Lbl, ErrorHelp4Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ErrorHelp5Lbl, ErrorHelp6Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, ErrorHelp7Lbl, ErrorHelp8Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorHelp9Lbl, ErrorHelp10Lbl));
@@ -155,7 +152,6 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
         Effect.Add('changes', 'None. Lists applications linked to matching item ledger entries, with both joined entries.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Read ori');
-        Preconditions.Add('The Item Application domain is turned on in Inventory Setup.');
         Preconditions.Add('The caller can read item application entries.');
         Effect.Add('preconditions', Preconditions);
         exit(true);
@@ -208,7 +204,7 @@ codeunit 10076867 "Item Appl. Get Impl ori" implements "Msg Interface ori", "Msg
     /// <summary>Returns the notes contract chapter.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Send itemNo or itemLedgerEntryNo. Each one sent must exist, itemLedgerEntryNo is checked first; an unknown one is refused with RecordNotFound. Optional locationCode and variantCode are exact filters on the selected ledger entry; empty strings select blank codes, and an unknown code gives an empty list. Applications recorded under or linked to a matching entry are returned once, with both joined entries. An entry or item that exists and has no matching application, or an entry that belongs to another item than itemNo, gives an empty list. itemLedgerEntryNo 0 in the answer means that no entry number was sent. Use itemLedgerEntryNo to unapply linked real applications, or entryNo for one legacy application. Native read permissions and the Item Application domain are required.', Locked = true;
+        NotesLbl: Label 'Send itemNo or itemLedgerEntryNo. Each one sent must exist, itemLedgerEntryNo is checked first; an unknown one is refused with RecordNotFound. Optional locationCode and variantCode are exact filters on the selected ledger entry; empty strings select blank codes, and an unknown code gives an empty list. Applications recorded under or linked to a matching entry are returned once, with both joined entries. An entry or item that exists and has no matching application, or an entry that belongs to another item than itemNo, gives an empty list. itemLedgerEntryNo 0 in the answer means that no entry number was sent. Use itemLedgerEntryNo to unapply linked real applications, or entryNo for one legacy application. Native read permissions are required.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
