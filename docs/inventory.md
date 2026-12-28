@@ -49,7 +49,9 @@ Icelandic translations are in `app/Translations/Bifrost Inventory.is-IS.xlf`. So
 {"type":"Inventory.AssemblyOrder.Create","data":{"itemNo":"1924-W","quantity":4,"description":"Assembly for the showroom"}}
 ```
 
-`Inventory.AssemblyOrder.RefreshLines` rebuilds only the component lines of an Open assembly order from the current BOM of the parent item. Manual changes to component lines are replaced. The order header stays as it is, including the description, quantity, quantity to assemble, variant, unit of measure, location, bin, dates and dimensions. An order that is Released or linked to a sales line, or whose parent item is blocked, is refused.
+`Inventory.AssemblyOrder.RefreshLines` rebuilds only the component lines of an Open assembly order from the current BOM of the parent item. Manual changes to component lines are replaced. The order header stays as it is, including the description, quantity, quantity to assemble, variant, unit of measure, location, bin, dates and dimensions. An order that is Released or linked to a sales line, or whose parent item is blocked, is refused. For a Released order the answer is `PreconditionFailed`: reopen it with `Inventory.AssemblyOrder.Reopen` first.
+
+`Inventory.AssemblyOrder.Create`, `Post` and `PreviewPost` refuse a `quantityToAssemble` above the quantity that is left with `InvalidParameter`. `Create` also refuses a `variantCode`, `unitOfMeasureCode` or `binCode` that does not exist with `RecordNotFound`. No order is created or changed.
 
 `Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` answer with `warnings`, an array of texts that is always present. It is empty when there is nothing to tell. When a component line is due before the work date it holds one text, in the language of the request, with both dates as YYYY-MM-DD:
 
@@ -69,7 +71,7 @@ The order and its lines are stored as usual. Business Central's own message box 
 
 Use `BIFROST Full ori`. The Item Reference domain switch only decides whether the type is listed. The item must exist. Supply `variantCode` and `unitOfMeasure` when needed; an omitted unit uses the item's base unit. `referenceType` accepts `barCode`, `customer`, `vendor` or `blank`. Customer and vendor references require the matching `referenceTypeNo`.
 
-Omitted descriptions and validity dates retain their saved values. Send `startingDate` and `endingDate` as `yyyy-mm-dd`, or an empty string to clear them. A reference already assigned to another item returns `ConflictingIdentifiers` and a `nextStep`. Generic writes to Item Reference (table 5777) are refused and name this dedicated type. Use `Inventory.ItemReference.Resolve` to read back the saved reference. Runtime catalogue descriptions and errors are available in English and Icelandic.
+Omitted descriptions and validity dates retain their saved values. Send `startingDate` and `endingDate` as `yyyy-mm-dd`, or an empty string to clear them. A reference already assigned to another item returns `ConflictingIdentifiers` and a `nextStep`. Generic writes to Item Reference (table 5777) are refused and name this dedicated type. Use `Inventory.ItemReference.Resolve` to read back the saved reference. When you send a list in `references` and one entry cannot be used, the whole call is refused and `parameter` names the entry, counted from 1, for example `references[2]` or `references[2].referenceType`. Runtime catalogue descriptions and errors are available in English and Icelandic.
 
 ## Reservations
 
