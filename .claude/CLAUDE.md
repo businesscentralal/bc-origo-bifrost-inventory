@@ -198,3 +198,8 @@ README "Objects" lists every object with its ID. In short:
 ## Issue 369 object claim (Glóinn, 27.12.2026)
 
 - Codeunit 10076959 `Asm. Due Date Warning ori`: manual subscriber that turns the assembly due date message box into the answer field `warnings`. Checked main `e87ed59` and the open PRs #365, #381, #387 and #388 before allocation.
+
+## Issue 351 object claims (Hanarr, 27.12.2026)
+
+- Test codeunit 97940 `Inv. Type Refusal Tests`: permission refusal tests for the M11 types (#351, #357).
+- Test permission sets 97940-97952 `Inv Ref2 *`. PR #395 claims codeunit 97922 and PR #399 claims 97930-97931.
