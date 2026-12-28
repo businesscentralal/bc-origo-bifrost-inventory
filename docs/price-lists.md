@@ -1,5 +1,7 @@
 # Maintain and activate a price list
 
+**Precondition:** the Business Central feature **New sales pricing experience** must be enabled on the **Feature Management** page and its data update finished. It is off in a new Business Central 29 company, and it cannot be turned off again. While it is off, Business Central does not use price lists, so `Price.List.Set` and `Price.List.Activate` answer `PreconditionFailed` for sales and purchase lists and write no price-list header, line or status. The check runs after the permission, licence and request checks and before the list is read.
+
 ```json
 {"type":"Price.List.Set","data":{"code":"AGENT-SALES","priceType":"Sales","description":"Agent sales prices","lines":[{"lineNo":10000,"assetType":"Item","productNo":"1000","unitOfMeasureCode":"PCS","minimumQuantity":2,"unitPrice":25.5,"lineDiscountPercent":5,"startingDate":"2026-01-01","endingDate":"2026-12-31"}]}}
 ```
@@ -31,13 +33,15 @@ Activate requires a non-empty Draft list. It uses **Price List Management** to v
 
 A duplicate refusal returns `PreconditionFailed`, localized `nextStep`, and `conflicts[]` entries with `code` and `lineNo`. Both the selected list and conflicting foreign list are identified. No duplicate is deleted or automatically resolved. Review the lines on the Price Lists page and correct them before retrying.
 
-Success returns `priceListCode`, `priceListStatus` and `linesWritten` (Set) or `linesActivated` (Activate). Set also returns `created` and `priceType`. Missing activation lists answer `RecordNotFound`. Non-Draft or empty activation lists answer `PreconditionFailed`. Invalid requests answer `InvalidParameter`; native failures answer `BusinessCentralError`. Every operation refusal supplies a `nextStep`.
+Success returns `priceListCode`, `priceListStatus` and `linesWritten` (Set) or `linesActivated` (Activate). Set also returns `created` and `priceType`. Missing activation lists answer `RecordNotFound`. A company with the feature off, and non-Draft or empty activation lists, answer `PreconditionFailed`. Invalid requests answer `InvalidParameter`; native failures answer `BusinessCentralError`. Every operation refusal supplies a `nextStep`.
 
 Both types declare effect `write`, need the **Item Price** domain and write permission on **Price List Header** and **Price List Line**, and use Foundation licensing/version checks. `BIFROST Full ori` grants execution; native table permissions come from the caller. Generic writes to 7000/7001 are restricted even with `force`; generic reads remain available.
 
 `Inventory.Price.Update` still changes only the Item card's Unit Price. Use `Price.List.Set` and `Price.List.Activate` for sales/purchase price lists.
 
 ## Viðhald verðlista
+
+**Forsenda:** kveikt verður að vera á Business Central eiginleikanum **New sales pricing experience** á síðunni **Eiginleikastjórnun** og gagnauppfærslu hans verður að vera lokið. Slökkt er á honum í nýju fyrirtæki í Business Central 29 og ekki er hægt að slökkva aftur á honum eftir að kveikt hefur verið á honum. Á meðan slökkt er á honum notar Business Central ekki verðlista. Þá svara `Price.List.Set` og `Price.List.Activate` með `PreconditionFailed`, bæði fyrir sölu- og innkaupaverðlista, og skrifa hvorki verðlistahaus, línu né stöðu. Athugunin er gerð á eftir athugun á heimildum, leyfi og beiðni og áður en listinn er lesinn.
 
 ```json
 {"type":"Price.List.Set","data":{"code":"AGENT-INNKAUP","priceType":"Purchase","lines":[{"lineNo":10000,"productNo":"1000","unitPrice":19.25}]}}
