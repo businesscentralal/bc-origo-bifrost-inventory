@@ -11,7 +11,7 @@
   - `Inventory.ItemCharge.Assign` with targets above the assignable quantity: `InvalidParameter`. The existing assignment rows stay as they were.
 - `Inventory.Cost.Get` (`locationFilter`, `variantCode`) and `Inventory.ItemApplication.Get` (`itemLedgerEntryNo`) answer `InvalidParameterFormat` instead of `InvalidParameter` for a value of the wrong type.
 - `Inventory.Attribute.Get` answers `InvalidParameterFormat` for an `includeUnassigned` that is not true or false. An object or an array was ignored before and is now refused.
-- null and "" count as not sent for `includeUnassigned`, `locationFilter` and `itemLedgerEntryNo`; null also for `variantCode` in `Cost.Get`, where "" is still the blank variant.
+- null and "" count as not sent for `includeUnassigned`, `locationFilter` and `itemLedgerEntryNo`; null also for `variantCode` in `Cost.Get`, where "" is still the blank variant. An empty `locationFilter` therefore no longer clears a location filter in `tableView`, and the `Cost.Get` help now says what an empty value does for both.
 - `Inventory.ItemReference.Set` says what is wrong in each refusal, for example that the item does not exist. `Inventory.ItemReference.Resolve` names the entry of a list, for example `references[2]` or `references[2].referenceType`.
 - `Inventory.Cost.Update` with an unknown item has an error text again.
 - The errors chapter in help lists the codes in use. New test codeunit 97922 `Inv. 337 Refusal Tests ori`; further tests in 96906, 96909 and 96954. No new app object IDs. `docs/inventory.md` describes the new answers.
