@@ -157,7 +157,7 @@ codeunit 10076839 "Inventory Cost Read ori"
         if not Request.Get(Name, Token) then
             exit(true);
         Token.WriteTo(Serialized);
-        // null counts as not sent. An empty text does not filter locations, but it is the blank variant (#337).
+        // null counts as not sent. So does an empty text, except for variantCode, where it is the blank variant (#337).
         if Serialized = 'null' then
             exit(true);
         if not Token.IsValue() or not Serialized.StartsWith('"') then begin
@@ -165,7 +165,7 @@ codeunit 10076839 "Inventory Cost Read ori"
             exit(false);
         end;
         Value := Token.AsValue().AsText();
-        IsSent := true;
+        IsSent := (Value <> '') or (Name = 'variantCode');
         exit(true);
     end;
 }

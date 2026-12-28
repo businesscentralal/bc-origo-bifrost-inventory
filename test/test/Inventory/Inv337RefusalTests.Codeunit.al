@@ -23,6 +23,7 @@ codeunit 97922 "Inv. 337 Refusal Tests ori"
         Library: Codeunit "Inventory Test Library ori";
         LibraryInventory: Codeunit "Library - Inventory";
         LibraryWarehouse: Codeunit "Library - Warehouse";
+        LocationViewTok: Label 'WHERE(No.=CONST(%1),Location Filter=CONST(BLUE))', Comment = '%1 = item number', Locked = true;
 
     [Test]
     procedure AC1_AttributeGet_IncludeUnassigned_IsRefused()
@@ -295,6 +296,21 @@ codeunit 97922 "Inv. 337 Refusal Tests ori"
         Assert.AreEqual('|', CostFilters(Item, '{"locationFilter":""}'), 'an empty location filter does not filter');
         Assert.AreEqual('|''''', CostFilters(Item, '{"variantCode":""}'), 'an empty variant is the blank variant');
         Assert.AreEqual('BLUE|', CostFilters(Item, '{"locationFilter":"BLUE"}'), 'a sent filter is used');
+    end;
+
+    [Test]
+    procedure AC7_CostGet_EmptyLocationFilter_KeepsTableViewFilter()
+    var
+        Item: Record Item;
+    begin
+        Library.Initialize();
+        Library.EnableCosting();
+        CreateItem(Item);
+        Assert.AreEqual('BLUE|', CostFiltersInView(Item, '{}'), 'the view filters the location');
+        Assert.AreEqual('BLUE|', CostFiltersInView(Item, '{"locationFilter":null}'), 'null keeps the location filter of the view');
+        Assert.AreEqual('BLUE|', CostFiltersInView(Item, '{"locationFilter":""}'), 'an empty location filter keeps the location filter of the view');
+        Assert.AreEqual('RED|', CostFiltersInView(Item, '{"locationFilter":"RED"}'), 'a sent filter replaces the location filter of the view');
+        Assert.AreEqual('BLUE|''''', CostFiltersInView(Item, '{"variantCode":""}'), 'an empty variant is the blank variant');
     end;
 
     [Test]
@@ -577,6 +593,17 @@ codeunit 97922 "Inv. 337 Refusal Tests ori"
     begin
         Request.ReadFrom(RequestText);
         Request.Add('itemNo', Item."No.");
+        Response := Library.ExecuteType("Message Type ori"::"Inventory.Cost.Get", '', Request, false);
+        Library.AssertStatus(Response, 'Success');
+        exit(TextOf(Response, 'locationFilter') + '|' + TextOf(Response, 'variantFilter'));
+    end;
+
+    local procedure CostFiltersInView(Item: Record Item; RequestText: Text): Text
+    var
+        Request, Response : JsonObject;
+    begin
+        Request.ReadFrom(RequestText);
+        Request.Add('tableView', StrSubstNo(LocationViewTok, Item."No."));
         Response := Library.ExecuteType("Message Type ori"::"Inventory.Cost.Get", '', Request, false);
         Library.AssertStatus(Response, 'Success');
         exit(TextOf(Response, 'locationFilter') + '|' + TextOf(Response, 'variantFilter'));
