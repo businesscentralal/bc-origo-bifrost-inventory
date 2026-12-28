@@ -1,9 +1,13 @@
 namespace Origo.Bifrost.Inventory;
 
-using Microsoft.Utilities;
+using Microsoft.Finance.Currency;
+using Microsoft.Foundation.UOM;
+using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Ledger;
 using Microsoft.Sales.Customer;
 using Microsoft.Sales.Document;
 using Microsoft.Sales.History;
+using Microsoft.Utilities;
 using Origo.Bifrost;
 
 /// <summary>
@@ -150,7 +154,7 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
         LineChildren.Add(ContractMgt.ResponseField('no', 'string', 'The No. on the line.'));
         LineChildren.Add(ContractMgt.ResponseField('description', 'string', 'The description of the line.'));
         LineChildren.Add(ContractMgt.ResponseField('quantity', 'decimal', 'The quantity on the line.'));
-        LineChildren.Add(ContractMgt.ResponseField('applFromItemEntryNo', 'integer', 'The Appl.-from Item Entry number set on the line, 0 when the line has no item entry link (lines that are not items).'));
+        LineChildren.Add(ContractMgt.ResponseField('applFromItemEntryNo', 'integer', 'The Appl.-from Item Entry number set on the line, 0 for a line that is not an item and for an item with item tracking, where the link is on the item tracking lines.'));
         LinesField := ContractMgt.ResponseField('lines', 'array', 'The lines this call added, in line order. One posted line can give several lines when it was sold from several item entries.');
         LinesField.Add('children', LineChildren);
         Fields.Add(ContractMgt.ResponseField('status', 'string', 'Success on a successful call; Error responses use the standard error envelope.'));
@@ -268,7 +272,7 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
 
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'A line of another customer, a blank text line, or a quantity above what is left to reverse is refused with InvalidLine and nothing is created. What is left to reverse is the shipped quantity not yet returned for item lines, and the posted quantity for other lines. Quantities are in the unit of measure of the posted line. The same posted line sent twice in one request is added up. The call does not count lines already on open documents, so sending the same request again adds the lines again. The document is not posted; post it with Sales.Document.Post.', Comment = 'is-IS=Línu annars viðskiptamanns, auðri textalínu eða magni umfram það sem er eftir að bakfæra er hafnað með InvalidLine og ekkert er stofnað. Það sem er eftir að bakfæra er afhent magn sem hefur ekki verið skilað fyrir vörulínur, og bókað magn fyrir aðrar línur. Magn er í mælieiningu bókuðu línunnar. Sama bókaða línan send tvisvar í einni beiðni leggst saman. Kallið telur ekki línur sem eru þegar á opnum skjölum, svo sama beiðni send aftur bætir línunum við aftur. Skjalið er ekki bókað; bókaðu það með Sales.Document.Post.';
+        NotesLbl: Label 'A line of another customer, a blank text line, or a quantity above what is left to reverse is refused with InvalidLine and nothing is created. What is left to reverse is the shipped quantity not yet returned for item lines, and the posted quantity for other lines. Quantities are in the unit of measure of the posted line. The same posted line sent twice in one request is added up. A posted line that was delivered in several shipments can give several item lines; together they hold the requested quantity, and if they do not the call is refused and nothing is created or changed. For an item with item tracking applFromItemEntryNo is 0, because the link to the item entry is on the item tracking lines of the document line. The call does not count lines already on open documents, so sending the same request again adds the lines again. The document is not posted; post it with Sales.Document.Post.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
@@ -352,6 +356,8 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
                 exit;
         if not CollectLines(Argument, RequestJson, CustomerNo, TempInvLine, TempShptLine) then
             exit;
+        SetInvoiceLinesToRequested(TempInvLine);
+        SetShipmentLinesToRequested(TempShptLine);
         if not (RequestJson.Contains(DocumentNoKeyTok) or RequestJson.Contains(SystemIdKeyTok)) then begin
             CreateHeader(RequestJson, CustomerNo, SalesHeader);
             Created := true;
@@ -376,6 +382,7 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
                 Error(CostLinkErr);
         end;
         SalesLine.SetFilter("Line No.", '>%1', LastLineNo);
+        MatchCopiedLines(SalesHeader, SalesLine, TempInvLine, TempShptLine);
         if SalesLine.FindSet() then
             repeat
                 AddedLines.Add(AddedLineJson(SalesLine));
@@ -390,6 +397,174 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
         ResponseJson.Add('lines', AddedLines);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    /// <summary>
+    /// Brings the base quantity and the amounts of each temporary invoice line down to its requested quantity. The standard
+    /// copy splits a line on Quantity (Base) and takes the discount amounts as they are when the line is not split.
+    /// </summary>
+    local procedure SetInvoiceLinesToRequested(var TempInvLine: Record "Sales Invoice Line" temporary)
+    var
+        SalesInvLine: Record "Sales Invoice Line";
+        TempItemLedgEntry: Record "Item Ledger Entry" temporary;
+        Currency: Record Currency;
+        OpenQtyBase: Decimal;
+        Share: Decimal;
+    begin
+        if TempInvLine.FindSet() then
+            repeat
+                SalesInvLine.Get(TempInvLine."Document No.", TempInvLine."Line No.");
+                OpenQtyBase := SalesInvLine."Quantity (Base)";
+                if SalesInvLine.Type = SalesInvLine.Type::Item then begin
+                    TempItemLedgEntry.Reset();
+                    TempItemLedgEntry.DeleteAll();
+                    SalesInvLine.GetItemLedgEntries(TempItemLedgEntry, false);
+                    TempItemLedgEntry.CalcSums("Shipped Qty. Not Returned");
+                    if -TempItemLedgEntry."Shipped Qty. Not Returned" < OpenQtyBase then
+                        OpenQtyBase := -TempItemLedgEntry."Shipped Qty. Not Returned";
+                end;
+                TempInvLine."Quantity (Base)" :=
+                    RequestedQtyBase(
+                        SalesInvLine.Type = SalesInvLine.Type::Item, SalesInvLine."No.", SalesInvLine."Variant Code", SalesInvLine."Unit of Measure Code",
+                        SalesInvLine."Qty. per Unit of Measure", TempInvLine.Quantity, RemainingInvoiceQuantity(SalesInvLine), OpenQtyBase);
+                if TempInvLine.Quantity <> SalesInvLine.Quantity then begin
+                    Clear(Currency);
+                    Currency.Initialize(SalesInvLine.GetCurrencyCode());
+                    Share := TempInvLine.Quantity / SalesInvLine.Quantity;
+                    TempInvLine."Line Discount Amount" :=
+                        Round(
+                            Round(TempInvLine.Quantity * SalesInvLine."Unit Price", Currency."Amount Rounding Precision") * SalesInvLine."Line Discount %" / 100,
+                            Currency."Amount Rounding Precision");
+                    TempInvLine."Inv. Discount Amount" := Round(SalesInvLine."Inv. Discount Amount" * Share, Currency."Amount Rounding Precision");
+                    TempInvLine.Amount := Round(SalesInvLine.Amount * Share, Currency."Amount Rounding Precision");
+                    TempInvLine."Amount Including VAT" := Round(SalesInvLine."Amount Including VAT" * Share, Currency."Amount Rounding Precision");
+                    TempInvLine."VAT Base Amount" := Round(SalesInvLine."VAT Base Amount" * Share, Currency."Amount Rounding Precision");
+                    TempInvLine."VAT Difference" := Round(SalesInvLine."VAT Difference" * Share, Currency."Amount Rounding Precision");
+                    TempInvLine."Line Amount" := Round(TempInvLine.Quantity * SalesInvLine."Unit Price", Currency."Amount Rounding Precision") - TempInvLine."Line Discount Amount";
+                end;
+                TempInvLine.Modify();
+            until TempInvLine.Next() = 0;
+    end;
+
+    /// <summary>Brings the base quantity of each temporary shipment line down to its requested quantity.</summary>
+    local procedure SetShipmentLinesToRequested(var TempShptLine: Record "Sales Shipment Line" temporary)
+    var
+        SalesShptLine: Record "Sales Shipment Line";
+        ItemLedgEntry: Record "Item Ledger Entry";
+        OpenQtyBase: Decimal;
+    begin
+        if TempShptLine.FindSet() then
+            repeat
+                SalesShptLine.Get(TempShptLine."Document No.", TempShptLine."Line No.");
+                OpenQtyBase := SalesShptLine."Quantity (Base)";
+                if SalesShptLine.Type = SalesShptLine.Type::Item then begin
+                    SalesShptLine.FilterPstdDocLnItemLedgEntries(ItemLedgEntry);
+                    ItemLedgEntry.CalcSums("Shipped Qty. Not Returned");
+                    if -ItemLedgEntry."Shipped Qty. Not Returned" < OpenQtyBase then
+                        OpenQtyBase := -ItemLedgEntry."Shipped Qty. Not Returned";
+                end;
+                TempShptLine."Quantity (Base)" :=
+                    RequestedQtyBase(
+                        SalesShptLine.Type = SalesShptLine.Type::Item, SalesShptLine."No.", SalesShptLine."Variant Code", SalesShptLine."Unit of Measure Code",
+                        SalesShptLine."Qty. per Unit of Measure", TempShptLine.Quantity, RemainingShipmentQuantity(SalesShptLine), OpenQtyBase);
+                TempShptLine.Modify();
+            until TempShptLine.Next() = 0;
+    end;
+
+    /// <summary>
+    /// The base quantity of a requested quantity, rounded as a sales line rounds it. A request for all that is left takes the
+    /// base quantity that is left, so rounding of the unit of measure neither leaves a rest nor asks for more than there is.
+    /// </summary>
+    local procedure RequestedQtyBase(IsItem: Boolean; No: Code[20]; VariantCode: Code[10]; UnitOfMeasureCode: Code[10]; QtyPerUnitOfMeasure: Decimal; Quantity: Decimal; RemainingQuantity: Decimal; OpenQtyBase: Decimal): Decimal
+    var
+        Item: Record Item;
+        UnitOfMeasureMgt: Codeunit "Unit of Measure Management";
+        RoundingPrecision: Decimal;
+    begin
+        if Quantity = RemainingQuantity then
+            exit(OpenQtyBase);
+        if QtyPerUnitOfMeasure = 0 then
+            exit(Quantity);
+        if IsItem then begin
+            Item.SetLoadFields("Base Unit of Measure");
+            if Item.Get(No) then
+                RoundingPrecision := UnitOfMeasureMgt.GetQtyRoundingPrecision(Item, Item."Base Unit of Measure");
+        end;
+        exit(UnitOfMeasureMgt.CalcBaseQty(No, VariantCode, UnitOfMeasureCode, Quantity, QtyPerUnitOfMeasure, RoundingPrecision));
+    end;
+
+    /// <summary>
+    /// Matches the item lines the copy added, in the order of the posted lines, with the requested quantity of each posted
+    /// line. A difference raises an error, which rolls the document and its lines back.
+    /// </summary>
+    local procedure MatchCopiedLines(SalesHeader: Record "Sales Header"; var AddedSalesLine: Record "Sales Line"; var TempInvLine: Record "Sales Invoice Line" temporary; var TempShptLine: Record "Sales Shipment Line" temporary)
+    var
+        AddedItemLine: Record "Sales Line";
+        InvoiceDiscount: Decimal;
+        MoreLines: Boolean;
+    begin
+        AddedItemLine.CopyFilters(AddedSalesLine);
+        AddedItemLine.SetRange(Type, AddedItemLine.Type::Item);
+        MoreLines := AddedItemLine.FindSet(true);
+        if TempInvLine.FindSet() then
+            repeat
+                if TempInvLine.Type = TempInvLine.Type::Item then begin
+                    InvoiceDiscount := 0;
+                    if TempInvLine.GetCurrencyCode() = SalesHeader."Currency Code" then
+                        InvoiceDiscount := TempInvLine."Inv. Discount Amount";
+                    MatchPostedLine(AddedItemLine, MoreLines, TempInvLine."No.", TempInvLine.Quantity, TempInvLine."Quantity (Base)", InvoiceDiscount);
+                end;
+            until TempInvLine.Next() = 0;
+        if TempShptLine.FindSet() then
+            repeat
+                if TempShptLine.Type = TempShptLine.Type::Item then
+                    MatchPostedLine(AddedItemLine, MoreLines, TempShptLine."No.", TempShptLine.Quantity, TempShptLine."Quantity (Base)", 0);
+            until TempShptLine.Next() = 0;
+        if MoreLines then
+            RaiseQuantityDiffers(AddedItemLine."No.", AddedItemLine."Quantity (Base)");
+    end;
+
+    /// <summary>
+    /// Takes the added lines of one posted line and compares their quantity with the requested one. The standard copy scales
+    /// the invoice discount of a split line with item tracking by the shipped entry, so the discount is shared again here.
+    /// </summary>
+    local procedure MatchPostedLine(var AddedItemLine: Record "Sales Line"; var MoreLines: Boolean; ItemNo: Code[20]; Quantity: Decimal; QuantityBase: Decimal; InvoiceDiscount: Decimal)
+    var
+        Currency: Record Currency;
+        OpenQty: Decimal;
+        OpenQtyBase: Decimal;
+        OpenDiscount: Decimal;
+        LineDiscount: Decimal;
+        LineCount: Integer;
+    begin
+        Currency.Initialize(AddedItemLine."Currency Code");
+        OpenQty := Quantity;
+        OpenQtyBase := QuantityBase;
+        OpenDiscount := InvoiceDiscount;
+        while MoreLines and (OpenQtyBase > 0) and (AddedItemLine."No." = ItemNo) do begin
+            if InvoiceDiscount <> 0 then begin
+                LineDiscount := Round(OpenDiscount * AddedItemLine."Quantity (Base)" / OpenQtyBase, Currency."Amount Rounding Precision");
+                OpenDiscount -= LineDiscount;
+                if AddedItemLine."Inv. Discount Amount" <> LineDiscount then begin
+                    AddedItemLine.Validate("Inv. Discount Amount", LineDiscount);
+                    AddedItemLine.Modify(true);
+                end;
+            end;
+            OpenQty -= AddedItemLine.Quantity;
+            OpenQtyBase -= AddedItemLine."Quantity (Base)";
+            LineCount += 1;
+            MoreLines := AddedItemLine.Next() <> 0;
+        end;
+        // Each split line rounds its quantity to five decimals; the base quantities add up exactly.
+        if (OpenQtyBase <> 0) or (Abs(OpenQty) > LineCount * 0.00001) then
+            RaiseQuantityDiffers(ItemNo, -OpenQtyBase);
+    end;
+
+    local procedure RaiseQuantityDiffers(ItemNo: Code[20]; DifferenceBase: Decimal)
+    var
+        QuantityDiffersErr: Label 'The quantity of item %1 that Business Central copied to the document differs from the requested quantity by %2 in the base unit of measure.', Comment = '%1 = item no., %2 = difference in the base unit of measure, is-IS=Magn vöru %1 sem Business Central afritaði á skjalið víkur frá umbeðnu magni um %2 í grunnmælieiningu.';
+    begin
+        Error(QuantityDiffersErr, ItemNo, DifferenceBase);
     end;
 
     local procedure CreateHeader(RequestJson: JsonObject; CustomerNo: Code[20]; var SalesHeader: Record "Sales Header")
