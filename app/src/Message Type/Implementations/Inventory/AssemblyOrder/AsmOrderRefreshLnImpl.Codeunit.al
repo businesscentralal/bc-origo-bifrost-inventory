@@ -159,7 +159,8 @@ codeunit 10076850 "Asm. Order RefreshLn Impl ori" implements "Msg Interface ori"
         AssemblyLine.SetRange("Document No.", AssemblyHeader."No.");
         LinesBefore := AssemblyLine.Count();
 
-        CheckCanRefresh(AssemblyHeader);
+        if not CheckCanRefresh(Argument, AssemblyHeader) then
+            exit;
         // Rebuild the lines only. Validating "Item No." again would reset the description, unit, bin, dates, dimensions and quantity to assemble.
         AssemblyLineManagement.UpdateAssemblyLines(AssemblyHeader, AssemblyHeader, AssemblyHeader.FieldNo("Item No."), true, 0, AssemblyHeader.FieldNo("Item No."));
 
@@ -176,13 +177,20 @@ codeunit 10076850 "Asm. Order RefreshLn Impl ori" implements "Msg Interface ori"
         Argument."Content Type" := Argument.GetContentTypeJson();
     end;
 
-    local procedure CheckCanRefresh(AssemblyHeader: Record "Assembly Header")
+    local procedure CheckCanRefresh(var Argument: Record "Message Argument ori"; AssemblyHeader: Record "Assembly Header"): Boolean
     var
         ParentItem: Record Item;
+        NotOpenErr: Label 'Assembly order %1 is released, so its lines cannot be refreshed.', Comment = '%1 = document no.; is-IS=Samsetningarpöntun %1 er útgefin og því er ekki hægt að endurnýja línur hennar.';
+        NotOpenExpectedLbl: Label 'An open assembly order.', Comment = 'is-IS=Opin samsetningarpöntun.';
+        NotOpenNextStepLbl: Label 'Reopen the order with Inventory.AssemblyOrder.Reopen, then send the call again.', Comment = 'is-IS=Opnaðu pöntunina aftur með Inventory.AssemblyOrder.Reopen og sendu kallið svo aftur.';
     begin
         AssemblyHeader.CheckIsNotAsmToOrder();
-        AssemblyHeader.TestStatusOpen();
+        if AssemblyHeader.Status <> AssemblyHeader.Status::Open then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NotOpenErr, AssemblyHeader."No."), 'documentNo', AssemblyHeader."No.", NotOpenExpectedLbl, NotOpenNextStepLbl);
+            exit(false);
+        end;
         if ParentItem.Get(AssemblyHeader."Item No.") then
             ParentItem.TestField(Blocked, false);
+        exit(true);
     end;
 }

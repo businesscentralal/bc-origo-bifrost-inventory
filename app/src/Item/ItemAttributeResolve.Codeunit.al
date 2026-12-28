@@ -753,12 +753,22 @@ codeunit 10076844 "Item Attribute Resolve ori"
     /// <returns>False when the call is refused.</returns>
     procedure CheckGetFilters(var Argument: Record "Message Argument ori"; RequestJson: JsonObject): Boolean
     var
+        ContractParts: Codeunit "Inventory Contract Parts ori";
+        IncludeUnassigned: Boolean;
         Token: JsonToken;
         NamesExpectedLbl: Label 'an array of attribute names', Comment = 'is-IS=fylki eigindaheita';
         NamesNextLbl: Label 'Send attributeNames as an array of non-blank names, e.g. ["Color"], or leave it out.', Comment = 'is-IS=Sendu attributeNames sem fylki heita sem eru ekki auð, t.d. ["Color"], eða slepptu því.';
         IdsExpectedLbl: Label 'an array of whole-number attribute ids', Comment = 'is-IS=fylki auðkenna eiginda sem heiltölur';
         IdsNextLbl: Label 'Send attributeIds as an array of whole numbers, e.g. [1], or leave it out.', Comment = 'is-IS=Sendu attributeIds sem fylki heiltalna, t.d. [1], eða slepptu því.';
+        BooleanErr: Label 'includeUnassigned must be true or false.', Comment = 'is-IS=includeUnassigned verður að vera true eða false.';
+        BooleanExpectedLbl: Label 'true or false', Comment = 'is-IS=true eða false';
+        BooleanNextLbl: Label 'Send includeUnassigned as true or false, or leave it out.', Comment = 'is-IS=Sendu includeUnassigned sem true eða false, eða slepptu því.';
     begin
+        if ContractParts.IsSent(RequestJson, 'includeUnassigned') then begin
+            RequestJson.Get('includeUnassigned', Token);
+            if not TryReadBoolean(Token, IncludeUnassigned) then
+                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, BooleanErr, 'includeUnassigned', ContractParts.ReceivedText(Token), BooleanExpectedLbl, BooleanNextLbl));
+        end;
         if RequestJson.Get('attributeNames', Token) then
             if not IsNoFilter(Token) then
                 exit(CheckFilterEntries(Argument, Token, 'attributeNames', false, NamesExpectedLbl, NamesNextLbl));
@@ -766,6 +776,12 @@ codeunit 10076844 "Item Attribute Resolve ori"
             if not IsNoFilter(Token) then
                 exit(CheckFilterEntries(Argument, Token, 'attributeIds', true, IdsExpectedLbl, IdsNextLbl));
         exit(true);
+    end;
+
+    [TryFunction]
+    local procedure TryReadBoolean(Token: JsonToken; var Value: Boolean)
+    begin
+        Value := Token.AsValue().AsBoolean();
     end;
 
     local procedure IsNoFilter(Token: JsonToken): Boolean
@@ -816,12 +832,16 @@ codeunit 10076844 "Item Attribute Resolve ori"
     /// <summary>Parses attributeNames / attributeIds filters from Get request.</summary>
     procedure ParseGetFilters(RequestJson: JsonObject; var NameFilter: List of [Text]; var IdFilter: List of [Integer]; var IncludeUnassigned: Boolean)
     var
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         Token: JsonToken;
         Arr: JsonArray;
         Elem: JsonToken;
         i: Integer;
     begin
-        IncludeUnassigned := GetBool(RequestJson, 'includeUnassigned', false);
+        // null and an empty text count as not sent (#337).
+        IncludeUnassigned := false;
+        if ContractParts.IsSent(RequestJson, 'includeUnassigned') then
+            IncludeUnassigned := GetBool(RequestJson, 'includeUnassigned', false);
         if RequestJson.Get('attributeNames', Token) and Token.IsArray() then begin
             Arr := Token.AsArray();
             for i := 0 to Arr.Count() - 1 do begin
