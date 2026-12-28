@@ -37,13 +37,19 @@ codeunit 96941 "Inventory Revaluation Tests"
         // Story 306 AC2/AC3 | Time: WorkDate | Risk: Outbound routing persists native preview changes.
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1039);
-        Scenario_AC05_Preview_RollsBackNativeLedgerChanges();
+        PreviewAndAssertRollback();
         GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Native preview captures revaluation value entries and preserves journal/ledger rows exactly.</summary>
     [Test]
     procedure Scenario_AC05_Preview_RollsBackNativeLedgerChanges()
+    begin
+        InitializeLanguage();
+        PreviewAndAssertRollback();
+    end;
+
+    local procedure PreviewAndAssertRollback()
     var
         Item: Record Item;
         Batch: Record "Item Journal Batch";
@@ -60,7 +66,6 @@ codeunit 96941 "Inventory Revaluation Tests"
         GLBefore: Integer;
         RegistersBefore: Integer;
     begin
-        InitializeLanguage();
         CreateProposal(Item, Batch, Line);
         ValuesBefore := ValueEntry.Count();
         GLBefore := GLEntry.Count();
