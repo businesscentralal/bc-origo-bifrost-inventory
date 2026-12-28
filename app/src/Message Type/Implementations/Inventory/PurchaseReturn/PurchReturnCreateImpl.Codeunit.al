@@ -38,7 +38,7 @@ codeunit 10076930 "Purch. Return Create Impl ori" implements "Msg Interface ori"
         ArrayExpectedTok: Label 'array', Locked = true;
         ObjectExpectedTok: Label 'object', Locked = true;
         OpenTok: Label 'Open', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvWrite ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Full ori', Locked = true;
         AppliedLines: JsonArray;
         PendingRequest: JsonObject;
         ApplyReady: Boolean;

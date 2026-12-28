@@ -17,7 +17,7 @@ codeunit 10076990 "Item Variant Get Impl ori" implements "Msg Interface ori", "M
         CodeKeyTok: Label 'code', Locked = true;
         AllowedKeysTok: Label 'itemNo, code', Locked = true;
         TextExpectedTok: Label 'text', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
 
     /// <summary>True when the caller can read items and item variants.</summary>
     /// <returns>True when the type may run for the current user.</returns>
