@@ -10,6 +10,8 @@ using Origo.Bifrost;
 codeunit 10076993 "Item Variant Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     var
         ItemVariantWriteHintTxt: Label 'Inventory.ItemVariant.Get / Inventory.ItemVariant.Create', Locked = true;
