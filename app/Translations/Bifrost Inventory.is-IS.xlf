@@ -2541,6 +2541,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = current method; is-IS=expectedCostingMethod passar ekki við núverandi kostnaðaraðferð %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType MethodErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 257595117" size-unit="char" translate="yes" xml:space="preserve">
+          <source>unitPrice is below zero.</source>
+          <target>unitPrice er undir núlli.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=unitPrice er undir núlli.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType NegativePriceErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 2412022675" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send unitPrice as zero or more.</source>
+          <target>Sendu unitPrice sem núll eða meira.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu unitPrice sem núll eða meira.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType NegativePriceNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 3660386871" size-unit="char" translate="yes" xml:space="preserve">
           <source>Supply unitCost, lastDirectCost or standardCost.</source>
           <target>Tilgreindu unitCost, lastDirectCost eða standardCost.</target>
