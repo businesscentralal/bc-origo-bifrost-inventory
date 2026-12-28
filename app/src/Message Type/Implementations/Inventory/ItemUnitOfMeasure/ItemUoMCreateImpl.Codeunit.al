@@ -25,7 +25,7 @@ codeunit 10077012 "Item UoM Create Impl ori" implements "Msg Interface ori", "Ms
         AllowedKeysTok: Label 'itemNo, code, qtyPerUnitOfMeasure, length, width, height, weight', Locked = true;
         TextExpectedTok: Label 'text', Locked = true;
         NumberExpectedTok: Label 'number', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvWrite ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Full ori', Locked = true;
 
     /// <summary>True when the caller can read items and create item units of measure.</summary>
     /// <returns>True when the type may run for the current user.</returns>

@@ -195,11 +195,11 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundWhenLbl, NotFoundFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidWhenLbl, InvalidFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The item journal line (sourceType 83) has another entry type than Transfer. Only 4 (Transfer) can be reserved, whatever sourceSubtype is sent.', 'Name an item journal line with entry type Transfer and send sourceSubtype 4. The line that was named cannot be reserved.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The source line is not an item line, or the Reservations domain is turned off for the company.', 'Reserve for an item line, or turn the domain on from the Inventory Setup page.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The source line is not an item line.', 'Reserve for an item line.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, NothingWhenLbl, NothingFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change reservation entries.', 'Assign the Bifrost "Full Access" permission set (extended by Inventory write permissions) and a Business Central permission set that can change reservation entries.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The native reservation error text.', 'Business Central refuses the reservation while it runs; the answer carries its text.', 'Read the error text and correct the source line or the supply it names.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The sales source item or line cannot be reserved: non-inventory item, Reserve Never, drop shipment, special order or missing shipment date.', 'Correct the source line reservation settings and retry.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The sales source item or line cannot be reserved: non-inventory item, Reserve Never, drop shipment, special order or missing shipment date.', 'Follow nextStep: choose another line, enter a shipment date, or change the Reserve setting.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The sales source line is closed: its outstanding quantity is 0.', 'Reserve for a line that still has an outstanding quantity.'));
         exit(true);
     end;
@@ -211,7 +211,6 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
     var
         Preconditions: JsonArray;
     begin
-        Preconditions.Add('The Reservations domain is turned on in Inventory Setup.');
         Preconditions.Add('The source line exists and is an item line that has supply to reserve from.');
         Effect.Add('effect', 'write');
         Effect.Add('changes', 'Creates reservation entries that tie the source line to available supply, and commits them when the call finishes. Nothing is posted; the source documents and the ledger entries stay as they are.');

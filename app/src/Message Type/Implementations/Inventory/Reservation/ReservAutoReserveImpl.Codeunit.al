@@ -15,7 +15,7 @@ codeunit 10076895 "Reserv. AutoReserve Impl ori" implements "Msg Interface ori",
     Access = Internal;
 
     var
-        PermissionSetTok: Label 'BIFROST InvWrite ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Full ori', Locked = true;
         AllowedKeysTok: Label 'documentType, documentNo, lineNo, systemId, quantity', Locked = true;
         OrderTok: Label 'Order', Locked = true;
 
@@ -141,16 +141,14 @@ codeunit 10076895 "Reserv. AutoReserve Impl ori" implements "Msg Interface ori",
         MissingFixLbl: Label 'Send documentType, documentNo and lineNo, or systemId.', Comment = 'is-IS=Sendu documentType, documentNo og lineNo, eða systemId.';
         FormatWhenLbl: Label 'A key has the wrong JSON type.', Comment = 'is-IS=Lykill er á rangri JSON-gerð.';
         FormatFixLbl: Label 'Send lineNo as an integer, quantity as a number and systemId as a GUID.', Comment = 'is-IS=Sendu lineNo sem heiltölu, quantity sem tölu og systemId sem GUID.';
-        InvalidWhenLbl: Label 'documentType is not Order, quantity is zero or less, or the Reservations domain is turned off.', Comment = 'is-IS=documentType er ekki Order, quantity er núll eða minna, eða slökkt er á frátekningasviðinu.';
-        InvalidFixLbl: Label 'Send documentType Order and a quantity greater than zero, or turn the domain on from the Inventory Setup page.', Comment = 'is-IS=Sendu documentType Order og quantity stærra en núll, eða kveiktu á sviðinu á síðunni Uppsetning birgða.';
+        InvalidWhenLbl: Label 'documentType is not Order, or quantity is zero or less.', Locked = true;
+        InvalidFixLbl: Label 'Send documentType Order and a quantity greater than zero.', Locked = true;
         UnknownWhenLbl: Label 'The request contains a key this type does not read.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund les ekki.';
         UnknownFixLbl: Label 'Remove the unknown key. Allowed keys are documentType, documentNo, lineNo, systemId and quantity.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru documentType, documentNo, lineNo, systemId og quantity.';
         ConflictWhenLbl: Label 'systemId was sent together with document keys.', Comment = 'is-IS=systemId var sent ásamt lyklum fylgiskjals.';
         ConflictFixLbl: Label 'Send systemId or the document keys, not both.', Comment = 'is-IS=Sendu systemId eða lykla fylgiskjalsins, ekki hvort tveggja.';
         NotFoundWhenLbl: Label 'No sales line matches the identifiers.', Comment = 'is-IS=Engin sölulína passar við auðkennin.';
         NotFoundFixLbl: Label 'Check the document and line no.', Comment = 'is-IS=Athugaðu fylgiskjalið og línunúmerið.';
-        PreconditionWhenLbl: Label 'The item or the line has Reserve set to Never, or the line cannot be reserved: it is not an item line on a sales order, the item is not an inventory item, it is a drop shipment or special order, it has no shipment date, or nothing is outstanding.', Comment = 'is-IS=Frátekning er stillt á Aldrei á vörunni eða línunni, eða ekki er hægt að taka línuna frá: hún er ekki vörulína á sölupöntun, varan er ekki birgðavara, hún er bein afhending eða sérpöntun, hún hefur engan afhendingardag, eða ekkert er útistandandi.';
-        PreconditionFixLbl: Label 'Change the item''s Reserve setting or reserve manually.', Comment = 'is-IS=Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.';
         PartialWhenLbl: Label 'Only part of the quantity could be reserved. The partial reservation is rolled back. Nothing is written.', Comment = 'is-IS=Aðeins var hægt að taka hluta magnsins frá. Hlutafrátekningin er afturkölluð. Ekkert er skrifað.';
         PartialFixLbl: Label 'Read Inventory.Reservation.Get for what was reserved.', Comment = 'is-IS=Lestu Inventory.Reservation.Get til að sjá hvað er tekið frá.';
         PermissionWhenLbl: Label 'The caller cannot change reservation entries or read sales lines and items.', Comment = 'is-IS=Kallandinn getur ekki breytt frátekningarfærslum eða lesið sölulínur og vörur.';
@@ -162,7 +160,10 @@ codeunit 10076895 "Reserv. AutoReserve Impl ori" implements "Msg Interface ori",
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownWhenLbl, UnknownFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::ConflictingIdentifiers, ConflictWhenLbl, ConflictFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundWhenLbl, NotFoundFixLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionWhenLbl, PreconditionFixLbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The item or the line has Reserve set to Never.', 'Change the item''s Reserve setting or reserve manually.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The line is not on a sales order, is not an item line, has an item that is not an inventory item, or is a drop shipment or special order.', 'Choose an item line on a sales order that has an inventory item and is not a drop shipment or special order.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The line has no shipment date.', 'Enter a shipment date on the line, then try again.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The line has no outstanding quantity, for example because it is fully shipped.', 'Choose a sales order line with an outstanding quantity.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::LinesSkipped, PartialWhenLbl, PartialFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionWhenLbl, PermissionFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The native reservation error text.', 'Business Central refuses the reservation while it runs; the answer carries its text.', 'Read the error text and correct the line or the supply it names.'));
@@ -173,7 +174,6 @@ codeunit 10076895 "Reserv. AutoReserve Impl ori" implements "Msg Interface ori",
     var
         Preconditions: JsonArray;
     begin
-        Preconditions.Add('The Reservations domain is turned on in Inventory Setup.');
         Preconditions.Add('The line is an item line on a sales order with a shipment date and an outstanding quantity, and Reserve is not Never.');
         Effect.Add('effect', 'write');
         Effect.Add('changes', 'Creates reservation entries that tie the sales order line to supply that Business Central picks. The reservation is all or nothing: when only part of the requested quantity can be reserved, nothing is kept. Nothing is posted.');
