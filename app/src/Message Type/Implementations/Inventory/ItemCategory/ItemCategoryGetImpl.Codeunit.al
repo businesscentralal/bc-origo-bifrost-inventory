@@ -21,7 +21,7 @@ codeunit 10076870 "Item Category Get Impl ori" implements "Msg Interface ori", "
         TextExpectedTok: Label 'text', Locked = true;
         BooleanExpectedTok: Label 'boolean', Locked = true;
         GuidExpectedTok: Label 'guid', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
 
     /// <summary>True when the Item Category domain is on and the caller can read categories and attributes.</summary>
     /// <returns>True when the type may run for the current user.</returns>

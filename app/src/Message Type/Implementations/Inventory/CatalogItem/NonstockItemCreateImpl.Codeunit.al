@@ -20,7 +20,7 @@ codeunit 10077019 "Nonstock Item Create Impl ori" implements "Msg Interface ori"
         EntryNoKeyTok: Label 'entryNo', Locked = true;
         AllowedKeysTok: Label 'entryNo', Locked = true;
         TextExpectedTok: Label 'text', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvWrite ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Full ori', Locked = true;
 
     /// <summary>True when the Catalog Items domain is on and the caller can create items from catalog items.</summary>
     /// <returns>True when the type may run for the current user.</returns>

@@ -18,7 +18,7 @@ codeunit 10076890 "Order Tracking Get Impl ori" implements "Msg Interface ori", 
     Access = Internal;
 
     var
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
         AllowedKeysTok: Label 'sourceKind, documentType, documentNo, lineNo, systemId, entryNo, direction', Locked = true;
         SourceKindsTok: Label 'Sales, Purchase, Transfer, Assembly, ItemLedgerEntry', Locked = true;
         SalesDocumentTypesTok: Label 'Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order', Locked = true;

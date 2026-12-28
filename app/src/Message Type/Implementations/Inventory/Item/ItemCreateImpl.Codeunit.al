@@ -25,7 +25,7 @@ codeunit 10076932 "Item Create Impl ori" implements "Msg Interface ori", "Msg Di
         TextExpectedTok: Label 'text', Locked = true;
         NumberExpectedTok: Label 'number', Locked = true;
         NonNegativeExpectedTok: Label '>= 0', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvWrite ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Full ori', Locked = true;
 
     /// <summary>True when the Attributes domain is on and the caller can create items and their units of measure.</summary>
     /// <returns>True when the type may run for the current user.</returns>

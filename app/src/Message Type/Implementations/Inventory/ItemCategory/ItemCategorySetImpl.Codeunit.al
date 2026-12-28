@@ -34,7 +34,7 @@ codeunit 10076871 "Item Category Set Impl ori" implements "Msg Interface ori", "
         FalseTok: Label 'false', Locked = true;
         TrueTok: Label 'true', Locked = true;
         NotBlockedLbl: Label 'not blocked', Comment = 'is-IS=ekki lokað';
-        PermissionSetTok: Label 'BIFROST InvWrite ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Full ori', Locked = true;
 
     /// <summary>True when the Item Category domain is on and the caller can change categories and their attribute rows.</summary>
     /// <returns>True when the type may run for the current user.</returns>

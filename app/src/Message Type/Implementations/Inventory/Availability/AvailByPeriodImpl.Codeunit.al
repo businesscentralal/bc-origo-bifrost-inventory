@@ -29,7 +29,7 @@ codeunit 10076857 "Avail. By Period Impl ori" implements "Msg Interface ori", "M
         DateExpectedTok: Label 'date', Locked = true;
         IntegerExpectedTok: Label 'integer', Locked = true;
         ArrayExpectedTok: Label 'array', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
         NetChangeTok: Label 'netChange', Locked = true;
         BalanceAtDateTok: Label 'balanceAtDate', Locked = true;
 

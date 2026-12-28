@@ -18,7 +18,7 @@ codeunit 10076966 "Assembly BOM Get Impl ori" implements "Msg Interface ori", "M
         ExplodeKeyTok: Label 'explode', Locked = true;
         TextExpectedTok: Label 'text', Locked = true;
         BooleanExpectedTok: Label 'boolean', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
         MaxLevels: Integer;
 
     /// <summary>Reports discovery availability without reading setup for an unauthorized caller.</summary>
