@@ -14133,11 +14133,17 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu source sem Invoice fyrir bókaða sölureikningslínu eða Shipment fyrir bókaða söluafhendingarlínu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType SourceValueNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 3085223924" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posted %1 %2 line %3 was not found.</source>
-          <target>Bókuð %1 %2 lína %3 fannst ekki.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source, %2 = document no., %3 = line no., is-IS=Bókuð %1 %2 lína %3 fannst ekki.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType LineNotFoundErr</note>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 606525499" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Invoice %1 line %2 was not found.</source>
+          <target>Lína %2 í bókuðum reikningi %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., is-IS=Lína %2 í bókuðum reikningi %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType InvoiceLineNotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 3709966988" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Shipment %1 line %2 was not found.</source>
+          <target>Lína %2 í bókaðri afhendingu %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., is-IS=Lína %2 í bókaðri afhendingu %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType ShipmentLineNotFoundErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 2926422140" size-unit="char" translate="yes" xml:space="preserve">
           <source>Check documentNo and lineNo of the posted document.</source>
@@ -14145,11 +14151,17 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu documentNo og lineNo bókaða skjalsins.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType LineNotFoundNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 1056844223" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posted %1 %2 line %3 belongs to customer %4, not to %5 of the document.</source>
-          <target>Bókuð %1 %2 lína %3 tilheyrir viðskiptamanni %4, ekki %5 á skjalinu.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source, %2 = document no., %3 = line no., %4 = line customer, %5 = document customer, is-IS=Bókuð %1 %2 lína %3 tilheyrir viðskiptamanni %4, ekki %5 á skjalinu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType OtherCustomerErr</note>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 3164551216" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Invoice %1 line %2 belongs to customer %3, not to %4 of the document.</source>
+          <target>Lína %2 í bókuðum reikningi %1 tilheyrir viðskiptamanni %3, ekki viðskiptamanni %4 á skjalinu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., %3 = line customer, %4 = document customer, is-IS=Lína %2 í bókuðum reikningi %1 tilheyrir viðskiptamanni %3, ekki viðskiptamanni %4 á skjalinu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType InvoiceOtherCustomerErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 3097673031" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Shipment %1 line %2 belongs to customer %3, not to %4 of the document.</source>
+          <target>Lína %2 í bókaðri afhendingu %1 tilheyrir viðskiptamanni %3, ekki viðskiptamanni %4 á skjalinu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., %3 = line customer, %4 = document customer, is-IS=Lína %2 í bókaðri afhendingu %1 tilheyrir viðskiptamanni %3, ekki viðskiptamanni %4 á skjalinu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType ShipmentOtherCustomerErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 4071089047" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send only lines of the customer of the document, or create a separate document for the other customer. Nothing was created.</source>
@@ -14157,11 +14169,17 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu aðeins línur viðskiptamanns skjalsins, eða stofnaðu sérstakt skjal fyrir hinn viðskiptamanninn. Ekkert var stofnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType OtherCustomerNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 2395347675" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posted %1 %2 line %3 is a text line without a type and cannot be reversed.</source>
-          <target>Bókuð %1 %2 lína %3 er textalína án tegundar og ekki hægt að bakfæra hana.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source, %2 = document no., %3 = line no., is-IS=Bókuð %1 %2 lína %3 er textalína án tegundar og ekki hægt að bakfæra hana.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType BlankLineErr</note>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 1943331084" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Invoice %1 line %2 is a text line without a type and cannot be reversed.</source>
+          <target>Lína %2 í bókuðum reikningi %1 er textalína án tegundar og ekki er hægt að bakfæra hana.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., is-IS=Lína %2 í bókuðum reikningi %1 er textalína án tegundar og ekki er hægt að bakfæra hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType InvoiceBlankLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 2469757571" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Shipment %1 line %2 is a text line without a type and cannot be reversed.</source>
+          <target>Lína %2 í bókaðri afhendingu %1 er textalína án tegundar og ekki er hægt að bakfæra hana.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., is-IS=Lína %2 í bókaðri afhendingu %1 er textalína án tegundar og ekki er hægt að bakfæra hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType ShipmentBlankLineErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 904384979" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send only lines that have a type and a quantity. Nothing was created.</source>
@@ -14169,11 +14187,17 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu aðeins línur sem hafa tegund og magn. Ekkert var stofnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType BlankLineNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 1726356118" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posted %1 %2 line %3 has %4 left to reverse, but %5 was requested.</source>
-          <target>Bókuð %1 %2 lína %3 á %4 eftir að bakfæra en beðið var um %5.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source, %2 = document no., %3 = line no., %4 = remaining quantity, %5 = requested quantity, is-IS=Bókuð %1 %2 lína %3 á %4 eftir að bakfæra en beðið var um %5.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType TooMuchErr</note>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 2019750501" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Invoice %1 line %2 has %3 left to reverse, but %4 was requested.</source>
+          <target>Eftir er að bakfæra %3 af línu %2 í bókuðum reikningi %1 en beðið var um %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., %3 = remaining quantity, %4 = requested quantity, is-IS=Eftir er að bakfæra %3 af línu %2 í bókuðum reikningi %1 en beðið var um %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType InvoiceTooMuchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 3310531070" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Shipment %1 line %2 has %3 left to reverse, but %4 was requested.</source>
+          <target>Eftir er að bakfæra %3 af línu %2 í bókaðri afhendingu %1 en beðið var um %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., %3 = remaining quantity, %4 = requested quantity, is-IS=Eftir er að bakfæra %3 af línu %2 í bókaðri afhendingu %1 en beðið var um %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType ShipmentTooMuchErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 2797224926" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send a quantity up to the remaining quantity. Nothing was created.</source>

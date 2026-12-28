@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed - Sales.ReturnOrder.CreateFromPosted names the posted document in Icelandic (#420)
+
+- Four refusals (line not found, line of another customer, text line, quantity above what is left) put the English word "Invoice" or "Shipment" into the Icelandic sentence. `Sales Ret. Ord. Post. Impl ori` (10077032) now has a separate text for the invoice and for the shipment, for example "Lína 10000 í bókuðum reikningi NOPE fannst ekki." The English texts, the codes and the parameters do not change.
+- Tests in codeunit 96991. No new object IDs. No docs impact.
 ### Fixed - help no longer says a turned-off domain refuses a call (#346)
 
 - The domain switch in Inventory Setup only decides whether a message type is listed; a call is not refused because of it (#267). The errors, preconditions, notes and effect chapters of every message type of this app no longer describe it as a refusal or a requirement. Permission refusals are unchanged; no runtime behavior changes.
