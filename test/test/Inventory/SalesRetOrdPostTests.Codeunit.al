@@ -695,7 +695,7 @@ codeunit 96991 "Sales Ret. Ord. Post. Tests"
         // [WHEN] / [THEN] An unknown document
         UnknownNo := 'NOPE420';
         VerifyLineRefusal(
-            NewRequest('CreditMemo', Customer."No.", Source, UnknownNo, 10000, 2), 'RecordNotFound', 'lines[0].documentNo', UnknownNo, Source,
+            NewRequest('CreditMemo', Customer."No.", Source, UnknownNo, 10000, 2), 'RecordNotFound', 'lines[1].documentNo', UnknownNo, Source,
             StrSubstNo(UnknownEnglishTok, English, UnknownNo),
             StrSubstNo(UnknownIcelandicTok, Icelandic, UnknownNo));
 
@@ -703,7 +703,7 @@ codeunit 96991 "Sales Ret. Ord. Post. Tests"
         EnglishStart := StrSubstNo(LineEnglishTok, English, DocumentNo, Format(TextLineNo, 0, 9));
         IcelandicEnd := StrSubstNo(LineIcelandicTok, Format(TextLineNo, 0, 9), Icelandic, DocumentNo);
         VerifyLineRefusal(
-            NewRequest('ReturnOrder', Customer."No.", Source, DocumentNo, TextLineNo, 1), 'InvalidLine', 'lines[0].lineNo', Format(TextLineNo, 0, 9), '',
+            NewRequest('ReturnOrder', Customer."No.", Source, DocumentNo, TextLineNo, 1), 'InvalidLine', 'lines[1].lineNo', Format(TextLineNo, 0, 9), '',
             EnglishStart + ' is a text line without a type and cannot be reversed.',
             'Lína ' + IcelandicEnd + ' er textalína án tegundar og ekki er hægt að bakfæra hana.');
 
@@ -711,13 +711,13 @@ codeunit 96991 "Sales Ret. Ord. Post. Tests"
         EnglishStart := StrSubstNo(LineEnglishTok, English, DocumentNo, Format(ItemLineNo, 0, 9));
         IcelandicEnd := StrSubstNo(LineIcelandicTok, Format(ItemLineNo, 0, 9), Icelandic, DocumentNo);
         VerifyLineRefusal(
-            NewRequest('ReturnOrder', OtherCustomer."No.", Source, DocumentNo, ItemLineNo, 1), 'InvalidLine', 'lines[0].documentNo', Customer."No.", OtherCustomer."No.",
+            NewRequest('ReturnOrder', OtherCustomer."No.", Source, DocumentNo, ItemLineNo, 1), 'InvalidLine', 'lines[1].documentNo', Customer."No.", OtherCustomer."No.",
             EnglishStart + StrSubstNo(CustomerEnglishTok, Customer."No.", OtherCustomer."No."),
             'Lína ' + IcelandicEnd + StrSubstNo(CustomerIcelandicTok, Customer."No.", OtherCustomer."No."));
 
         // [WHEN] / [THEN] One piece more than what is left to reverse
         VerifyLineRefusal(
-            NewRequest('ReturnOrder', Customer."No.", Source, DocumentNo, ItemLineNo, 4), 'InvalidLine', 'lines[0].quantity', '4', '3',
+            NewRequest('ReturnOrder', Customer."No.", Source, DocumentNo, ItemLineNo, 4), 'InvalidLine', 'lines[1].quantity', '4', '3',
             EnglishStart + ' has 3 left to reverse, but 4 was requested.',
             'Eftir er að bakfæra 3 af línu ' + IcelandicEnd + ' en beðið var um 4.');
 
