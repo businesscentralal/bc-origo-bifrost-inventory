@@ -34,11 +34,13 @@ codeunit 10076983 "Price List Contract ori"
         LinesParameterLbl: Label '1..200 objects: required lineNo (unique positive integer) and productNo (text up to 20 characters); optional assetType, unitOfMeasureCode, minimumQuantity, unitPrice, lineDiscountPercent (0..100), startingDate and endingDate. See notes for native field mapping and defaults.', Comment = 'is-IS=1..200 hlutir: lineNo (einkvætt jákvætt heiltölugildi) og productNo (texti að 20 stöfum) eru nauðsynleg; valfrjálst assetType, unitOfMeasureCode, minimumQuantity, unitPrice, lineDiscountPercent (0..100), startingDate og endingDate. Sjá athugasemdir um vörpun hefðbundinna reita og sjálfgefin gildi.';
         SetChangesLbl: Label 'Creates or updates Draft price-list headers and numbered lines using native validation; does not activate, delete or post.', Comment = 'is-IS=Stofnar eða uppfærir verðlistahausa í Drögum og númeraðar línur með hefðbundinni sannprófun; virkjar ekki, eyðir ekki eða bókar.';
         ActivateChangesLbl: Label 'Activates one verified Draft price list and its lines using native status validation; changes subsequent price calculations without posting or deleting.', Comment = 'is-IS=Virkjar einn yfirfarinn verðlista í Drögum og línur hans með hefðbundinni stöðusannprófun; breytir síðari verðútreikningum án bókunar eða eyðingar.';
-        PreconditionsLbl: Label 'The Item Price domain must be enabled. The caller needs write permission on both Price List Header and Price List Line.', Comment = 'is-IS=Kveikt verður að vera á sviðinu Vöruverð. Kallandi þarf skrifheimild á bæði verðlistahausa og verðlistalínur.';
+        PreconditionsLbl: Label 'The caller needs write permission on both Price List Header and Price List Line.', Locked = true;
+        ErrorWhenLbl: Label 'The request is malformed, the list is missing or not Draft, lines conflict, permissions prevent the operation, or native validation fails.', Locked = true;
         FeaturePreconditionLbl: Label 'The Business Central feature "New sales pricing experience" must be enabled in Feature Management and its data update finished. Until then Business Central does not use price lists, and the call answers PreconditionFailed without writing anything.', Locked = true;
         FeatureFixLbl: Label 'Ask an administrator to turn on the feature on the Feature Management page and to finish its data update, then retry. The feature cannot be turned off again.', Locked = true;
-        ErrorWhenLbl: Label 'The request is malformed, the list is missing or not Draft, lines conflict, permissions or the domain prevent the operation, or native validation fails.', Comment = 'is-IS=Beiðnin er ógild, listann vantar eða hann er ekki í Drögum, línur stangast á, heimildir eða sviðið hindra aðgerðina eða hefðbundin sannprófun bregst.';
         ErrorFixLbl: Label 'Use the returned parameter and nextStep to correct the request or review the list on the Price Lists page before retrying.', Comment = 'is-IS=Notaðu færibreytuna og nextStep í svarinu til að leiðrétta beiðnina eða yfirfarðu listann á síðunni Verðlistar áður en reynt er aftur.';
+        ProductWhenLbl: Label 'A line has a productNo that does not exist for its product type. The type is assetType, otherwise the type of the existing line, otherwise Item. The error names the line and the type, and nothing is written.', Locked = true;
+        ProductFixLbl: Label 'Send in productNo a number that exists for the product type, or send the correct assetType.', Locked = true;
         PermissionErrLbl: Label 'Write permission is required on Price List Header and Price List Line.', Comment = 'is-IS=Skrifheimild þarf á verðlistahausa og verðlistalínur.';
         PermissionNextLbl: Label 'Ask an administrator for the Bifrost Full Access permission set and native permission to maintain price lists.', Comment = 'is-IS=Biddu kerfisstjóra um fullan aðgang Bifröst og hefðbundna heimild til að viðhalda verðlistum.';
         NativeNextLbl: Label 'Correct the native validation error on the Price Lists page or in the request, then retry. A normal failed call rolls back; an Omit Commit caller must roll back its transaction.', Comment = 'is-IS=Leiðréttu hefðbundna sannprófunarvilluna á síðunni Verðlistar eða í beiðninni og reyndu aftur. Venjulegt misheppnað kall bakfærir; kallandi með Omit Commit verður að bakfæra sína færslu.';
@@ -170,7 +172,10 @@ codeunit 10076983 "Price List Contract ori"
         Clear(Errors);
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorWhenLbl, ErrorFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, ErrorWhenLbl, ErrorFixLbl));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorWhenLbl, MissingNextStep()));
+        if Activating then
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorWhenLbl, MissingNextStep()))
+        else
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ProductWhenLbl, ProductFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorWhenLbl, ErrorFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, FeaturePreconditionLbl, FeatureFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErrLbl, PermissionNextLbl));

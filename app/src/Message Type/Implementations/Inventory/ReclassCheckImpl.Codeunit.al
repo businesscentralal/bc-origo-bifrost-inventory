@@ -176,8 +176,6 @@ codeunit 10076887 "Reclass Check Impl ori" implements "Msg Interface ori", "Msg 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
-        ErrorHelp1Lbl: Label 'The Reclassification domain is turned off for this company in Inventory Setup.', Comment = 'is-IS=Slökkt er á endurflokkun fyrir þetta fyrirtæki í birgðauppsetningu.';
-        ErrorHelp2Lbl: Label 'Turn the domain on from the Inventory Setup page.', Comment = 'is-IS=Kveiktu á aðgerðasviðinu á birgðauppsetningarsíðunni.';
         ErrorHelp3Lbl: Label 'The caller has no read permission on the Item Journal Line table.', Comment = 'is-IS=Kallandi hefur ekki lesheimild á vörubókarlínum.';
         ErrorHelp4Lbl: Label 'Ask an administrator for a permission set that grants it, for example the Bifrost "Read-Only" permission set.', Comment = 'is-IS=Biddu stjórnanda um heimildasafn sem veitir aðgang, til dæmis Bifrost-heimildasafnið „Lesaðgangur“.';
         ErrorHelp5Lbl: Label 'templateName and batchName are required.', Comment = 'is-IS=templateName og batchName eru nauðsynleg.';
@@ -195,7 +193,6 @@ codeunit 10076887 "Reclass Check Impl ori" implements "Msg Interface ori", "Msg 
         ErrorHelp17Lbl: Label 'Use a journal template or batch name of at most 10 characters.', Comment = 'is-IS=Notaðu heiti bókarsniðmáts eða keyrslu með að hámarki 10 stöfum.';
     begin
         Clear(Errors);
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorHelp1Lbl, ErrorHelp2Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ErrorHelp3Lbl, ErrorHelp4Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, ErrorHelp5Lbl, ErrorHelp6Lbl, ErrorHelp7Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorHelp8Lbl, ErrorHelp9Lbl, ErrorHelp10Lbl));
@@ -270,7 +267,7 @@ codeunit 10076887 "Reclass Check Impl ori" implements "Msg Interface ori", "Msg 
         Notes := 'Read only: nothing is written or posted. The answer confirms that the template exists and is of type Transfer, and returns the number of selected lines checked as lineCount and the compatibility alias postedLineCount; nothing is posted. ' +
             'The batch must exist. Every selected line is validated with the standard item journal line check; readiness, errors and warnings are returned. An empty batch is NotReady. lineSystemIds optionally selects distinct lines from that batch. templateName and batchName win over the aliases journalTemplateName and journalBatchName when both are sent. ' +
             'A missing name returns MissingParameter, an unknown template RecordNotFound and a non-Transfer template PreconditionFailed; each refusal includes nextStep. ' +
-            'The type requires read permission on the Item Journal Line table, and the Reclassification domain turned on in Inventory Setup (a missing setup row counts as off). ' +
+            'The type requires read permission on the Item Journal Line table. ' +
             'Use Inventory.Reclassification.PreviewPost to simulate posting and inspect captured ledger entries and Inventory.Reclassification.Post to post.';
         exit(true);
     end;

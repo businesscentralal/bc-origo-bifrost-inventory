@@ -441,6 +441,7 @@ codeunit 96987 "Price List Tests ori"
         Line: Record "Price List Line";
         Setup: Record "Inventory Setup ori";
         Lines: JsonArray;
+        LineJson: JsonObject;
         Request: JsonObject;
         Response: JsonObject;
         ListCode: Code[20];
@@ -458,7 +459,9 @@ codeunit 96987 "Price List Tests ori"
         Item.Insert(true);
         ListCode := NewCode();
         Lines.Add(LineRequest(Item."No.", 10000, 10));
-        Lines.Add(LineRequest(NewCode(), 20000, 20));
+        LineJson := LineRequest(Item."No.", 20000, 20);
+        LineJson.Add('unitOfMeasureCode', CopyStr(NewCode(), 1, 10));
+        Lines.Add(LineJson);
         Request := SetRequest(ListCode, 'Sales', Lines);
         Commit();
         Response := Library.ExecuteType("Message Type ori"::"Price.List.Set", '', Request, false);

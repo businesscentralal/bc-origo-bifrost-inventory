@@ -171,8 +171,8 @@ codeunit 10076940 "Avail. By Event Impl ori" implements "Msg Interface ori", "Ms
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         UnknownLbl: Label 'An unsupported parameter was supplied.', Comment = 'is-IS=Óstudd færibreyta var send.';
         UnknownNextStepLbl: Label 'Remove unknown keys; use only itemNo, variant, location, from and to.', Comment = 'is-IS=Fjarlægðu óþekkta lykla; notaðu aðeins itemNo, variant, location, from og to.';
-        InvalidLbl: Label 'The date range is reversed or Availability is disabled.', Comment = 'is-IS=Dagsetningabilið er öfugt eða slökkt er á framboði.';
-        InvalidNextStepLbl: Label 'Use from on or before to and enable Availability in Inventory Setup.', Comment = 'is-IS=Notaðu from á undan eða sama dag og to og virkjaðu framboð í birgðauppsetningu.';
+        InvalidLbl: Label 'The date range is reversed.', Locked = true;
+        InvalidFixLbl: Label 'Use from on or before to.', Locked = true;
         PreconditionLbl: Label 'The item is not an inventory item or its standard calculation failed.', Comment = 'is-IS=Varan er ekki birgðavara eða staðlaður reikningur hennar mistókst.';
     begin
         Clear(Errors);
@@ -180,7 +180,7 @@ codeunit 10076940 "Avail. By Event Impl ori" implements "Msg Interface ori", "Ms
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, FormatErr, InputNextStepLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownLbl, UnknownNextStepLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundErr, NotFoundNextStepLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidLbl, InvalidNextStepLbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidLbl, InvalidFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErr, PermissionNextStepLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, PreconditionLbl, CalculationNextStepLbl));
         exit(true);

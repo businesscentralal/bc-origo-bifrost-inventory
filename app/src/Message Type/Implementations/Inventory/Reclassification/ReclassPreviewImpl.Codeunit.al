@@ -201,8 +201,6 @@ codeunit 10076889 "Reclass Preview Impl ori" implements "Msg Interface ori", "Ms
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
-        ErrorHelp1Lbl: Label 'The Reclassification domain is turned off for this company in Inventory Setup.', Comment = 'is-IS=Slökkt er á endurflokkun fyrir þetta fyrirtæki í birgðauppsetningu.';
-        ErrorHelp2Lbl: Label 'Turn the domain on from the Inventory Setup page.', Comment = 'is-IS=Kveiktu á aðgerðasviðinu á birgðauppsetningarsíðunni.';
         ErrorHelp3Lbl: Label 'The caller lacks Inv. Posting Gate. Native preview executes posting with rollback and retains the posting gate.', Comment = 'is-IS=Kallandi hefur ekki Bókunarhlið birgða. Bókunarforskoðun bakfærir breytingar og heldur bókunarheimildarskoðun virkri.';
         ErrorHelp4Lbl: Label 'Ask an administrator for the posting permission and required native permissions.', Comment = 'is-IS=Biddu stjórnanda um bókunarheimild og nauðsynlegar kerfisheimildir.';
         ErrorHelp5Lbl: Label 'journalTemplateName or journalBatchName is absent.', Comment = 'is-IS=journalTemplateName eða journalBatchName vantar.';
@@ -219,7 +217,6 @@ codeunit 10076889 "Reclass Preview Impl ori" implements "Msg Interface ori", "Ms
         ErrorHelp16Lbl: Label 'Use a journal template or batch name of at most 10 characters.', Comment = 'is-IS=Notaðu heiti bókarsniðmáts eða keyrslu með að hámarki 10 stöfum.';
     begin
         Clear(Errors);
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorHelp1Lbl, ErrorHelp2Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ErrorHelp3Lbl, ErrorHelp4Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, ErrorHelp5Lbl, ErrorHelp6Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorHelp7Lbl, ErrorHelp8Lbl));
