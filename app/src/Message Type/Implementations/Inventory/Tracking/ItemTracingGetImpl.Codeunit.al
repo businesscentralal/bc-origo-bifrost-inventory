@@ -130,8 +130,8 @@ codeunit 10076994 "Item Tracing Get Impl ori" implements "Msg Interface ori", "M
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         MissingWhenLbl: Label 'Neither lotNo nor serialNo is sent.', Comment = 'is-IS=Hvorki lotNo né serialNo er sent.';
         MissingFixLbl: Label 'Send lotNo, serialNo or both.', Comment = 'is-IS=Sendu lotNo, serialNo eða bæði.';
-        InvalidWhenLbl: Label 'direction has a value this type does not support, a value contains filter characters or is too long, or the Item Tracking domain is turned off.', Comment = 'is-IS=direction hefur gildi sem þessi tegund styður ekki, gildi inniheldur síunarstafi eða er of langt, eða slökkt er á rakningarsviðinu.';
-        InvalidFixLbl: Label 'Send direction usageToOrigin or originToUsage and plain values, or turn the domain on from the Inventory Setup page.', Comment = 'is-IS=Sendu direction usageToOrigin eða originToUsage og venjuleg gildi, eða kveiktu á sviðinu á síðunni Uppsetning birgða.';
+        InvalidWhenLbl: Label 'direction has a value this type does not support, or a value contains filter characters or is too long.', Locked = true;
+        InvalidFixLbl: Label 'Send direction usageToOrigin or originToUsage and plain values.', Locked = true;
         FormatWhenLbl: Label 'A key is an object or an array instead of a string.', Comment = 'is-IS=Lykill er hlutur eða fylki í stað strengs.';
         FormatFixLbl: Label 'Send lotNo, serialNo, itemNo, variantCode and direction as strings.', Comment = 'is-IS=Sendu lotNo, serialNo, itemNo, variantCode og direction sem strengi.';
         UnknownWhenLbl: Label 'The request contains a key this type does not read.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund les ekki.';
@@ -157,11 +157,11 @@ codeunit 10076994 "Item Tracing Get Impl ori" implements "Msg Interface ori", "M
     var
         Preconditions: JsonArray;
     begin
-        Preconditions.Add('The Item Tracking domain is turned on in Inventory Setup.');
         Effect.Add('effect', 'read');
         Effect.Add('changes', 'Nothing is changed. The trace is worked out in temporary records for the call and returned.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Read ori');
+        Preconditions.Add('The caller can read item ledger entries.');
         Effect.Add('preconditions', Preconditions);
         Effect.Add('writes', false);
         Effect.Add('posts', false);
@@ -210,7 +210,7 @@ codeunit 10076994 "Item Tracing Get Impl ori" implements "Msg Interface ori", "M
 
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Send lotNo, serialNo or both; itemNo and variantCode narrow the trace. The values are exact: filter characters such as * ? | & < > = @ ( ) and .. are refused. direction originToUsage (default) follows the number from where it came into stock to where it was used; usageToOrigin follows it back from where it was used. nodes is the trace tree in tree order: level 0 is a ledger entry that carries your number, deeper levels are the entries it led to (or came from), and parentEntryNo names the parent. Item-tracked components of assembly and production are followed. A trace with more than 1000 nodes answers LimitExceeded; narrow it with itemNo or variantCode. A number that no entry carries answers RecordNotFound. The call only reads; the Item Tracking domain must be turned on in Inventory Setup.', Comment = 'is-IS=Sendu lotNo, serialNo eða bæði; itemNo og variantCode þrengja rakninguna. Gildin eru nákvæm: síunarstafir eins og * ? | & < > = @ ( ) og .. eru ekki leyfðir. direction originToUsage (sjálfgefið) rekur númerið frá því að það kom á lager þangað til það var notað; usageToOrigin rekur það aftur frá notkun. nodes er rakningartréð í trjáröð: level 0 er birgðafærsla sem ber númerið þitt, dýpri stig eru færslurnar sem það leiddi til (eða kom frá), og parentEntryNo nefnir foreldrið. Rakningarskyldir íhlutir samsetningar og framleiðslu eru raktir. Rakning með fleiri en 1000 hnúta svarar LimitExceeded; þrengdu hana með itemNo eða variantCode. Númer sem engin færsla ber svarar RecordNotFound. Kallið les aðeins; rakningarsviðið þarf að vera kveikt í birgðauppsetningu.';
+        NotesLbl: Label 'Send lotNo, serialNo or both; itemNo and variantCode narrow the trace. The values are exact: filter characters such as * ? | & < > = @ ( ) and .. are refused. direction originToUsage (default) follows the number from where it came into stock to where it was used; usageToOrigin follows it back from where it was used. nodes is the trace tree in tree order: level 0 is a ledger entry that carries your number, deeper levels are the entries it led to (or came from), and parentEntryNo names the parent. Item-tracked components of assembly and production are followed. A trace with more than 1000 nodes answers LimitExceeded; narrow it with itemNo or variantCode. A number that no entry carries answers RecordNotFound. The call only reads.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);

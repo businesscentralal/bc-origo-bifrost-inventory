@@ -41,7 +41,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.AvailabilityByEvent.Get` | Outbound | Read dated supply/demand events, source documents and running projected inventory |
 | `Inventory.ItemCategory.Get` | Outbound | Read the item category tree, optionally with category attributes |
 | `Inventory.ItemCategory.Set` | Inbound | Create or update item categories and their default attribute values |
-| `Inventory.Item.Create` | Inbound | Create an item from an item template (description, base unit of measure, unit price, GTIN); answers the item number and its units of measure. Gated by the Attributes domain |
+| `Inventory.Item.Create` | Inbound | Create an item from an item template (description, base unit of measure, unit price, GTIN); answers the item number and its units of measure. Listed when the Attributes domain is on |
 | `Inventory.NonstockItem.Create` | Inbound | Create an item from a catalog item with the catalog item's item template |
 | `Inventory.SKU.Get` | Outbound | Read stockkeeping units with their planning and cost fields |
 | `Inventory.SKU.Create` | Inbound | Create stockkeeping units per location and variant (report 5706), optionally replacing existing ones |
@@ -98,7 +98,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.ItemCharge.Assign` | Inbound | Assign an item charge over purchase or sales item lines |
 | `Inventory.ItemCharge.Get` | Outbound | Read item charge assignment rows and the unassigned quantity |
 | `Sales.SalesInvoice.GetShipmentLines` | Inbound | Pull posted, not invoiced sales shipment lines into an open sales invoice (`shipmentNos` or `allShipments`), as the Get Shipment Lines action does; refuses another bill-to customer with `InvalidLine` and lists skipped lines |
-| `Sales.ReturnOrder.CreateFromPosted` | Inbound | Create a sales return order or credit memo, or fill an open one, from posted invoice or shipment lines with quantities, as Get Posted Document Lines to Reverse does; item lines get Appl.-from Item Entry; refuses too large a quantity and lines of another customer with `InvalidLine` |
+| `Sales.ReturnOrder.CreateFromPosted` | Inbound | Create a sales return order or credit memo, or fill an open one, from posted invoice or shipment lines with quantities, as Get Posted Document Lines to Reverse does; item lines get Appl.-from Item Entry (on the item tracking lines for tracked items); a line shipped in parts can give several item lines that together hold the requested quantity; refuses too large a quantity and lines of another customer with `InvalidLine` |
 | `Inventory.Revaluation.Calculate` | Inbound | Calculate remaining quantity and inventory value |
 | `Inventory.Revaluation.PreviewPost` | Outbound | Preview posting a revaluation journal batch; nothing is kept |
 | `Inventory.Revaluation.Post` | Inbound | Post a revaluation journal batch through Item Jnl.-Post Batch |
@@ -133,8 +133,8 @@ own them.
    itself) posts a message to Foundation's Queue → Task → Data route with an `Inventory.*` type.
 2. Foundation resolves the type to its implementation codeunit in this app through the
    `Message Type ori` enum and the `Msg Interface ori` interface.
-3. The implementation asks `Inventory Domain Gate ori` whether its domain is on in **Inventory
-   Setup** and whether the caller holds the needed permission. Posting types also need the
+3. The implementation asks `Inventory Domain Gate ori` whether the caller holds the needed permission;
+   the domain switch in **Inventory Setup** only decides whether the type is listed. Posting types also need the
    `BIFROST InvPost ori` permission set.
 4. The implementation reads the request, calls the matching Microsoft codeunit or report and writes
    a JSON response, or a structured error (`MissingParameter`, `InvalidParameterFormat`,
@@ -169,7 +169,7 @@ own them.
 | --- | --- | --- |
 | Registration | `Inventory Registration ori` (10076845) | Answers Foundation's `App Registry ori` `OnRegisterApps` and registers `Inventory Setup ori` as the app setup page. |
 | Install / upgrade | `Inventory Install ori` (10076835), `Inventory Upgrade ori` (10076836) | Sets the initial-release upgrade tag; install inserts the Inventory Setup record per company. |
-| Domain gate | `Inventory Domain Gate ori` (10076922) | `IsEnabled` / `AssertEnabled`: the domain flag must be on (a missing setup row counts as off) and the caller needs read, write or posting permission for the domain. |
+| Domain gate | `Inventory Domain Gate ori` (10076922) | `IsEnabled`: whether the type is listed (the domain flag is on, a missing setup row counts as off, and the caller has the permission). `AssertEnabled`: the caller needs read, write or posting permission for the domain; the flag does not refuse a call. |
 | Posting gate | `Inv. Posting Gate ori` (10076921), `Inv. Posting ori` (10076835) | Write permission on the token table `Inv. Posting ori` is the posting permission; only `BIFROST InvPost ori` grants it. |
 | Contracts | `Inventory Contract Parts ori` (10076919) | Shared contract chapters used by the implementation codeunits. |
 | Write restrictions | `Item Attr. Data Restrict ori` (10076846), `Inventory Setup Restrict ori` (10076923), `Tracking Data Restrict ori` (10076920), `Reservation WriteGuard ori` (10076843) | Subscribe to Foundation's `OnAfterIsTableWriteRestrictedForDataRecords` and close their tables to `Data.Records.Set`. |
@@ -215,9 +215,7 @@ Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Upps
    write when nothing changes. Later manual choices remain in place; the upgrade does not run
    again. A separate one-time upgrade, tag `Origo.Bifrost.Inventory-PlanningDomain-20261117`, turns on Planning only when a planning worksheet template exists. It does not turn other domains back on.
    If no setup row exists, every domain counts as off.
-   Calls that reach a disabled domain's implementation return a coded refusal with a next step
-   pointing to Inventory Setup. Foundation can omit disabled types from discovery and reject a
-   call before it reaches the implementation; this app cannot change that Foundation behavior.
+   The domain switch only decides whether a type is listed; a call is not refused because of it.
 
    | Domain | Usage that enables it (any listed signal is sufficient) |
    | --- | --- |
@@ -257,6 +255,8 @@ Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Upps
      documents and to read posted purchase receipts, invoices and item entries.
    - Assign **`BIFROST InvPost ori`** (*Inv. Posting Gate*) to users or service principals that may
      post, run cost adjustment or post to G/L. It also grants the Inventory Setup page and table.
+   - A `PermissionDenied` answer names the missing permission set in `expected` and says in `nextStep`
+     what to ask the administrator for.
 5. The underlying Business Central setup still applies: locations and transfer routes, assembly
    setup, item tracking codes, inventory periods, journal templates and batches, and posting setup.
 
@@ -523,7 +523,7 @@ and changes no business data. Inspect the preview and repeat the same request wi
 A stale or wrong count returns `ConfirmationMismatch` and changes nothing. These types use
 Foundation's default single-subject count of **1** (one document, batch or invocation), not
 the number of journal lines or ledger entries; confirmation does not prove the target exists.
-The handler still validates the target, domain and native posting permissions afterwards.
+The handler still validates the target and the native posting permissions afterwards.
 Foundation's company confirmation setting controls whether an omitted count is required; a
 supplied count is always checked. Never disable confirmation to make a request succeed.
 The minimum supported Foundation remains 28.0.3.530, which predates this protocol; inspect
@@ -571,7 +571,7 @@ uses 10077021 for partial transfer receipt. The temporary table stays 10077020.
 
 `recreateOrder` is a JSON boolean, default false. Native undo recreates a missing original order when true, and updates an existing order regardless of the flag. Native reservation, consumption and output-bin checks still apply. Both types post corrective item ledger entries and retain the posted document. `expectedCount` counts one posted document, always 1, including when only selected shipment lines are undone. When Bifrost Setup requires irreversible confirmation, omit `expectedCount` to read the count without changing data. When that setting is off, omission executes the operation.
 
-The native APIs were checked against [StefanMaron w1-28 transfer source](https://github.com/StefanMaron/MSDyn365BC.Code.History/tree/w1-28/BaseApp/Source/Base%20Application/Inventory/Transfer) and assembly posting source, and the owned BC 29 symbols. Shipment undo is codeunit 9030, and assembly undo is `Assembly-Post.Undo(PostedAssemblyHeader, RecreateAsmOrder)`. Neither version has an `Undo Transfer Receipt` codeunit. Issue #39 remains partial until that receipt requirement and the requested `DomainDisabled` code (absent from the current Foundation enum) receive a disposition.
+The native APIs were checked against [StefanMaron w1-28 transfer source](https://github.com/StefanMaron/MSDyn365BC.Code.History/tree/w1-28/BaseApp/Source/Base%20Application/Inventory/Transfer) and assembly posting source, and the owned BC 29 symbols. Shipment undo is codeunit 9030, and assembly undo is `Assembly-Post.Undo(PostedAssemblyHeader, RecreateAsmOrder)`. Neither version has an `Undo Transfer Receipt` codeunit. Issue #39 remains partial until that receipt requirement receives a disposition.
 
 Foundation currently builds contract chapters in English for every LCID. The three changed irreversible count definitions include both English and Icelandic wording so the is-IS count unit is available even through that Foundation version.
 
@@ -647,6 +647,11 @@ enum extension 10076849; tests 96947.
 | 10076980–10076984 | Codeunits | Price List Set Impl ori, Price List Activate Impl ori, Price List Process ori, Price List Contract ori, Price List Restrict ori |
 | 10076980 | Enum extension | MsgType.PriceList.Ext ori, values 10076980 and 10076981 |
 | 96987 | Test codeunit | Price List Tests ori |
+| 97923 | Test codeunit | `Price Feature Handler ori` (#392) |
+| 97924 | Test codeunit | `Price Feature Perm Tests ori` (#392) |
+| 97924, 97925 | Test permission sets | `Inv Price List User`, `Inv Feature Status` (#392) |
+| 97926 | Test codeunit | `Price List Product Tests ori` (#361) |
+| 97926 | Test permission set | `Inv Price Prod User` (#361) |
 
 See [price-list maintenance](docs/price-lists.md) for native sales/purchase field mapping and activation refusals.
 

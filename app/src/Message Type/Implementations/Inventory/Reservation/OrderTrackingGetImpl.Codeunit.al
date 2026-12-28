@@ -18,7 +18,7 @@ codeunit 10076890 "Order Tracking Get Impl ori" implements "Msg Interface ori", 
     Access = Internal;
 
     var
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
         AllowedKeysTok: Label 'sourceKind, documentType, documentNo, lineNo, systemId, entryNo, direction', Locked = true;
         SourceKindsTok: Label 'Sales, Purchase, Transfer, Assembly, ItemLedgerEntry', Locked = true;
         SalesDocumentTypesTok: Label 'Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order', Locked = true;
@@ -154,8 +154,8 @@ codeunit 10076890 "Order Tracking Get Impl ori" implements "Msg Interface ori", 
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         MissingWhenLbl: Label 'sourceKind is missing, or the line or entry is not identified.', Comment = 'is-IS=sourceKind vantar, eða línan eða færslan er ekki tilgreind.';
         MissingFixLbl: Label 'Send sourceKind, and documentNo and lineNo, entryNo or systemId.', Comment = 'is-IS=Sendu sourceKind, og documentNo og lineNo, entryNo eða systemId.';
-        InvalidWhenLbl: Label 'sourceKind, documentType or direction has a value this type does not support, a key does not apply to the sourceKind, or the Reservations domain is turned off.', Comment = 'is-IS=sourceKind, documentType eða direction hefur gildi sem þessi tegund styður ekki, lykill á ekki við sourceKind, eða slökkt er á frátekningasviðinu.';
-        InvalidFixLbl: Label 'Send a value from the parameters chapter and only the keys of that sourceKind, or turn the domain on from the Inventory Setup page.', Comment = 'is-IS=Sendu gildi úr kaflanum um færibreytur og aðeins lykla þess sourceKind, eða kveiktu á sviðinu á síðunni Uppsetning birgða.';
+        InvalidWhenLbl: Label 'sourceKind, documentType or direction has a value this type does not support, or a key does not apply to the sourceKind.', Locked = true;
+        InvalidFixLbl: Label 'Send a value from the parameters chapter and only the keys of that sourceKind.', Locked = true;
         FormatWhenLbl: Label 'A key has the wrong JSON type.', Comment = 'is-IS=Lykill er á rangri JSON-gerð.';
         FormatFixLbl: Label 'Send lineNo and entryNo as integers and systemId as a GUID.', Comment = 'is-IS=Sendu lineNo og entryNo sem heiltölur og systemId sem GUID.';
         UnknownWhenLbl: Label 'The request contains a key this type does not read.', Comment = 'is-IS=Beiðnin inniheldur lykil sem þessi tegund les ekki.';
@@ -182,11 +182,11 @@ codeunit 10076890 "Order Tracking Get Impl ori" implements "Msg Interface ori", 
     var
         Preconditions: JsonArray;
     begin
-        Preconditions.Add('The Reservations domain is turned on in Inventory Setup.');
         Effect.Add('effect', 'read');
         Effect.Add('changes', 'Nothing is changed. The order tracking chain is worked out for the call and returned; no reservation is created or changed.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Read ori');
+        Preconditions.Add('The caller can read reservation entries and the source table.');
         Effect.Add('preconditions', Preconditions);
         Effect.Add('writes', false);
         Effect.Add('posts', false);
@@ -235,7 +235,7 @@ codeunit 10076890 "Order Tracking Get Impl ori" implements "Msg Interface ori", 
 
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Each entry is one link of the chain. for is the line or entry on that level, at level 1 the one you asked about, and from is the line or entry it is linked to. suppliedBy and demandedBy name the supply and the demand in words; CURRENT LINE marks the line you asked about. fromType and forType are table numbers, fromTypeName and forTypeName their names, fromNo and forNo the document or batch, fromLineNo and forLineNo the line or entry number, and quantity is in the base unit of measure. A line without reservations or order tracking answers an empty entries list, and so does a sales or purchase line that is not an item line. For Transfer, direction picks the shipment side (Outbound) or the receipt side (Inbound). Send only the keys that fit the sourceKind: documentType, documentNo and lineNo for Sales, Purchase and Assembly (documentType defaults to Order), documentNo, lineNo and direction for Transfer, entryNo for ItemLedgerEntry. systemId replaces the other identifiers. A key that does not fit the sourceKind is refused as InvalidParameter. The call only reads; the Reservations domain must be turned on in Inventory Setup.', Comment = 'is-IS=Hver færsla er einn hlekkur í keðjunni. for er línan eða færslan á því stigi, á stigi 1 sú sem spurt var um, og from er línan eða færslan sem hún tengist. suppliedBy og demandedBy lýsa framboðinu og eftirspurninni í orðum; CURRENT LINE merkir línuna sem spurt var um. fromType og forType eru töflunúmer, fromTypeName og forTypeName heiti þeirra, fromNo og forNo fylgiskjalið eða bunkinn, fromLineNo og forLineNo línu- eða færslunúmerið, og quantity er í grunnmælieiningu. Lína án frátekninga eða pöntunarrakningar svarar tómum entries-lista, og það gerir einnig sölu- eða innkaupalína sem er ekki vörulína. Fyrir Transfer velur direction afhendingarhliðina (Outbound) eða móttökuhliðina (Inbound). Sendu aðeins lyklana sem eiga við sourceKind: documentType, documentNo og lineNo fyrir Sales, Purchase og Assembly (documentType er sjálfgefið Order), documentNo, lineNo og direction fyrir Transfer, entryNo fyrir ItemLedgerEntry. systemId kemur í stað hinna auðkennanna. Lykli sem á ekki við sourceKind er hafnað sem InvalidParameter. Kallið les aðeins; frátekningasviðið þarf að vera kveikt í birgðauppsetningu.';
+        NotesLbl: Label 'Each entry is one link of the chain. for is the line or entry on that level, at level 1 the one you asked about, and from is the line or entry it is linked to. suppliedBy and demandedBy name the supply and the demand in words; CURRENT LINE marks the line you asked about. fromType and forType are table numbers, fromTypeName and forTypeName their names, fromNo and forNo the document or batch, fromLineNo and forLineNo the line or entry number, and quantity is in the base unit of measure. A line without reservations or order tracking answers an empty entries list, and so does a sales or purchase line that is not an item line. For Transfer, direction picks the shipment side (Outbound) or the receipt side (Inbound). Send only the keys that fit the sourceKind: documentType, documentNo and lineNo for Sales, Purchase and Assembly (documentType defaults to Order), documentNo, lineNo and direction for Transfer, entryNo for ItemLedgerEntry. systemId replaces the other identifiers. A key that does not fit the sourceKind is refused as InvalidParameter. The call only reads.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
