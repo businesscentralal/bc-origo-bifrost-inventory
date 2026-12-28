@@ -232,8 +232,6 @@ codeunit 10076888 "Reclass Post Impl ori" implements "Msg Interface ori", "Msg D
         ErrorHelp6Lbl: Label 'Send journalTemplateName.', Comment = 'is-IS=Sendu journalTemplateName.';
         ErrorHelp7Lbl: Label 'journalBatchName is absent.', Comment = 'is-IS=journalBatchName vantar.';
         ErrorHelp8Lbl: Label 'Send journalBatchName.', Comment = 'is-IS=Sendu journalBatchName.';
-        ErrorHelp9Lbl: Label 'The Reclassification domain is turned off for this company in Inventory Setup.', Comment = 'is-IS=Slökkt er á endurflokkun fyrir þetta fyrirtæki í birgðauppsetningu.';
-        ErrorHelp10Lbl: Label 'Turn the domain on from the Inventory Setup page.', Comment = 'is-IS=Kveiktu á aðgerðasviðinu á birgðauppsetningarsíðunni.';
         ErrorHelp11Lbl: Label 'The caller lacks the posting permission set Inv. Posting Gate.', Comment = 'is-IS=Kallandi hefur ekki bókunarheimildasafnið Bókunarhlið birgða.';
         ErrorHelp12Lbl: Label 'Ask an administrator for Inv. Posting Gate.', Comment = 'is-IS=Biddu stjórnanda um Bókunarhlið birgða.';
         ErrorHelp13Lbl: Label 'The selected batch has no lines or native posting fails; native error text is preserved unchanged.', Comment = 'is-IS=Valin keyrsla hefur engar línur eða bókun mistekst; upprunaleg villuboð kerfisins haldast óbreytt.';
@@ -248,7 +246,6 @@ codeunit 10076888 "Reclass Post Impl ori" implements "Msg Interface ori", "Msg D
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorHelp3Lbl, ErrorHelp4Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, ErrorHelp5Lbl, ErrorHelp6Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, ErrorHelp7Lbl, ErrorHelp8Lbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ErrorHelp9Lbl, ErrorHelp10Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, ErrorHelp11Lbl, ErrorHelp12Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorHelp13Lbl, ErrorHelp14Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, ErrorHelp15Lbl, ErrorHelp16Lbl));
@@ -328,7 +325,7 @@ codeunit 10076888 "Reclass Post Impl ori" implements "Msg Interface ori", "Msg D
         Notes := 'Posting is permanent and commits with the message transaction. lineSystemIds selects a nonempty set of distinct lines belonging to the named batch; without it all lines of the batch are posted. It does not create or post a transfer order. ' +
             'The call requires an existing reclassification (Transfer) template before it reads or posts any journal line. Missing templates return RecordNotFound; other template types return PreconditionFailed with a nextStep. ' +
             'A missing or empty batch returns PreconditionFailed; a batch or selection that holds only the blank line left after posting counts as empty. After a timeout, check the item register before sending again. Native posting errors return PreconditionFailed with Business Central''s unchanged text and the selected batch; selected-line parameter refusals retain their specific code. Failed posting is rolled back. ' +
-            'The caller needs the Inv. Posting Gate permission set (without it the call is not listed as enabled) and the table permissions that the standard item journal posting itself needs. The Reclassification domain must be turned on in Inventory Setup (a missing setup row counts as off). ' +
+            'The caller needs the Inv. Posting Gate permission set (without it the call is not listed as enabled) and the table permissions that the standard item journal posting itself needs. ' +
             'Use Inventory.Reclassification.Check first. Inventory.Reclassification.PreviewPost runs native posting preview, returns captured ledger entries and rolls back the simulated posting changes.';
         exit(true);
     end;

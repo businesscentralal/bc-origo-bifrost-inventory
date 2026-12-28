@@ -117,8 +117,6 @@ codeunit 10076966 "Assembly BOM Get Impl ori" implements "Msg Interface ori", "M
         UnknownFixLbl: Label 'Remove the unknown key. Allowed keys are itemNo and explode.', Comment = 'is-IS=Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru itemNo og explode.';
         NotFoundWhenLbl: Label 'The item does not exist.', Comment = 'is-IS=Varan er ekki til.';
         NotFoundFixLbl: Label 'Check the item no.', Comment = 'is-IS=Athugaðu vörunúmerið.';
-        DomainWhenLbl: Label 'The Assembly domain is turned off in Inventory Setup.', Comment = 'is-IS=Slökkt er á samsetningarsviðinu í Uppsetningu birgða.';
-        DomainFixLbl: Label 'Ask an administrator to turn the Assembly domain on from the Inventory Setup page.', Comment = 'is-IS=Biddu kerfisstjóra að kveikja á samsetningarsviðinu á síðunni Uppsetning birgða.';
         PermissionWhenLbl: Label 'The caller cannot read items, BOM components or item units of measure.', Comment = 'is-IS=Kallandinn getur ekki lesið vörur, uppskriftaríhluti eða mælieiningar vöru.';
         PermissionFixLbl: Label 'Assign the Bifrost "Read-Only" permission set (extended by Inventory read permissions) and a Business Central permission set that can read these tables.', Comment = 'is-IS=Úthlutaðu heimildasafninu „Lesaðgangur“ í Bifröst (með viðbótinni lesheimildir birgða) og Business Central heimildasafni sem getur lesið þessar töflur.';
     begin
@@ -126,7 +124,6 @@ codeunit 10076966 "Assembly BOM Get Impl ori" implements "Msg Interface ori", "M
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, FormatWhenLbl, FormatFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownWhenLbl, UnknownFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundWhenLbl, NotFoundFixLbl));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, DomainWhenLbl, DomainFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionWhenLbl, PermissionFixLbl));
         exit(true);
     end;
@@ -142,7 +139,6 @@ codeunit 10076966 "Assembly BOM Get Impl ori" implements "Msg Interface ori", "M
         Effect.Add('changes', 'None. The call only reads the item, its BOM components and units of measure.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Read ori');
-        Preconditions.Add('The Assembly domain is turned on in Inventory Setup.');
         Preconditions.Add('The caller can read items, BOM components and item units of measure.');
         Effect.Add('preconditions', Preconditions);
         exit(true);
