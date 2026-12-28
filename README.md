@@ -257,6 +257,8 @@ Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Upps
      documents and to read posted purchase receipts, invoices and item entries.
    - Assign **`BIFROST InvPost ori`** (*Inv. Posting Gate*) to users or service principals that may
      post, run cost adjustment or post to G/L. It also grants the Inventory Setup page and table.
+   - A `PermissionDenied` answer names the missing permission set in `expected` and says in `nextStep`
+     what to ask the administrator for.
 5. The underlying Business Central setup still applies: locations and transfer routes, assembly
    setup, item tracking codes, inventory periods, journal templates and batches, and posting setup.
 
