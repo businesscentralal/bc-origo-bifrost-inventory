@@ -16019,8 +16019,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 944578677 - Method 1334366339 - NamedType 1484815012" size-unit="char" translate="yes" xml:space="preserve">
           <source>Record %1 sends %2. A transfer line takes this value from the header of the order, never from the record.</source>
-          <target>Færsla %1 sendir %2. Millifærslulína fær þetta gildi úr haus pöntunarinnar, aldrei úr færslunni.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, %2 = jsonName, is-IS=Færsla %1 sendir %2. Millifærslulína fær þetta gildi úr haus pöntunarinnar, aldrei úr færslunni.</note>
+          <target>Færsla %1 sendir %2. Flutningslína fær þetta gildi úr haus pöntunarinnar, aldrei úr færslunni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, %2 = jsonName, is-IS=Færsla %1 sendir %2. Flutningslína fær þetta gildi úr haus pöntunarinnar, aldrei úr færslunni.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckRefusedFields - NamedType HeaderFieldErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 944578677 - Method 1334366339 - NamedType 3246085653" size-unit="char" translate="yes" xml:space="preserve">

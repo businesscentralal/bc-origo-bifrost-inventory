@@ -170,7 +170,7 @@ codeunit 10076971 "Transfer Create Staged ori"
     local procedure CheckRefusedFields(RecordIndex: Integer; FieldsObject: JsonObject; HeaderFields: List of [Text]; MaintainedFields: List of [Text]; var Argument: Record "Message Argument ori")
     var
         FieldKey: Text;
-        HeaderFieldErr: Label 'Record %1 sends %2. A transfer line takes this value from the header of the order, never from the record.', Comment = '%1 = 1-based record index, %2 = jsonName, is-IS=Færsla %1 sendir %2. Millifærslulína fær þetta gildi úr haus pöntunarinnar, aldrei úr færslunni.';
+        HeaderFieldErr: Label 'Record %1 sends %2. A transfer line takes this value from the header of the order, never from the record.', Comment = '%1 = 1-based record index, %2 = jsonName, is-IS=Færsla %1 sendir %2. Flutningslína fær þetta gildi úr haus pöntunarinnar, aldrei úr færslunni.';
         HeaderFieldExpectedTxt: Label 'no field that comes from the header', Comment = 'is-IS=enginn reitur sem kemur úr hausnum';
         HeaderFieldNextStepTxt: Label 'Remove this field from the record. The parameters of the request set the header.', Comment = 'is-IS=Fjarlægðu þennan reit úr færslunni. Færibreytur beiðninnar stilla hausinn.';
         MaintainedFieldErr: Label 'Record %1 sends %2. Business Central fills in this field itself, by posting or by calculation.', Comment = '%1 = 1-based record index, %2 = jsonName, is-IS=Færsla %1 sendir %2. Business Central fyllir sjálft út þennan reit, við bókun eða með útreikningi.';
