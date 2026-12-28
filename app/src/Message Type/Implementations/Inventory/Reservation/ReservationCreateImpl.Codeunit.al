@@ -686,9 +686,9 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
 
     local procedure RespondNotTransferJournal(var Argument: Record "Message Argument ori"; SourceSubtype: Integer; TemplateName: Code[20]; BatchName: Code[10]; LineNo: Integer): Boolean
     var
-        NotTransferErr: Label 'Item journal line %1 %2 %3 cannot be reserved. Only item journal lines with entry type Transfer (4) can be reserved.', Comment = '%1 = journal template name; %2 = journal batch name; %3 = line number; is-IS=Ekki er hægt að taka frá fyrir vörubókarlínu %1 %2 %3. Aðeins er hægt að taka frá fyrir vörubókarlínur með færslutegundina Millifærsla (4).';
-        NotTransferExpectedTok: Label 'an item journal line with entry type Transfer (4)', Comment = 'is-IS=vörubókarlína með færslutegundina Millifærsla (4)';
-        NotTransferNextStepTok: Label 'Name an item journal line with entry type Transfer and send sourceSubtype 4. This line cannot be reserved.', Comment = 'is-IS=Tilgreindu vörubókarlínu með færslutegundina Millifærsla og sendu sourceSubtype 4. Ekki er hægt að taka frá fyrir þessa línu.';
+        NotTransferErr: Label 'Item journal line %1 %2 %3 cannot be reserved. Only item journal lines with entry type Transfer (4) can be reserved.', Comment = '%1 = journal template name; %2 = journal batch name; %3 = line number; is-IS=Ekki er hægt að taka frá fyrir vörubókarlínu %1 %2 %3. Aðeins er hægt að taka frá fyrir vörubókarlínur með færslutegundinni Millifærsla (4).';
+        NotTransferExpectedTok: Label 'an item journal line with entry type Transfer (4)', Comment = 'is-IS=vörubókarlína með færslutegundinni Millifærsla (4)';
+        NotTransferNextStepTok: Label 'Name an item journal line with entry type Transfer and send sourceSubtype 4. This line cannot be reserved.', Comment = 'is-IS=Tilgreindu vörubókarlínu með færslutegundinni Millifærsla og sendu sourceSubtype 4. Ekki er hægt að taka frá fyrir þessa línu.';
     begin
         Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(NotTransferErr, TemplateName, BatchName, LineNo), 'sourceSubtype', Format(SourceSubtype, 0, 9), NotTransferExpectedTok, NotTransferNextStepTok);
         exit(false);

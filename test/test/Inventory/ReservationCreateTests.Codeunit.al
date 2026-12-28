@@ -1502,7 +1502,7 @@ codeunit 96946 "Reservation Create Tests"
     var
         Response: JsonObject;
         ErrorEnglishLbl: Label 'Item journal line %1 %2 %3 cannot be reserved. Only item journal lines with entry type Transfer (4) can be reserved.', Locked = true;
-        ErrorIcelandicLbl: Label 'Ekki er hægt að taka frá fyrir vörubókarlínu %1 %2 %3. Aðeins er hægt að taka frá fyrir vörubókarlínur með færslutegundina Millifærsla (4).', Locked = true;
+        ErrorIcelandicLbl: Label 'Ekki er hægt að taka frá fyrir vörubókarlínu %1 %2 %3. Aðeins er hægt að taka frá fyrir vörubókarlínur með færslutegundinni Millifærsla (4).', Locked = true;
     begin
         Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, 1033, Response);
         AssertJournalRefusal(Response, SentSubtype,
@@ -1513,8 +1513,8 @@ codeunit 96946 "Reservation Create Tests"
         Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, 1039, Response);
         AssertJournalRefusal(Response, SentSubtype,
             StrSubstNo(ErrorIcelandicLbl, JournalLine."Journal Template Name", JournalLine."Journal Batch Name", JournalLine."Line No."),
-            'vörubókarlína með færslutegundina Millifærsla (4)',
-            'Tilgreindu vörubókarlínu með færslutegundina Millifærsla og sendu sourceSubtype 4. Ekki er hægt að taka frá fyrir þessa línu.');
+            'vörubókarlína með færslutegundinni Millifærsla (4)',
+            'Tilgreindu vörubókarlínu með færslutegundinni Millifærsla og sendu sourceSubtype 4. Ekki er hægt að taka frá fyrir þessa línu.');
         AssertNoJournalReservation(JournalLine);
     end;
 
