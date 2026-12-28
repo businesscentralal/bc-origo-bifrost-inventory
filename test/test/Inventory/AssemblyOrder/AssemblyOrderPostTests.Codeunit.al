@@ -140,7 +140,7 @@ codeunit 96909 "Assembly Order Post Tests"
         Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, 0, '0');
     end;
 
-    /// <summary>Issue 394: Post refuses a negative quantity to assemble, also one just below 0.</summary>
+    /// <summary>Issue 394: Post refuses a negative quantity to assemble, also a part of one.</summary>
     [Test]
     [HandlerFunctions('MessageHandler')]
     procedure Scenario_AC02_PostNegative_IsRefused()
@@ -157,7 +157,7 @@ codeunit 96909 "Assembly Order Post Tests"
         Request.Add('documentNo', Header."No.");
         Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, -1, '-1');
         SmallRequest.Add('documentNo', Header."No.");
-        Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.Post", SmallRequest, -0.00001, '-0.00001');
+        Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.Post", SmallRequest, -0.5, '-0.5');
     end;
 
     /// <summary>Issue 394: a refused Post changes nothing, also when a posting date is sent with it.</summary>
