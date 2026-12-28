@@ -652,6 +652,8 @@ enum extension 10076849; tests 96947.
 | 97923 | Test codeunit | `Price Feature Handler ori` (#392) |
 | 97924 | Test codeunit | `Price Feature Perm Tests ori` (#392) |
 | 97924, 97925 | Test permission sets | `Inv Price List User`, `Inv Feature Status` (#392) |
+| 97926 | Test codeunit | `Price List Product Tests ori` (#361) |
+| 97926 | Test permission set | `Inv Price Prod User` (#361) |
 
 See [price-list maintenance](docs/price-lists.md) for native sales/purchase field mapping and activation refusals.
 
