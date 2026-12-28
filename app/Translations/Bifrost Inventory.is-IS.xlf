@@ -10419,12 +10419,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu listann fyrst með Price.List.Set.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType MissingNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1446474097 - NamedType 1111271506" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Price list %1 keeps the status %2, because Business Central did not confirm the change. Check the price list for duplicate lines, then change the status again.</source>
-          <target>Verðlisti %1 heldur stöðunni %2 því Business Central staðfesti ekki breytinguna. Athugaðu hvort línur verðlistans séu tvíteknar og breyttu stöðunni síðan aftur.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = price list code, %2 = current status, is-IS=Verðlisti %1 heldur stöðunni %2 því Business Central staðfesti ekki breytinguna. Athugaðu hvort línur verðlistans séu tvíteknar og breyttu stöðunni síðan aftur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Restrict ori - NamedType StatusNotChangedErr</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1169295852 - NamedType 2466788519" size-unit="char" translate="yes" xml:space="preserve">
           <source>Price list line %1: %2 %3 does not exist.</source>
           <target>Verðlistalína %1: %2 %3 er ekki til.</target>
@@ -10436,6 +10430,12 @@
           <target>Sendu í productNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í assetType.</target>
           <note from="Developer" annotates="general" priority="2">%1 = product type, is-IS=Sendu í productNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í assetType.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType MissingProductNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1446474097 - NamedType 1111271506" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Price list %1 keeps the status %2, because Business Central did not confirm the change. Check the price list for duplicate lines, then change the status again.</source>
+          <target>Verðlisti %1 heldur stöðunni %2 því Business Central staðfesti ekki breytinguna. Athugaðu hvort línur verðlistans séu tvíteknar og breyttu stöðunni síðan aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = price list code, %2 = current status, is-IS=Verðlisti %1 heldur stöðunni %2 því Business Central staðfesti ekki breytinguna. Athugaðu hvort línur verðlistans séu tvíteknar og breyttu stöðunni síðan aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Restrict ori - NamedType StatusNotChangedErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2602827820 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Updates an item unit price.</source>
@@ -12513,18 +12513,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu fylgiskjalið og línunúmerið.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Impl ori - Method GetErrors - NamedType NotFoundFixLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 4208932804 - Method 1158096087 - NamedType 1219828246" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The item or the line has Reserve set to Never, or the line cannot be reserved: it is not an item line on a sales order, the item is not an inventory item, it is a drop shipment or special order, it has no shipment date, or nothing is outstanding.</source>
-          <target>Frátekning er stillt á Aldrei á vörunni eða línunni, eða ekki er hægt að taka línuna frá: hún er ekki vörulína á sölupöntun, varan er ekki birgðavara, hún er bein afhending eða sérpöntun, hún hefur engan afhendingardag, eða ekkert er útistandandi.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Frátekning er stillt á Aldrei á vörunni eða línunni, eða ekki er hægt að taka línuna frá: hún er ekki vörulína á sölupöntun, varan er ekki birgðavara, hún er bein afhending eða sérpöntun, hún hefur engan afhendingardag, eða ekkert er útistandandi.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Impl ori - Method GetErrors - NamedType PreconditionWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 4208932804 - Method 1158096087 - NamedType 2557513203" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Change the item's Reserve setting or reserve manually.</source>
-          <target>Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Impl ori - Method GetErrors - NamedType PreconditionFixLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 4208932804 - Method 1158096087 - NamedType 21867055" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only part of the quantity could be reserved. The partial reservation is rolled back. Nothing is written.</source>
           <target>Aðeins var hægt að taka hluta magnsins frá. Hlutafrátekningin er afturkölluð. Ekkert er skrifað.</target>
@@ -12777,17 +12765,23 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Línan hefur ekkert útistandandi magn.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckReservable - NamedType NothingOutstandingErr</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3467707986 - Method 3715050579 - NamedType 267332005" size-unit="char" translate="yes" xml:space="preserve">
-          <source>a reservable item line on a sales order</source>
-          <target>vörulína á sölupöntun sem má taka frá</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=vörulína á sölupöntun sem má taka frá</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckReservable - NamedType ReservableExpectedLbl</note>
+        <trans-unit id="Codeunit 3467707986 - Method 3715050579 - NamedType 3805536378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a sales order line with an outstanding quantity</source>
+          <target>sölupöntunarlína sem hefur útistandandi magn</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=sölupöntunarlína sem hefur útistandandi magn</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckReservable - NamedType OutstandingExpectedLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3467707986 - Method 3715050579 - NamedType 291721461" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Change the item's Reserve setting or reserve manually.</source>
-          <target>Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckReservable - NamedType PreconditionNextStepLbl</note>
+        <trans-unit id="Codeunit 3467707986 - Method 3715050579 - NamedType 1337950712" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose a line on a sales order.</source>
+          <target>Veldu línu á sölupöntun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu línu á sölupöntun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckReservable - NamedType NotOrderNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3467707986 - Method 3715050579 - NamedType 2645419959" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose a sales order line with an outstanding quantity.</source>
+          <target>Veldu sölupöntunarlínu sem hefur útistandandi magn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu sölupöntunarlínu sem hefur útistandandi magn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckReservable - NamedType OutstandingNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3467707986 - Method 2360090388 - NamedType 1844603631" size-unit="char" translate="yes" xml:space="preserve">
           <source>The line is not an item line.</source>
@@ -12825,11 +12819,35 @@
           <note from="Developer" annotates="general" priority="2">is-IS=vörulína á sölupöntun sem má taka frá</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckSalesLinePolicy - NamedType ReservableExpectedLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3467707986 - Method 2360090388 - NamedType 291721461" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Codeunit 3467707986 - Method 2360090388 - NamedType 2332958383" size-unit="char" translate="yes" xml:space="preserve">
           <source>Change the item's Reserve setting or reserve manually.</source>
           <target>Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckSalesLinePolicy - NamedType PreconditionNextStepLbl</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckSalesLinePolicy - NamedType ReserveNeverNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3467707986 - Method 2360090388 - NamedType 3600848921" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose an item line.</source>
+          <target>Veldu vörulínu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu vörulínu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckSalesLinePolicy - NamedType NotItemNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3467707986 - Method 2360090388 - NamedType 396705436" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose a line with an inventory item.</source>
+          <target>Veldu línu með birgðavöru.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu línu með birgðavöru.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckSalesLinePolicy - NamedType NotInventoryNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3467707986 - Method 2360090388 - NamedType 1839080274" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose a line that is not a drop shipment or special order.</source>
+          <target>Veldu línu sem er hvorki bein afhending né sérpöntun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu línu sem er hvorki bein afhending né sérpöntun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckSalesLinePolicy - NamedType DropShipmentNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3467707986 - Method 2360090388 - NamedType 4109644918" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enter a shipment date on the line, then try again.</source>
+          <target>Skráðu afhendingardag á línuna og reyndu aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skráðu afhendingardag á línuna og reyndu aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method CheckSalesLinePolicy - NamedType NoShipmentDateNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3467707986 - Method 1366471521 - NamedType 3631912442" size-unit="char" translate="yes" xml:space="preserve">
           <source>Only %1 of %2 could be reserved. Nothing is written.</source>
@@ -14145,11 +14163,17 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu source sem Invoice fyrir bókaða sölureikningslínu eða Shipment fyrir bókaða söluafhendingarlínu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType SourceValueNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 3085223924" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posted %1 %2 line %3 was not found.</source>
-          <target>Bókuð %1 %2 lína %3 fannst ekki.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source, %2 = document no., %3 = line no., is-IS=Bókuð %1 %2 lína %3 fannst ekki.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType LineNotFoundErr</note>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 606525499" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Invoice %1 line %2 was not found.</source>
+          <target>Lína %2 í bókuðum reikningi %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., is-IS=Lína %2 í bókuðum reikningi %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType InvoiceLineNotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 3709966988" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Shipment %1 line %2 was not found.</source>
+          <target>Lína %2 í bókaðri afhendingu %1 fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., is-IS=Lína %2 í bókaðri afhendingu %1 fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType ShipmentLineNotFoundErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 2926422140" size-unit="char" translate="yes" xml:space="preserve">
           <source>Check documentNo and lineNo of the posted document.</source>
@@ -14157,11 +14181,17 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu documentNo og lineNo bókaða skjalsins.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType LineNotFoundNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 1056844223" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posted %1 %2 line %3 belongs to customer %4, not to %5 of the document.</source>
-          <target>Bókuð %1 %2 lína %3 tilheyrir viðskiptamanni %4, ekki %5 á skjalinu.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source, %2 = document no., %3 = line no., %4 = line customer, %5 = document customer, is-IS=Bókuð %1 %2 lína %3 tilheyrir viðskiptamanni %4, ekki %5 á skjalinu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType OtherCustomerErr</note>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 3164551216" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Invoice %1 line %2 belongs to customer %3, not to %4 of the document.</source>
+          <target>Lína %2 í bókuðum reikningi %1 tilheyrir viðskiptamanni %3, ekki viðskiptamanni %4 á skjalinu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., %3 = line customer, %4 = document customer, is-IS=Lína %2 í bókuðum reikningi %1 tilheyrir viðskiptamanni %3, ekki viðskiptamanni %4 á skjalinu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType InvoiceOtherCustomerErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 3097673031" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Shipment %1 line %2 belongs to customer %3, not to %4 of the document.</source>
+          <target>Lína %2 í bókaðri afhendingu %1 tilheyrir viðskiptamanni %3, ekki viðskiptamanni %4 á skjalinu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., %3 = line customer, %4 = document customer, is-IS=Lína %2 í bókaðri afhendingu %1 tilheyrir viðskiptamanni %3, ekki viðskiptamanni %4 á skjalinu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType ShipmentOtherCustomerErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 4071089047" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send only lines of the customer of the document, or create a separate document for the other customer. Nothing was created.</source>
@@ -14169,11 +14199,17 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu aðeins línur viðskiptamanns skjalsins, eða stofnaðu sérstakt skjal fyrir hinn viðskiptamanninn. Ekkert var stofnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType OtherCustomerNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 2395347675" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posted %1 %2 line %3 is a text line without a type and cannot be reversed.</source>
-          <target>Bókuð %1 %2 lína %3 er textalína án tegundar og ekki hægt að bakfæra hana.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source, %2 = document no., %3 = line no., is-IS=Bókuð %1 %2 lína %3 er textalína án tegundar og ekki hægt að bakfæra hana.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType BlankLineErr</note>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 1943331084" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Invoice %1 line %2 is a text line without a type and cannot be reversed.</source>
+          <target>Lína %2 í bókuðum reikningi %1 er textalína án tegundar og ekki er hægt að bakfæra hana.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., is-IS=Lína %2 í bókuðum reikningi %1 er textalína án tegundar og ekki er hægt að bakfæra hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType InvoiceBlankLineErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 2469757571" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Shipment %1 line %2 is a text line without a type and cannot be reversed.</source>
+          <target>Lína %2 í bókaðri afhendingu %1 er textalína án tegundar og ekki er hægt að bakfæra hana.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., is-IS=Lína %2 í bókaðri afhendingu %1 er textalína án tegundar og ekki er hægt að bakfæra hana.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType ShipmentBlankLineErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 904384979" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send only lines that have a type and a quantity. Nothing was created.</source>
@@ -14181,11 +14217,17 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu aðeins línur sem hafa tegund og magn. Ekkert var stofnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType BlankLineNextLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 1726356118" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posted %1 %2 line %3 has %4 left to reverse, but %5 was requested.</source>
-          <target>Bókuð %1 %2 lína %3 á %4 eftir að bakfæra en beðið var um %5.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = source, %2 = document no., %3 = line no., %4 = remaining quantity, %5 = requested quantity, is-IS=Bókuð %1 %2 lína %3 á %4 eftir að bakfæra en beðið var um %5.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType TooMuchErr</note>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 2019750501" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Invoice %1 line %2 has %3 left to reverse, but %4 was requested.</source>
+          <target>Eftir er að bakfæra %3 af línu %2 í bókuðum reikningi %1 en beðið var um %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., %3 = remaining quantity, %4 = requested quantity, is-IS=Eftir er að bakfæra %3 af línu %2 í bókuðum reikningi %1 en beðið var um %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType InvoiceTooMuchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 3310531070" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted Shipment %1 line %2 has %3 left to reverse, but %4 was requested.</source>
+          <target>Eftir er að bakfæra %3 af línu %2 í bókaðri afhendingu %1 en beðið var um %4.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no., %2 = line no., %3 = remaining quantity, %4 = requested quantity, is-IS=Eftir er að bakfæra %3 af línu %2 í bókaðri afhendingu %1 en beðið var um %4.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sales Ret. Ord. Post. Impl ori - Method CollectLine - NamedType ShipmentTooMuchErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3326579340 - Method 3094182332 - NamedType 2797224926" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send a quantity up to the remaining quantity. Nothing was created.</source>

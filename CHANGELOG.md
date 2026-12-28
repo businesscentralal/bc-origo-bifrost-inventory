@@ -13,6 +13,11 @@
 - On a price list with Allow Updating Defaults, changed header dates do not reach existing lines, so the caller writes the line dates.
 - The app adds its lines to the setup mode text (`OnCollectSetupModeScope`). No new object IDs.
 
+### Fixed - Sales.ReturnOrder.CreateFromPosted names the posted document in Icelandic (#420)
+
+- Four refusals (line not found, line of another customer, text line, quantity above what is left) put the English word "Invoice" or "Shipment" into the Icelandic sentence. `Sales Ret. Ord. Post. Impl ori` (10077032) now has a separate text for the invoice and for the shipment, for example "Lína 10000 í bókuðum reikningi NOPE fannst ekki." The English texts, the codes and the parameters do not change.
+- Tests in codeunit 96991. No new object IDs. No docs impact.
+
 ### Fixed - help no longer says a turned-off domain refuses a call (#346)
 
 - The domain switch in Inventory Setup only decides whether a message type is listed; a call is not refused because of it (#267). The errors, preconditions, notes and effect chapters of every message type of this app no longer describe it as a refusal or a requirement. Permission refusals are unchanged; no runtime behavior changes.
@@ -73,6 +78,13 @@
 - The next step names the Feature Management page, in English and Icelandic. An already active or a missing list gets the same answer, not a next step to a price-list page that cannot be opened.
 - The help of both types and `docs/price-lists.md` name the feature as a precondition.
 - New test objects: codeunits 97923 `Price Feature Handler ori` and 97924 `Price Feature Perm Tests ori`, permission sets 97924 `Inv Price List User` and 97925 `Inv Feature Status`; further tests in codeunit 96987. No new app object IDs.
+### Fixed - Inventory.Reservation.AutoReserve suggests a next step that fits the refusal (#383)
+
+- Every `PreconditionFailed` refusal of a sales line told the caller to change the item's Reserve setting. Only the refusal for Reserve set to Never still does. A line without an outstanding quantity asks for a sales order line with an outstanding quantity (also in `expected`). A line that is not on a sales order, is not an item line, has no inventory item, is a drop shipment or special order, or has no shipment date gets its own next step, in English and Icelandic. Codeunit `Reserv. AutoReserve Proc ori` (10076896).
+- Business Central sets Reserve to Never itself on a service or non-inventory item, a drop shipment line and a special order line, so those lines were refused as Reserve Never. They are now refused for the real reason; the code is still `PreconditionFailed`.
+- `Inventory.Reservation.Create` shares these checks for sales lines and answers the same next steps. The help of both types is updated.
+- Tests in codeunits 96958 and 96946. No new object IDs.
+
 ### Fixed - generic writes work for a user without this app's permission sets (#389)
 
 - `Data.Records.Set` on any table, also one this app has nothing to do with, failed with "Sorry, the current permissions prevented the action" when the user had no execute right on this app's data guards. The 11 guard codeunits (10076838, 10076843, 10076846, 10076847, 10076848, 10076920, 10076923, 10076956, 10076984, 10076993 and 10076999) now have `InherentPermissions = X` and `InherentEntitlements = X`.

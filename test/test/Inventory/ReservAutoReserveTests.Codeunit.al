@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.Inventory.Test;
 
 using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Item.Catalog;
 using Microsoft.Inventory.Journal;
 using Microsoft.Inventory.Ledger;
 using Microsoft.Inventory.Tracking;
@@ -332,12 +333,280 @@ codeunit 96958 "Reserv. AutoReserve Tests"
         Assert.AreNotEqual(EnglishNotes, IcelandicNotes, 'notes follow LCID 1039');
     end;
 
+    /// <summary>Issue 383: a fully shipped line asks for a line with an outstanding quantity.</summary>
+    [Test]
+    procedure Issue383_ShippedLine_AsksForOutstandingQuantity()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales order line that is fully shipped and not invoiced.
+        EnableReservations();
+        CreateStockedItem(Item, Item.Reserve::Optional, 5);
+        CreateSalesLine(SalesHeader, SalesLine, Item."No.", 2);
+        LibrarySales.PostSalesDocument(SalesHeader, true, false);
+        SalesLine.Find();
+        Assert.AreEqual(0, SalesLine."Outstanding Quantity", 'The line is closed.');
+        // [WHEN] [THEN] The refusal names the outstanding quantity in expected and nextStep.
+        VerifyIssue383Refusal(SalesLine, 1033, 'lineNo', 'The line has no outstanding quantity.', 'a sales order line with an outstanding quantity', 'Choose a sales order line with an outstanding quantity.');
+        VerifyIssue383Refusal(SalesLine, 1039, 'lineNo', 'Línan hefur ekkert útistandandi magn.', 'sölupöntunarlína sem hefur útistandandi magn', 'Veldu sölupöntunarlínu sem hefur útistandandi magn.');
+    end;
+
+    /// <summary>Issue 383: a sales quote line asks for a line on a sales order.</summary>
+    [Test]
+    procedure Issue383_QuoteLine_AsksForSalesOrder()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        EnableReservations();
+        CreateStockedItem(Item, Item.Reserve::Optional, 5);
+        LibrarySales.CreateSalesHeader(SalesHeader, SalesHeader."Document Type"::Quote, '');
+        LibrarySales.CreateSalesLine(SalesLine, SalesHeader, SalesLine.Type::Item, Item."No.", 1);
+        VerifyIssue383Refusal(SalesLine, 1033, 'documentType', 'Only sales order lines can be auto-reserved.', 'Order', 'Choose a line on a sales order.');
+        VerifyIssue383Refusal(SalesLine, 1039, 'documentType', 'Aðeins er hægt að taka sölupöntunarlínur sjálfvirkt frá.', 'Order', 'Veldu línu á sölupöntun.');
+        Cleanup(SalesHeader, Item."No.");
+    end;
+
+    /// <summary>Issue 383: a comment line asks for an item line.</summary>
+    [Test]
+    procedure Issue383_CommentLine_AsksForItemLine()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        EnableReservations();
+        LibrarySales.CreateSalesHeader(SalesHeader, SalesHeader."Document Type"::Order, '');
+        LibrarySales.CreateSalesLineSimple(SalesLine, SalesHeader);
+        SalesLine.Validate(Type, SalesLine.Type::" ");
+        SalesLine.Validate(Description, 'Comment');
+        SalesLine.Modify(true);
+        VerifyIssue383Refusal(SalesLine, 1033, 'lineNo', 'The line is not an item line.', ReservableEnglish(), 'Choose an item line.');
+        VerifyIssue383Refusal(SalesLine, 1039, 'lineNo', 'Línan er ekki vörulína.', ReservableIcelandic(), 'Veldu vörulínu.');
+        Cleanup(SalesHeader, '');
+    end;
+
+    /// <summary>Issue 383: a service item asks for an inventory item, although Business Central set Reserve to Never on it.</summary>
+    [Test]
+    procedure Issue383_ServiceItem_AsksForInventoryItem()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        EnableReservations();
+        LibraryInventory.CreateServiceTypeItem(Item);
+        Item.Validate(Type, Item.Type::Service);
+        Item.Modify(true);
+        Assert.AreEqual(Item.Reserve::Never, Item.Reserve, 'Business Central sets Never on a service item.');
+        CreateSalesLine(SalesHeader, SalesLine, Item."No.", 1);
+        VerifyIssue383Refusal(SalesLine, 1033, 'lineNo', 'Item ' + Item."No." + ' is not an inventory item.', ReservableEnglish(), 'Choose a line with an inventory item.');
+        VerifyIssue383Refusal(SalesLine, 1039, 'lineNo', 'Vara ' + Item."No." + ' er ekki birgðavara.', ReservableIcelandic(), 'Veldu línu með birgðavöru.');
+        Cleanup(SalesHeader, Item."No.");
+    end;
+
+    /// <summary>Issue 383: a line whose item no longer exists asks for an inventory item.</summary>
+    [Test]
+    procedure Issue383_MissingItem_AsksForInventoryItem()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        EnableReservations();
+        LibraryInventory.CreateItem(Item);
+        CreateSalesLine(SalesHeader, SalesLine, Item."No.", 1);
+        SalesLine."No." := 'MISSING383';
+        SalesLine.Modify(false);
+        VerifyIssue383Refusal(SalesLine, 1033, 'lineNo', 'Item MISSING383 is not an inventory item.', ReservableEnglish(), 'Choose a line with an inventory item.');
+        VerifyIssue383Refusal(SalesLine, 1039, 'lineNo', 'Vara MISSING383 er ekki birgðavara.', ReservableIcelandic(), 'Veldu línu með birgðavöru.');
+        SalesLine."No." := Item."No.";
+        SalesLine.Modify(false);
+        Cleanup(SalesHeader, Item."No.");
+    end;
+
+    /// <summary>Issue 383: a drop shipment line asks for another line, although Business Central set Reserve to Never on it.</summary>
+    [Test]
+    procedure Issue383_DropShipment_AsksForOtherLine()
+    begin
+        VerifyIssue383Purchasing(true);
+    end;
+
+    /// <summary>Issue 383: a special order line asks for another line, although Business Central set Reserve to Never on it.</summary>
+    [Test]
+    procedure Issue383_SpecialOrder_AsksForOtherLine()
+    begin
+        VerifyIssue383Purchasing(false);
+    end;
+
+    /// <summary>Issue 383: a line without a shipment date asks for the date.</summary>
+    [Test]
+    procedure Issue383_NoShipmentDate_AsksForDate()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        ResponseJson: JsonObject;
+    begin
+        EnableReservations();
+        CreateStockedItem(Item, Item.Reserve::Optional, 5);
+        CreateSalesLine(SalesHeader, SalesLine, Item."No.", 1);
+        SalesLine."Shipment Date" := 0D;
+        SalesLine.Modify(false);
+        VerifyIssue383Refusal(SalesLine, 1033, 'lineNo', 'The line has no shipment date.', ReservableEnglish(), 'Enter a shipment date on the line, then try again.');
+        VerifyIssue383Refusal(SalesLine, 1039, 'lineNo', 'Línan hefur engan afhendingardag.', ReservableIcelandic(), 'Skráðu afhendingardag á línuna og reyndu aftur.');
+        // [WHEN] The next step is followed. [THEN] The line is reserved.
+        SalesLine.Validate("Shipment Date", WorkDate());
+        SalesLine.Modify(true);
+        ResponseJson := CallAuto(LineRequest(SalesLine));
+        Assert.AreEqual('Success', ReadText(ResponseJson, 'status'), ReadText(ResponseJson, 'error'));
+        Cleanup(SalesHeader, Item."No.");
+    end;
+
+    /// <summary>Issue 383: Reserve set to Never, on the item or only on the line, keeps its next step.</summary>
+    [Test]
+    procedure Issue383_ReserveNever_KeepsNextStep()
+    begin
+        VerifyIssue383Never(true);
+        VerifyIssue383Never(false);
+    end;
+
+    /// <summary>Issue 383: a caller with Bifrost Full Access and the native business user permissions, not SUPER, gets the same next step.</summary>
+    [Test]
+    procedure Issue383_RestrictedCaller_GetsTheNextStep()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        ResponseJson: JsonObject;
+    begin
+        EnableReservations();
+        CreateStockedItem(Item, Item.Reserve::Optional, 5);
+        CreateSalesLine(SalesHeader, SalesLine, Item."No.", 2);
+        LibrarySales.PostSalesDocument(SalesHeader, true, false);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        CallIssue383(SalesLine, 1033, ResponseJson);
+        LowerPermissions.SetOutsideO365Scope();
+        Assert.AreEqual('PreconditionFailed', ReadText(ResponseJson, 'code'), ReadText(ResponseJson, 'error'));
+        Assert.AreEqual('Choose a sales order line with an outstanding quantity.', ReadText(ResponseJson, 'nextStep'), 'nextStep');
+    end;
+
+    /// <summary>Issue 383: the help lists each PreconditionFailed cause with its own fix, in English for both languages.</summary>
+    [Test]
+    procedure Issue383_Help_ListsFixPerCause()
+    var
+        AutoImpl: Codeunit "Reserv. AutoReserve Impl ori";
+        Errors: JsonArray;
+        ErrorsText: Text;
+        LanguageId: Integer;
+        PreviousLanguage: Integer;
+        Languages: List of [Integer];
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+        PreviousLanguage := GlobalLanguage();
+        foreach LanguageId in Languages do begin
+            Clear(Errors);
+            GlobalLanguage(LanguageId);
+            AutoImpl.GetErrors(Errors);
+            GlobalLanguage(PreviousLanguage);
+            Errors.WriteTo(ErrorsText);
+            Assert.IsTrue(ErrorsText.Contains('Change the item''s Reserve setting or reserve manually.'), 'Reserve Never');
+            Assert.IsTrue(ErrorsText.Contains('Choose an item line on a sales order that has an inventory item and is not a drop shipment or special order.'), 'wrong kind of line');
+            Assert.IsTrue(ErrorsText.Contains('Enter a shipment date on the line, then try again.'), 'shipment date');
+            Assert.IsTrue(ErrorsText.Contains('Choose a sales order line with an outstanding quantity.'), 'outstanding quantity');
+        end;
+    end;
+
     [Test]
     procedure ReservationEntry_RemainsWriteRestricted()
     var
         TempArgument: Record "Message Argument ori" temporary;
     begin
         Assert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Reservation Entry", false), 'Reservation Entry stays behind the reservation write guard');
+    end;
+
+    local procedure VerifyIssue383Purchasing(DropShipment: Boolean)
+    var
+        Item: Record Item;
+        Purchasing: Record Purchasing;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        LibraryPurchase: Codeunit "Library - Purchase";
+    begin
+        EnableReservations();
+        CreateStockedItem(Item, Item.Reserve::Optional, 5);
+        CreateSalesLine(SalesHeader, SalesLine, Item."No.", 1);
+        LibraryPurchase.CreatePurchasingCode(Purchasing);
+        Purchasing.Validate("Drop Shipment", DropShipment);
+        Purchasing.Validate("Special Order", not DropShipment);
+        Purchasing.Modify(true);
+        SalesLine.Validate("Purchasing Code", Purchasing.Code);
+        SalesLine.Modify(true);
+        Assert.AreEqual(SalesLine.Reserve::Never, SalesLine.Reserve, 'Business Central sets Never on the line.');
+        VerifyIssue383Refusal(SalesLine, 1033, 'lineNo', 'The line is a drop shipment or special order line.', ReservableEnglish(), 'Choose a line that is not a drop shipment or special order.');
+        VerifyIssue383Refusal(SalesLine, 1039, 'lineNo', 'Línan er bein afhending eða sérpöntunarlína.', ReservableIcelandic(), 'Veldu línu sem er hvorki bein afhending né sérpöntun.');
+        Cleanup(SalesHeader, Item."No.");
+        Purchasing.Delete(true);
+    end;
+
+    local procedure VerifyIssue383Never(OnItem: Boolean)
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        EnableReservations();
+        CreateStockedItem(Item, Item.Reserve::Optional, 5);
+        CreateSalesLine(SalesHeader, SalesLine, Item."No.", 1);
+        if OnItem then begin
+            Item.Find();
+            Item.Validate(Reserve, Item.Reserve::Never);
+            Item.Modify(true);
+        end else begin
+            SalesLine.Validate(Reserve, SalesLine.Reserve::Never);
+            SalesLine.Modify(true);
+        end;
+        VerifyIssue383Refusal(SalesLine, 1033, 'lineNo', 'Reserve is set to Never for item ' + Item."No." + ' or for the line.', ReservableEnglish(), 'Change the item''s Reserve setting or reserve manually.');
+        VerifyIssue383Refusal(SalesLine, 1039, 'lineNo', 'Frátekning er stillt á Aldrei fyrir vöru ' + Item."No." + ' eða línuna.', ReservableIcelandic(), 'Breyttu stillingunni Frátekning á vörunni eða taktu frá handvirkt.');
+        Cleanup(SalesHeader, Item."No.");
+    end;
+
+    local procedure VerifyIssue383Refusal(SalesLine: Record "Sales Line"; LanguageId: Integer; Parameter: Text; ErrorText: Text; Expected: Text; NextStep: Text)
+    var
+        ResponseJson: JsonObject;
+    begin
+        CallIssue383(SalesLine, LanguageId, ResponseJson);
+        Assert.AreEqual('PreconditionFailed', ReadText(ResponseJson, 'code'), ReadText(ResponseJson, 'error'));
+        Assert.AreEqual(ErrorText, ReadText(ResponseJson, 'error'), 'error');
+        Assert.AreEqual(Parameter, ReadText(ResponseJson, 'parameter'), 'parameter');
+        Assert.AreEqual(Expected, ReadText(ResponseJson, 'expected'), 'expected');
+        Assert.AreEqual(NextStep, ReadText(ResponseJson, 'nextStep'), 'nextStep');
+        SalesLine.CalcFields("Reserved Quantity");
+        Assert.AreEqual(0, SalesLine."Reserved Quantity", 'nothing written');
+    end;
+
+    local procedure CallIssue383(SalesLine: Record "Sales Line"; LanguageId: Integer; var ResponseJson: JsonObject)
+    var
+        MessageHelper: Codeunit "Transfer Order Test Helper";
+        RequestJson: JsonObject;
+    begin
+        RequestJson.Add('systemId', Format(SalesLine.SystemId, 0, 4));
+        MessageHelper.ProcessMessage("Message Type ori"::"Inventory.Reservation.AutoReserve", RequestJson, LanguageId, ResponseJson);
+    end;
+
+    local procedure ReservableEnglish(): Text
+    begin
+        exit('a reservable item line on a sales order');
+    end;
+
+    local procedure ReservableIcelandic(): Text
+    begin
+        exit('vörulína á sölupöntun sem má taka frá');
     end;
 
     local procedure EnableReservations()

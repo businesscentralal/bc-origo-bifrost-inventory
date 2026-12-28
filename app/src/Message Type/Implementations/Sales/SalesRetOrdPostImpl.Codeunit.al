@@ -844,13 +844,17 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
         MissingLineKeyNextLbl: Label 'Send source, documentNo, lineNo and quantity on every line.', Comment = 'is-IS=Sendu source, documentNo, lineNo og quantity á hverri línu.';
         SourceValueErr: Label 'source must be Invoice or Shipment.', Comment = 'is-IS=source verður að vera Invoice eða Shipment.';
         SourceValueNextLbl: Label 'Send source as Invoice for a posted sales invoice line or Shipment for a posted sales shipment line.', Comment = 'is-IS=Sendu source sem Invoice fyrir bókaða sölureikningslínu eða Shipment fyrir bókaða söluafhendingarlínu.';
-        LineNotFoundErr: Label 'Posted %1 %2 line %3 was not found.', Comment = '%1 = source, %2 = document no., %3 = line no., is-IS=Bókuð %1 %2 lína %3 fannst ekki.';
+        InvoiceLineNotFoundErr: Label 'Posted Invoice %1 line %2 was not found.', Comment = '%1 = document no., %2 = line no., is-IS=Lína %2 í bókuðum reikningi %1 fannst ekki.';
+        ShipmentLineNotFoundErr: Label 'Posted Shipment %1 line %2 was not found.', Comment = '%1 = document no., %2 = line no., is-IS=Lína %2 í bókaðri afhendingu %1 fannst ekki.';
         LineNotFoundNextLbl: Label 'Check documentNo and lineNo of the posted document.', Comment = 'is-IS=Athugaðu documentNo og lineNo bókaða skjalsins.';
-        OtherCustomerErr: Label 'Posted %1 %2 line %3 belongs to customer %4, not to %5 of the document.', Comment = '%1 = source, %2 = document no., %3 = line no., %4 = line customer, %5 = document customer, is-IS=Bókuð %1 %2 lína %3 tilheyrir viðskiptamanni %4, ekki %5 á skjalinu.';
+        InvoiceOtherCustomerErr: Label 'Posted Invoice %1 line %2 belongs to customer %3, not to %4 of the document.', Comment = '%1 = document no., %2 = line no., %3 = line customer, %4 = document customer, is-IS=Lína %2 í bókuðum reikningi %1 tilheyrir viðskiptamanni %3, ekki viðskiptamanni %4 á skjalinu.';
+        ShipmentOtherCustomerErr: Label 'Posted Shipment %1 line %2 belongs to customer %3, not to %4 of the document.', Comment = '%1 = document no., %2 = line no., %3 = line customer, %4 = document customer, is-IS=Lína %2 í bókaðri afhendingu %1 tilheyrir viðskiptamanni %3, ekki viðskiptamanni %4 á skjalinu.';
         OtherCustomerNextLbl: Label 'Send only lines of the customer of the document, or create a separate document for the other customer. Nothing was created.', Comment = 'is-IS=Sendu aðeins línur viðskiptamanns skjalsins, eða stofnaðu sérstakt skjal fyrir hinn viðskiptamanninn. Ekkert var stofnað.';
-        BlankLineErr: Label 'Posted %1 %2 line %3 is a text line without a type and cannot be reversed.', Comment = '%1 = source, %2 = document no., %3 = line no., is-IS=Bókuð %1 %2 lína %3 er textalína án tegundar og ekki hægt að bakfæra hana.';
+        InvoiceBlankLineErr: Label 'Posted Invoice %1 line %2 is a text line without a type and cannot be reversed.', Comment = '%1 = document no., %2 = line no., is-IS=Lína %2 í bókuðum reikningi %1 er textalína án tegundar og ekki er hægt að bakfæra hana.';
+        ShipmentBlankLineErr: Label 'Posted Shipment %1 line %2 is a text line without a type and cannot be reversed.', Comment = '%1 = document no., %2 = line no., is-IS=Lína %2 í bókaðri afhendingu %1 er textalína án tegundar og ekki er hægt að bakfæra hana.';
         BlankLineNextLbl: Label 'Send only lines that have a type and a quantity. Nothing was created.', Comment = 'is-IS=Sendu aðeins línur sem hafa tegund og magn. Ekkert var stofnað.';
-        TooMuchErr: Label 'Posted %1 %2 line %3 has %4 left to reverse, but %5 was requested.', Comment = '%1 = source, %2 = document no., %3 = line no., %4 = remaining quantity, %5 = requested quantity, is-IS=Bókuð %1 %2 lína %3 á %4 eftir að bakfæra en beðið var um %5.';
+        InvoiceTooMuchErr: Label 'Posted Invoice %1 line %2 has %3 left to reverse, but %4 was requested.', Comment = '%1 = document no., %2 = line no., %3 = remaining quantity, %4 = requested quantity, is-IS=Eftir er að bakfæra %3 af línu %2 í bókuðum reikningi %1 en beðið var um %4.';
+        ShipmentTooMuchErr: Label 'Posted Shipment %1 line %2 has %3 left to reverse, but %4 was requested.', Comment = '%1 = document no., %2 = line no., %3 = remaining quantity, %4 = requested quantity, is-IS=Eftir er að bakfæra %3 af línu %2 í bókaðri afhendingu %1 en beðið var um %4.';
         TooMuchNextLbl: Label 'Send a quantity up to the remaining quantity. Nothing was created.', Comment = 'is-IS=Sendu magn upp að afgangsmagninu. Ekkert var stofnað.';
     begin
         TouchLineKeys(LineJson);
@@ -887,15 +891,15 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
 
         if LowerCase(Source) = LowerCase(InvoiceTok) then begin
             if not SalesInvLine.Get(CopyStr(DocumentNo, 1, MaxStrLen(SalesInvLine."Document No.")), LineNo) then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(LineNotFoundErr, InvoiceTok, DocumentNo, LineNo), CopyStr(Where + '.documentNo', 1, 250), CopyStr(DocumentNo, 1, 250), InvoiceTok, LineNotFoundNextLbl);
+                Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(InvoiceLineNotFoundErr, DocumentNo, LineNo), CopyStr(Where + '.documentNo', 1, 250), CopyStr(DocumentNo, 1, 250), InvoiceTok, LineNotFoundNextLbl);
                 exit(false);
             end;
             if SalesInvLine.Type = SalesInvLine.Type::" " then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(BlankLineErr, InvoiceTok, DocumentNo, LineNo), CopyStr(Where + '.lineNo', 1, 250), Format(LineNo, 0, 9), '', BlankLineNextLbl);
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(InvoiceBlankLineErr, DocumentNo, LineNo), CopyStr(Where + '.lineNo', 1, 250), Format(LineNo, 0, 9), '', BlankLineNextLbl);
                 exit(false);
             end;
             if SalesInvLine."Sell-to Customer No." <> CustomerNo then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(OtherCustomerErr, InvoiceTok, DocumentNo, LineNo, SalesInvLine."Sell-to Customer No.", CustomerNo), CopyStr(Where + '.documentNo', 1, 250), SalesInvLine."Sell-to Customer No.", CustomerNo, OtherCustomerNextLbl);
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(InvoiceOtherCustomerErr, DocumentNo, LineNo, SalesInvLine."Sell-to Customer No.", CustomerNo), CopyStr(Where + '.documentNo', 1, 250), SalesInvLine."Sell-to Customer No.", CustomerNo, OtherCustomerNextLbl);
                 exit(false);
             end;
             Total := Quantity;
@@ -903,7 +907,7 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
                 Total += TempInvLine.Quantity;
             Remaining := RemainingInvoiceQuantity(SalesInvLine);
             if Total > Remaining then begin
-                Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(TooMuchErr, InvoiceTok, DocumentNo, LineNo, Remaining, Total), CopyStr(Where + '.quantity', 1, 250), Format(Total, 0, 9), Format(Remaining, 0, 9), TooMuchNextLbl);
+                Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(InvoiceTooMuchErr, DocumentNo, LineNo, Remaining, Total), CopyStr(Where + '.quantity', 1, 250), Format(Total, 0, 9), Format(Remaining, 0, 9), TooMuchNextLbl);
                 exit(false);
             end;
             if TempInvLine.Get(SalesInvLine."Document No.", SalesInvLine."Line No.") then begin
@@ -918,15 +922,15 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
         end;
 
         if not SalesShptLine.Get(CopyStr(DocumentNo, 1, MaxStrLen(SalesShptLine."Document No.")), LineNo) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(LineNotFoundErr, ShipmentTok, DocumentNo, LineNo), CopyStr(Where + '.documentNo', 1, 250), CopyStr(DocumentNo, 1, 250), ShipmentTok, LineNotFoundNextLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(ShipmentLineNotFoundErr, DocumentNo, LineNo), CopyStr(Where + '.documentNo', 1, 250), CopyStr(DocumentNo, 1, 250), ShipmentTok, LineNotFoundNextLbl);
             exit(false);
         end;
         if SalesShptLine.Type = SalesShptLine.Type::" " then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(BlankLineErr, ShipmentTok, DocumentNo, LineNo), CopyStr(Where + '.lineNo', 1, 250), Format(LineNo, 0, 9), '', BlankLineNextLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(ShipmentBlankLineErr, DocumentNo, LineNo), CopyStr(Where + '.lineNo', 1, 250), Format(LineNo, 0, 9), '', BlankLineNextLbl);
             exit(false);
         end;
         if SalesShptLine."Sell-to Customer No." <> CustomerNo then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(OtherCustomerErr, ShipmentTok, DocumentNo, LineNo, SalesShptLine."Sell-to Customer No.", CustomerNo), CopyStr(Where + '.documentNo', 1, 250), SalesShptLine."Sell-to Customer No.", CustomerNo, OtherCustomerNextLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(ShipmentOtherCustomerErr, DocumentNo, LineNo, SalesShptLine."Sell-to Customer No.", CustomerNo), CopyStr(Where + '.documentNo', 1, 250), SalesShptLine."Sell-to Customer No.", CustomerNo, OtherCustomerNextLbl);
             exit(false);
         end;
         Total := Quantity;
@@ -934,7 +938,7 @@ codeunit 10077032 "Sales Ret. Ord. Post. Impl ori" implements "Msg Interface ori
             Total += TempShptLine.Quantity;
         Remaining := RemainingShipmentQuantity(SalesShptLine);
         if Total > Remaining then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(TooMuchErr, ShipmentTok, DocumentNo, LineNo, Remaining, Total), CopyStr(Where + '.quantity', 1, 250), Format(Total, 0, 9), Format(Remaining, 0, 9), TooMuchNextLbl);
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidLine, StrSubstNo(ShipmentTooMuchErr, DocumentNo, LineNo, Remaining, Total), CopyStr(Where + '.quantity', 1, 250), Format(Total, 0, 9), Format(Remaining, 0, 9), TooMuchNextLbl);
             exit(false);
         end;
         if TempShptLine.Get(SalesShptLine."Document No.", SalesShptLine."Line No.") then begin
