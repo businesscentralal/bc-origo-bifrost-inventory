@@ -1,8 +1,10 @@
 namespace Origo.Bifrost.Inventory;
 
 using Microsoft.Assembly.Document;
+using Microsoft.Assembly.Setup;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Location;
+using Microsoft.Warehouse.Structure;
 using Origo.Bifrost;
 
 codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
@@ -208,6 +210,9 @@ codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori
             Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(MissingRecordErr, 'itemNo', ItemNo), 'itemNo', ItemNo, ExistingItemTxt, LookupNextStepTxt);
         if (LocationCode <> '') and not Location.Get(LocationCode) then
             Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(MissingRecordErr, 'locationCode', LocationCode), 'locationCode', LocationCode, ExistingLocationTxt, LookupNextStepTxt);
+        CheckItemValues(Argument, ItemNo, VariantCode, UnitOfMeasureCode);
+        CheckBin(Argument, LocationCode, BinCode);
+        CheckQuantityToAssemble(Argument, Quantity, QuantityToAssemble);
         if Parts.RespondToProblems(Argument) or not ReadOk then
             exit;
         if RequestValueReader.IsFieldWriteRestricted(Database::"Assembly Header", AssemblyHeader.FieldNo("Item No.")) then begin
@@ -254,6 +259,82 @@ codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori
         BuildSuccessResponse(AssemblyHeader, ResponseJson);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    /// <summary>Collects a variant or a unit of measure the item does not have, before the order is inserted (#337).</summary>
+    local procedure CheckItemValues(var Argument: Record "Message Argument ori"; ItemNo: Code[20]; VariantCode: Code[10]; UnitOfMeasureCode: Code[10])
+    var
+        Item: Record Item;
+        ItemVariant: Record "Item Variant";
+        ItemUnitOfMeasure: Record "Item Unit of Measure";
+        VariantErr: Label 'Item %1 has no variant %2.', Comment = '%1 = item number, %2 = variant code; is-IS=Vara %1 er ekki með afbrigðið %2.';
+        VariantExpectedTxt: Label 'The code of a variant of item %1.', Comment = '%1 = item number; is-IS=Kóði afbrigðis vörunnar %1.';
+        VariantNextStepTxt: Label 'Send a variant of the item in data.variantCode, or leave it out.', Comment = 'is-IS=Sendu afbrigði vörunnar í data.variantCode, eða slepptu því.';
+        UnitErr: Label 'Item %1 has no unit of measure %2.', Comment = '%1 = item number, %2 = unit of measure code; is-IS=Vara %1 er ekki með mælieininguna %2.';
+        UnitExpectedTxt: Label 'The code of a unit of measure of item %1.', Comment = '%1 = item number; is-IS=Kóði mælieiningar vörunnar %1.';
+        UnitNextStepTxt: Label 'Send a unit of measure of the item in data.unitOfMeasureCode, or leave it out to use the base unit of measure.', Comment = 'is-IS=Sendu mælieiningu vörunnar í data.unitOfMeasureCode, eða slepptu henni til að nota grunnmælieininguna.';
+    begin
+        Item.SetLoadFields("No.");
+        if not Item.Get(ItemNo) then
+            exit;
+        ItemVariant.SetLoadFields(Code);
+        if VariantCode <> '' then
+            if not ItemVariant.Get(ItemNo, VariantCode) then
+                Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(VariantErr, ItemNo, VariantCode), 'variantCode', VariantCode, StrSubstNo(VariantExpectedTxt, ItemNo), VariantNextStepTxt);
+        ItemUnitOfMeasure.SetLoadFields(Code);
+        if UnitOfMeasureCode <> '' then
+            if not ItemUnitOfMeasure.Get(ItemNo, UnitOfMeasureCode) then
+                Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(UnitErr, ItemNo, UnitOfMeasureCode), 'unitOfMeasureCode', UnitOfMeasureCode, StrSubstNo(UnitExpectedTxt, ItemNo), UnitNextStepTxt);
+    end;
+
+    /// <summary>
+    /// Collects a bin that does not exist at the location the order will get, before the order is inserted (#337).
+    /// Business Central fills in the default location of Assembly Setup when no location is sent.
+    /// </summary>
+    local procedure CheckBin(var Argument: Record "Message Argument ori"; LocationCode: Code[10]; BinCode: Code[20])
+    var
+        AssemblySetup: Record "Assembly Setup";
+        Location: Record Location;
+        Bin: Record Bin;
+        BinErr: Label 'Location %1 has no bin %2.', Comment = '%1 = location code, %2 = bin code; is-IS=Birgðageymslan %1 er ekki með hólfið %2.';
+        BinExpectedTxt: Label 'The code of a bin at location %1.', Comment = '%1 = location code; is-IS=Kóði hólfs í birgðageymslunni %1.';
+        BinNextStepTxt: Label 'Send a bin of the location in data.binCode, or leave it out.', Comment = 'is-IS=Sendu hólf birgðageymslunnar í data.binCode, eða slepptu því.';
+        NoLocationErr: Label 'Bin %1 cannot be used because the order has no location.', Comment = '%1 = bin code; is-IS=Ekki er hægt að nota hólfið %1 því pöntunin er ekki með birgðageymslu.';
+        NoLocationExpectedTxt: Label 'A bin at the location of the order.', Comment = 'is-IS=Hólf í birgðageymslu pöntunarinnar.';
+        NoLocationNextStepTxt: Label 'Send the location of the bin in data.locationCode, or leave binCode out.', Comment = 'is-IS=Sendu birgðageymslu hólfsins í data.locationCode, eða slepptu binCode.';
+    begin
+        if BinCode = '' then
+            exit;
+        if LocationCode = '' then begin
+            AssemblySetup.SetLoadFields("Default Location for Orders");
+            if AssemblySetup.Get() then
+                LocationCode := AssemblySetup."Default Location for Orders";
+        end;
+        if LocationCode = '' then begin
+            Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NoLocationErr, BinCode), 'binCode', BinCode, NoLocationExpectedTxt, NoLocationNextStepTxt);
+            exit;
+        end;
+        // An unknown location is reported on its own.
+        Location.SetLoadFields(Code);
+        if not Location.Get(LocationCode) then
+            exit;
+        Bin.SetLoadFields(Code);
+        if not Bin.Get(LocationCode, BinCode) then
+            Argument.AddError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(BinErr, LocationCode, BinCode), 'binCode', BinCode, StrSubstNo(BinExpectedTxt, LocationCode), BinNextStepTxt);
+    end;
+
+    /// <summary>Collects a quantity to assemble above the order quantity, before the order is inserted (#337).</summary>
+    local procedure CheckQuantityToAssemble(var Argument: Record "Message Argument ori"; Quantity: Decimal; QuantityToAssemble: Decimal)
+    var
+        TooHighErr: Label 'quantityToAssemble %1 is higher than the order quantity, %2.', Comment = '%1 = requested quantity to assemble, %2 = order quantity; is-IS=quantityToAssemble %1 er hærra en magn pöntunarinnar, %2.';
+        ExpectedTxt: Label 'A quantity of at most %1.', Comment = '%1 = highest quantity; is-IS=Magn sem er í mesta lagi %1.';
+        NextStepTxt: Label 'Send a quantityToAssemble that is not higher than quantity, or leave it out to assemble the whole order.', Comment = 'is-IS=Sendu quantityToAssemble sem er ekki hærra en quantity, eða slepptu því til að setja alla pöntunina saman.';
+    begin
+        if Quantity <= 0 then
+            exit;
+        // Business Central rounds both quantities to five decimals before it compares them.
+        if Round(QuantityToAssemble, 0.00001) > Round(Quantity, 0.00001) then
+            Argument.AddError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TooHighErr, Format(QuantityToAssemble, 0, 9), Format(Quantity, 0, 9)), 'quantityToAssemble', Format(QuantityToAssemble, 0, 9), StrSubstNo(ExpectedTxt, Format(Quantity, 0, 9)), NextStepTxt);
     end;
 
     local procedure BuildSuccessResponse(AssemblyHeader: Record "Assembly Header"; var ResponseJson: JsonObject)

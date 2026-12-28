@@ -13,6 +13,10 @@ codeunit 10076954 "Item Ref. Set Impl ori" implements "Msg Interface ori", "Msg 
 
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        AllowedKeysTok: Label 'itemNo, variantCode, unitOfMeasure, referenceType, referenceTypeNo, referenceNo, description, startingDate, endingDate', Locked = true;
+        TypeExpectedTok: Label 'barCode, customer, vendor, blank', Locked = true;
+        ItemExpectedLbl: Label 'the number of an existing item', Comment = 'is-IS=númer vöru sem er til';
+        ReferenceNoExpectedLbl: Label 'a reference number of at most 50 characters', Comment = 'is-IS=tilvísunarnúmer sem er í mesta lagi 50 stafir';
 
     /// <summary>Checks company and caller access.</summary>
     procedure IsEnabled(): Boolean
@@ -289,6 +293,35 @@ codeunit 10076954 "Item Ref. Set Impl ori" implements "Msg Interface ori", "Msg 
         DateValue: Date;
         TypeName: Text;
         MaxLength: Integer;
+        UnknownErr: Label '%1 is not a parameter of Inventory.ItemReference.Set.', Comment = '%1 = request key; is-IS=%1 er ekki færibreyta í Inventory.ItemReference.Set.';
+        UnknownNextLbl: Label 'Remove %1 and send the call again.', Comment = '%1 = request key; is-IS=Fjarlægðu %1 og sendu kallið aftur.';
+        TextErr: Label '%1 must be text.', Comment = '%1 = request key; is-IS=%1 verður að vera texti.';
+        TooLongErr: Label '%1 is longer than %2 characters.', Comment = '%1 = request key, %2 = maximum length; is-IS=%1 er lengra en %2 stafir.';
+        TextExpectedLbl: Label 'text of at most %1 characters', Comment = '%1 = maximum length; is-IS=texti sem er í mesta lagi %1 stafir';
+        CorrectNextLbl: Label 'Correct %1 and send the call again.', Comment = '%1 = request key; is-IS=Leiðréttu %1 og sendu kallið aftur.';
+        MissingErr: Label '%1 is required.', Comment = '%1 = request key; is-IS=%1 er nauðsynlegt.';
+        MissingNextLbl: Label 'Add %1 and send the call again.', Comment = '%1 = request key; is-IS=Bættu %1 við og sendu kallið aftur.';
+        ItemErr: Label 'Item %1 does not exist.', Comment = '%1 = item number; is-IS=Vara %1 er ekki til.';
+        ItemNextLbl: Label 'Check the item number with Data.Records.Get on table Item.', Comment = 'is-IS=Athugaðu vörunúmerið með Data.Records.Get á töflunni Item.';
+        VariantErr: Label 'Item %1 has no variant %2.', Comment = '%1 = item number, %2 = variant code; is-IS=Vara %1 er ekki með afbrigðið %2.';
+        VariantExpectedLbl: Label 'the code of a variant of item %1', Comment = '%1 = item number; is-IS=kóði afbrigðis vörunnar %1';
+        VariantNextLbl: Label 'Send a variant of the item in variantCode, or leave it out.', Comment = 'is-IS=Sendu afbrigði vörunnar í variantCode, eða slepptu því.';
+        UnitErr: Label 'Item %1 has no unit of measure %2.', Comment = '%1 = item number, %2 = unit of measure code; is-IS=Vara %1 er ekki með mælieininguna %2.';
+        UnitExpectedLbl: Label 'the code of a unit of measure of item %1', Comment = '%1 = item number; is-IS=kóði mælieiningar vörunnar %1';
+        UnitNextLbl: Label 'Send a unit of measure of the item in unitOfMeasure, or leave it out to use the base unit of measure.', Comment = 'is-IS=Sendu mælieiningu vörunnar í unitOfMeasure, eða slepptu henni til að nota grunnmælieininguna.';
+        TypeErr: Label 'Reference type %1 is not supported.', Comment = '%1 = requested reference type; is-IS=Tilvísunargerðin %1 er ekki studd.';
+        MissingTypeNoErr: Label 'referenceTypeNo is required when referenceType is %1.', Comment = '%1 = customer or vendor; is-IS=referenceTypeNo er nauðsynlegt þegar referenceType er %1.';
+        CustomerErr: Label 'Customer %1 does not exist.', Comment = '%1 = customer number; is-IS=Viðskiptamaður %1 er ekki til.';
+        VendorErr: Label 'Vendor %1 does not exist.', Comment = '%1 = vendor number; is-IS=Lánardrottinn %1 er ekki til.';
+        TypeNoErr: Label 'referenceTypeNo is only for a customer or a vendor.', Comment = 'is-IS=referenceTypeNo er aðeins fyrir viðskiptamann eða lánardrottin.';
+        TypeNoExpectedLbl: Label 'no value for a bar code or a blank reference type', Comment = 'is-IS=ekkert gildi fyrir strikamerki eða auða tilvísunargerð';
+        TypeNoNextLbl: Label 'Leave referenceTypeNo out, or send referenceType customer or vendor.', Comment = 'is-IS=Slepptu referenceTypeNo, eða sendu referenceType customer eða vendor.';
+        ConflictErr: Label 'Reference %1 already belongs to item %2.', Comment = '%1 = reference number, %2 = item number; is-IS=Tilvísun %1 tilheyrir þegar vöru %2.';
+        ConflictExpectedLbl: Label 'a reference number that no other item uses', Comment = 'is-IS=tilvísunarnúmer sem engin önnur vara notar';
+        ConflictNextLbl: Label 'Choose another reference, or send the item it already belongs to.', Comment = 'is-IS=Veldu aðra tilvísun, eða sendu vöruna sem hún tilheyrir þegar.';
+        DateOrderErr: Label 'endingDate %1 is before startingDate %2.', Comment = '%1 = ending date, %2 = starting date; is-IS=endingDate %1 er á undan startingDate %2.';
+        DateOrderExpectedLbl: Label 'a date that is not before %1', Comment = '%1 = starting date; is-IS=dagsetning sem er ekki á undan %1';
+        DateOrderNextLbl: Label 'Correct startingDate or endingDate and send the call again.', Comment = 'is-IS=Leiðréttu startingDate eða endingDate og sendu kallið aftur.';
     begin
         foreach KeyName in Request.Keys() do begin
             case KeyName of
@@ -311,37 +344,33 @@ codeunit 10076954 "Item Ref. Set Impl ori" implements "Msg Interface ori", "Msg 
                 'endingDate':
                     MaxLength := 10;
                 else
-                    exit(Refuse(Argument, "Bifrost Error Code ori"::UnknownParameter, KeyName));
+                    exit(Refuse(Argument, "Bifrost Error Code ori"::UnknownParameter, StrSubstNo(UnknownErr, KeyName), KeyName, KeyName, AllowedKeysTok, StrSubstNo(UnknownNextLbl, KeyName)));
             end;
             Request.Get(KeyName, Token);
-            if not Token.IsValue() then
-                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, KeyName));
-            if Token.AsValue().IsNull() then
-                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, KeyName));
             Token.WriteTo(Raw);
             if not Raw.StartsWith('"') then
-                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, KeyName));
+                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(TextErr, KeyName), KeyName, Raw, StrSubstNo(TextExpectedLbl, MaxLength), StrSubstNo(CorrectNextLbl, KeyName)));
             Value := Token.AsValue().AsText();
             if StrLen(Value) > MaxLength then
-                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, KeyName));
+                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TooLongErr, KeyName, MaxLength), KeyName, Value, StrSubstNo(TextExpectedLbl, MaxLength), StrSubstNo(CorrectNextLbl, KeyName)));
         end;
         foreach KeyName in RequiredKeys() do
             if ReadText(Request, KeyName).Trim() = '' then
-                exit(Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, KeyName));
+                exit(Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingErr, KeyName), KeyName, '', RequiredExpected(KeyName), StrSubstNo(MissingNextLbl, KeyName)));
         TempReference.Init();
         TempReference."Item No." := CopyStr(ReadText(Request, 'itemNo'), 1, 20);
         if not Item.Get(TempReference."Item No.") then
-            exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'itemNo'));
+            exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, StrSubstNo(ItemErr, TempReference."Item No."), 'itemNo', TempReference."Item No.", ItemExpectedLbl, ItemNextLbl));
         TempReference."Variant Code" := CopyStr(ReadText(Request, 'variantCode'), 1, 10);
         if TempReference."Variant Code" <> '' then
             if not Variant.Get(Item."No.", TempReference."Variant Code") then
-                exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'variantCode'));
+                exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, StrSubstNo(VariantErr, Item."No.", TempReference."Variant Code"), 'variantCode', TempReference."Variant Code", StrSubstNo(VariantExpectedLbl, Item."No."), VariantNextLbl));
         TempReference."Unit of Measure" := CopyStr(ReadText(Request, 'unitOfMeasure'), 1, 10);
         if TempReference."Unit of Measure" = '' then
             TempReference."Unit of Measure" := Item."Base Unit of Measure";
         if TempReference."Unit of Measure" <> '' then
             if not ItemUnit.Get(Item."No.", TempReference."Unit of Measure") then
-                exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'unitOfMeasure'));
+                exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, StrSubstNo(UnitErr, Item."No.", TempReference."Unit of Measure"), 'unitOfMeasure', TempReference."Unit of Measure", StrSubstNo(UnitExpectedLbl, Item."No."), UnitNextLbl));
         TypeName := LowerCase(ReadText(Request, 'referenceType'));
         case TypeName of
             'barcode':
@@ -353,21 +382,21 @@ codeunit 10076954 "Item Ref. Set Impl ori" implements "Msg Interface ori", "Msg 
             'blank':
                 TempReference."Reference Type" := "Item Reference Type"::" ";
             else
-                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'referenceType'));
+                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TypeErr, ReadText(Request, 'referenceType')), 'referenceType', ReadText(Request, 'referenceType'), TypeExpectedTok, StrSubstNo(CorrectNextLbl, 'referenceType')));
         end;
         TempReference."Reference Type No." := CopyStr(ReadText(Request, 'referenceTypeNo'), 1, 20);
         if TypeName in ['customer', 'vendor'] then begin
             if TempReference."Reference Type No." = '' then
-                exit(Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, 'referenceTypeNo'));
+                exit(Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingTypeNoErr, TypeName), 'referenceTypeNo', '', PartyExpected(TypeName), StrSubstNo(MissingNextLbl, 'referenceTypeNo')));
             if TypeName = 'customer' then begin
                 if not Customer.Get(TempReference."Reference Type No.") then
-                    exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'referenceTypeNo'));
+                    exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, StrSubstNo(CustomerErr, TempReference."Reference Type No."), 'referenceTypeNo', TempReference."Reference Type No.", PartyExpected(TypeName), StrSubstNo(CorrectNextLbl, 'referenceTypeNo')));
             end else
                 if not Vendor.Get(TempReference."Reference Type No.") then
-                    exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, 'referenceTypeNo'));
+                    exit(Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, StrSubstNo(VendorErr, TempReference."Reference Type No."), 'referenceTypeNo', TempReference."Reference Type No.", PartyExpected(TypeName), StrSubstNo(CorrectNextLbl, 'referenceTypeNo')));
         end else
             if TempReference."Reference Type No." <> '' then
-                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'referenceTypeNo'));
+                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, TypeNoErr, 'referenceTypeNo', TempReference."Reference Type No.", TypeNoExpectedLbl, TypeNoNextLbl));
         TempReference."Reference No." := CopyStr(ReadText(Request, 'referenceNo'), 1, 50);
         if ForUpdate then
             Conflict.ReadIsolation := IsolationLevel::UpdLock
@@ -377,8 +406,9 @@ codeunit 10076954 "Item Ref. Set Impl ori" implements "Msg Interface ori", "Msg 
         Conflict.SetRange("Reference Type No.", TempReference."Reference Type No.");
         Conflict.SetRange("Reference No.", TempReference."Reference No.");
         Conflict.SetFilter("Item No.", '<>%1', TempReference."Item No.");
-        if not Conflict.IsEmpty() then
-            exit(Refuse(Argument, "Bifrost Error Code ori"::ConflictingIdentifiers, 'referenceNo'));
+        Conflict.SetLoadFields("Item No.");
+        if Conflict.FindFirst() then
+            exit(Refuse(Argument, "Bifrost Error Code ori"::ConflictingIdentifiers, StrSubstNo(ConflictErr, TempReference."Reference No.", Conflict."Item No."), 'referenceNo', TempReference."Reference No.", ConflictExpectedLbl, ConflictNextLbl));
         if Existing.Get(TempReference."Item No.", TempReference."Variant Code", TempReference."Unit of Measure", TempReference."Reference Type", TempReference."Reference Type No.", TempReference."Reference No.") then begin
             TempReference.Description := Existing.Description;
             TempReference."Starting Date" := Existing."Starting Date";
@@ -392,9 +422,9 @@ codeunit 10076954 "Item Ref. Set Impl ori" implements "Msg Interface ori", "Msg 
                 DateValue := 0D;
                 if Value <> '' then begin
                     if not Evaluate(DateValue, Value, 9) then
-                        exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, KeyName));
+                        exit(RefuseDate(Argument, KeyName, Value));
                     if Format(DateValue, 0, 9) <> Value then
-                        exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, KeyName));
+                        exit(RefuseDate(Argument, KeyName, Value));
                 end;
                 if KeyName = 'startingDate' then
                     TempReference."Starting Date" := DateValue
@@ -403,7 +433,7 @@ codeunit 10076954 "Item Ref. Set Impl ori" implements "Msg Interface ori", "Msg 
             end;
         if (TempReference."Starting Date" <> 0D) and (TempReference."Ending Date" <> 0D) then
             if TempReference."Starting Date" > TempReference."Ending Date" then
-                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, 'endingDate'));
+                exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(DateOrderErr, Format(TempReference."Ending Date", 0, 9), Format(TempReference."Starting Date", 0, 9)), 'endingDate', Format(TempReference."Ending Date", 0, 9), StrSubstNo(DateOrderExpectedLbl, Format(TempReference."Starting Date", 0, 9)), DateOrderNextLbl));
         exit(true);
     end;
 
@@ -429,12 +459,39 @@ codeunit 10076954 "Item Ref. Set Impl ori" implements "Msg Interface ori", "Msg 
         exit('');
     end;
 
-    local procedure Refuse(var Argument: Record "Message Argument ori"; ErrorCode: Enum "Bifrost Error Code ori"; KeyName: Text): Boolean
-    var
-        ReasonLbl: Label 'The item reference request is invalid: %1.', Comment = '%1 = field, is-IS=Beiðni um vörutilvísun er ógild: %1.';
-        NextLbl: Label 'Correct %1 using Inventory.ItemReference.Set help and retry. For a conflicting reference, choose another reference or the item it already identifies.', Comment = '%1 = field, is-IS=Leiðréttu %1 samkvæmt hjálp Inventory.ItemReference.Set og reyndu aftur. Fyrir tilvísun sem stangast á skaltu velja aðra tilvísun eða vöruna sem hún auðkennir þegar.';
+    local procedure RequiredExpected(KeyName: Text): Text
     begin
-        Argument.RespondWithError(ErrorCode, StrSubstNo(ReasonLbl, KeyName), CopyStr(KeyName, 1, 250), '', '', StrSubstNo(NextLbl, KeyName));
+        case KeyName of
+            'itemNo':
+                exit(ItemExpectedLbl);
+            'referenceType':
+                exit(TypeExpectedTok);
+        end;
+        exit(ReferenceNoExpectedLbl);
+    end;
+
+    local procedure PartyExpected(TypeName: Text): Text
+    var
+        CustomerExpectedLbl: Label 'the number of an existing customer', Comment = 'is-IS=númer viðskiptamanns sem er til';
+        VendorExpectedLbl: Label 'the number of an existing vendor', Comment = 'is-IS=númer lánardrottins sem er til';
+    begin
+        if TypeName = 'customer' then
+            exit(CustomerExpectedLbl);
+        exit(VendorExpectedLbl);
+    end;
+
+    local procedure RefuseDate(var Argument: Record "Message Argument ori"; KeyName: Text; Received: Text): Boolean
+    var
+        DateErr: Label '%1 is not a valid date.', Comment = '%1 = request key; is-IS=%1 er ekki gild dagsetning.';
+        DateExpectedLbl: Label 'a date written as yyyy-mm-dd', Comment = 'is-IS=dagsetning á sniðinu yyyy-mm-dd';
+        DateNextLbl: Label 'Send %1 as yyyy-mm-dd, or as an empty text to clear it.', Comment = '%1 = request key; is-IS=Sendu %1 á sniðinu yyyy-mm-dd, eða sem tóman texta til að hreinsa gildið.';
+    begin
+        exit(Refuse(Argument, "Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(DateErr, KeyName), KeyName, Received, DateExpectedLbl, StrSubstNo(DateNextLbl, KeyName)));
+    end;
+
+    local procedure Refuse(var Argument: Record "Message Argument ori"; ErrorCode: Enum "Bifrost Error Code ori"; ErrorText: Text; KeyName: Text; Received: Text; Expected: Text; NextStep: Text): Boolean
+    begin
+        Argument.RespondWithError(ErrorCode, ErrorText, CopyStr(KeyName, 1, 250), Received, Expected, NextStep);
         exit(false);
     end;
 }

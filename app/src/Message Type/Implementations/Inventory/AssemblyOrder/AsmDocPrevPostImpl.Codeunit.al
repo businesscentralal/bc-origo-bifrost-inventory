@@ -151,6 +151,7 @@ codeunit 10076849 "Asm. Doc Prev. Post Impl ori" implements "Msg Interface ori",
         TempDocumentEntry: Record "Document Entry" temporary;
         DomainGate: Codeunit "Inventory Domain Gate ori";
         DocumentLookup: Codeunit "Document Lookup ori";
+        AssemblyPost: Codeunit "Assembly Order Post Impl ori";
         PostingPreviewHelper: Codeunit "Posting Preview Helper ori";
         PostingPreviewEventHandler: Codeunit "Posting Preview Event Handler";
         ResponseJson: JsonObject;
@@ -189,6 +190,8 @@ codeunit 10076849 "Asm. Doc Prev. Post Impl ori" implements "Msg Interface ori",
         LCYCode := GLSetup."LCY Code";
         PreviewQuantityToAssemble := AssemblyHeader."Quantity to Assemble";
         if not ReadPreviewAdjustments(Argument, RequestedPostingDate, RequestedQuantity) then
+            exit;
+        if not AssemblyPost.CheckQuantityToAssemble(Argument, AssemblyHeader, RequestedQuantity) then
             exit;
         if RequestedQuantity > 0 then
             PreviewQuantityToAssemble := RequestedQuantity;
