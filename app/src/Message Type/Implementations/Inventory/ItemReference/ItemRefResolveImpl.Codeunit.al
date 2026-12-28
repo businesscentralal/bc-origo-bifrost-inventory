@@ -22,7 +22,7 @@ codeunit 10076876 "Item Ref. Resolve Impl ori" implements "Msg Interface ori", "
         TextExpectedTok: Label 'text', Locked = true;
         DateExpectedTok: Label 'date', Locked = true;
         ArrayExpectedTok: Label 'array', Locked = true;
-        PermissionSetTok: Label 'BIFROST InvRead ori', Locked = true;
+        PermissionSetTok: Label 'BIFROST Read ori', Locked = true;
 
     procedure IsEnabled(): Boolean
     var

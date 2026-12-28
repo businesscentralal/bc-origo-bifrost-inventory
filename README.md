@@ -98,7 +98,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.ItemCharge.Assign` | Inbound | Assign an item charge over purchase or sales item lines |
 | `Inventory.ItemCharge.Get` | Outbound | Read item charge assignment rows and the unassigned quantity |
 | `Sales.SalesInvoice.GetShipmentLines` | Inbound | Pull posted, not invoiced sales shipment lines into an open sales invoice (`shipmentNos` or `allShipments`), as the Get Shipment Lines action does; refuses another bill-to customer with `InvalidLine` and lists skipped lines |
-| `Sales.ReturnOrder.CreateFromPosted` | Inbound | Create a sales return order or credit memo, or fill an open one, from posted invoice or shipment lines with quantities, as Get Posted Document Lines to Reverse does; item lines get Appl.-from Item Entry; refuses too large a quantity and lines of another customer with `InvalidLine` |
+| `Sales.ReturnOrder.CreateFromPosted` | Inbound | Create a sales return order or credit memo, or fill an open one, from posted invoice or shipment lines with quantities, as Get Posted Document Lines to Reverse does; item lines get Appl.-from Item Entry (on the item tracking lines for tracked items); a line shipped in parts can give several item lines that together hold the requested quantity; refuses too large a quantity and lines of another customer with `InvalidLine` |
 | `Inventory.Revaluation.Calculate` | Inbound | Calculate remaining quantity and inventory value |
 | `Inventory.Revaluation.PreviewPost` | Outbound | Preview posting a revaluation journal batch; nothing is kept |
 | `Inventory.Revaluation.Post` | Inbound | Post a revaluation journal batch through Item Jnl.-Post Batch |
@@ -257,6 +257,8 @@ Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Upps
      documents and to read posted purchase receipts, invoices and item entries.
    - Assign **`BIFROST InvPost ori`** (*Inv. Posting Gate*) to users or service principals that may
      post, run cost adjustment or post to G/L. It also grants the Inventory Setup page and table.
+   - A `PermissionDenied` answer names the missing permission set in `expected` and says in `nextStep`
+     what to ask the administrator for.
 5. The underlying Business Central setup still applies: locations and transfer routes, assembly
    setup, item tracking codes, inventory periods, journal templates and batches, and posting setup.
 
@@ -647,6 +649,9 @@ enum extension 10076849; tests 96947.
 | 10076980–10076984 | Codeunits | Price List Set Impl ori, Price List Activate Impl ori, Price List Process ori, Price List Contract ori, Price List Restrict ori |
 | 10076980 | Enum extension | MsgType.PriceList.Ext ori, values 10076980 and 10076981 |
 | 96987 | Test codeunit | Price List Tests ori |
+| 97923 | Test codeunit | `Price Feature Handler ori` (#392) |
+| 97924 | Test codeunit | `Price Feature Perm Tests ori` (#392) |
+| 97924, 97925 | Test permission sets | `Inv Price List User`, `Inv Feature Status` (#392) |
 
 See [price-list maintenance](docs/price-lists.md) for native sales/purchase field mapping and activation refusals.
 
@@ -658,13 +663,13 @@ See [price-list maintenance](docs/price-lists.md) for native sales/purchase fiel
 {"type":"Inventory.PhysInventoryOrder.Post","data":{"documentNo":"PI0001","expectedCount":1}}
 ```
 
-`Inventory.PhysInventoryOrder.Create` requires an explicit `itemNoFilter` (native Item No. filter, maximum 250 characters). Optional `locationCode` selects one exact location; otherwise native calculation includes all locations. `postingDate` defaults to WorkDate. `includeZero` includes zero expected quantities; `includeUntransacted` also includes items without transactions and requires `includeZero: true`. The response lists the native `documentNo`, `systemId`, `lineCount`, and `recordings` containing `recordingNo` and their `lines` with `lineNo`, item, variant, location, bin, quantity and recorded state. An empty calculation leaves no order behind.
+`Inventory.PhysInventoryOrder.Create` requires an explicit `itemNoFilter` (native Item No. filter, maximum 250 characters). Optional `locationCode` selects one exact location, also a location in transit; otherwise (omitted or empty) native calculation includes all locations. An unknown code is refused with `RecordNotFound` and `parameter` `locationCode`. `postingDate` defaults to WorkDate. `includeZero` includes zero expected quantities; `includeUntransacted` also includes items without transactions and requires `includeZero: true`. The response lists the native `documentNo`, `systemId`, `lineCount`, and `recordings` containing `recordingNo` and their `lines` with `lineNo`, item, variant, location, bin, quantity and recorded state. An empty calculation leaves no order behind.
 
-`Inventory.PhysInventoryOrder.Finish` takes `documentNo` (or the same number in `subject`) and optional `counts`, for example `[{"recordingNo":1,"lineNo":10000,"quantity":8}]`. Quantities use the recording line unit of measure. Zero means counted zero. Serial, lot and package numbers can be supplied as `serialNo`, `lotNo`, `packageNo`; native tracking validation applies. Additional or split tracking lines must first be prepared in the native client. Every nonempty recording line must already be recorded or receive a count in this call. Finishing open recordings and the order computes differences without posting. A later refusal rolls back earlier quantities and finishing in the same call.
+`Inventory.PhysInventoryOrder.Finish` takes `documentNo` (or the same number in `subject`) and optional `counts`, for example `[{"recordingNo":1,"lineNo":10000,"quantity":8}]`. Quantities use the recording line unit of measure. Zero means counted zero. Serial, lot and package numbers can be supplied as `serialNo`, `lotNo`, `packageNo`; native tracking validation applies. Additional or split tracking lines must first be prepared in the native client. Every line with an item in an open recording must already be recorded or receive a count in this call; otherwise the answer is `PreconditionFailed` for `counts`, naming the first missing line and the number of missing lines, and nothing is changed. Finishing open recordings and the order computes differences without posting. A later refusal rolls back earlier quantities and finishing in the same call.
 
 `Inventory.PhysInventoryOrder.Post` posts the finished order through native posting and returns `postedDocumentNo`, verified against the created posted header. It declares `irreversible`. **expectedCount counts physical inventory order headers: exactly one order, not lines, recordings or units.** Foundation's confirmation policy applies. Post needs native item posting permission as well as native physical inventory permissions. A completed Finish or Post cannot be repeated. Create and Finish declare `write`; all three respect the existing Physical Inventory domain switch and execute grants in `BIFROST Full ori`. No new product page or action is added.
 
-`Create` stofnar birgðatalningarpöntun með stöðluðum útreikningi og skráningu. `itemNoFilter` er nauðsynleg sía á vörunúmer; `locationCode` velur eina birgðageymslu. `includeZero` tekur með núllmagn og `includeUntransacted` vörur án færslna og krefst `includeZero: true`. Svarið tilgreinir pöntunar-, skráningar- og línunúmer.
+`Create` stofnar birgðatalningarpöntun með stöðluðum útreikningi og skráningu. `itemNoFilter` er nauðsynleg sía á vörunúmer; `locationCode` velur eina birgðageymslu; óþekktum kóða er hafnað með `RecordNotFound`. `includeZero` tekur með núllmagn og `includeUntransacted` vörur án færslna og krefst `includeZero: true`. Svarið tilgreinir pöntunar-, skráningar- og línunúmer.
 
 `Finish` tekur `documentNo` eða sama númer í `subject` og valfrjálsar `counts` með `recordingNo`, `lineNo` og `quantity`. Magn er í mælieiningu línunnar; núll er gild talning. Hægt er að senda `serialNo`, `lotNo` og `packageNo`; stöðluð rakningarprófun gildir. Undirbúið viðbótarlínur eða skiptingu rakningar í staðlaða biðlaranum. Allar línur verða að vera taldar áður en skráningum og pöntun er lokið. Mismunur er reiknaður án bókunar. Höfnun afturkallar allar breytingar kallsins.
 

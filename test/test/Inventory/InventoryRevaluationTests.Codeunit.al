@@ -341,6 +341,184 @@ codeunit 96941 "Inventory Revaluation Tests"
         Assert.IsTrue(Line.IsEmpty(), 'The posted proposal is removed.');
     end;
 
+    /// <summary>Issue 354 AC1, AC3, AC4: the repeated posting is refused as an empty batch and writes nothing.</summary>
+    [Test]
+    procedure Issue354_Reval_RepeatPost_RefusesEmptyBatch_1033()
+    begin
+        VerifyRepeatedPost(1033, 'The revaluation batch has no lines to post.');
+    end;
+
+    /// <summary>Issue 354 AC1: the refusal in Icelandic.</summary>
+    [Test]
+    procedure Issue354_Reval_RepeatPost_RefusesEmptyBatch_1039()
+    begin
+        VerifyRepeatedPost(1039, 'Endurmatskeyrslan hefur engar línur til að bóka.');
+    end;
+
+    /// <summary>Issue 354 AC4: under Omit Commit the refusal is the one an empty batch gives.</summary>
+    [Test]
+    procedure Issue354_Reval_LeftoverLine_OmitCommit_RefusesEmptyBatch()
+    var
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        TempArgument: Record "Message Argument ori" temporary;
+        Request: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        PostThenKeepLeftover(Batch, Line);
+        Request.Add('expectedCount', 1);
+        InitArgument(TempArgument, Batch, Request);
+        TempArgument."Omit Commit" := true;
+        TempArgument.Modify();
+        Commit();
+        // Under Omit Commit the message type runs the posting directly, so the refusal is raised to the caller.
+        asserterror Revaluation.PostRevaluation(TempArgument);
+        Assert.ExpectedError('The revaluation batch has no lines to post.');
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    /// <summary>Issue 354 AC5: a blank item with a quantity, or with item tracking, is not a leftover line.</summary>
+    [Test]
+    procedure Issue354_Reval_NotAPureLeftover_KeepsValidationError()
+    var
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        Reservation: Record "Reservation Entry";
+        LastEntry: Record "Reservation Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
+    begin
+        PostThenKeepLeftover(Batch, Line);
+        Assert.IsTrue(Revaluation.HasNoPostableLines(Line), 'The leftover line alone is nothing to post.');
+        Line.Quantity := 1;
+        Line.Modify(false);
+        Commit();
+        Request.Add('expectedCount', 1);
+        Response := DispatchRequest("Message Type ori"::"Inventory.Revaluation.Post", Batch."Journal Template Name" + '|' + Batch.Name, Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'BusinessCentralError', Line.FieldCaption("Item No."), 'lineNo');
+
+        Line.Quantity := 0;
+        Line.Modify(false);
+        if LastEntry.FindLast() then;
+        Reservation."Entry No." := LastEntry."Entry No." + 1;
+        Reservation."Source Type" := Database::"Item Journal Line";
+        Reservation."Source Subtype" := Line."Entry Type".AsInteger();
+        Reservation."Source ID" := Line."Journal Template Name";
+        Reservation."Source Batch Name" := Line."Journal Batch Name";
+        Reservation."Source Ref. No." := Line."Line No.";
+        Reservation.Insert(false);
+        Assert.IsFalse(Revaluation.HasNoPostableLines(Line), 'A line with item tracking is not a leftover.');
+    end;
+
+    /// <summary>Issue 354 AC5, AC6: a batch without any line answers as before.</summary>
+    [Test]
+    procedure Issue354_Reval_EmptyBatch_AnswersAsBefore()
+    var
+        Batch: Record "Item Journal Batch";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        CreateBatch(Batch, Batch."Template Type"::Revaluation);
+        Commit();
+        Request.Add('expectedCount', 1);
+        Response := DispatchRequest("Message Type ori"::"Inventory.Revaluation.Post", Batch."Journal Template Name" + '|' + Batch.Name, Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'PreconditionFailed', 'The revaluation batch has no lines to post.', 'batchName');
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure PostThenKeepLeftover(var Batch: Record "Item Journal Batch"; var Line: Record "Item Journal Line")
+    var
+        Item: Record Item;
+        Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
+    begin
+        CreateProposal(Item, Batch, Line);
+        Commit();
+        Request.Add('expectedCount', 1);
+        Response := DispatchRequest("Message Type ori"::"Inventory.Revaluation.Post", Batch."Journal Template Name" + '|' + Batch.Name, Request, ResponseText);
+        Assert.AreEqual('Success', Response.GetText('status'), ResponseText);
+        FilterLines(Batch, Line);
+        Assert.AreEqual(1, Line.Count(), 'Posting leaves one blank line.');
+        Line.FindFirst();
+    end;
+
+    local procedure VerifyRepeatedPost(LanguageId: Integer; ExpectedText: Text)
+    var
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        After: Record "Item Journal Line";
+        Register: Record "Item Register";
+        Ledger: Record "Item Ledger Entry";
+        ValueEntry: Record "Value Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
+        Subject: Text[250];
+        PreviousLanguage: Integer;
+        Registers: Integer;
+        Ledgers: Integer;
+        Values: Integer;
+    begin
+        PostThenKeepLeftover(Batch, Line);
+        Subject := Batch."Journal Template Name" + '|' + Batch.Name;
+        Registers := Register.Count();
+        Ledgers := Ledger.Count();
+        Values := ValueEntry.Count();
+        Commit();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        Response := DispatchRequest("Message Type ori"::"Inventory.Revaluation.PreviewPost", Subject, Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'PreconditionFailed', ExpectedText, 'batchName');
+        Response := DispatchRequest("Message Type ori"::"Inventory.Revaluation.Post", Subject, Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'PreconditionFailed', ExpectedText, 'batchName');
+        Request.Add('expectedCount', 1);
+        Response := DispatchRequest("Message Type ori"::"Inventory.Revaluation.Post", Subject, Request, ResponseText);
+        AssertRefusal(Response, ResponseText, 'PreconditionFailed', ExpectedText, 'batchName');
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(Registers, Register.Count(), 'No item register.');
+        Assert.AreEqual(Ledgers, Ledger.Count(), 'No item ledger entry.');
+        Assert.AreEqual(Values, ValueEntry.Count(), 'No value entry.');
+        FilterLines(Batch, After);
+        Assert.AreEqual(1, After.Count(), 'The blank line stays.');
+        After.FindFirst();
+        Assert.AreEqual(Line.SystemId, After.SystemId, 'Same blank line.');
+        Assert.AreEqual(Line.SystemModifiedAt, After.SystemModifiedAt, 'The blank line is unchanged.');
+    end;
+
+    local procedure DispatchRequest(MessageType: Enum "Message Type ori"; Subject: Text[250]; Request: JsonObject; var ResponseText: Text) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ContentType: Text[100];
+        Payload: Text;
+        MessageId: Guid;
+        EmptyTaskId: Guid;
+        ResponseTime: Duration;
+    begin
+        Request.WriteTo(Payload);
+        RequestContent.AddText(Payload);
+        Dispatcher.EnqueueAndProcess(MessageType, "Message Version ori"::"1.0", Subject, '', 'application/json', RequestContent,
+            EmptyTaskId, GlobalLanguage(), MessageId, ResponseContent, ContentType, ResponseTime);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), ResponseText);
+    end;
+
+    local procedure AssertRefusal(Response: JsonObject; ResponseText: Text; Code: Text; MessagePart: Text; Parameter: Text)
+    begin
+        Assert.AreEqual(Code, Response.GetText('code'), ResponseText);
+        Assert.IsTrue(ResponseText.Contains(MessagePart), ResponseText);
+        Assert.AreEqual(Parameter, Response.GetText('parameter'), ResponseText);
+    end;
+
     local procedure CreateProposal(var Item: Record Item; var Batch: Record "Item Journal Batch"; var Line: Record "Item Journal Line")
     var
         TempArgument: Record "Message Argument ori" temporary;

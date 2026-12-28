@@ -7,6 +7,7 @@ using Microsoft.Inventory.Counting.History;
 using Microsoft.Inventory.Counting.Recording;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
+using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Setup;
 using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
@@ -21,6 +22,7 @@ codeunit 96986 "Phys Order Tests ori"
     var
         Assert: Codeunit "Library Assert";
         LibraryInventory: Codeunit "Library - Inventory";
+        LibraryWarehouse: Codeunit "Library - Warehouse";
         Library: Codeunit "Inventory Test Library ori";
         Helper: Codeunit "Assembly Order Test Helper";
 
@@ -188,8 +190,161 @@ codeunit 96986 "Phys Order Tests ori"
         Request.Add('documentNo', Header."No.");
         Request.Add('counts', Counts);
         Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventoryOrder.Finish", Request, Response);
-        AssertCodedError(Response, 'BusinessCentralError');
+        AssertCodedError(Response, 'PreconditionFailed');
         AssertOpenAndUnrecorded(Header);
+    end;
+
+    /// <summary>Issue 386: one line counted in the call and two others not recorded is refused in both languages and no count is saved.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Issue386_PartialCounts_NamesFirstMissingLine()
+    var
+        Header: Record "Phys. Invt. Order Header";
+        Line: Record "Phys. Invt. Record Line";
+        Counts: JsonArray;
+    begin
+        CreateIssue386Order(3, Header);
+        FindLine(Header, 1, Line);
+        Counts.Add(CountRow(Line, 8));
+        Line.Next();
+
+        AssertUnrecordedRefusal(Header, Counts, Line, 2);
+        AssertOpenAndUnrecorded(Header);
+    end;
+
+    /// <summary>Issue 386: without counts, and with an empty counts array, every unrecorded line is missing.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Issue386_NoCounts_CountsEveryLine()
+    var
+        Header: Record "Phys. Invt. Order Header";
+        Line: Record "Phys. Invt. Record Line";
+        Request, Response : JsonObject;
+        Counts: JsonArray;
+    begin
+        CreateIssue386Order(2, Header);
+        FindLine(Header, 1, Line);
+
+        AssertUnrecordedRefusal(Header, Counts, Line, 2);
+        Request.Add('documentNo', Header."No.");
+        Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventoryOrder.Finish", Request, Response);
+        AssertCodedError(Response, 'PreconditionFailed');
+        AssertText(Response, 'parameter', 'counts');
+        AssertOpenAndUnrecorded(Header);
+    end;
+
+    /// <summary>Issue 386: a line recorded in Business Central and a line counted as zero in the call finish the order.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Issue386_RecordedAndCounted_Finishes()
+    var
+        Header: Record "Phys. Invt. Order Header";
+        Line: Record "Phys. Invt. Record Line";
+        Counts: JsonArray;
+    begin
+        CreateIssue386Order(2, Header);
+        FindLine(Header, 1, Line);
+        RecordLine(Line, 7);
+        Line.Next();
+        Counts.Add(CountRow(Line, 0));
+
+        AssertStatus(FinishWithCounts(Header, Counts, 1033), 'Success');
+
+        Header.Get(Header."No.");
+        Assert.AreEqual(Header.Status::Finished, Header.Status, 'The order is finished.');
+        FindLine(Header, 1, Line);
+        Assert.AreEqual(7, Line.Quantity, 'The quantity recorded before the call is kept.');
+        Line.Next();
+        Assert.AreEqual(0, Line.Quantity, 'Zero is the counted quantity.');
+        Assert.IsTrue(Line.Recorded, 'The zero count marks the line as recorded.');
+    end;
+
+    /// <summary>Issue 386: a finished recording and a line without an item are skipped; the missing line is found in the second recording.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Issue386_FinishedRecordingAndEmptyLine_AreSkipped()
+    var
+        Header: Record "Phys. Invt. Order Header";
+        Recording: Record "Phys. Invt. Record Header";
+        FirstLine, EmptyLine, SecondLine : Record "Phys. Invt. Record Line";
+        FinishRecording: Codeunit "Phys. Invt. Rec.-Finish";
+        Counts: JsonArray;
+    begin
+        CreateIssue386Order(1, Header);
+        FindLine(Header, 1, FirstLine);
+        RecordLine(FirstLine, 4);
+        CreateSecondRecording(Header, FirstLine."Item No.", EmptyLine, SecondLine);
+        Recording.Get(Header."No.", 1);
+        FinishRecording.SetHideProgressWindow(true);
+        FinishRecording.Run(Recording);
+        FirstLine.Get(FirstLine."Order No.", FirstLine."Recording No.", FirstLine."Line No.");
+        FirstLine.Recorded := false;
+        FirstLine.Modify();
+
+        AssertUnrecordedRefusal(Header, Counts, SecondLine, 1);
+        SecondLine.Get(SecondLine."Order No.", SecondLine."Recording No.", SecondLine."Line No.");
+        Assert.IsFalse(SecondLine.Recorded, 'The refusal changes nothing.');
+
+        Counts.Add(CountRow(SecondLine, 5));
+        AssertStatus(FinishWithCounts(Header, Counts, 1033), 'Success');
+        Header.Get(Header."No.");
+        Assert.AreEqual(Header.Status::Finished, Header.Status, 'The empty line does not stop the order.');
+        EmptyLine.Get(EmptyLine."Order No.", EmptyLine."Recording No.", EmptyLine."Line No.");
+        Assert.IsFalse(EmptyLine.Recorded, 'The empty line stays as it was.');
+    end;
+
+    /// <summary>Issue 386: a caller with Bifrost Full Access and the native business user permissions, not SUPER, gets the same refusal.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Issue386_RestrictedCaller_GetsTheRefusal()
+    var
+        Header: Record "Phys. Invt. Order Header";
+        Line: Record "Phys. Invt. Record Line";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+        Counts: JsonArray;
+    begin
+        CreateIssue386Order(2, Header);
+        FindLine(Header, 1, Line);
+        Counts.Add(CountRow(Line, 8));
+
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        Response := FinishWithCounts(Header, Counts, 1033);
+        LowerPermissions.SetOutsideO365Scope();
+
+        AssertCodedError(Response, 'PreconditionFailed');
+        AssertText(Response, 'parameter', 'counts');
+        AssertOpenAndUnrecorded(Header);
+    end;
+
+    /// <summary>Issue 386: the Finish help describes the refusal once, in English for both languages.</summary>
+    [Test]
+    procedure Issue386_Help_DescribesUnrecordedLines()
+    var
+        Contract: Codeunit "Phys Order Contract ori";
+        Errors: JsonArray;
+        Entry, Token : JsonToken;
+        Language, PreviousLanguage, Found : Integer;
+        ErrorText: Text;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        foreach Language in LanguageList() do begin
+            GlobalLanguage(Language);
+            Errors := Contract.Errors('Finish');
+            GlobalLanguage(PreviousLanguage);
+            Found := 0;
+            foreach Entry in Errors do begin
+                Entry.AsObject().Get('code', Token);
+                if Token.AsValue().AsText() = 'PreconditionFailed' then begin
+                    Found += 1;
+                    Entry.WriteTo(ErrorText);
+                    Assert.IsTrue(ErrorText.Contains('neither recorded nor in counts'), ErrorText);
+                    Assert.IsTrue(ErrorText.Contains('0 is a valid count'), ErrorText);
+                end;
+            end;
+            Assert.AreEqual(1, Found, 'The help lists PreconditionFailed once.');
+        end;
     end;
 
     /// <summary>AC04 NegativeQuantity RefusesWithoutWrites.</summary>
@@ -317,6 +472,121 @@ codeunit 96986 "Phys Order Tests ori"
         AssertCodedError(Response, 'PreconditionFailed');
     end;
 
+    /// <summary>Unknown location is refused by code and parameter in both languages, and no order is left.</summary>
+    [Test]
+    procedure Scenario_382_UnknownLocation_ReturnsRecordNotFoundWithoutOrder()
+    var
+        Item: Record Item;
+        Header: Record "Phys. Invt. Order Header";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        Before: Integer;
+        PreviousLanguage: Integer;
+        Language: Integer;
+    begin
+        // Issue #382 | Time: independent | Risk: None.
+        Initialize();
+        CreateStock(Item);
+        Before := Header.Count();
+        Request.Add('itemNoFilter', Item."No.");
+        Request.Add('locationCode', 'zznosuch');
+        PreviousLanguage := GlobalLanguage();
+        foreach Language in ListOfLanguages() do begin
+            GlobalLanguage(Language);
+            Clear(Response);
+            Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventoryOrder.Create", Request, Response);
+            AssertCodedError(Response, 'RecordNotFound');
+            Response.Get('parameter', Token);
+            Assert.AreEqual('locationCode', Token.AsValue().AsText(), 'The refusal names the parameter.');
+            Response.Get('received', Token);
+            Assert.AreEqual('zznosuch', Token.AsValue().AsText(), 'The refusal returns the code sent.');
+            Response.Get('error', Token);
+            Assert.IsTrue(Token.AsValue().AsText().Contains('zznosuch'), 'The text names the location.');
+            Response.Get('nextStep', Token);
+            Assert.IsTrue(Token.AsValue().AsText().Contains('locationCode'), 'The next step names the key.');
+            if Language = 1039 then
+                Assert.IsTrue(Token.AsValue().AsText().Contains('birgðageymslu'), 'The next step is Icelandic in 1039.');
+        end;
+        GlobalLanguage(PreviousLanguage);
+        Assert.AreEqual(Before, Header.Count(), 'A refused request leaves no order.');
+    end;
+
+    /// <summary>An empty locationCode still calculates every location.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Scenario_382_EmptyLocationCode_CountsAllLocations()
+    var
+        Item: Record Item;
+        Location: Record Location;
+        Line: Record "Phys. Invt. Order Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        // Issue #382 | Time: WorkDate | Risk: native inventory setup.
+        Initialize();
+        CreateStock(Item);
+        LibraryWarehouse.CreateLocationWithInventoryPostingSetup(Location);
+        PostStock(Item."No.", Location.Code);
+        Request.Add('itemNoFilter', Item."No.");
+        Request.Add('locationCode', '');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventoryOrder.Create", Request, Response);
+        AssertStatus(Response, 'Success');
+        Response.Get('documentNo', Token);
+        Line.SetRange("Document No.", Token.AsValue().AsCode());
+        Assert.AreEqual(2, Line.Count(), 'The blank and the named location are both calculated.');
+    end;
+
+    /// <summary>A location in transit is accepted as Business Central accepts it.</summary>
+    [Test]
+    [HandlerFunctions('RecordingMessage')]
+    procedure Scenario_382_InTransitLocation_IsNotRefused()
+    var
+        Item: Record Item;
+        Location: Record Location;
+        Header: Record "Phys. Invt. Order Header";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        // Issue #382 | Time: WorkDate | Risk: native inventory setup.
+        Initialize();
+        CreateStock(Item);
+        LibraryWarehouse.CreateInTransitLocation(Location);
+        Request.Add('itemNoFilter', Item."No.");
+        Request.Add('locationCode', Location.Code);
+        Request.Add('includeZero', true);
+        Request.Add('includeUntransacted', true);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventoryOrder.Create", Request, Response);
+        AssertStatus(Response, 'Success');
+        Response.Get('documentNo', Token);
+        Header.Get(Token.AsValue().AsCode());
+        Assert.AreEqual(Location.Code, Header."Location Code", 'The order keeps the location in transit.');
+    end;
+
+    local procedure ListOfLanguages() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    local procedure PostStock(ItemNo: Code[20]; LocationCode: Code[10])
+    var
+        JournalTemplate: Record "Item Journal Template";
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+    begin
+        LibraryInventory.CreateItemJournalTemplate(JournalTemplate);
+        LibraryInventory.CreateItemJournalBatch(Batch, JournalTemplate.Name);
+        LibraryInventory.CreateItemJournalLine(Line, JournalTemplate.Name, Batch.Name, Line."Entry Type"::"Positive Adjmt.", ItemNo, 5);
+        Line.Validate("Location Code", LocationCode);
+        Line.Validate("Posting Date", WorkDate());
+        Line.Validate("Unit Amount", 12);
+        Line.Modify(true);
+        LibraryInventory.PostItemJournalLine(JournalTemplate.Name, Batch.Name);
+    end;
+
     /// <summary>AC05 BilingualContracts DeclareThreePartsAndEffects.</summary>
     [Test]
     procedure Scenario_AC05_BilingualContracts_DeclareThreePartsAndEffects()
@@ -391,6 +661,113 @@ codeunit 96986 "Phys Order Tests ori"
         GLSetup."Allow Posting From" := 0D;
         GLSetup."Allow Posting To" := 0D;
         GLSetup.Modify();
+    end;
+
+    local procedure CreateIssue386Order(ItemCount: Integer; var Header: Record "Phys. Invt. Order Header")
+    var
+        Item: Record Item;
+        Line: Record "Phys. Invt. Record Line";
+        Response: JsonObject;
+        ItemFilter: Text;
+        Index: Integer;
+    begin
+        Initialize();
+        for Index := 1 to ItemCount do begin
+            Clear(Item);
+            CreateStock(Item);
+            if ItemFilter <> '' then
+                ItemFilter += '|';
+            ItemFilter += Item."No.";
+        end;
+        CreateOrder(ItemFilter, Header, Response);
+        Line.SetRange("Order No.", Header."No.");
+        Assert.AreEqual(ItemCount, Line.Count(), 'One recording line per item.');
+    end;
+
+    local procedure FindLine(Header: Record "Phys. Invt. Order Header"; RecordingNo: Integer; var Line: Record "Phys. Invt. Record Line")
+    begin
+        Line.Reset();
+        Line.SetRange("Order No.", Header."No.");
+        Line.SetRange("Recording No.", RecordingNo);
+        Line.FindSet();
+    end;
+
+    local procedure RecordLine(var Line: Record "Phys. Invt. Record Line"; Quantity: Decimal)
+    begin
+        Line.Validate(Quantity, Quantity);
+        Line.Modify(true);
+        Assert.IsTrue(Line.Recorded, 'A quantity entered in Business Central marks the line as recorded.');
+    end;
+
+    local procedure CreateSecondRecording(Header: Record "Phys. Invt. Order Header"; ItemNo: Code[20]; var EmptyLine: Record "Phys. Invt. Record Line"; var Line: Record "Phys. Invt. Record Line")
+    var
+        Recording: Record "Phys. Invt. Record Header";
+    begin
+        Recording.Init();
+        Recording."Order No." := Header."No.";
+        Recording."Recording No." := 2;
+        Recording.Insert(true);
+        EmptyLine.Init();
+        EmptyLine."Order No." := Header."No.";
+        EmptyLine."Recording No." := Recording."Recording No.";
+        EmptyLine."Line No." := 10000;
+        EmptyLine.Insert(true);
+        Line.Init();
+        Line."Order No." := Header."No.";
+        Line."Recording No." := Recording."Recording No.";
+        Line."Line No." := 20000;
+        Line.Validate("Item No.", ItemNo);
+        Line.Recorded := false;
+        Line.Insert(true);
+    end;
+
+    local procedure FinishWithCounts(Header: Record "Phys. Invt. Order Header"; Counts: JsonArray; Language: Integer) Response: JsonObject
+    var
+        Request: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        Request.Add('documentNo', Header."No.");
+        Request.Add('counts', Counts);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(Language);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.PhysInventoryOrder.Finish", Request, Response);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
+    local procedure AssertUnrecordedRefusal(Header: Record "Phys. Invt. Order Header"; Counts: JsonArray; Line: Record "Phys. Invt. Record Line"; MissingCount: Integer)
+    var
+        Response: JsonObject;
+        EnglishTok: Label 'No count is recorded on line %2 (item %3) of recording %1. Lines without a recorded count: %4.', Locked = true;
+        IcelandicTok: Label 'Engin talning er skráð á línu %2 (vara %3) í skráningu %1. Fjöldi lína án skráðrar talningar: %4.', Locked = true;
+        EnglishNextStepTok: Label 'Send a count for these lines in counts (0 is a valid count), or mark them as recorded in Business Central.', Locked = true;
+        IcelandicNextStepTok: Label 'Sendu talningu fyrir þessar línur í counts (0 er gild talning) eða merktu þær sem skráðar í Business Central.', Locked = true;
+    begin
+        Response := FinishWithCounts(Header, Counts, 1033);
+        AssertCodedError(Response, 'PreconditionFailed');
+        AssertText(Response, 'parameter', 'counts');
+        AssertText(Response, 'error', StrSubstNo(EnglishTok, Format(Line."Recording No.", 0, 9), Format(Line."Line No.", 0, 9), Line."Item No.", Format(MissingCount, 0, 9)));
+        AssertText(Response, 'nextStep', EnglishNextStepTok);
+        Response := FinishWithCounts(Header, Counts, 1039);
+        AssertCodedError(Response, 'PreconditionFailed');
+        AssertText(Response, 'parameter', 'counts');
+        AssertText(Response, 'error', StrSubstNo(IcelandicTok, Format(Line."Recording No.", 0, 9), Format(Line."Line No.", 0, 9), Line."Item No.", Format(MissingCount, 0, 9)));
+        AssertText(Response, 'nextStep', IcelandicNextStepTok);
+    end;
+
+    local procedure AssertText(Response: JsonObject; Name: Text; Expected: Text)
+    var
+        Token: JsonToken;
+        Json: Text;
+    begin
+        Response.WriteTo(Json);
+        Assert.IsTrue(Response.Get(Name, Token), Json);
+        Assert.AreEqual(Expected, Token.AsValue().AsText(), Json);
+    end;
+
+    local procedure LanguageList() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
     end;
 
     local procedure CreateNoSeries(): Code[20]
