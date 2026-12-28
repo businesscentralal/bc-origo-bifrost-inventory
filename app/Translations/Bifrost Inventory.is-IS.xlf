@@ -1173,6 +1173,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Býr til nýja samsetningarpöntun fyrir móðurvöru; notaðu RefreshLines, Release eða Post eftir stofnun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 782075301" size-unit="char" translate="yes" xml:space="preserve">
+          <source>quantityToAssemble must be greater than zero, but %1 was sent.</source>
+          <target>quantityToAssemble verður að vera stærra en núll en %1 var sent.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested quantity; is-IS=quantityToAssemble verður að vera stærra en núll en %1 var sent.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Post Impl ori - Method CheckQuantityToAssemble - NamedType NotPositiveErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 3030657262" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A quantity greater than zero.</source>
+          <target>Magn sem er stærra en núll.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Magn sem er stærra en núll.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Post Impl ori - Method CheckQuantityToAssemble - NamedType NotPositiveExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 3773677163" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave quantityToAssemble out to use the quantity saved on the order, or send a value greater than zero.</source>
+          <target>Slepptu quantityToAssemble til að nota magnið sem er vistað á pöntuninni, eða sendu gildi sem er stærra en núll.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu quantityToAssemble til að nota magnið sem er vistað á pöntuninni, eða sendu gildi sem er stærra en núll.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Post Impl ori - Method CheckQuantityToAssemble - NamedType NotPositiveNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 3447705985" size-unit="char" translate="yes" xml:space="preserve">
           <source>quantityToAssemble %1 is higher than the remaining quantity of assembly order %2, %3.</source>
           <target>quantityToAssemble %1 er hærra en eftirstandandi magn samsetningarpöntunar %2, %3.</target>

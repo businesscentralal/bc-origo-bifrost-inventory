@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed - Inventory.AssemblyOrder.Post and PreviewPost refuse a quantityToAssemble of 0 or below (#394)
+
+- **A call that sends 0 or a negative `quantityToAssemble` is now refused** with `InvalidParameter`, before anything is written. Until now the value was ignored and the quantity saved on the order was posted or previewed. An integration that sends 0 to mean "use the saved quantity" must leave the key out; `null` and `""` still count as left out.
+- The refusal comes before the confirmation of an irreversible posting. The error text, what was expected and the next step are in English and Icelandic.
+- `Inventory.AssemblyOrder.Create` does not change: it still ignores 0 or below.
+- The help of both types and `docs/inventory.md` describe the refusal. Tests in codeunits 96905, 96909 and 97903. No new object IDs.
+
 ### Fixed - refusals name the parameter, the value received, what was expected and the next step (#337)
 
 - Four refusals now answer a typed code instead of `BusinessCentralError`, checked before anything is written:

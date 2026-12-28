@@ -53,6 +53,8 @@ Icelandic translations are in `app/Translations/Bifrost Inventory.is-IS.xlf`. So
 
 `Inventory.AssemblyOrder.Create`, `Post` and `PreviewPost` refuse a `quantityToAssemble` above the quantity that is left with `InvalidParameter`. `Create` also refuses a `variantCode`, `unitOfMeasureCode` or `binCode` that does not exist with `RecordNotFound`. No order is created or changed.
 
+`Inventory.AssemblyOrder.Post` and `PreviewPost` also refuse a `quantityToAssemble` of 0 or below with `InvalidParameter`. Leave `quantityToAssemble` out to use the quantity saved on the order; `null` and `""` count as left out. `Create` still ignores 0 or below and creates the order with the whole quantity to assemble.
+
 `description` accepts up to 100 characters. A nonempty value is stored on the assembly order and returned unchanged, whether `refreshLines` is omitted, `true` or `false`. Posting carries it to the posted assembly header. An omitted or empty description uses the item's description. Component lines still follow the item's BOM when refreshed.
 
 ## Save an item reference

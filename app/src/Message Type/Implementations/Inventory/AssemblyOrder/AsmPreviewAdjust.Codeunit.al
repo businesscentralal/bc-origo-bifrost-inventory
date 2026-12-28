@@ -20,10 +20,10 @@ codeunit 10076929 "Asm. Preview Adjust ori"
         ReplaceQuantity: Boolean;
 
     /// <summary>
-    /// Stores the preview adjustments. A zero date or a quantity that is not greater than zero is ignored.
+    /// Stores the preview adjustments. A blank date or a quantity of 0 was not sent and keeps the value on the order.
     /// </summary>
     /// <param name="PostingDate">Replacement posting date, or 0D when the request omitted it.</param>
-    /// <param name="QuantityToAssemble">Replacement quantity, used only when greater than zero.</param>
+    /// <param name="QuantityToAssemble">Replacement quantity, or 0 when the request omitted it. A sent quantity of 0 or below is refused before this.</param>
     internal procedure SetAdjustments(PostingDate: Date; QuantityToAssemble: Decimal)
     begin
         PreviewPostingDate := PostingDate;
