@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - Sales.ReturnOrder.CreateFromPosted names the posted document in Icelandic (#420)
+
+- Four refusals (line not found, line of another customer, text line, quantity above what is left) put the English word "Invoice" or "Shipment" into the Icelandic sentence. `Sales Ret. Ord. Post. Impl ori` (10077032) now has a separate text for the invoice and for the shipment, for example "Lína 10000 í bókuðum reikningi NOPE fannst ekki." The English texts, the codes and the parameters do not change.
+- Tests in codeunit 96991. No new object IDs. No docs impact.
+
 ### Fixed - Inventory.PhysInventoryOrder.Create refuses an unknown location (#382)
 
 - An unknown `locationCode` answered `BusinessCentralError` with English platform text. It now answers `RecordNotFound` with `parameter` `locationCode`, the code received, a translated message and a next step. Nothing is written. A location in transit is still accepted, and an omitted or empty code still means all locations. No new object IDs. No docs impact.

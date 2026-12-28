@@ -633,6 +633,18 @@ codeunit 96991 "Sales Ret. Ord. Post. Tests"
         Assert.RecordIsEmpty(SalesLine);
     end;
 
+    [Test]
+    procedure Issue420_InvoiceLineRefusals_NameTheInvoiceInBothLanguages()
+    begin
+        VerifyLineRefusals('Invoice', 'Posted Invoice', 'bókuðum reikningi');
+    end;
+
+    [Test]
+    procedure Issue420_ShipmentLineRefusals_NameTheShipmentInBothLanguages()
+    begin
+        VerifyLineRefusals('Shipment', 'Posted Shipment', 'bókaðri afhendingu');
+    end;
+
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Copy Document Mgt.", OnBeforeInsertToSalesLine, '', false, false)]
     local procedure OnCopiedLine(var ToSalesLine: Record "Sales Line")
     begin
@@ -641,6 +653,102 @@ codeunit 96991 "Sales Ret. Ord. Post. Tests"
             ToSalesLine.Quantity += 1;
             ToSalesLine."Quantity (Base)" += 1;
         end;
+    end;
+
+    /// <summary>All four refusals that name the posted document, with the whole sentence in English and Icelandic.</summary>
+    local procedure VerifyLineRefusals(Source: Text; English: Text; Icelandic: Text)
+    var
+        Customer: Record Customer;
+        OtherCustomer: Record Customer;
+        SalesHeader: Record "Sales Header";
+        TextLine: Record "Sales Line";
+        DocumentNo: Code[20];
+        ItemLineNo: Integer;
+        TextLineNo: Integer;
+        UnknownNo: Text;
+        EnglishStart: Text;
+        IcelandicEnd: Text;
+        UnknownEnglishTok: Label '%1 %2 line 10000 was not found.', Locked = true;
+        UnknownIcelandicTok: Label 'Lína 10000 í %1 %2 fannst ekki.', Locked = true;
+        LineEnglishTok: Label '%1 %2 line %3', Locked = true;
+        LineIcelandicTok: Label '%1 í %2 %3', Locked = true;
+        CustomerEnglishTok: Label ' belongs to customer %1, not to %2 of the document.', Locked = true;
+        CustomerIcelandicTok: Label ' tilheyrir viðskiptamanni %1, ekki viðskiptamanni %2 á skjalinu.', Locked = true;
+    begin
+        // [GIVEN] A posted document of 3 pieces with an extra line without a type, and a second customer
+        LibrarySales.CreateCustomer(Customer);
+        LibrarySales.CreateCustomer(OtherCustomer);
+        CreateOrder(SalesHeader, Customer."No.", 3);
+        LibrarySales.CreateSalesLineSimple(TextLine, SalesHeader);
+        TextLine.Validate(Type, TextLine.Type::" ");
+        TextLine.Validate(Description, 'Issue 420 text line');
+        TextLine.Modify(true);
+        TextLineNo := TextLine."Line No.";
+        if Source = 'Invoice' then begin
+            DocumentNo := PostedInvoiceOf(SalesHeader);
+            ItemLineNo := ItemLineNoOfInvoice(DocumentNo);
+        end else begin
+            DocumentNo := LibrarySales.PostSalesDocument(SalesHeader, true, false);
+            ItemLineNo := ItemLineNoOfShipment(DocumentNo);
+        end;
+
+        // [WHEN] / [THEN] An unknown document
+        UnknownNo := 'NOPE420';
+        VerifyLineRefusal(
+            NewRequest('CreditMemo', Customer."No.", Source, UnknownNo, 10000, 2), 'RecordNotFound', 'lines[0].documentNo', UnknownNo, Source,
+            StrSubstNo(UnknownEnglishTok, English, UnknownNo),
+            StrSubstNo(UnknownIcelandicTok, Icelandic, UnknownNo));
+
+        // [WHEN] / [THEN] The line without a type
+        EnglishStart := StrSubstNo(LineEnglishTok, English, DocumentNo, Format(TextLineNo, 0, 9));
+        IcelandicEnd := StrSubstNo(LineIcelandicTok, Format(TextLineNo, 0, 9), Icelandic, DocumentNo);
+        VerifyLineRefusal(
+            NewRequest('ReturnOrder', Customer."No.", Source, DocumentNo, TextLineNo, 1), 'InvalidLine', 'lines[0].lineNo', Format(TextLineNo, 0, 9), '',
+            EnglishStart + ' is a text line without a type and cannot be reversed.',
+            'Lína ' + IcelandicEnd + ' er textalína án tegundar og ekki er hægt að bakfæra hana.');
+
+        // [WHEN] / [THEN] A line of another customer
+        EnglishStart := StrSubstNo(LineEnglishTok, English, DocumentNo, Format(ItemLineNo, 0, 9));
+        IcelandicEnd := StrSubstNo(LineIcelandicTok, Format(ItemLineNo, 0, 9), Icelandic, DocumentNo);
+        VerifyLineRefusal(
+            NewRequest('ReturnOrder', OtherCustomer."No.", Source, DocumentNo, ItemLineNo, 1), 'InvalidLine', 'lines[0].documentNo', Customer."No.", OtherCustomer."No.",
+            EnglishStart + StrSubstNo(CustomerEnglishTok, Customer."No.", OtherCustomer."No."),
+            'Lína ' + IcelandicEnd + StrSubstNo(CustomerIcelandicTok, Customer."No.", OtherCustomer."No."));
+
+        // [WHEN] / [THEN] One piece more than what is left to reverse
+        VerifyLineRefusal(
+            NewRequest('ReturnOrder', Customer."No.", Source, DocumentNo, ItemLineNo, 4), 'InvalidLine', 'lines[0].quantity', '4', '3',
+            EnglishStart + ' has 3 left to reverse, but 4 was requested.',
+            'Eftir er að bakfæra 3 af línu ' + IcelandicEnd + ' en beðið var um 4.');
+
+        // [THEN] Nothing was created
+        Assert.AreEqual(0, CountDocuments(Customer."No."), 'documents of the customer');
+        Assert.AreEqual(0, CountDocuments(OtherCustomer."No."), 'documents of the other customer');
+    end;
+
+    local procedure VerifyLineRefusal(RequestJson: JsonObject; Code: Text; Parameter: Text; Received: Text; Expected: Text; EnglishError: Text; IcelandicError: Text)
+    var
+        ResponseJson: JsonObject;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in LanguagesOfTheTexts() do begin
+            ResponseJson := ExecuteInLanguage(RequestJson, LanguageId);
+            Assert.AreEqual('Error', ReadText(ResponseJson, 'status'), 'status');
+            Assert.AreEqual(Code, ReadText(ResponseJson, 'code'), 'code');
+            Assert.AreEqual(Parameter, ReadText(ResponseJson, 'parameter'), 'parameter');
+            Assert.AreEqual(Received, ReadText(ResponseJson, 'received'), 'received');
+            Assert.AreEqual(Expected, ReadText(ResponseJson, 'expected'), 'expected');
+            if LanguageId = 1039 then
+                Assert.AreEqual(IcelandicError, ReadText(ResponseJson, 'error'), 'error in Icelandic')
+            else
+                Assert.AreEqual(EnglishError, ReadText(ResponseJson, 'error'), 'error in English');
+        end;
+    end;
+
+    local procedure LanguagesOfTheTexts() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
     end;
 
     local procedure RefusedCopyError(RequestJson: JsonObject; LanguageId: Integer): Text
