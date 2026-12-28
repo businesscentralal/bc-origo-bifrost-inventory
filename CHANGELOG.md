@@ -7,7 +7,7 @@
 - While Foundation setup mode is active for an approved session source, `Data.Records.Set` writes Item Unit Price, Unit Cost, Standard Cost and Last Direct Cost, Price List Header and Line, Item Category, Item Attribute, Item Attribute Value, Item Attr. Value Translation, Item Attribute Value Mapping, Item Variant, Item Reference and Stockkeeping Unit, as well as Inventory Setup. This replaces the rule of #235 that only Inventory Setup opened. Outside setup mode nothing changes.
 - Reservation Entry, Tracking Specification and both Item Charge Assignment tables stay closed. Explicit Field Access rows still close a field or table.
 - Because `Data.Records.Set` assigns a value before it validates it, this app gives `xRec` the stored value for the fields whose Business Central triggers compare with it, so their checks run. A price list status that Business Central declines is refused.
-- A new item attribute cannot be inserted with `Data.Records.Set` (Business Central requires the name at insert); use `Inventory.Attribute.Create`.
+- A new item attribute cannot be inserted with `Data.Records.Set` (Business Central requires the name at insert); use `Inventory.AttributeDefinition.Create`.
 - A new stockkeeping unit holds the values the caller sends; `Inventory.SKU.Create` remains the way to start from the item.
 - Without a screen, a changed Parent Category removes the attributes that items inherited from the old parent.
 - On a price list with Allow Updating Defaults, changed header dates do not reach existing lines, so the caller writes the line dates.

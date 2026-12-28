@@ -95,7 +95,7 @@ Inventory Setup. Business Central validation, the caller's permissions and expli
 
 - Reservation Entry, Tracking Specification and the two Item Charge Assignment tables stay closed.
 - A new item attribute cannot be inserted with `Data.Records.Set` (Business Central requires the name at insert); use
-  `Inventory.Attribute.Create`. Existing attributes can be updated.
+  `Inventory.AttributeDefinition.Create`. Existing attributes can be updated.
 - Take over price lists as Draft (header and lines), then set the header Status to Active.
 - A new stockkeeping unit holds the values that the caller sends. Use `Inventory.SKU.Create` to start from the item.
 Every domain switch is **off by default**, and a company without a setup row counts as off. The switches only decide which

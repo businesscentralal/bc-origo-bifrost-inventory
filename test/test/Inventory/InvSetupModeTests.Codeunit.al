@@ -373,7 +373,7 @@ codeunit 96929 "Inv Setup Mode Tests"
         // [SCENARIO #414 AC4] The app adds its lines to the setup mode text.
         SetupModeFacade.OnCollectSetupModeScope(ScopeText);
         Text := ScopeText.ToText();
-        Assert.IsTrue(Text.Contains('Inventory.Attribute.Create'), 'The limit for new attributes is named.');
+        Assert.IsTrue(Text.Contains('Inventory.AttributeDefinition.Create'), 'The limit for new attributes is named.');
     end;
 
     [ConfirmHandler]
