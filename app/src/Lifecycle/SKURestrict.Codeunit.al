@@ -10,6 +10,8 @@ using Origo.Bifrost;
 codeunit 10076999 "SKU Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     var
         SKUWriteHintTxt: Label 'Inventory.SKU.Create / Inventory.SKU.Get', Locked = true;

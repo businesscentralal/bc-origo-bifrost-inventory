@@ -12,6 +12,8 @@ using Origo.Bifrost;
 codeunit 10076847 "Item Category Restrict ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     var
         ItemCategoryWriteHintTxt: Label 'Inventory.ItemCategory.Get / Inventory.ItemCategory.Set', Locked = true;

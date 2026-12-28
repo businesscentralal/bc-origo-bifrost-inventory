@@ -25,6 +25,11 @@
 - Behaviour change: when `shipmentDate` and `receiptDate` were both sent and did not fit, the call answered `Success` with another shipment date than the one requested. `Transfer Order Create Impl ori` (10076902) now answers `InvalidParameter` for `receiptDate`. `expected` holds the receipt date that Business Central calculates from the requested shipment date, the shipping time, the warehouse handling times and the calendars. No header and no line is created; the new codeunit `Transfer Order Create Proc ori` (10076967, in `BIFROST InvWrite ori`) creates the order in one transaction.
 - Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
 - The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
+### Fixed - generic writes work for a user without this app's permission sets (#389)
+
+- `Data.Records.Set` on any table, also one this app has nothing to do with, failed with "Sorry, the current permissions prevented the action" when the user had no execute right on this app's data guards. The 11 guard codeunits (10076838, 10076843, 10076846, 10076847, 10076848, 10076920, 10076923, 10076956, 10076984, 10076993 and 10076999) now have `InherentPermissions = X` and `InherentEntitlements = X`.
+- The guards refuse the same tables and fields as before. The properties give the right to run the guard, not to read or write data. No permission set of the app is changed.
+- New test objects: codeunit 97930 `Inv Guard Execute Tests ori`, permission sets 97930 `Inv Guard Excl Test` and 97931 `Inv Guard User Test`. One test fails when a codeunit with an automatic subscriber on `Message Argument ori` lacks the two properties. No docs impact.
 ### Fixed - Inventory.Price.Update refuses a unit price below zero (#349)
 
 - A negative `unitPrice` answered `Success` and was stored on the Item card, although Business Central declares `MinValue = 0` on the field. The type now answers `Error` with code `InvalidParameter`, parameter `unitPrice`, the value received, expected `>= 0` and a next step, the same as `Inventory.Item.Create`. Nothing is changed. Zero and positive prices are stored as before. Tests in codeunit 96939. No new object IDs.

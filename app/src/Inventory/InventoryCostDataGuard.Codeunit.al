@@ -7,6 +7,8 @@ using Origo.Bifrost;
 codeunit 10076838 "Inventory Cost Data Guard ori"
 {
     Access = Internal;
+    InherentPermissions = X;
+    InherentEntitlements = X;
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", OnAfterIsFieldWriteRestrictedForDataRecords, '', false, false)]
     local procedure RestrictCostFields(TableNo: Integer; FieldNo: Integer; Force: Boolean; var IsRestricted: Boolean)
