@@ -6,6 +6,11 @@
 
 - `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.
 - Tests in codeunit 96946. No new object IDs.
+### Fixed - `Help.Apps.Get` answers for a user without this app's permission sets (#426)
+
+- `Inventory App Status ori` has inherent execute rights. A caller with only `BIFROST Full ori` no longer gets a permission error from `Help.Apps.Get`, also when the question is about another app.
+- A caller who cannot read Inventory Setup gets an answer: not ready, with a next step that names `BIFROST Read ori`. The setup step and the page link are left out.
+- Tests only: codeunit 97927 and permission sets 97927-97929.
 
 ### Fixed - refusals name the parameter, the value received, what was expected and the next step (#337)
 
