@@ -653,8 +653,156 @@ codeunit 96946 "Reservation Create Tests"
     [Test]
     procedure Scenario_AC04_NonReservableJournal_RefusesWithoutWrites()
     begin
-        // Story #7, AC04 | Time: WorkDate for supply | Risk: Native journal eligibility is retained
+        // Story #7, AC04 | Time: WorkDate for supply | Risk: only Transfer journal lines can be reserved (#393)
         VerifyAdditionalSource('journalInvalid');
+    end;
+
+    [Test]
+    procedure Issue393_NonTransferJournalLine_RefusedInBothLanguages()
+    var
+        Item: Record Item;
+        JournalLine: Record "Item Journal Line";
+        EntryType: Integer;
+        Refused: Integer;
+    begin
+        // Issue #393 AC1 | Time: WorkDate | Risk: a line that can never be reserved gets a next step that cannot work
+        DomainSetup.EnableReservations();
+        // [GIVEN] An item in stock and one item journal line for it.
+        CreateJournalLineWithStock(Item, JournalLine);
+        foreach EntryType in Enum::"Item Ledger Entry Type".Ordinals() do
+            if EntryType <> JournalLine."Entry Type"::Transfer.AsInteger() then begin
+                // [GIVEN] The line has an entry type other than Transfer. Set directly: not every type can be typed in this template.
+                JournalLine."Entry Type" := Enum::"Item Ledger Entry Type".FromInteger(EntryType);
+                JournalLine.Modify(false);
+                // [WHEN] [THEN] Create names the line with its own entry type and is refused in both languages.
+                VerifyJournalRefusal(JournalLine, JournalRequest(JournalLine, EntryType), EntryType);
+                Refused += 1;
+            end;
+        Assert.IsTrue(Refused >= 4, 'Purchase, Sale, Positive Adjmt. and Negative Adjmt. are covered.');
+    end;
+
+    [Test]
+    procedure Issue393_NonTransferJournalLine_SentAsTransfer_SameRefusal()
+    var
+        Item: Record Item;
+        JournalLine: Record "Item Journal Line";
+        Request: JsonObject;
+    begin
+        // Issue #393 AC1, clarification 2 | Time: WorkDate | Risk: "sourceSubtype 4 is not valid" contradicts the help
+        DomainSetup.EnableReservations();
+        // [GIVEN] A Negative Adjmt. line for an item in stock.
+        CreateJournalLineWithStock(Item, JournalLine);
+        SetNegativeAdjustment(JournalLine);
+        // [WHEN] [THEN] sourceSubtype 4 is sent: the entry type of the line decides.
+        Request := JournalRequest(JournalLine, 4);
+        VerifyJournalRefusal(JournalLine, Request, 4);
+        // [WHEN] [THEN] itemNo and locationCode do not match either: the entry type is answered first.
+        Request.Add('itemNo', 'W393-OTHER');
+        Request.Add('locationCode', 'W393-LOC');
+        VerifyJournalRefusal(JournalLine, Request, 4);
+    end;
+
+    [Test]
+    procedure Issue393_TransferJournalLine_OtherSubtype_KeepsSubtypeRefusal()
+    var
+        Item: Record Item;
+        JournalLine: Record "Item Journal Line";
+        Response: JsonObject;
+    begin
+        // Issue #393 AC3 | Time: WorkDate | Risk: a correct line is reported as one that cannot be reserved
+        DomainSetup.EnableReservations();
+        // [GIVEN] A Transfer line for an item in stock.
+        CreateJournalLineWithStock(Item, JournalLine);
+        // [WHEN] Create names it with the ordinal of another entry type.
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", JournalRequest(JournalLine, 3), 1033, Response);
+        // [THEN] The answer is the subtype refusal from before, and nothing is reserved.
+        AssertStatus(Response, 'Error');
+        AssertText(Response, 'code', 'InvalidParameter');
+        AssertText(Response, 'parameter', 'sourceSubtype');
+        AssertText(Response, 'received', '3');
+        AssertText(Response, 'error', 'sourceSubtype 3 is not valid for sourceType 83.');
+        AssertText(Response, 'nextStep', 'Correct the source identifiers and quantity; read the source line before retrying.');
+        AssertNoJournalReservation(JournalLine);
+    end;
+
+    [Test]
+    procedure Issue393_UnknownJournalLine_KeepsRecordNotFound()
+    var
+        Item: Record Item;
+        JournalLine: Record "Item Journal Line";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // Issue #393 AC3 | Time: WorkDate | Risk: an unknown line is reported as one with a wrong entry type
+        DomainSetup.EnableReservations();
+        // [GIVEN] A Negative Adjmt. line, and a request for the line number after it.
+        CreateJournalLineWithStock(Item, JournalLine);
+        SetNegativeAdjustment(JournalLine);
+        Request := JournalRequest(JournalLine, 3);
+        Request.Replace('sourceLineNo', JournalLine."Line No." + 1);
+        // [WHEN] Create runs.
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, 1033, Response);
+        // [THEN] The line is not found.
+        AssertStatus(Response, 'Error');
+        AssertText(Response, 'code', 'RecordNotFound');
+        AssertText(Response, 'parameter', 'sourceLineNo');
+    end;
+
+    [Test]
+    procedure Issue393_RestrictedCaller_GetsTheSameRefusal()
+    var
+        Item: Record Item;
+        JournalLine: Record "Item Journal Line";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Response: JsonObject;
+    begin
+        // Issue #393 AC1 | Time: WorkDate | Risk: the refusal works for SUPER only
+        DomainSetup.EnableReservations();
+        // [GIVEN] A Negative Adjmt. line for an item in stock.
+        CreateJournalLineWithStock(Item, JournalLine);
+        SetNegativeAdjustment(JournalLine);
+        // [WHEN] A caller with the Bifrost write set and a Business Central user set runs Create.
+        LowerPermissions.StartLoggingNAVPermissions();
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", JournalRequest(JournalLine, 3), 1033, Response);
+        LowerPermissions.SetOutsideO365Scope();
+        LowerPermissions.StopLoggingNAVPermissions();
+        // [THEN] The refusal names the entry type, not a missing permission.
+        AssertStatus(Response, 'Error');
+        AssertText(Response, 'code', 'InvalidParameter');
+        AssertText(Response, 'parameter', 'sourceSubtype');
+        AssertNoJournalReservation(JournalLine);
+    end;
+
+    [Test]
+    procedure Issue393_Help_SaysOnlyTransferJournalLines()
+    var
+        Contract: Interface "Msg Contract ori";
+        Parameters: JsonArray;
+        Errors: JsonArray;
+        SavedLanguage: Integer;
+        LanguageId: Integer;
+        Languages: List of [Integer];
+        HelpText: Text;
+    begin
+        // Issue #393 AC4 | Time: None | Risk: the caller does not learn from the help that other entry types cannot be reserved
+        SavedLanguage := GlobalLanguage();
+        Languages.Add(1033);
+        Languages.Add(1039);
+        Contract := "Message Type ori"::"Inventory.Reservation.Create";
+        foreach LanguageId in Languages do begin
+            Clear(Parameters);
+            Clear(Errors);
+            GlobalLanguage(LanguageId);
+            Contract.GetParameters(Parameters);
+            Contract.GetErrors(Errors);
+            GlobalLanguage(SavedLanguage);
+            Parameters.WriteTo(HelpText);
+            Assert.IsTrue(HelpText.Contains('For an item journal line (sourceType 83) only 4 (Transfer) can be reserved.'), 'sourceSubtype help in language ' + Format(LanguageId));
+            Errors.WriteTo(HelpText);
+            Assert.IsTrue(HelpText.Contains('Only 4 (Transfer) can be reserved, whatever sourceSubtype is sent.'), 'errors chapter in language ' + Format(LanguageId));
+        end;
     end;
 
     [Test]
@@ -738,6 +886,199 @@ codeunit 96946 "Reservation Create Tests"
             Assert.IsTrue(ResponseText.Contains('Inventory.Reservation.Create'), 'Create is named in the restriction hint.');
             Assert.IsTrue(ResponseText.Contains('Inventory.Reservation.Cancel'), 'Cancel is named in the restriction hint.');
         end;
+    end;
+
+    [Test]
+    procedure Create_AboveOpenQuantity_IsNotFull()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 5 with 3.5 already reserved and ample supply.
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, 100, 5);
+        ReserveSalesLine(SalesHeader, SalesLine, 3.5);
+
+        // [WHEN] 50 are requested.
+        // [THEN] The open 1.5 are reserved and the answer says the request was not filled.
+        VerifyFullFlag(SalesHeader, SalesLine, 50, 1.5, 1.5, false);
+    end;
+
+    [Test]
+    procedure Create_ExactlyOpenQuantity_IsFull()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 5 with 3.5 already reserved and ample supply.
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, 100, 5);
+        ReserveSalesLine(SalesHeader, SalesLine, 3.5);
+
+        // [WHEN] Exactly the open 1.5 are requested. [THEN] The answer is full.
+        VerifyFullFlag(SalesHeader, SalesLine, 1.5, 1.5, 1.5, true);
+    end;
+
+    [Test]
+    procedure Create_SupplyForPartOnly_IsNotFull()
+    var
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 5 and supply for only 3.
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, 3, 5);
+
+        // [WHEN] The whole open quantity is requested. [THEN] Only 3 are reserved and the answer is not full.
+        VerifyFullFlag(SalesHeader, SalesLine, 5, 3, 3, false);
+    end;
+
+    [Test]
+    procedure Create_LargerUnitOfMeasure_FullRequestIsFull()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 2 units of 12 base units each, with ample supply.
+        CreateLargerUnitLine(SalesHeader, SalesLine, 100);
+
+        // [WHEN] Both units are requested. [THEN] 24 base units are reserved and the answer is full.
+        VerifyFullFlag(SalesHeader, SalesLine, 2, 2, 24, true);
+    end;
+
+    [Test]
+    procedure Create_LargerUnitOfMeasure_AboveOpenQuantityIsNotFull()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 2 units of 12 base units each, with ample supply.
+        CreateLargerUnitLine(SalesHeader, SalesLine, 100);
+
+        // [WHEN] 5 units are requested. [THEN] The open 2 are reserved and the answer is not full.
+        VerifyFullFlag(SalesHeader, SalesLine, 5, 2, 24, false);
+    end;
+
+    [Test]
+    procedure Create_LargerUnitOfMeasure_SupplyForPartIsNotFull()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+    begin
+        // [GIVEN] A sales line of 2 units of 12 base units each, with supply for 18 base units.
+        CreateLargerUnitLine(SalesHeader, SalesLine, 18);
+
+        // [WHEN] Both units are requested. [THEN] 1.5 units are reserved and the answer is not full.
+        VerifyFullFlag(SalesHeader, SalesLine, 2, 1.5, 18, false);
+    end;
+
+    [Test]
+    procedure Create_SelectedEntry_FullRequestIsFull()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+    begin
+        // [GIVEN] A sales line of 5 and one inventory entry that covers it.
+        CreateSelectedEntryRequest(SalesHeader, SalesLine, Request, 5);
+
+        // [WHEN] The whole line is reserved from that entry.
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, Response);
+
+        // [THEN] The answer is full.
+        AssertStatus(Response, 'Success');
+        Response.Get('fullAutoReservation', Token);
+        Assert.IsTrue(Token.AsValue().AsBoolean(), 'The selected entry covers the request.');
+    end;
+
+    [Test]
+    procedure Create_SelectedEntry_AboveOpenQuantityIsRefused()
+    var
+        SalesHeader: Record "Sales Header";
+        SalesLine: Record "Sales Line";
+        ReservationEntry: Record "Reservation Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // [GIVEN] A sales line of 5 and one inventory entry with more than that.
+        CreateSelectedEntryRequest(SalesHeader, SalesLine, Request, 6);
+
+        // [WHEN] More than the open quantity is requested from that entry.
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, Response);
+
+        // [THEN] The request is refused and nothing is reserved.
+        AssertStatus(Response, 'Error');
+        ReservationEntry.SetRange("Source Type", Database::"Sales Line");
+        ReservationEntry.SetRange("Source ID", SalesHeader."No.");
+        ReservationEntry.SetRange("Reservation Status", ReservationEntry."Reservation Status"::Reservation);
+        Assert.IsTrue(ReservationEntry.IsEmpty(), 'Refused request writes no reservation.');
+    end;
+
+    local procedure CreateLargerUnitLine(var SalesHeader: Record "Sales Header"; var SalesLine: Record "Sales Line"; OnHand: Decimal)
+    var
+        Item: Record Item;
+        ItemUnitOfMeasure: Record "Item Unit of Measure";
+        LibraryInventory: Codeunit "Library - Inventory";
+    begin
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, OnHand, 1);
+        LibraryInventory.CreateItemUnitOfMeasureCode(ItemUnitOfMeasure, Item."No.", 12);
+        SalesLine.Validate("Unit of Measure Code", ItemUnitOfMeasure.Code);
+        SalesLine.Validate(Quantity, 2);
+        SalesLine.Modify(true);
+    end;
+
+    local procedure CreateSelectedEntryRequest(var SalesHeader: Record "Sales Header"; var SalesLine: Record "Sales Line"; var Request: JsonObject; Quantity: Decimal)
+    var
+        Item: Record Item;
+        LedgerEntry: Record "Item Ledger Entry";
+    begin
+        DomainSetup.EnableReservations();
+        CreateOpenSalesLine(Item, SalesHeader, SalesLine, 10, 5);
+        LedgerEntry.SetRange("Item No.", Item."No.");
+        LedgerEntry.SetRange("Location Code", SalesLine."Location Code");
+        LedgerEntry.FindLast();
+        Request.Add('sourceType', Database::"Sales Line");
+        Request.Add('sourceNo', SalesHeader."No.");
+        Request.Add('sourceLineNo', SalesLine."Line No.");
+        Request.Add('quantity', Quantity);
+        Request.Add('itemLedgerEntryNo', LedgerEntry."Entry No.");
+    end;
+
+    local procedure VerifyFullFlag(SalesHeader: Record "Sales Header"; SalesLine: Record "Sales Line"; RequestedQuantity: Decimal; ExpectedQuantity: Decimal; ExpectedBase: Decimal; ExpectedFull: Boolean)
+    var
+        ReservationEntry: Record "Reservation Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+        EntryNos: JsonToken;
+        EntryNo: JsonToken;
+        Token: JsonToken;
+        ReservedBase: Decimal;
+    begin
+        Request.Add('sourceType', Database::"Sales Line");
+        Request.Add('sourceNo', SalesHeader."No.");
+        Request.Add('sourceLineNo', SalesLine."Line No.");
+        Request.Add('quantity', RequestedQuantity);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, Response);
+
+        AssertStatus(Response, 'Success');
+        Response.Get('quantity', Token);
+        Assert.AreEqual(ExpectedQuantity, Token.AsValue().AsDecimal(), 'quantity');
+        Response.Get('requestedQuantity', Token);
+        Assert.AreEqual(RequestedQuantity, Token.AsValue().AsDecimal(), 'requestedQuantity');
+        Response.Get('fullAutoReservation', Token);
+        Assert.AreEqual(ExpectedFull, Token.AsValue().AsBoolean(), 'fullAutoReservation');
+        Response.Get('entryNos', EntryNos);
+        foreach EntryNo in EntryNos.AsArray() do begin
+            ReservationEntry.Get(EntryNo.AsValue().AsInteger(), false);
+            ReservedBase -= ReservationEntry."Quantity (Base)";
+        end;
+        Assert.AreEqual(ExpectedBase, ReservedBase, 'Base quantity held by the new reservation entries');
     end;
 
     local procedure VerifyAdditionalSource(CaseName: Text)
@@ -870,15 +1211,17 @@ codeunit 96946 "Reservation Create Tests"
         // [WHEN] Create reserves through the native source-specific reservation subscriber.
         Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, Response);
 
-        // [THEN] Native eligibility is retained; valid sources have an actual reservation pair.
+        // [THEN] A journal line that is not a Transfer is refused; valid sources have an actual reservation pair.
         if CaseName = 'journalInvalid' then begin
             AssertStatus(Response, 'Error');
             Response.Get('code', Token);
-            Assert.AreEqual('BusinessCentralError', Token.AsValue().AsText(), 'Native journal eligibility refusal.');
+            Assert.AreEqual('InvalidParameter', Token.AsValue().AsText(), 'The app refuses the journal line before Business Central does.');
+            Response.Get('parameter', Token);
+            Assert.AreEqual('sourceSubtype', Token.AsValue().AsText(), 'The entry type is the part that cannot be reserved.');
             Entry.SetRange("Source Type", SourceType);
             Entry.SetRange("Source ID", SourceNo);
             Entry.SetRange("Source Batch Name", BatchName);
-            Assert.IsTrue(Entry.IsEmpty(), 'BC refuses journal entries that are not true demand or supply without writes.');
+            Assert.IsTrue(Entry.IsEmpty(), 'A refused journal line leaves no reservation entry.');
             exit;
         end;
         AssertStatus(Response, 'Success');
@@ -1318,6 +1661,81 @@ codeunit 96946 "Reservation Create Tests"
         Helper.CreateTransferLine(TransferHeader, Item."No.", LineQuantity);
         TransferLine.SetRange("Document No.", TransferHeader."No.");
         TransferLine.FindFirst();
+    end;
+
+    local procedure CreateJournalLineWithStock(var Item: Record Item; var JournalLine: Record "Item Journal Line")
+    var
+        Location: Record Location;
+        LibraryInventory: Codeunit "Library - Inventory";
+        LibraryWarehouse: Codeunit "Library - Warehouse";
+    begin
+        LibraryWarehouse.CreateLocationWithInventoryPostingSetup(Location);
+        LibraryInventory.CreateItem(Item);
+        Helper.CreatePositiveAdjustment(Item."No.", Location.Code, 10);
+        LibraryInventory.CreateItemJnlLine(JournalLine, JournalLine."Entry Type"::Transfer, WorkDate(), Item."No.", 3, Location.Code);
+    end;
+
+    local procedure SetNegativeAdjustment(var JournalLine: Record "Item Journal Line")
+    begin
+        JournalLine.Validate("Entry Type", JournalLine."Entry Type"::"Negative Adjmt.");
+        JournalLine.Modify(true);
+    end;
+
+    local procedure JournalRequest(JournalLine: Record "Item Journal Line"; SourceSubtype: Integer) Request: JsonObject
+    begin
+        Request.Add('sourceType', Database::"Item Journal Line");
+        Request.Add('sourceSubtype', SourceSubtype);
+        Request.Add('sourceNo', JournalLine."Journal Template Name");
+        Request.Add('sourceBatchName', JournalLine."Journal Batch Name");
+        Request.Add('sourceLineNo', JournalLine."Line No.");
+        Request.Add('quantity', 1);
+    end;
+
+    local procedure VerifyJournalRefusal(JournalLine: Record "Item Journal Line"; Request: JsonObject; SentSubtype: Integer)
+    var
+        Response: JsonObject;
+        ErrorEnglishLbl: Label 'Item journal line %1 %2 %3 cannot be reserved. Only item journal lines with entry type Transfer (4) can be reserved.', Locked = true;
+        ErrorIcelandicLbl: Label 'Ekki er hægt að taka frá fyrir vörubókarlínu %1 %2 %3. Aðeins er hægt að taka frá fyrir vörubókarlínur með færslutegundinni Millifærsla (4).', Locked = true;
+    begin
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, 1033, Response);
+        AssertJournalRefusal(Response, SentSubtype,
+            StrSubstNo(ErrorEnglishLbl, JournalLine."Journal Template Name", JournalLine."Journal Batch Name", JournalLine."Line No."),
+            'an item journal line with entry type Transfer (4)',
+            'Name an item journal line with entry type Transfer and send sourceSubtype 4. This line cannot be reserved.');
+        Clear(Response);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Reservation.Create", Request, 1039, Response);
+        AssertJournalRefusal(Response, SentSubtype,
+            StrSubstNo(ErrorIcelandicLbl, JournalLine."Journal Template Name", JournalLine."Journal Batch Name", JournalLine."Line No."),
+            'vörubókarlína með færslutegundinni Millifærsla (4)',
+            'Tilgreindu vörubókarlínu með færslutegundinni Millifærsla og sendu sourceSubtype 4. Ekki er hægt að taka frá fyrir þessa línu.');
+        AssertNoJournalReservation(JournalLine);
+    end;
+
+    local procedure AssertJournalRefusal(Response: JsonObject; SentSubtype: Integer; ErrorText: Text; ExpectedText: Text; NextStepText: Text)
+    begin
+        AssertStatus(Response, 'Error');
+        AssertText(Response, 'code', 'InvalidParameter');
+        AssertText(Response, 'parameter', 'sourceSubtype');
+        AssertText(Response, 'received', Format(SentSubtype, 0, 9));
+        AssertText(Response, 'error', ErrorText);
+        AssertText(Response, 'expected', ExpectedText);
+        AssertText(Response, 'nextStep', NextStepText);
+    end;
+
+    local procedure AssertNoJournalReservation(JournalLine: Record "Item Journal Line")
+    var
+        Entry: Record "Reservation Entry";
+    begin
+        Entry.SetRange("Item No.", JournalLine."Item No.");
+        Assert.IsTrue(Entry.IsEmpty(), 'A refused request leaves no reservation entry for the item.');
+    end;
+
+    local procedure AssertText(Response: JsonObject; KeyName: Text; Expected: Text)
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Response.Get(KeyName, Token), 'Missing in the answer: ' + KeyName);
+        Assert.AreEqual(Expected, Token.AsValue().AsText(), KeyName);
     end;
 
     local procedure AssertStatus(ResponseJson: JsonObject; Expected: Text)
