@@ -198,6 +198,7 @@ README "Objects" lists every object with its ID. In short:
 ## Issue 337 object claim (Nár, 27.12.2026)
 
 - Test codeunit 97922 `Inv. 337 Refusal Tests ori`. Checked main `99c227f` and the open PRs #381, #387, #388, #390 and #391 before allocation.
+
 ## Issue 369 object claim (Glóinn, 27.12.2026)
 
 - Codeunit 10076959 `Asm. Due Date Warning ori`: manual subscriber that turns the assembly due date message box into the answer field `warnings`. Checked main `e87ed59` and the open PRs #365, #381, #387 and #388 before allocation.
