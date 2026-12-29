@@ -22,6 +22,8 @@ codeunit 10076982 "Price List Process ori"
         DraftNextLbl: Label 'Use the Price Lists page to review the list and change it to Draft before retrying.', Comment = 'is-IS=Notaðu síðuna Verðlistar til að yfirfara listann og breyta honum í Drög áður en reynt er aftur.';
         MissingListLbl: Label 'Price list %1 does not exist.', Comment = '%1 = list code, is-IS=Verðlisti %1 er ekki til.';
         MissingNextLbl: Label 'Create the list with Price.List.Set first.', Comment = 'is-IS=Stofnaðu listann fyrst með Price.List.Set.';
+        MissingSourceLbl: Label '%1 %2 does not exist.', Comment = '%1 = source type, for example Customer, %2 = number, is-IS=%1 %2 er ekki til.';
+        MissingSourceNextLbl: Label 'Send in sourceNo a number that exists for the type %1, or send the correct type in sourceType.', Comment = '%1 = source type, for example Customer, is-IS=Sendu í sourceNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í sourceType.';
         MissingProductLbl: Label 'Price list line %1: %2 %3 does not exist.', Comment = '%1 = line number, %2 = product type, %3 = product number, is-IS=Verðlistalína %1: %2 %3 er ekki til.';
         MissingProductNextLbl: Label 'Send in productNo a number that exists for the type %1, or send the correct type in assetType.', Comment = '%1 = product type, is-IS=Sendu í productNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í assetType.';
         DuplicateLbl: Label 'Price list %1 has conflicting price lines.', Comment = '%1 = list code, is-IS=Verðlisti %1 inniheldur verðlínur sem stangast á.';
@@ -164,6 +166,8 @@ codeunit 10076982 "Price List Process ori"
                 Refuse(Argument, 'priceType (existing list)');
                 exit;
             end;
+        if not CheckSource(Argument, Header, Created, PriceType) then
+            exit;
         Request.Get('lines', Token);
         Lines := Token.AsArray();
         if not CheckProducts(Argument, ListCode, Lines) then
@@ -183,16 +187,7 @@ codeunit 10076982 "Price List Process ori"
             Header.Insert(true);
         end;
         if Request.Contains('sourceType') then
-            case TextValue(Request, 'sourceType') of
-                'All Customers':
-                    Header.Validate("Source Type", "Price Source Type"::"All Customers");
-                'Customer':
-                    Header.Validate("Source Type", "Price Source Type"::Customer);
-                'All Vendors':
-                    Header.Validate("Source Type", "Price Source Type"::"All Vendors");
-                'Vendor':
-                    Header.Validate("Source Type", "Price Source Type"::Vendor);
-            end;
+            Header.Validate("Source Type", RequestedSourceType(Request, Header."Source Type"));
         if Request.Contains('sourceNo') then
             Header.Validate("Source No.", CopyStr(TextValue(Request, 'sourceNo'), 1, MaxStrLen(Header."Source No.")));
         if Request.Contains('description') then
@@ -213,6 +208,59 @@ codeunit 10076982 "Price List Process ori"
         Response.Add('priceListStatus', 'Draft');
         Response.Add('linesWritten', Lines.Count());
         Argument.SetResponseJson(Response);
+    end;
+
+    /// <summary>Refuses an unknown source number. Business Central clears such a number and then reports it as missing, or keeps the list without its source.</summary>
+    local procedure CheckSource(var Argument: Record "Message Argument ori"; Header: Record "Price List Header"; Created: Boolean; PriceType: Enum "Price Type"): Boolean
+    var
+        TempPriceSource: Record "Price Source";
+        Request: JsonObject;
+        SourceNo: Code[20];
+        SourceType: Enum "Price Source Type";
+    begin
+        Request := Argument.GetRequestJson();
+        SourceNo := CopyStr(TextValue(Request, 'sourceNo'), 1, MaxStrLen(SourceNo));
+        // Omitted or blank: native behavior.
+        if SourceNo = '' then
+            exit(true);
+        if Created then begin
+            TempPriceSource."Price Type" := PriceType;
+            if PriceType = PriceType::Sale then
+                SourceType := SourceType::"All Customers"
+            else
+                SourceType := SourceType::"All Vendors";
+        end else begin
+            Header.CopyTo(TempPriceSource);
+            SourceType := Header."Source Type";
+        end;
+        SourceType := RequestedSourceType(Request, SourceType);
+        // Business Central does not look up an unchanged source again.
+        if not Created and (SourceType = Header."Source Type") and (SourceNo = Header."Source No.") then
+            exit(true);
+        if SourceType <> TempPriceSource."Source Type" then
+            TempPriceSource.Validate("Source Type", SourceType);
+        if not TempPriceSource.IsSourceNoAllowed() then
+            exit(true);
+        TempPriceSource.Validate("Source No.", SourceNo);
+        if TempPriceSource."Source No." <> '' then
+            exit(true);
+        Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(MissingSourceLbl, SourceType, TextValue(Request, 'sourceNo')), 'sourceNo', CopyStr(TextValue(Request, 'sourceNo'), 1, 250), '', StrSubstNo(MissingSourceNextLbl, SourceType));
+        exit(false);
+    end;
+
+    local procedure RequestedSourceType(Request: JsonObject; CurrentSourceType: Enum "Price Source Type"): Enum "Price Source Type"
+    begin
+        case TextValue(Request, 'sourceType') of
+            'All Customers':
+                exit("Price Source Type"::"All Customers");
+            'Customer':
+                exit("Price Source Type"::Customer);
+            'All Vendors':
+                exit("Price Source Type"::"All Vendors");
+            'Vendor':
+                exit("Price Source Type"::Vendor);
+        end;
+        exit(CurrentSourceType);
     end;
 
     /// <summary>Refuses the first line whose product number is unknown. Business Central clears such a number and then reports it as missing.</summary>

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed - Price.List.Set names an unknown customer or vendor number (#409)
+
+- **Behaviour change:** a `sourceNo` that does not exist is now refused with `RecordNotFound`, `parameter` `sourceNo` and `received`. Before, some calls answered `Success` and left the price list without its customer or vendor: a new list whose lines had no price or discount, and an existing list where only existing lines were updated. Other calls answered `BusinessCentralError` "Assign-to No. (custom) must have a value", although the caller had sent a number.
+- `Price List Process ori` (10076982) looks the number up before the price list is created or changed and before the products are checked. The text and the next step, in English or Icelandic, name the source type. Without `sourceType` the type of the existing list is used, also a type set on the Price Lists page, such as Customer Price Group.
+- Unchanged: the number already stored on the list is accepted again, a blank `sourceNo` is left to Business Central, and a missing read permission is still a `BusinessCentralError`.
+- The Set help and `docs/price-lists.md` describe the refusal. New test objects: codeunit 97927 `Price List Source Tests ori` and permission set 97927 `Inv Price Cust Read`. No new app object IDs.
+
 ### Fixed - refusals name the parameter, the value received, what was expected and the next step (#337)
 
 - Four refusals now answer a typed code instead of `BusinessCentralError`, checked before anything is written:
