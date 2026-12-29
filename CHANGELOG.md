@@ -9,6 +9,13 @@
 - `Inventory.AssemblyOrder.Create` does not change: it still ignores 0 or below.
 - The help of both types and `docs/inventory.md` describe the refusal. Tests in codeunits 96905, 96909 and 97903. No new object IDs.
 
+### Fixed - a posting preview uses up a posted document number (#377)
+
+- When the number series for posted documents had `Implementation` = `Sequence`, each `Inventory.AssemblyOrder.PreviewPost` and `Inventory.TransferOrder.PreviewPost` used one number. An assembly preview that Business Central refused could use one too. A rollback does not give such a number back, so the next posted document got a later number. The previews of an assembly order, a transfer shipment and a transfer receipt now post with the placeholder `***` and use no number. The answer is unchanged: `predictedNumbers` showed `***` before too. A posting number that is already stored on the assembly order is kept.
+- A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
+- The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
+- New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
+
 ### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
 
 - `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.
@@ -32,21 +39,31 @@
 - `Inventory.ItemReference.Set` says what is wrong in each refusal, for example that the item does not exist. `Inventory.ItemReference.Resolve` names the entry of a list, for example `references[2]` or `references[2].referenceType`.
 - `Inventory.Cost.Update` with an unknown item has an error text again.
 - The errors chapter in help lists the codes in use. New test codeunit 97922 `Inv. 337 Refusal Tests ori`; further tests in 96906, 96909 and 96954. No new app object IDs. `docs/inventory.md` describes the new answers.
+### Fixed - help errors list UnknownParameter for every type that changes data (#384)
+
+- A request with an undeclared key was already refused with `UnknownParameter`, but the help `errors` chapter of 42 Inventory and Purchase types that are not read only did not list the code. Each now lists it once: nothing is executed; remove the key or correct its name. Behaviour is unchanged. No new object IDs.
+### Fixed - the help of Inventory.Reclassification.Post lists every field of the answer (#359)
+
+- The response help now also lists `templateName`, `batchName`, `fromEntryNo`, `toEntryNo`, `fromPhysInventoryEntryNo` and `toPhysInventoryEntryNo`, and the 15 fields of a `result` row as child fields. Both example answers show the full set. The answer itself is unchanged.
+- Tests in codeunit 96978 post one batch and compare the answer with the help in both directions. No new object IDs.
 
 ### Fixed - Sales.ReturnOrder.CreateFromPosted names the posted document in Icelandic (#420)
 
 - Four refusals (line not found, line of another customer, text line, quantity above what is left) put the English word "Invoice" or "Shipment" into the Icelandic sentence. `Sales Ret. Ord. Post. Impl ori` (10077032) now has a separate text for the invoice and for the shipment, for example "Lína 10000 í bókuðum reikningi NOPE fannst ekki." The English texts, the codes and the parameters do not change.
 - Tests in codeunit 96991. No new object IDs. No docs impact.
+
 ### Fixed - help no longer says a turned-off domain refuses a call (#346)
 
 - The domain switch in Inventory Setup only decides whether a message type is listed; a call is not refused because of it (#267). The errors, preconditions, notes and effect chapters of every message type of this app no longer describe it as a refusal or a requirement. Permission refusals are unchanged; no runtime behavior changes.
 - The changed help-only labels are English only (locked). No new object IDs; the test extends codeunit 96970 `Inv. Contract Parity Tests ori`.
 - README, `docs/contracts.md` and `docs/inventory.md` say the same.
+
 ### Fixed - Price.List.Set names an unknown product number (#361)
 
 - An unknown `productNo` was answered with `BusinessCentralError` "Product No. (custom) must have a value", although the caller had sent a number. `Price List Process ori` (10076982) now answers `RecordNotFound` with `parameter` `productNo` and `received`. The text, in English or Icelandic, names the line and the product type, and the next step says to send a number that exists for that type or the correct `assetType`.
 - This covers Item, Resource, Resource Group, Item Discount Group and G/L Account. Without `assetType` the type of the existing line is used, otherwise Item. The check runs before the price list is created or changed; one wrong line refuses the whole call.
 - The Set help and `docs/price-lists.md` describe the refusal. New test objects: codeunit 97926 `Price List Product Tests ori` and permission set 97926 `Inv Price Prod User`. No new app object IDs.
+
 ### Fixed - CI resumes after a dropped test session (#419)
 
 - The test runner opens a fresh client session after a transport drop and resumes at the first incomplete codeunit, sharing at most two recoveries across opening, test-list loading and execution. Completed results stay once; recorded failures and incomplete results fail the job. Offline recovery checks run in the pipeline guard.
@@ -71,6 +88,7 @@
 
 - One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.
 - New test codeunit 97940 and test permission sets 97940-97952. No product change.
+
 ### Fixed - A permission refusal names the missing permission set and the next step (#368)
 
 - The shared permission check (`Inventory Domain Gate ori`, 10076922) refused with an empty `expected` and `nextStep`. `expected` now names the permission set: `BIFROST Read ori` for reading, `BIFROST Full ori` for writing and `BIFROST InvPost ori` for posting. `nextStep` says what to ask the administrator for; for reading and writing it also names the Business Central table that the caller cannot read or change. A caller who lacks both posting and writing gets the posting set, because posting is checked first. `Inventory.Assembly.UndoPost` and `Inventory.Transfer.UndoShipment` check writing in a separate step before posting, so they name the write set first. The code and the error text are unchanged.
@@ -151,6 +169,10 @@
 - An unknown `itemLedgerEntryNo` (also 0 or negative) and an unknown `itemNo` answered `Success` with an empty list, the same as an entry without an application. `Item Appl. Get Impl ori` (10076867) now answers `RecordNotFound` with the parameter, the value received, expected and a next step; `itemLedgerEntryNo` is checked first. Existing records without a matching application still answer `Success` with `entries: []`, and the top-level `itemLedgerEntryNo` stays (0 means none was sent).
 - Table Item is read only for an item without ledger entries; without read permission the answer is `PermissionDenied` naming the table.
 - Help, contract document and README describe the answers; the notes text is now English only. New test objects: codeunit 97921 `Item Appl. 338 Perm Tests ori` and permission set 97921 `Inv Appl No Item`; further tests in codeunit 96994.
+### Fixed - Inventory tests in an Icelandic session (#345)
+
+- Test-only. Table views are built with English field names, the licence refusal is compared with Foundation's own translated text, and English is set only around the call or contract read whose exact wording is checked. No new object IDs.
+
 ### Fixed - a malformed item selection is refused instead of answering for other items (#335)
 
 - Behaviour change: calls with a malformed selection, which used to return or change other items, are now refused. Affected types: Inventory.AgedInventory.Get, Cost.Get, Cost.Update, Price.Update, Attribute.Get/Create/Update, Tracking.Get, TrackingInfo.Get and TrackingAvailability.Get.

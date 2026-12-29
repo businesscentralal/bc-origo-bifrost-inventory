@@ -5,7 +5,8 @@ using Microsoft.Assembly.Posting;
 
 /// <summary>
 /// Applies Inventory.AssemblyOrder.PreviewPost postingDate and quantityToAssemble inside the
-/// posting-preview transaction. Bind this manual subscriber before Gen. Jnl.-Post Preview runs.
+/// posting-preview transaction. It also sets a placeholder posting number, so the preview draws no number
+/// from the number series. Bind this manual subscriber before Gen. Jnl.-Post Preview runs.
 /// The preview rolls the write back, so the stored assembly order is unchanged and no Commit is used.
 /// </summary>
 codeunit 10076929 "Asm. Preview Adjust ori"
@@ -18,6 +19,7 @@ codeunit 10076929 "Asm. Preview Adjust ori"
         PreviewQuantity: Decimal;
         ReplacePostingDate: Boolean;
         ReplaceQuantity: Boolean;
+        PreviewNoTok: Label '***', Locked = true;
 
     /// <summary>
     /// Stores the preview adjustments. A blank date or a quantity of 0 was not sent and keeps the value on the order.
@@ -35,6 +37,10 @@ codeunit 10076929 "Asm. Preview Adjust ori"
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Assembly-Post", OnBeforeOnRun, '', false, false)]
     local procedure ApplyInsidePreview(var AssemblyHeader: Record "Assembly Header"; SuppressCommit: Boolean)
     begin
+        // A number drawn from a series with Implementation = Sequence is not given back on rollback.
+        // A posting number that is already stored on the order stays as it is.
+        if AssemblyHeader."Posting No." = '' then
+            AssemblyHeader."Posting No." := PreviewNoTok;
         if not ReplacePostingDate and not ReplaceQuantity then
             exit;
         // Assembly-Post runs inside the preview codeunit. This write rolls back with that preview,
