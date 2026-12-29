@@ -19,6 +19,7 @@ pageextension 10077001 "Bifrost Inventory Setup ori" extends "Bifrost ori"
                 ToolTip = 'Open Inventory Setup, where Bifrost Inventory domains are switched on or off for this company.', Comment = 'is-IS=Opna uppsetningu birgða þar sem svið Bifröst birgða eru virkjuð eða óvirkjuð fyrir þetta fyrirtæki.';
                 Image = Setup;
                 RunObject = page "Inventory Setup ori";
+                AccessByPermission = page "Inventory Setup ori" = X;
             }
         }
         addlast(Category_Setup)

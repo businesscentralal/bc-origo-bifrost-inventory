@@ -8,12 +8,24 @@
 - `Inventory.TransferOrder.Create` says that `subject` is not used and has no `target` chapter. A subject or an order key that is sent is still accepted and ignored.
 - Tests in codeunits 96913, 96917, 96921, 96922 and 96970. No new object IDs.
 
+### Changed - Inventory.AssemblyOrder.Post and PreviewPost refuse a quantityToAssemble of 0 or below (#394)
+
+- **A call that sends 0 or a negative `quantityToAssemble` is now refused** with `InvalidParameter`, before anything is written. Until now the value was ignored and the quantity saved on the order was posted or previewed. An integration that sends 0 to mean "use the saved quantity" must leave the key out; `null` and `""` still count as left out.
+- The refusal comes before the confirmation of an irreversible posting. The error text, what was expected and the next step are in English and Icelandic.
+- `Inventory.AssemblyOrder.Create` does not change: it still ignores 0 or below.
+- The help of both types and `docs/inventory.md` describe the refusal. Tests in codeunits 96905, 96909 and 97903. No new object IDs.
+
 ### Fixed - a posting preview uses up a posted document number (#377)
 
 - When the number series for posted documents had `Implementation` = `Sequence`, each `Inventory.AssemblyOrder.PreviewPost` and `Inventory.TransferOrder.PreviewPost` used one number. An assembly preview that Business Central refused could use one too. A rollback does not give such a number back, so the next posted document got a later number. The previews of an assembly order, a transfer shipment and a transfer receipt now post with the placeholder `***` and use no number. The answer is unchanged: `predictedNumbers` showed `***` before too. A posting number that is already stored on the assembly order is kept.
 - A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
 - The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
 - New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
+### Changed - Inventory Setup is no longer in the search (#431)
+
+- The page Inventory Setup (10076835) is not found with Tell Me any more. Open it from the Bifröst page (Setup > Inventory Setup) or from Bifröst Setup. No page of this app is searchable now.
+- The action on the Bifröst page has `AccessByPermission` on the page, so only a user with the right to Inventory Setup sees it. Its name, place and texts are unchanged.
+- No new object IDs.
 
 ### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
 

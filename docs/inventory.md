@@ -55,6 +55,8 @@ Icelandic translations are in `app/Translations/Bifrost Inventory.is-IS.xlf`. So
 
 `Inventory.AssemblyOrder.Create`, `Post` and `PreviewPost` refuse a `quantityToAssemble` above the quantity that is left with `InvalidParameter`. `Create` also refuses a `variantCode`, `unitOfMeasureCode` or `binCode` that does not exist with `RecordNotFound`. No order is created or changed.
 
+`Inventory.AssemblyOrder.Post` and `PreviewPost` also refuse a `quantityToAssemble` of 0 or below with `InvalidParameter`. Leave `quantityToAssemble` out to use the quantity saved on the order; `null` and `""` count as left out. `Create` still ignores 0 or below and creates the order with the whole quantity to assemble.
+
 `Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` answer with `warnings`, an array of texts that is always present. It is empty when there is nothing to tell. When a component line is due before the work date it holds one text, in the language of the request, with both dates as YYYY-MM-DD:
 
 ```json
