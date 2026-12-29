@@ -10900,9 +10900,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckProduct - NamedType MissingProductErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 4224110997 - Method 4210663391 - NamedType 4110855299" size-unit="char" translate="yes" xml:space="preserve">
-          <source>a product that exists</source>
-          <target>vara eða forði sem er til</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=vara eða forði sem er til</note>
+          <source>a number that exists for the product type</source>
+          <target>númer sem er til fyrir tegundina</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=númer sem er til fyrir tegundina</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Staged ori - Method CheckProduct - NamedType MissingProductExpectedTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 4224110997 - Method 4210663391 - NamedType 1403522116" size-unit="char" translate="yes" xml:space="preserve">

@@ -222,7 +222,7 @@ codeunit 10076972 "Price List Staged ori"
         ProductNo: Text;
         Exists: Boolean;
         MissingProductErr: Label 'Record %1: %2 %3 does not exist.', Comment = '%1 = 1-based record index, %2 = product type, %3 = product number, is-IS=Færsla %1: %2 %3 er ekki til.';
-        MissingProductExpectedTxt: Label 'a product that exists', Comment = 'is-IS=vara eða forði sem er til';
+        MissingProductExpectedTxt: Label 'a number that exists for the product type', Comment = 'is-IS=númer sem er til fyrir tegundina';
         MissingProductNextTxt: Label 'Send in %1 a number that exists for the type %2, or send the correct type in %3.', Comment = '%1 = jsonName of the product number, %2 = product type, %3 = jsonName of the product type, is-IS=Sendu í %1 númer sem er til fyrir tegundina %2 eða sendu rétta tegund í %3.';
     begin
         if LineNo > 0 then

@@ -483,15 +483,23 @@ codeunit 97957 "Price List Staged Tests"
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure LateNativeError_RollsBackAndNamesRecordAndField()
     begin
-        AssertNativeErrorRollsBack('UnitofMeasureCode', 'NOSUCHUNIT', false);
+        AssertNativeErrorRollsBack(40000, 'UnitofMeasureCode', 'NOSUCHUNIT', false);
     end;
 
     /// <summary>Business Central checks the currency of a line against a list that does not allow other defaults.</summary>
     [Test]
     [TransactionModel(TransactionModel::AutoCommit)]
-    procedure OtherCurrencyThanTheList_IsRefused()
+    procedure NewLineWithOtherCurrencyThanTheList_IsRefused()
     begin
-        AssertNativeErrorRollsBack('CurrencyCode', 'XQ417', true);
+        AssertNativeErrorRollsBack(40000, 'CurrencyCode', 'XQ417', true);
+    end;
+
+    /// <summary>The same check for a line that exists.</summary>
+    [Test]
+    [TransactionModel(TransactionModel::AutoCommit)]
+    procedure ExistingLineWithOtherCurrencyThanTheList_IsRefused()
+    begin
+        AssertNativeErrorRollsBack(20000, 'CurrencyCode', 'XQ417', true);
     end;
 
     /// <summary>AC6: without write on Price List Header both paths give the same refusal, and the file is kept.</summary>
@@ -575,7 +583,7 @@ codeunit 97957 "Price List Staged Tests"
         Assert.IsTrue(TextField(Contract, 'notes').Contains('does not reset the line'), TextField(Contract, 'notes'));
     end;
 
-    local procedure AssertNativeErrorRollsBack(FieldName: Text; Value: Text; FixedDefaults: Boolean)
+    local procedure AssertNativeErrorRollsBack(LineNo: Integer; FieldName: Text; Value: Text; FixedDefaults: Boolean)
     var
         Header: Record "Price List Header";
         Item: Record Item;
@@ -613,7 +621,7 @@ codeunit 97957 "Price List Staged Tests"
         Header.Modify(false);
         AddRecord(Records, PriceRecord(10000, Item."No.", 77));
         AddRecord(Records, PriceRecord(30000, Item."No.", 78));
-        RecordFields := PriceRecord(40000, Item."No.", 79);
+        RecordFields := PriceRecord(LineNo, Item."No.", 79);
         RecordFields.Add(FieldName, Value);
         AddRecord(Records, RecordFields);
         StagingId := Stage(Records);
@@ -637,7 +645,7 @@ codeunit 97957 "Price List Staged Tests"
         Assert.AreEqual('Error', TextField(Response, 'status'), AsText(Response));
         Assert.AreEqual('BusinessCentralError', TextField(Response, 'code'), AsText(Response));
         Assert.AreEqual('stagingId[3].fields.' + FieldName, TextField(Response, 'parameter'), AsText(Response));
-        Assert.AreEqual(Before, After, 'The list and its lines are as before.');
+        AssertSameText(Before, After);
         Assert.IsTrue(FileKept, 'The file is kept.');
         Assert.AreEqual(FilesBefore, FilesAfter, 'No working copy remains.');
     end;
@@ -849,7 +857,9 @@ codeunit 97957 "Price List Staged Tests"
         MessageRef: RecordRef;
         ResponseInStream: InStream;
         MessageVariant: Variant;
+        SavedLanguage: Integer;
     begin
+        SavedLanguage := GlobalLanguage();
         asserterror Library.ExecuteType("Message Type ori"::"Price.List.Set", '', Request, false);
         MessageRef.Open(10077897); // Message ori
         MessageRef.SetView('SORTING(SystemCreatedAt) ORDER(Descending)');
@@ -857,6 +867,8 @@ codeunit 97957 "Price List Staged Tests"
         MessageVariant := MessageRef;
         Assert.IsFalse(Codeunit.Run(10078251, MessageVariant), 'The write is refused.'); // Message Task ori
         Codeunit.Run(10078249, MessageVariant); // Message Error ori
+        // Foundation processes the message in its own language.
+        GlobalLanguage(SavedLanguage);
         MessageRef.Find();
         TempBlob.FromRecordRef(MessageRef, 9); // Response Data
         TempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
@@ -935,6 +947,24 @@ codeunit 97957 "Price List Staged Tests"
             repeat
                 Result += '|' + Format(Line) + Format(Line.SystemModifiedAt, 0, 9);
             until Line.Next() = 0;
+    end;
+
+    /// <summary>Fails with the text around the first difference.</summary>
+    local procedure AssertSameText(Expected: Text; Actual: Text)
+    var
+        Position: Integer;
+    begin
+        if Expected = Actual then
+            exit;
+        Position := 1;
+        while (Position < StrLen(Expected)) and (CopyStr(Expected, 1, Position) = CopyStr(Actual, 1, Position)) do
+            Position += 1;
+        if Position > 40 then
+            Position -= 40
+        else
+            Position := 1;
+        Assert.AreEqual(CopyStr(Expected, Position, 90), CopyStr(Actual, Position, 90), 'The list and its lines are as before.');
+        Assert.Fail('The list and its lines are not as before.');
     end;
 
     /// <summary>Compares every line of two lists, field by field, without the list code and the system fields.</summary>
