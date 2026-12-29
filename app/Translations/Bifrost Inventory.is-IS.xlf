@@ -13803,12 +13803,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Nauðsynlegt fyrir verkáætlunarlínu (sourceType 1003): verkþáttarnúmer. sourceNo er verkefnisnúmerið og sourceLineNo línunúmer verkáætlunarlínunnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method GetParameters - NamedType SourceTaskNoLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 436777468 - Method 3615801952 - NamedType 2182983805" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Source subtype: document type ordinal (default 1 = Order for sales, purchase, assembly and service), or transfer direction (default 0 outbound, 1 inbound). Required for production (status ordinal) and item journals (entry type ordinal).</source>
-          <target>Undirtegund uppruna: raðtala skjalategundar (sjálfgefið 1 = pöntun fyrir sölu, innkaup, samsetningu og þjónustu), eða stefna millifærslu (sjálfgefið 0 út, 1 inn). Nauðsynlegt fyrir framleiðslu (stöðuröð) og vörubækur (færslutegund).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Undirtegund uppruna: raðtala skjalategundar (sjálfgefið 1 = pöntun fyrir sölu, innkaup, samsetningu og þjónustu), eða stefna millifærslu (sjálfgefið 0 út, 1 inn). Nauðsynlegt fyrir framleiðslu (stöðuröð) og vörubækur (færslutegund).</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method GetParameters - NamedType SourceSubtypeLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 436777468 - Method 3615801952 - NamedType 1598139322" size-unit="char" translate="yes" xml:space="preserve">
           <source>Source document number, or journal template name (at most 10 characters) for an item journal source.</source>
           <target>Númer upprunaskjals eða bókarsniðmát (að hámarki 10 stafir) fyrir vörubókaruppruna.</target>
@@ -14000,6 +13994,24 @@
           <target>locationCode %1 passar ekki við staðsetningu upprunalínunnar %2.</target>
           <note from="Developer" annotates="general" priority="2">%1 = requested location; %2 = source location; is-IS=locationCode %1 passar ekki við staðsetningu upprunalínunnar %2.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method ReadSourceLine - NamedType LocationMismatchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 436777468 - Method 2182193274 - NamedType 1430402981" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item journal line %1 %2 %3 cannot be reserved. Only item journal lines with entry type Transfer (4) can be reserved.</source>
+          <target>Ekki er hægt að taka frá fyrir vörubókarlínu %1 %2 %3. Aðeins er hægt að taka frá fyrir vörubókarlínur með færslutegundinni Millifærsla (4).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = journal template name; %2 = journal batch name; %3 = line number; is-IS=Ekki er hægt að taka frá fyrir vörubókarlínu %1 %2 %3. Aðeins er hægt að taka frá fyrir vörubókarlínur með færslutegundinni Millifærsla (4).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method RespondNotTransferJournal - NamedType NotTransferErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 436777468 - Method 2182193274 - NamedType 1288973636" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an item journal line with entry type Transfer (4)</source>
+          <target>vörubókarlína með færslutegundinni Millifærsla (4)</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=vörubókarlína með færslutegundinni Millifærsla (4)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method RespondNotTransferJournal - NamedType NotTransferExpectedTok</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 436777468 - Method 2182193274 - NamedType 1766732709" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Name an item journal line with entry type Transfer and send sourceSubtype 4. This line cannot be reserved.</source>
+          <target>Tilgreindu vörubókarlínu með færslutegundinni Millifærsla og sendu sourceSubtype 4. Ekki er hægt að taka frá fyrir þessa línu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu vörubókarlínu með færslutegundinni Millifærsla og sendu sourceSubtype 4. Ekki er hægt að taka frá fyrir þessa línu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method RespondNotTransferJournal - NamedType NotTransferNextStepTok</note>
         </trans-unit>
         <trans-unit id="Codeunit 870418814 - Method 3571782927 - NamedType 2791289126" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reservation entry %1 was not found.</source>
