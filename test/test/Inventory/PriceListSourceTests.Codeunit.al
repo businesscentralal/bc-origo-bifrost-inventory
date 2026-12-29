@@ -13,7 +13,7 @@ using System.TestLibraries.Utilities;
 using System.Utilities;
 
 /// <summary>Issue 409: Price.List.Set names an unknown customer or vendor number and writes nothing.</summary>
-codeunit 97927 "Price List Source Tests ori"
+codeunit 97960 "Price List Source Tests ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;

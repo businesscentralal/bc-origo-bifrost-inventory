@@ -214,4 +214,4 @@ README "Objects" lists every object with its ID. In short:
 
 ## Issue 409 object claims (Nár, 29.12.2026)
 
-- Test codeunit 97927 `Price List Source Tests ori` and test permission set 97927 `Inv Price Cust Read`. Checked main `3b33374` and the 15 open PRs before allocation.
+- Test codeunit 97960 `Price List Source Tests ori` and test permission set 97960 `Inv Price Cust Read`. The story named 97927, which PR #429 also claims. Checked main `3b33374` and the 16 open PRs before allocation.
