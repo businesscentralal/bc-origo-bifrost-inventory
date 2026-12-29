@@ -53,7 +53,6 @@ codeunit 96908 "Assembly Order Create Tests"
 
     /// <summary>A subject is still ignored, also when it is the number of an existing order (#336).</summary>
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Issue336_SubjectIsIgnored()
     var
         ParentItem, ComponentItem : Record Item;
@@ -61,7 +60,7 @@ codeunit 96908 "Assembly Order Create Tests"
         RequestJson, ResponseJson : JsonObject;
     begin
         Helper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
-        Helper.CreateAssemblyOrder(ExistingHeader, ParentItem."No.", 2);
+        CreateExistingOrder(ExistingHeader, ParentItem."No.");
         RequestJson.Add('itemNo', ParentItem."No.");
         RequestJson.Add('quantity', 5);
         Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", ExistingHeader."No.", RequestJson, ResponseJson);
@@ -75,7 +74,6 @@ codeunit 96908 "Assembly Order Create Tests"
 
     /// <summary>Every formerly accepted order key stays ignored without a target chapter (#336 AC4).</summary>
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Issue336_ExistingOrderKeys_StayAccepted()
     var
         KeyName: Text;
@@ -86,7 +84,6 @@ codeunit 96908 "Assembly Order Create Tests"
 
     /// <summary>Combined identifiers and a subject do not select or change an existing order (#336 AC4).</summary>
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure Issue336_CombinedOrderKeys_StayAccepted()
     begin
         VerifyIgnoredOrderKeys('documentNo,assemblyOrderNo,no,systemId,recordSystemId,id');
@@ -111,6 +108,14 @@ codeunit 96908 "Assembly Order Create Tests"
         Assert.RecordIsEmpty(AssemblyHeader);
     end;
 
+    local procedure CreateExistingOrder(var AssemblyHeader: Record "Assembly Header"; ItemNo: Code[20])
+    var
+        LibraryAssembly: Codeunit "Library - Assembly";
+    begin
+        // A later due date keeps the component lines off the past, so creating the fixture opens no message box.
+        LibraryAssembly.CreateAssemblyHeader(AssemblyHeader, WorkDate() + 30, ItemNo, '', 2, '');
+    end;
+
     local procedure VerifyIgnoredOrderKeys(KeyNames: Text)
     var
         ParentItem, ComponentItem : Record Item;
@@ -119,7 +124,7 @@ codeunit 96908 "Assembly Order Create Tests"
         KeyName: Text;
     begin
         Helper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
-        Helper.CreateAssemblyOrder(ExistingHeader, ParentItem."No.", 2);
+        CreateExistingOrder(ExistingHeader, ParentItem."No.");
         RequestJson.Add('itemNo', ParentItem."No.");
         RequestJson.Add('quantity', 5);
         foreach KeyName in KeyNames.Split(',') do
