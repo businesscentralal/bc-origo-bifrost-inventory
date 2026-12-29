@@ -6,6 +6,11 @@
 
 - `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.
 - Tests in codeunit 96946. No new object IDs.
+### Fixed - `Help.Apps.Get` answers for a user without this app's permission sets (#426)
+
+- `Inventory App Status ori` has inherent execute rights. A caller with only `BIFROST Full ori` no longer gets a permission error from `Help.Apps.Get`, also when the question is about another app.
+- A caller who cannot read Inventory Setup gets an answer: not ready, with a next step that names `BIFROST Read ori`. The setup step and the page link are left out.
+- Tests only: codeunit 97927 and permission sets 97927-97929.
 ### Added - Price.List.Set accepts the lines as a staged file (#417)
 
 - New optional `stagingId`: a staged JSON file with an array of `{"fields":{"<jsonName>":<value>}}` records, with no fixed limit on the number of records. Send exactly one of `lines` and `stagingId`. `LineNo_` and `ProductNo_` are required in every record; other fields of the line may be sent, for example `VariantCode`. Every record is checked before anything is written. A refusal names `stagingId[n].fields.<jsonName>` and the file is kept. After success the file is gone.
@@ -78,12 +83,26 @@
 - A line in an open recording that was not marked as recorded and not in `counts` was answered with `BusinessCentralError` and Business Central's English field text. `Phys Order Process ori` (10076963) now checks this before anything is written and answers `PreconditionFailed` with `parameter` `counts`. The text, in English or Icelandic, names the first recording, line and item and the number of lines without a count; the next step says to send the counts (0 is valid) or mark the lines as recorded.
 - Finished recordings and empty lines are skipped, as in Business Central. Other Business Central errors in the same call are unchanged. The Finish help describes the refusal.
 - Tests in codeunit 96986. No new object IDs.
+
+### Fixed - an early due date is a warning in the answer, not a message box (#369)
+
+- `Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` opened Business Central's message box when a component line was due before the work date, and the Bifröst chat waited until the user pressed OK. The box is no longer shown during these calls.
+- Both answers have a new field `warnings`, an array of texts that is always present. It holds one text, in English or Icelandic, that names the due date and the work date as YYYY-MM-DD, and it is empty when there is nothing to tell. `status` stays `Success`. Calls through the API get the same field.
+- New codeunit `Asm. Due Date Warning ori` (10076959), a manual subscriber bound only while the two types build the lines. `BIFROST InvWrite ori` includes it. The help lists the field. Tests in codeunits 96906 and 96908.
+
 ### Fixed - Inventory.TransferOrder.Create refuses two dates that do not fit (#350, #356)
 
 - Behaviour change: when `shipmentDate` and `receiptDate` were both sent and did not fit, the call answered `Success` with another shipment date than the one requested. `Transfer Order Create Impl ori` (10076902) now answers `InvalidParameter` for `receiptDate`. `expected` holds the receipt date that Business Central calculates from the requested shipment date, the shipping time, the warehouse handling times and the calendars. No header and no line is created; the new codeunit `Transfer Order Create Proc ori` (10076967, in `BIFROST InvWrite ori`) creates the order in one transaction.
 - Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
 - The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
 
+### Fixed - refusals name the parameter and a next step (#347, #362)
+
+- `Inventory.Price.Update` answers its own refusals with their own code instead of `BusinessCentralError`: `MissingParameter` (no item selected), `InvalidParameterFormat` (a selection key is null, blank or not text), `UnknownParameter`, `AmbiguousRecord` (several items), `PreconditionFailed` on `allowBlocked` (blocked item) and `PermissionDenied` (no write permission on items, or a restricted Unit Price field). Errors that Business Central raises keep `BusinessCentralError`. Under Omit Commit these refusals are now an answer, not a raised error; nothing is written before them.
+- `Inventory.Transfer.UndoShipment` and `Inventory.Transfer.UndoReceipt` answer `MissingParameter` for an absent, null or blank `documentNo` and `InvalidParameterFormat` for an array, an object or a Boolean. `UndoReceipt` used to answer a conversion error for these (#362). An unknown number reports the value that was sent. The next step for a receipt is a new transfer order, because a posted receipt cannot be undone.
+- `Inventory.TransferOrder.Release` answers `PreconditionFailed` on `documentNo` for an open order that has no line with a quantity; it used to answer `BusinessCentralError`.
+- `Inventory.Reservation.Cancel` gives a next step when `entryNo` is missing or malformed, or when the entry is not a reservation. The codes are unchanged.
+- The help errors lists and the Icelandic texts follow. Tests in codeunits 96914, 96915, 96933, 96939, 96946 and 96970. No new object IDs.
 
 ### Fixed - Sales.ReturnOrder.CreateFromPosted returns the requested quantity of a split shipment (#364)
 
@@ -99,6 +118,7 @@
 - The next step names the Feature Management page, in English and Icelandic. An already active or a missing list gets the same answer, not a next step to a price-list page that cannot be opened.
 - The help of both types and `docs/price-lists.md` name the feature as a precondition.
 - New test objects: codeunits 97923 `Price Feature Handler ori` and 97924 `Price Feature Perm Tests ori`, permission sets 97924 `Inv Price List User` and 97925 `Inv Feature Status`; further tests in codeunit 96987. No new app object IDs.
+
 ### Fixed - Inventory.Reservation.AutoReserve suggests a next step that fits the refusal (#383)
 
 - Every `PreconditionFailed` refusal of a sales line told the caller to change the item's Reserve setting. Only the refusal for Reserve set to Never still does. A line without an outstanding quantity asks for a sales order line with an outstanding quantity (also in `expected`). A line that is not on a sales order, is not an item line, has no inventory item, is a drop shipment or special order, or has no shipment date gets its own next step, in English and Icelandic. Codeunit `Reserv. AutoReserve Proc ori` (10076896).
