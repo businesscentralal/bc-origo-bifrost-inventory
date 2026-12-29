@@ -549,7 +549,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     begin
         AssertAttributeContract('Inventory.Attribute.Create', Enum::"Message Type ori"::"Inventory.Attribute.Create".AsInteger(),
             'attributes:array:true,allowBlocked:boolean:false', 'status:string,itemNo:string,results:array',
-            'write', false, 10, 2, 1,
+            'write', false, 11, 2, 1,
             'Assigns one or more attribute values to an Item. Existing equal mappings are idempotent; set attributes[].overwrite to true or use Inventory.Attribute.Update to change an existing value.',
             'Attribute values are typed according to the definition. Set createValueIfMissing on an attribute object when an Option value may need to be created. Blocked items require allowBlocked.');
     end;
@@ -560,7 +560,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
     begin
         AssertAttributeContract('Inventory.Attribute.Update', Enum::"Message Type ori"::"Inventory.Attribute.Update".AsInteger(),
             'attributes:array:true,allowBlocked:boolean:false', 'status:string,itemNo:string,results:array',
-            'write', false, 10, 2, 1,
+            'write', false, 11, 2, 1,
             'Changes existing Item attribute mappings and returns the resulting values. Use Inventory.Attribute.Create when a mapping does not exist.',
             'Update is intentionally limited to mappings that already exist. The operation is isolated through its write process.');
     end;
@@ -572,7 +572,7 @@ codeunit 96921 "Inventory Contract Batch Tests"
         AssertAttributeContract('Inventory.AttributeDefinition.Create', Enum::"Message Type ori"::"Inventory.AttributeDefinition.Create".AsInteger(),
             'name:string:true,type:string:true,unitOfMeasure:string:false,optionValues:array:false',
             'status:string,attributeId:integer,attributeName:string,type:string,createdValues:array',
-            'write', false, 7, 2, 1,
+            'write', false, 8, 2, 1,
             'Creates an Item Attribute definition and optional Option values independently of an Item.', '');
     end;
 
@@ -1265,9 +1265,9 @@ codeunit 96921 "Inventory Contract Batch Tests"
                 ArrayChapter.Add('stale');
                 LibraryAssert.IsTrue(Contract.GetErrors(ArrayChapter), 'Errors are declared.');
                 if TypeName = 'Inventory.AdjustCost.Run' then
-                    LibraryAssert.AreEqual(6, ArrayChapter.Count(), 'Six independently specified adjustment error branches, including typed formats and collected errors.')
+                    LibraryAssert.AreEqual(7, ArrayChapter.Count(), 'Six adjustment error branches, including typed formats and collected errors, and the unknown key refusal (#384).')
                 else begin
-                    LibraryAssert.AreEqual(4, ArrayChapter.Count(), 'Two filter refusals (#339), posting permission and native posting/selection failures; a turned-off domain never refuses (#272).');
+                    LibraryAssert.AreEqual(5, ArrayChapter.Count(), 'Two filter refusals (#339), posting permission, native posting/selection failures and the unknown key refusal (#384); a turned-off domain never refuses (#272).');
                     Clear(ObjectChapter);
                     ObjectChapter.Add('errors', ArrayChapter);
                     GetNamedMember(ObjectChapter, 'errors', 'code', 'PermissionDenied', ErrorChapter);

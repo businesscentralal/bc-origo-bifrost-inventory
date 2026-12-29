@@ -25,6 +25,9 @@
 - `Inventory.ItemReference.Set` says what is wrong in each refusal, for example that the item does not exist. `Inventory.ItemReference.Resolve` names the entry of a list, for example `references[2]` or `references[2].referenceType`.
 - `Inventory.Cost.Update` with an unknown item has an error text again.
 - The errors chapter in help lists the codes in use. New test codeunit 97922 `Inv. 337 Refusal Tests ori`; further tests in 96906, 96909 and 96954. No new app object IDs. `docs/inventory.md` describes the new answers.
+### Fixed - help errors list UnknownParameter for every type that changes data (#384)
+
+- A request with an undeclared key was already refused with `UnknownParameter`, but the help `errors` chapter of 42 Inventory and Purchase types that are not read only did not list the code. Each now lists it once: nothing is executed; remove the key or correct its name. Behaviour is unchanged. No new object IDs.
 ### Fixed - the help of Inventory.Reclassification.Post lists every field of the answer (#359)
 
 - The response help now also lists `templateName`, `batchName`, `fromEntryNo`, `toEntryNo`, `fromPhysInventoryEntryNo` and `toPhysInventoryEntryNo`, and the 15 fields of a `result` row as child fields. Both example answers show the full set. The answer itself is unchanged.

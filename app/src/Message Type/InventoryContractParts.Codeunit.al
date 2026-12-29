@@ -723,6 +723,21 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Inventory.AssemblyOrder.Statistics':
                 AddPermissionError(Errors, 'The caller cannot read Assembly Header records');
         end;
+        if MessageType in ['Item.Attribute.Create', 'Inventory.Attribute.Create', 'Item.Attribute.Update', 'Inventory.Attribute.Update', 'Item.AttributeDefinition.Create', 'Inventory.AttributeDefinition.Create',
+            'Inventory.TransferOrder.Create', 'Inventory.TransferOrder.Release', 'Inventory.TransferOrder.Reopen', 'Inventory.TransferOrder.Post',
+            'Inventory.AssemblyOrder.Create', 'Inventory.AssemblyOrder.RefreshLines', 'Inventory.AssemblyOrder.Release', 'Inventory.AssemblyOrder.Reopen', 'Inventory.AssemblyOrder.Post']
+        then
+            AddUnknownParameterError(Errors);
+    end;
+
+    /// <summary>Adds the refusal that Bifrost Foundation returns to a type that is not read only when a request has an undeclared key.</summary>
+    procedure AddUnknownParameterError(var Errors: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        UnknownParameterWhenLbl: Label 'The request has a key that the type does not declare. Nothing is executed.', Locked = true;
+        UnknownParameterFixLbl: Label 'Remove the key or correct its name.', Locked = true;
+    begin
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, UnknownParameterWhenLbl, UnknownParameterFixLbl));
     end;
 
     local procedure AddPermissionError(var Errors: JsonArray; PermissionReason: Text)
