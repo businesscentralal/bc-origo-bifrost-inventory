@@ -505,7 +505,6 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
         Entries: JsonArray;
         First: JsonObject;
         Second: JsonObject;
-        Response: JsonObject;
     begin
         First := TrackingObject('EXP-A', '', 4);
         Second := TrackingObject('EXP-B', '', 6);
@@ -517,8 +516,7 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
         Entries.Add(Second);
         Request.Add('source', Source);
         Request.Add('entries', Entries);
-        ExecuteTracking(Request, false, Response);
-        exit(Response);
+        exit(TestLibrary.ExecuteType("Message Type ori"::"Inventory.Tracking.Assign", '', Request, false));
     end;
 
     local procedure RecoverWithDates(Source: JsonObject)
@@ -527,7 +525,7 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
         Response: JsonObject;
     begin
         Request.Add('source', Source);
-        ExecuteTracking(Request, true, Response);
+        Response := TestLibrary.ExecuteType("Message Type ori"::"Inventory.Tracking.Delete", '', Request, false);
         AssertStatus(Response, 'Success');
         AssertStatus(AssignExpiryLots(Source, true), 'Success');
     end;
