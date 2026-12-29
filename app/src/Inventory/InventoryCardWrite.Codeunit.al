@@ -24,6 +24,17 @@ codeunit 10076837 "Inventory Card Write ori"
         NegativePriceNextStepLbl: Label 'Send unitPrice as zero or more.', Comment = 'is-IS=Sendu unitPrice sem núll eða meira.';
         NonNegativeExpectedTok: Label '>= 0', Locked = true;
         PriceWriteDeniedErr: Label 'Permission denied to update item unit price.', Comment = 'is-IS=Heimild hafnað til að uppfæra einingarverð vöru.';
+        OneItemExpectedTok: Label 'exactly one item', Comment = 'is-IS=nákvæmlega ein vara';
+        SelectItemNextStepLbl: Label 'Send subject, itemNo, itemId or a tableView that selects one item.', Comment = 'is-IS=Sendu subject, itemNo, itemId eða tableView sem velur eina vöru.';
+        IdentifierExpectedTok: Label 'text that is not empty', Comment = 'is-IS=texti sem er ekki tómur';
+        IdentifierNextStepLbl: Label 'Send %1 as text that selects the item, or leave it out and select the item with another key.', Comment = '%1 = parameter name; is-IS=Sendu %1 sem texta sem velur vöruna, eða slepptu því og veldu vöruna með öðrum lykli.';
+        PriceKeysTok: Label 'itemNo, itemId, id, systemId, recordSystemId, tableView, unitPrice, allowBlocked', Locked = true;
+        ParameterNextStepLbl: Label 'Remove the key, or correct its name to one of the supported keys.', Comment = 'is-IS=Fjarlægðu lykilinn, eða leiðréttu heiti hans svo að það sé meðal studdra lykla.';
+        ItemWriteExpectedTok: Label 'write permission on items', Comment = 'is-IS=skrifheimild fyrir vörur';
+        ItemWriteNextStepLbl: Label 'Ask an administrator for a permission set that can change items.', Comment = 'is-IS=Biddu stjórnanda um heimildasamstæðu sem getur breytt vörum.';
+        PriceFieldExpectedTok: Label 'write access to the Unit Price field', Comment = 'is-IS=skrifaðgangur að reitnum Ein.verð';
+        PriceFieldNextStepLbl: Label 'Ask an administrator to remove the write restriction on the Unit Price field of items for this user.', Comment = 'is-IS=Biddu stjórnanda um að fjarlægja skrifhömlun á reitnum Ein.verð á vörum fyrir þennan notanda.';
+        BlockedNextStepLbl: Label 'Send allowBlocked as true if the price of the blocked item is to change, or select another item.', Comment = 'is-IS=Sendu allowBlocked sem true ef breyta á verði lokuðu vörunnar, eða veldu aðra vöru.';
 
     /// <summary>Runs within the owning codeunit-run transaction; refuses unsupported selections, native permissions and field restrictions before any validation.</summary>
     procedure UpdateCost(var Argument: Record "Message Argument ori")
@@ -170,12 +181,14 @@ codeunit 10076837 "Inventory Card Write ori"
         AllowBlocked: Boolean;
         HasSelection: Boolean;
     begin
-        if not Item.WritePermission() then
-            Error(PriceWriteDeniedErr);
+        if not Item.WritePermission() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, PriceWriteDeniedErr, 'itemNo', Argument.Subject, ItemWriteExpectedTok, ItemWriteNextStepLbl);
+            exit;
+        end;
         Request := Argument.GetRequestJson();
         if not Parts.CheckItemKeys(Argument, Request, false) then
             exit;
-        HasSelection := Argument.Subject <> '';
+        HasSelection := DelChr(Argument.Subject, '<>', ' ') <> '';
         foreach ParameterName in Request.Keys() do
             case ParameterName of
                 'itemNo', 'itemId', 'id', 'systemId', 'recordSystemId', 'tableView':
@@ -183,28 +196,40 @@ codeunit 10076837 "Inventory Card Write ori"
                         Request.Get(ParameterName, Token);
                         Token.WriteTo(Serialized);
                         if Token.IsValue() and Serialized.StartsWith('"') then begin
-                            if Token.AsValue().AsText().Trim() = '' then
-                                Error(IdentifierErr, ParameterName);
+                            if Token.AsValue().AsText().Trim() = '' then begin
+                                RespondBadIdentifier(Argument, ParameterName, Serialized);
+                                exit;
+                            end;
                             HasSelection := true;
                         end else
                             // CheckItemKeys has accepted the request, so another selection picks the item and a
                             // non-text SystemId key is not read (#335 ruling 5). null stays refused.
-                            if (ParameterName in ['itemNo', 'tableView']) or (Serialized = 'null') then
-                                Error(IdentifierErr, ParameterName);
+                            if (ParameterName in ['itemNo', 'tableView']) or (Serialized = 'null') then begin
+                                RespondBadIdentifier(Argument, ParameterName, Serialized);
+                                exit;
+                            end;
                     end;
                 'unitPrice', 'allowBlocked':
                     ;
-                else
-                    Error(ParameterErr, ParameterName);
+                else begin
+                    Request.Get(ParameterName, Token);
+                    Token.WriteTo(Serialized);
+                    Argument.RespondWithError("Bifrost Error Code ori"::UnknownParameter, StrSubstNo(ParameterErr, ParameterName), CopyStr(ParameterName, 1, 250), Serialized, PriceKeysTok, ParameterNextStepLbl);
+                    exit;
+                end;
             end;
-        if not HasSelection then
-            Error(SelectionErr);
+        if not HasSelection then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, SelectionErr, 'itemNo', '<missing>', OneItemExpectedTok, SelectItemNextStepLbl);
+            exit;
+        end;
         if not Reader.TryReadDecimal(Argument, Request, 'unitPrice', true, UnitPrice) then
             exit;
         if not Reader.TryReadBoolean(Argument, Request, 'allowBlocked', Request.Contains('allowBlocked'), AllowBlocked) then
             exit;
-        if Reader.IsFieldWriteRestricted(Database::Item, Item.FieldNo("Unit Price")) then
-            Error(PriceWriteDeniedErr);
+        if Reader.IsFieldWriteRestricted(Database::Item, Item.FieldNo("Unit Price")) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, PriceWriteDeniedErr, 'unitPrice', Format(UnitPrice, 0, 9), PriceFieldExpectedTok, PriceFieldNextStepLbl);
+            exit;
+        end;
         if UnitPrice < 0 then begin
             Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, NegativePriceErr, 'unitPrice', Format(UnitPrice, 0, 9), NonNegativeExpectedTok, NegativePriceNextStepLbl);
             exit;
@@ -212,11 +237,15 @@ codeunit 10076837 "Inventory Card Write ori"
         Item.LockTable();
         if not Lookup.FindItemRange(Argument, Item) then
             exit;
-        if Item.Count() <> 1 then
-            Error(SelectionErr);
+        if Item.Count() <> 1 then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::AmbiguousRecord, SelectionErr, 'itemNo', SelectionSent(Argument, Request), OneItemExpectedTok, SelectItemNextStepLbl);
+            exit;
+        end;
         Item.FindFirst();
-        if Item.Blocked and not AllowBlocked then
-            Error(BlockedErr, Item."No.");
+        if Item.Blocked and not AllowBlocked then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(BlockedErr, Item."No."), 'allowBlocked', 'false', 'true', BlockedNextStepLbl);
+            exit;
+        end;
         PreviousPrice := Item."Unit Price";
         Item.Validate("Unit Price", UnitPrice);
         Item.Modify(true);
@@ -228,6 +257,23 @@ codeunit 10076837 "Inventory Card Write ori"
         Response.Add('unitPrice', Item."Unit Price");
         Argument.SetResponseJson(Response);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    local procedure RespondBadIdentifier(var Argument: Record "Message Argument ori"; ParameterName: Text; Received: Text)
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(IdentifierErr, ParameterName), ParameterName, Received, IdentifierExpectedTok, StrSubstNo(IdentifierNextStepLbl, ParameterName));
+    end;
+
+    /// <summary>The selection a refusal reports as received: the subject, otherwise data.tableView, the only key that can match several items.</summary>
+    local procedure SelectionSent(var Argument: Record "Message Argument ori"; Request: JsonObject): Text
+    var
+        Token: JsonToken;
+    begin
+        if DelChr(Argument.Subject, '<>', ' ') <> '' then
+            exit(Argument.Subject);
+        if Request.Get('tableView', Token) then
+            exit(Token.AsValue().AsText());
+        exit('');
     end;
 
     local procedure CheckCostField(var Argument: Record "Message Argument ori"; Reader: Codeunit "Request Value Reader ori"; FieldNo: Integer; Parameter: Text)
