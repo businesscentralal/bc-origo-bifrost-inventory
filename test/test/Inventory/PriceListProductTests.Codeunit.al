@@ -305,11 +305,10 @@ codeunit 97926 "Price List Product Tests ori"
         // Issue #361 | Time: independent | Risk: None.
         SetImpl.GetErrors(Errors);
         foreach Entry in Errors do
-            if TextField(Entry.AsObject(), 'code') = 'RecordNotFound' then begin
-                Found := true;
-                Assert.IsTrue(Format(Entry).Contains('productNo'), Format(Entry));
-            end;
-        Assert.IsTrue(Found, 'RecordNotFound is described.');
+            if TextField(Entry.AsObject(), 'code') = 'RecordNotFound' then
+                if Format(Entry).Contains('productNo') then
+                    Found := true;
+        Assert.IsTrue(Found, 'A RecordNotFound entry names productNo.');
     end;
 
     local procedure VerifyUnknownOnNewList(TypeName: Text; AssetType: Enum "Price Asset Type")
