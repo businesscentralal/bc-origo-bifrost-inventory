@@ -25,21 +25,31 @@
 - `Inventory.ItemReference.Set` says what is wrong in each refusal, for example that the item does not exist. `Inventory.ItemReference.Resolve` names the entry of a list, for example `references[2]` or `references[2].referenceType`.
 - `Inventory.Cost.Update` with an unknown item has an error text again.
 - The errors chapter in help lists the codes in use. New test codeunit 97922 `Inv. 337 Refusal Tests ori`; further tests in 96906, 96909 and 96954. No new app object IDs. `docs/inventory.md` describes the new answers.
+### Fixed - help errors list UnknownParameter for every type that changes data (#384)
+
+- A request with an undeclared key was already refused with `UnknownParameter`, but the help `errors` chapter of 42 Inventory and Purchase types that are not read only did not list the code. Each now lists it once: nothing is executed; remove the key or correct its name. Behaviour is unchanged. No new object IDs.
+### Fixed - the help of Inventory.Reclassification.Post lists every field of the answer (#359)
+
+- The response help now also lists `templateName`, `batchName`, `fromEntryNo`, `toEntryNo`, `fromPhysInventoryEntryNo` and `toPhysInventoryEntryNo`, and the 15 fields of a `result` row as child fields. Both example answers show the full set. The answer itself is unchanged.
+- Tests in codeunit 96978 post one batch and compare the answer with the help in both directions. No new object IDs.
 
 ### Fixed - Sales.ReturnOrder.CreateFromPosted names the posted document in Icelandic (#420)
 
 - Four refusals (line not found, line of another customer, text line, quantity above what is left) put the English word "Invoice" or "Shipment" into the Icelandic sentence. `Sales Ret. Ord. Post. Impl ori` (10077032) now has a separate text for the invoice and for the shipment, for example "Lína 10000 í bókuðum reikningi NOPE fannst ekki." The English texts, the codes and the parameters do not change.
 - Tests in codeunit 96991. No new object IDs. No docs impact.
+
 ### Fixed - help no longer says a turned-off domain refuses a call (#346)
 
 - The domain switch in Inventory Setup only decides whether a message type is listed; a call is not refused because of it (#267). The errors, preconditions, notes and effect chapters of every message type of this app no longer describe it as a refusal or a requirement. Permission refusals are unchanged; no runtime behavior changes.
 - The changed help-only labels are English only (locked). No new object IDs; the test extends codeunit 96970 `Inv. Contract Parity Tests ori`.
 - README, `docs/contracts.md` and `docs/inventory.md` say the same.
+
 ### Fixed - Price.List.Set names an unknown product number (#361)
 
 - An unknown `productNo` was answered with `BusinessCentralError` "Product No. (custom) must have a value", although the caller had sent a number. `Price List Process ori` (10076982) now answers `RecordNotFound` with `parameter` `productNo` and `received`. The text, in English or Icelandic, names the line and the product type, and the next step says to send a number that exists for that type or the correct `assetType`.
 - This covers Item, Resource, Resource Group, Item Discount Group and G/L Account. Without `assetType` the type of the existing line is used, otherwise Item. The check runs before the price list is created or changed; one wrong line refuses the whole call.
 - The Set help and `docs/price-lists.md` describe the refusal. New test objects: codeunit 97926 `Price List Product Tests ori` and permission set 97926 `Inv Price Prod User`. No new app object IDs.
+
 ### Fixed - CI resumes after a dropped test session (#419)
 
 - The test runner opens a fresh client session after a transport drop and resumes at the first incomplete codeunit, sharing at most two recoveries across opening, test-list loading and execution. Completed results stay once; recorded failures and incomplete results fail the job. Offline recovery checks run in the pipeline guard.
@@ -64,6 +74,7 @@
 
 - One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.
 - New test codeunit 97940 and test permission sets 97940-97952. No product change.
+
 ### Fixed - A permission refusal names the missing permission set and the next step (#368)
 
 - The shared permission check (`Inventory Domain Gate ori`, 10076922) refused with an empty `expected` and `nextStep`. `expected` now names the permission set: `BIFROST Read ori` for reading, `BIFROST Full ori` for writing and `BIFROST InvPost ori` for posting. `nextStep` says what to ask the administrator for; for reading and writing it also names the Business Central table that the caller cannot read or change. A caller who lacks both posting and writing gets the posting set, because posting is checked first. `Inventory.Assembly.UndoPost` and `Inventory.Transfer.UndoShipment` check writing in a separate step before posting, so they name the write set first. The code and the error text are unchanged.

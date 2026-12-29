@@ -72,6 +72,22 @@ codeunit 96978 "Inv. Confirmation Tests ori"
         VerifyNativeSuccessWithPendingValueEntry(1039);
     end;
 
+    /// <summary>The help of Inventory.Reclassification.Post lists exactly the fields that a posted batch answers, read in English.</summary>
+    [Test]
+    procedure Issue359_ReclassPostAnswer_MatchesHelp_In1033()
+    begin
+        // Issue #359 | Time: WorkDate for native posting | Risk: one owned batch under test isolation.
+        VerifyReclassAnswerMatchesHelp(1033);
+    end;
+
+    /// <summary>The help of Inventory.Reclassification.Post lists exactly the fields that a posted batch answers, read in Icelandic.</summary>
+    [Test]
+    procedure Issue359_ReclassPostAnswer_MatchesHelp_In1039()
+    begin
+        // Issue #359 | Time: WorkDate for native posting | Risk: one owned batch under test isolation.
+        VerifyReclassAnswerMatchesHelp(1039);
+    end;
+
     /// <summary>Both non-posting carry-outs ignore compatibility counts while confirmation policy is enabled.</summary>
     [Test]
     procedure Scenario_279_AC02_CarryOutWrites_In1033()
@@ -364,6 +380,155 @@ codeunit 96978 "Inv. Confirmation Tests ori"
         Item.SetRange("Location Filter", Location.Code);
         Item.CalcFields(Inventory);
         Assert.AreEqual(2, Item.Inventory, 'Confirmed native reclassification moves the owned stock.');
+    end;
+
+    local procedure VerifyReclassAnswerMatchesHelp(LanguageId: Integer)
+    var
+        Item: Record Item;
+        Batch: Record "Item Journal Batch";
+        Line: Record "Item Journal Line";
+        Location: Record Location;
+        Setup: Record "Inventory Setup ori";
+        GLSetup: Record "General Ledger Setup";
+        InventorySetup: Record "Inventory Setup";
+        ValueEntryBoundary: Record "Value Entry";
+        InventoryLibrary: Codeunit "Inventory Test Library ori";
+        LibraryInventory: Codeunit "Library - Inventory";
+        PreviousLanguage: Integer;
+        BoundaryEntryNo: Integer;
+        Request: JsonObject;
+        Answer: JsonObject;
+        Help: JsonObject;
+        ExampleAnswer: JsonObject;
+        ResultField: JsonObject;
+        HelpFields: JsonArray;
+        Token: JsonToken;
+        Example: JsonToken;
+        TypeName: Text;
+    begin
+        // [GIVEN] One owned item with stock and one owned Transfer batch that moves two pieces to an owned location.
+        TypeName := 'Inventory.Reclassification.Post';
+        InventoryLibrary.PrepareLibraryGLAccountNumbers();
+        BoundaryEntryNo := PrepareNativeValueEntryNumbers();
+        Setup.InsertIfNotExists();
+        Setup.Reclassification := true;
+        Setup.Modify();
+        GLSetup.Get();
+        GLSetup."Journal Templ. Name Mandatory" := false;
+        GLSetup."Allow Posting From" := 0D;
+        GLSetup."Allow Posting To" := 0D;
+        GLSetup.Modify();
+        InventorySetup.Get();
+        InventorySetup."Automatic Cost Posting" := false;
+        InventorySetup."Automatic Cost Adjustment" := InventorySetup."Automatic Cost Adjustment"::Never;
+        InventorySetup.Modify();
+        CreateStock(Item, 10);
+        CreateBatch(Batch, "Item Journal Template Type"::Transfer);
+        CreateOwnedLocation(Location, Item."Inventory Posting Group");
+        LibraryInventory.CreateItemJournalLine(Line, Batch."Journal Template Name", Batch.Name, Line."Entry Type"::Transfer, Item."No.", 2);
+        Line.Validate("New Location Code", Location.Code);
+        Line.Modify(true);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+
+        // [WHEN] The batch is posted and the help of the type is read.
+        Request.Add('journalTemplateName', Batch."Journal Template Name");
+        Request.Add('journalBatchName', Batch.Name);
+        Request.Add('expectedCount', 1);
+        Answer := DispatchWithSubject("Message Type ori"::"Inventory.Reclassification.Post", '', Request);
+        AssertText(Answer, 'status', 'Success');
+        Clear(Request);
+        Request.Add('lcid', LanguageId);
+        Help := DispatchWithSubject("Message Type ori"::"Help.Implementation.Get", CopyStr(TypeName, 1, 250), Request);
+        GlobalLanguage(PreviousLanguage);
+        if BoundaryEntryNo <> 0 then begin
+            ValueEntryBoundary.Get(BoundaryEntryNo);
+            ValueEntryBoundary.Delete();
+        end;
+        Assert.IsTrue(Help.Get('result', Token), 'The help has a result.');
+        Token.AsArray().Get(0, Token);
+        Help := Token.AsObject();
+        Help.Get('response', Token);
+        Token.AsObject().Get('fields', Token);
+        HelpFields := Token.AsArray();
+
+        // [THEN] The answer and the help have the same top-level fields.
+        AssertSameFields(Answer, HelpFields, 'answer');
+        AssertText(Answer, 'templateName', Batch."Journal Template Name");
+        AssertText(Answer, 'journalTemplateName', Batch."Journal Template Name");
+        AssertText(Answer, 'batchName', Batch.Name);
+        AssertText(Answer, 'journalBatchName', Batch.Name);
+        AssertText(Answer, 'fromPhysInventoryEntryNo', '0');
+        AssertText(Answer, 'toPhysInventoryEntryNo', '0');
+
+        // [THEN] One result row and the child fields of result in the help are the same.
+        Answer.Get('result', Token);
+        Assert.AreEqual(1, Token.AsArray().Count(), 'One line was posted.');
+        Token.AsArray().Get(0, Token);
+        ResultField := FindHelpField(HelpFields, 'result');
+        AssertSameFields(Token.AsObject(), ChildFields(ResultField), 'result row');
+
+        // [THEN] Every example answer shows the full set of fields.
+        Help.Get('examples', Token);
+        Assert.AreNotEqual(0, Token.AsArray().Count(), 'The help has examples.');
+        foreach Example in Token.AsArray() do begin
+            ExampleAnswer := ReadExampleAnswer(Example.AsObject());
+            AssertSameFields(ExampleAnswer, HelpFields, 'example answer');
+            ExampleAnswer.Get('result', Token);
+            Token.AsArray().Get(0, Token);
+            AssertSameFields(Token.AsObject(), ChildFields(ResultField), 'example result row');
+        end;
+    end;
+
+    local procedure AssertSameFields(Value: JsonObject; HelpFields: JsonArray; Subject: Text)
+    var
+        HelpField: JsonToken;
+        Name: JsonToken;
+        FieldName: Text;
+        HelpNames: List of [Text];
+    begin
+        foreach HelpField in HelpFields do begin
+            HelpField.AsObject().Get('name', Name);
+            FieldName := Name.AsValue().AsText();
+            Assert.IsFalse(HelpNames.Contains(FieldName), 'The help lists a field once: ' + FieldName);
+            HelpNames.Add(FieldName);
+            // Foundation adds these two to the help of every JSON type and describes them as errors only and optional.
+            if not (FieldName in ['code', 'warnings']) then
+                Assert.IsTrue(Value.Contains(FieldName), 'In the help but not in the ' + Subject + ': ' + FieldName);
+        end;
+        foreach FieldName in Value.Keys() do
+            Assert.IsTrue(HelpNames.Contains(FieldName), 'In the ' + Subject + ' but not in the help: ' + FieldName);
+    end;
+
+    local procedure FindHelpField(HelpFields: JsonArray; FieldName: Text): JsonObject
+    var
+        HelpField: JsonToken;
+        Name: JsonToken;
+    begin
+        foreach HelpField in HelpFields do begin
+            HelpField.AsObject().Get('name', Name);
+            if Name.AsValue().AsText() = FieldName then
+                exit(HelpField.AsObject());
+        end;
+        Assert.Fail('The help does not list ' + FieldName);
+    end;
+
+    local procedure ChildFields(HelpField: JsonObject): JsonArray
+    var
+        Children: JsonToken;
+    begin
+        Assert.IsTrue(HelpField.Get('children', Children), 'The help lists the child fields.');
+        exit(Children.AsArray());
+    end;
+
+    local procedure ReadExampleAnswer(Example: JsonObject) ExampleAnswer: JsonObject
+    var
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Example.Get('response', Token), 'The example has an answer.');
+        if Token.IsObject() then
+            exit(Token.AsObject());
+        Assert.IsTrue(ExampleAnswer.ReadFrom(Token.AsValue().AsText()), 'The example answer is JSON.');
     end;
 
     local procedure CreateOwnedLocation(var Location: Record Location; InventoryPostingGroup: Code[20])

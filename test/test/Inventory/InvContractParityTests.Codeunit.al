@@ -569,6 +569,57 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
         Assert.AreEqual(TransferHeader.Status::Open, TransferHeader.Status, 'The refused order stays open.');
     end;
 
+    /// <summary>Issue384: Foundation refuses an undeclared key for every type that is not read only, so help lists that code.</summary>
+    [Test]
+    procedure Scenario_384_EveryChangingType_ErrorsListUnknownParameter()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        MessageType: Enum "Message Type ori";
+        Contract: JsonObject;
+        EffectObject: JsonObject;
+        Token: JsonToken;
+        Entry: JsonToken;
+        Offenders: Text;
+        ChangingCount: Integer;
+        Found: Integer;
+    begin
+        // Issue384 | Time: no date dependency | Risk: metadata only, no data touched.
+        foreach MessageType in InventoryTypes() do begin
+            Clear(Contract);
+            ContractMgt.GetContract(MessageType, Contract);
+            Contract.Get('effect', Token);
+            EffectObject := Token.AsObject();
+            if TextOf(EffectObject, 'effect') <> 'read' then begin
+                ChangingCount += 1;
+                Found := 0;
+                foreach Entry in ArrayOf(Contract, 'errors') do
+                    if TextOf(Entry.AsObject(), 'code') = 'UnknownParameter' then
+                        Found += 1;
+                if Found <> 1 then
+                    Offenders += TypeNameOf(MessageType) + ' (' + Format(Found) + '); ';
+            end;
+        end;
+        Assert.IsTrue(ChangingCount >= 7, 'The changing types are checked.');
+        Assert.AreEqual('', Offenders, 'Every changing type lists UnknownParameter exactly once.');
+    end;
+
+    /// <summary>Issue384: the seven reported types refuse an unknown key with the code that their help lists.</summary>
+    [Test]
+    procedure Scenario_384_ReportedTypes_RefuseUnknownKey()
+    var
+        Request: JsonObject;
+    begin
+        // Issue384 | Time: no date dependency | Risk: the refusal happens before execution, no data touched.
+        Request.Add('bogusParam', 1);
+        AssertRuntimeError("Message Type ori"::"Inventory.PhysInventoryOrder.Create", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Inventory.PhysInventoryOrder.Finish", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Inventory.PhysInventoryOrder.Post", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Inventory.Tracking.Assign", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Inventory.Tracking.Delete", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Purchase.Requisition.Calculate", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Purchase.Requisition.CarryOut", Request, 'UnknownParameter');
+    end;
+
     local procedure AssertRuntimeError(MessageType: Enum "Message Type ori"; Request: JsonObject; ExpectedCode: Text)
     var
         Helper: Codeunit "Assembly Order Test Helper";
