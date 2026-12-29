@@ -389,6 +389,7 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
     var
         Item: Record Item;
         Line: Record "Purchase Line";
+        TrackingSpecification: Record "Tracking Specification";
     begin
         CreateExpiryPurchase(Item, Line);
         AssertStatus(AssignExpiryLots(SourceObject(Line), false), 'Success');
@@ -396,7 +397,7 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
         Commit();
 
         asserterror ReceiveCurrentTracking(Line, 10);
-        Assert.ExpectedError('Expiration Date');
+        Assert.ExpectedError(TrackingSpecification.FieldCaption("Expiration Date"));
 
         Line.Get(Line."Document Type", Line."Document No.", Line."Line No.");
         RecoverWithDates(SourceObject(Line));
@@ -410,13 +411,14 @@ codeunit 96974 "Inv. Source Tracking Tests ori"
     var
         Item: Record Item;
         Line: Record "Item Journal Line";
+        TrackingSpecification: Record "Tracking Specification";
     begin
         CreateExpiryJournal(Item, Line);
         AssertStatus(AssignExpiryLots(GenericSource('ItemJournalLine', Line.SystemId), false), 'Success');
         Commit();
 
         asserterror LibraryInventory.PostItemJournalLine(Line."Journal Template Name", Line."Journal Batch Name");
-        Assert.ExpectedError('Expiration Date');
+        Assert.ExpectedError(TrackingSpecification.FieldCaption("Expiration Date"));
 
         RecoverWithDates(GenericSource('ItemJournalLine', Line.SystemId));
         LibraryInventory.PostItemJournalLine(Line."Journal Template Name", Line."Journal Batch Name");
