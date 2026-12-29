@@ -178,7 +178,26 @@ codeunit 10076855 "Assembly Order Post Impl ori" implements "Msg Interface ori",
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoLinesErr, AssemblyHeader."No."), 'documentNo', AssemblyHeader."No.", NoLinesErr, NoLinesNextLbl);
             exit(false);
         end;
-        exit(true);
+        exit(CheckQuantityToAssemble(Argument, AssemblyHeader, QuantityToAssemble));
+    end;
+
+    /// <summary>Refuses a quantity to assemble above the remaining quantity of the order, before anything is written (#337).</summary>
+    /// <param name="Argument">The message argument; receives the refusal.</param>
+    /// <param name="AssemblyHeader">The order that would be posted.</param>
+    /// <param name="QuantityToAssemble">The requested quantity; 0 when it was not sent.</param>
+    /// <returns>False when the call is refused.</returns>
+    procedure CheckQuantityToAssemble(var Argument: Record "Message Argument ori"; AssemblyHeader: Record "Assembly Header"; QuantityToAssemble: Decimal): Boolean
+    var
+        TooHighErr: Label 'quantityToAssemble %1 is higher than the remaining quantity of assembly order %2, %3.', Comment = '%1 = requested quantity, %2 = document no., %3 = remaining quantity; is-IS=quantityToAssemble %1 er hærra en eftirstandandi magn samsetningarpöntunar %2, %3.';
+        ExpectedLbl: Label 'A quantity of at most %1.', Comment = '%1 = remaining quantity; is-IS=Magn sem er í mesta lagi %1.';
+        NextStepLbl: Label 'Send a quantityToAssemble that is not higher than the remaining quantity, or leave it out to use the quantity saved on the order.', Comment = 'is-IS=Sendu quantityToAssemble sem er ekki hærra en eftirstandandi magn, eða slepptu því til að nota magnið sem er vistað á pöntuninni.';
+    begin
+        // Business Central rounds the quantity to five decimals before it compares it.
+        if Round(QuantityToAssemble, 0.00001) <= AssemblyHeader."Remaining Quantity" then
+            exit(true);
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TooHighErr, Format(QuantityToAssemble, 0, 9), AssemblyHeader."No.", Format(AssemblyHeader."Remaining Quantity", 0, 9)),
+            'quantityToAssemble', Format(QuantityToAssemble, 0, 9), StrSubstNo(ExpectedLbl, Format(AssemblyHeader."Remaining Quantity", 0, 9)), NextStepLbl);
+        exit(false);
     end;
 
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")

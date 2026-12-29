@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
+
+- `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.
+- Tests in codeunit 96946. No new object IDs.
+
+### Fixed - refusals name the parameter, the value received, what was expected and the next step (#337)
+
+- Four refusals now answer a typed code instead of `BusinessCentralError`, checked before anything is written:
+  - `Inventory.AssemblyOrder.Create` with an unknown `binCode`: `RecordNotFound`. The bin is checked at the location the order gets, also the default location for orders in Assembly Setup. An unknown `variantCode` or `unitOfMeasureCode` answers the same code, and a `quantityToAssemble` above `quantity` answers `InvalidParameter`.
+  - `Inventory.AssemblyOrder.Post` and `PreviewPost` with a `quantityToAssemble` above the remaining quantity: `InvalidParameter`.
+  - `Inventory.AssemblyOrder.RefreshLines` on a released order: `PreconditionFailed`, and the next step names `Inventory.AssemblyOrder.Reopen`.
+  - `Inventory.ItemCharge.Assign` with targets above the assignable quantity: `InvalidParameter`. The existing assignment rows stay as they were.
+- `Inventory.Cost.Get` (`locationFilter`, `variantCode`) and `Inventory.ItemApplication.Get` (`itemLedgerEntryNo`) answer `InvalidParameterFormat` instead of `InvalidParameter` for a value of the wrong type.
+- `Inventory.Attribute.Get` answers `InvalidParameterFormat` for an `includeUnassigned` that is not true or false. An object or an array was ignored before and is now refused.
+- null and "" count as not sent for `includeUnassigned`, `locationFilter` and `itemLedgerEntryNo`; null also for `variantCode` in `Cost.Get`, where "" is still the blank variant. An empty `locationFilter` therefore no longer clears a location filter in `tableView`, and the `Cost.Get` help now says what an empty value does for both.
+- `Inventory.ItemReference.Set` says what is wrong in each refusal, for example that the item does not exist. `Inventory.ItemReference.Resolve` names the entry of a list, for example `references[2]` or `references[2].referenceType`.
+- `Inventory.Cost.Update` with an unknown item has an error text again.
+- The errors chapter in help lists the codes in use. New test codeunit 97922 `Inv. 337 Refusal Tests ori`; further tests in 96906, 96909 and 96954. No new app object IDs. `docs/inventory.md` describes the new answers.
+
+### Fixed - Sales.ReturnOrder.CreateFromPosted names the posted document in Icelandic (#420)
+
+- Four refusals (line not found, line of another customer, text line, quantity above what is left) put the English word "Invoice" or "Shipment" into the Icelandic sentence. `Sales Ret. Ord. Post. Impl ori` (10077032) now has a separate text for the invoice and for the shipment, for example "Lína 10000 í bókuðum reikningi NOPE fannst ekki." The English texts, the codes and the parameters do not change.
+- Tests in codeunit 96991. No new object IDs. No docs impact.
 ### Fixed - help no longer says a turned-off domain refuses a call (#346)
 
 - The domain switch in Inventory Setup only decides whether a message type is listed; a call is not refused because of it (#267). The errors, preconditions, notes and effect chapters of every message type of this app no longer describe it as a refusal or a requirement. Permission refusals are unchanged; no runtime behavior changes.
@@ -17,7 +40,6 @@
 - The test runner opens a fresh client session after a transport drop and resumes at the first incomplete codeunit, sharing at most two recoveries across opening, test-list loading and execution. Completed results stay once; recorded failures and incomplete results fail the job. Offline recovery checks run in the pipeline guard.
 - Pull requests build the product app from their own source instead of reusing a previous main build. No AL objects or object IDs changed.
 
-
 ### Fixed - Inventory.PhysInventoryOrder.Create refuses an unknown location (#382)
 
 - An unknown `locationCode` answered `BusinessCentralError` with English platform text. It now answers `RecordNotFound` with `parameter` `locationCode`, the code received, a translated message and a next step. Nothing is written. A location in transit is still accepted, and an omitted or empty code still means all locations. No new object IDs. No docs impact.
@@ -26,6 +48,13 @@
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.
 - The help of both `Post` types says to check the item register after a timeout before sending again. No new object IDs.
+
+### Fixed - Inventory.Reservation.Create says that only Transfer journal lines can be reserved (#393)
+
+- An item journal line (`sourceType` 83) with another entry type than Transfer answered `BusinessCentralError` on `sourceNo` with an English platform text and a next step that could not help. `Reservation Create Impl ori` (10076893) now answers `InvalidParameter` on `sourceSubtype`, in English and Icelandic, with a next step that names a Transfer journal line.
+- The entry type of the line decides, whatever `sourceSubtype` was sent. The check comes after the line is found and before `itemNo`, `locationCode` and any write. A Transfer line with another `sourceSubtype`, an unknown line and a missing batch answer as before.
+- The help of `sourceSubtype` and the errors chapter say that only 4 (Transfer) can be reserved for `sourceType` 83; the help text of `sourceSubtype` is now English only. Tests in codeunit 96946. No new object IDs.
+
 ### Tests - permission refusal of the release test package M11 types (#351, #357)
 
 - One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.
@@ -47,6 +76,13 @@
 - Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
 - The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
 
+### Fixed - refusals name the parameter and a next step (#347, #362)
+
+- `Inventory.Price.Update` answers its own refusals with their own code instead of `BusinessCentralError`: `MissingParameter` (no item selected), `InvalidParameterFormat` (a selection key is null, blank or not text), `UnknownParameter`, `AmbiguousRecord` (several items), `PreconditionFailed` on `allowBlocked` (blocked item) and `PermissionDenied` (no write permission on items, or a restricted Unit Price field). Errors that Business Central raises keep `BusinessCentralError`. Under Omit Commit these refusals are now an answer, not a raised error; nothing is written before them.
+- `Inventory.Transfer.UndoShipment` and `Inventory.Transfer.UndoReceipt` answer `MissingParameter` for an absent, null or blank `documentNo` and `InvalidParameterFormat` for an array, an object or a Boolean. `UndoReceipt` used to answer a conversion error for these (#362). An unknown number reports the value that was sent. The next step for a receipt is a new transfer order, because a posted receipt cannot be undone.
+- `Inventory.TransferOrder.Release` answers `PreconditionFailed` on `documentNo` for an open order that has no line with a quantity; it used to answer `BusinessCentralError`.
+- `Inventory.Reservation.Cancel` gives a next step when `entryNo` is missing or malformed, or when the entry is not a reservation. The codes are unchanged.
+- The help errors lists and the Icelandic texts follow. Tests in codeunits 96914, 96915, 96933, 96939, 96946 and 96970. No new object IDs.
 
 ### Fixed - Sales.ReturnOrder.CreateFromPosted returns the requested quantity of a split shipment (#364)
 
@@ -62,6 +98,14 @@
 - The next step names the Feature Management page, in English and Icelandic. An already active or a missing list gets the same answer, not a next step to a price-list page that cannot be opened.
 - The help of both types and `docs/price-lists.md` name the feature as a precondition.
 - New test objects: codeunits 97923 `Price Feature Handler ori` and 97924 `Price Feature Perm Tests ori`, permission sets 97924 `Inv Price List User` and 97925 `Inv Feature Status`; further tests in codeunit 96987. No new app object IDs.
+
+### Fixed - Inventory.Reservation.AutoReserve suggests a next step that fits the refusal (#383)
+
+- Every `PreconditionFailed` refusal of a sales line told the caller to change the item's Reserve setting. Only the refusal for Reserve set to Never still does. A line without an outstanding quantity asks for a sales order line with an outstanding quantity (also in `expected`). A line that is not on a sales order, is not an item line, has no inventory item, is a drop shipment or special order, or has no shipment date gets its own next step, in English and Icelandic. Codeunit `Reserv. AutoReserve Proc ori` (10076896).
+- Business Central sets Reserve to Never itself on a service or non-inventory item, a drop shipment line and a special order line, so those lines were refused as Reserve Never. They are now refused for the real reason; the code is still `PreconditionFailed`.
+- `Inventory.Reservation.Create` shares these checks for sales lines and answers the same next steps. The help of both types is updated.
+- Tests in codeunits 96958 and 96946. No new object IDs.
+
 ### Fixed - generic writes work for a user without this app's permission sets (#389)
 
 - `Data.Records.Set` on any table, also one this app has nothing to do with, failed with "Sorry, the current permissions prevented the action" when the user had no execute right on this app's data guards. The 11 guard codeunits (10076838, 10076843, 10076846, 10076847, 10076848, 10076920, 10076923, 10076956, 10076984, 10076993 and 10076999) now have `InherentPermissions = X` and `InherentEntitlements = X`.

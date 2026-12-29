@@ -1002,4 +1002,58 @@ codeunit 96914 "Transfer Order Post Tests"
             SessionLanguageId := GlobalLanguage();
         GlobalLanguage(SessionLanguageId);
     end;
+
+    /// <summary>Issue 347 AC4-AC6 and issue 362: both undo types name a missing, malformed or unknown documentNo.</summary>
+    [Test]
+    procedure Issue347_UndoShipment_DocumentNoRefusals()
+    begin
+        InitializeLanguage();
+        VerifyDocumentNoRefusals("Message Type ori"::"Inventory.Transfer.UndoShipment");
+    end;
+
+    [Test]
+    procedure Issue347_UndoReceipt_DocumentNoRefusals()
+    begin
+        InitializeLanguage();
+        VerifyDocumentNoRefusals("Message Type ori"::"Inventory.Transfer.UndoReceipt");
+    end;
+
+    /// <summary>Issue 347: a shipment that is already undone names documentNo and gives a next step.</summary>
+    [Test]
+    procedure Issue347_UndoShipment_NothingLeft_HasNextStep()
+    var
+        ShipmentLine: Record "Transfer Shipment Line";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        ShipmentNo: Code[20];
+        LineCount: Integer;
+    begin
+        InitializeLanguage();
+        Initialize();
+        ShipmentNo := CreateUndoShipment();
+        Request.Add('documentNo', ShipmentNo);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.Transfer.UndoShipment", Request, Response);
+        Response.Get('status', Token);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), 'The first undo succeeds. ' + JsonText(Response));
+        ShipmentLine.SetRange("Document No.", ShipmentNo);
+        LineCount := ShipmentLine.Count();
+        Helper.VerifyRefusal("Message Type ori"::"Inventory.Transfer.UndoShipment", '', '{"documentNo":"' + ShipmentNo + '"}', 'PreconditionFailed', 'documentNo', ShipmentNo);
+        Assert.AreEqual(LineCount, ShipmentLine.Count(), 'The refusal adds no shipment line.');
+    end;
+
+    local procedure VerifyDocumentNoRefusals(MessageType: Enum "Message Type ori")
+    begin
+        Initialize();
+        Helper.VerifyRefusal(MessageType, '', '{}', 'MissingParameter', 'documentNo', '<missing>');
+        Helper.VerifyRefusal(MessageType, '', '{"documentNo":null}', 'MissingParameter', 'documentNo', 'null');
+        Helper.VerifyRefusal(MessageType, '', '{"documentNo":""}', 'MissingParameter', 'documentNo', '""');
+        Helper.VerifyRefusal(MessageType, '', '{"documentNo":"  "}', 'MissingParameter', 'documentNo', '"  "');
+        Helper.VerifyRefusal(MessageType, '', '{"documentNo":["x"]}', 'InvalidParameterFormat', 'documentNo', '["x"]');
+        Helper.VerifyRefusal(MessageType, '', '{"documentNo":{"no":"x"}}', 'InvalidParameterFormat', 'documentNo', '{"no":"x"}');
+        Helper.VerifyRefusal(MessageType, '', '{"documentNo":true}', 'InvalidParameterFormat', 'documentNo', 'true');
+        Helper.VerifyRefusal(MessageType, '', '{"documentNo":"zz-NoSuch-347"}', 'RecordNotFound', 'documentNo', 'zz-NoSuch-347');
+        Helper.VerifyRefusal(MessageType, '', '{"documentNo":"ZZ-NOSUCH-347-LONGER-THAN-20"}', 'RecordNotFound', 'documentNo', 'ZZ-NOSUCH-347-LONGER-THAN-20');
+        Helper.VerifyRefusal(MessageType, '', '{"documentNo":99999347}', 'RecordNotFound', 'documentNo', '99999347');
+    end;
 }
