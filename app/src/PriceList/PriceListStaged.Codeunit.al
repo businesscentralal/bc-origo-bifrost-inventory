@@ -126,22 +126,6 @@ codeunit 10076972 "Price List Staged ori"
             Source.AddStagedOutput(WrittenLines, 'price-list-lines.json', MessageTypeTok, Response);
     end;
 
-    /// <summary>Answers an error of Business Central on the staged path, with the record and the field as parameter.</summary>
-    /// <param name="NextStep">The next step of the answer.</param>
-    /// <param name="Argument">Receives the error response.</param>
-    procedure RespondWithNativeError(NextStep: Text; var Argument: Record "Message Argument ori")
-    var
-        ErrorText: Text;
-        PrefixLength: Integer;
-    begin
-        // WriteLine has set the record as context. An error from the validation of a field starts with stagingId[n].fields.<jsonName>.
-        ErrorText := GetLastErrorText();
-        PrefixLength := StrPos(ErrorText, ': ') - 1;
-        if ErrorText.StartsWith('stagingId[') and (PrefixLength > 0) then
-            Argument.SetErrorContext(CopyStr(ErrorText, 1, PrefixLength), '', NextStep);
-        Argument.RespondWithLastError();
-    end;
-
     /// <summary>Help: the fields that the request parameters or Business Central set for the whole list.</summary>
     /// <returns>The jsonNames.</returns>
     procedure GetHeaderFieldNames() FieldNames: List of [Text]
@@ -482,11 +466,11 @@ codeunit 10076972 "Price List Staged ori"
         exit((AssetType = Line."Asset Type") and (Line."Product No." = UpperCase(ProductNo)));
     end;
 
-    // SetRecordContext serves a call that Foundation answers (Omit Commit), SetErrorContext the answer of this app.
+    // Foundation answers an error of Business Central and names this context as the parameter. Apply names the field itself.
     local procedure SetContext(RecordIndex: Integer; var Argument: Record "Message Argument ori")
     begin
-        Argument.SetErrorContext(StrSubstNo(RecordTok, RecordIndex), '', NativeNextStep());
         Source.SetRecordContext(RecordIndex, Argument);
+        Argument.SetErrorContext(StrSubstNo(RecordTok, RecordIndex), '', NativeNextStep());
     end;
 
     local procedure SetFieldContext(RecordIndex: Integer; FieldKey: Text; var Argument: Record "Message Argument ori")
@@ -494,9 +478,7 @@ codeunit 10076972 "Price List Staged ori"
         Argument.SetErrorContext(StrSubstNo(RecordFieldTok, RecordIndex, FieldKey), '', NativeNextStep());
     end;
 
-    /// <summary>The next step after an error of Business Central on the staged path.</summary>
-    /// <returns>The translated text.</returns>
-    procedure NativeNextStep(): Text
+    local procedure NativeNextStep(): Text
     var
         NativeNextTxt: Label 'Correct the value in the staged file and send the file again. After a normal call nothing was written and the file was kept. With Omit Commit the caller must roll back.', Comment = 'is-IS=Leiðréttu gildið í vistuðu skránni og sendu skrána aftur. Eftir venjulegt kall var ekkert skrifað og skráin ekki notuð. Með Omit Commit verður kallandi að bakfæra.';
     begin

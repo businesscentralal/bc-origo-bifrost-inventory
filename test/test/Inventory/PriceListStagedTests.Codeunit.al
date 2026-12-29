@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Inventory.Test;
 
+using Microsoft.Finance.Currency;
 using Microsoft.Foundation.UOM;
 using Microsoft.Inventory.Item;
 using Microsoft.Pricing.PriceList;
@@ -490,7 +491,7 @@ codeunit 97957 "Price List Staged Tests"
     [TransactionModel(TransactionModel::AutoCommit)]
     procedure OtherCurrencyThanTheList_IsRefused()
     begin
-        AssertNativeErrorRollsBack('CurrencyCode', 'XQZ', true);
+        AssertNativeErrorRollsBack('CurrencyCode', 'XQ417', true);
     end;
 
     /// <summary>AC6: without write on Price List Header both paths give the same refusal, and the file is kept.</summary>
@@ -580,6 +581,7 @@ codeunit 97957 "Price List Staged Tests"
         Item: Record Item;
         Line: Record "Price List Line";
         Setup: Record "Inventory Setup ori";
+        Currency: Record Currency;
         BlobStaging: Codeunit "Blob Staging ori";
         TempBlob: Codeunit "Temp Blob";
         RecordFields: JsonObject;
@@ -602,6 +604,9 @@ codeunit 97957 "Price List Staged Tests"
         Item."No." := NewCode();
         Item.Description := 'Staged price list rollback';
         Item.Insert(true);
+        Currency.Init();
+        Currency.Code := 'XQ417';
+        Currency.Insert(false);
         ListCode := CreateList('Sales', Item."No.");
         Header.Get(ListCode);
         Header."Allow Updating Defaults" := not FixedDefaults;
@@ -615,7 +620,7 @@ codeunit 97957 "Price List Staged Tests"
         Commit();
         Before := Snapshot(ListCode);
         FilesBefore := CountStagedFiles();
-        Response := Library.ExecuteType("Message Type ori"::"Price.List.Set", '', StagedRequest(ListCode, 'Sales', StagingId, ''), false);
+        Response := CallRefusedByBusinessCentral(StagedRequest(ListCode, 'Sales', StagingId, ''));
         After := Snapshot(ListCode);
         FilesAfter := CountStagedFiles();
         FileKept := BlobStaging.Take(StagingId, TempBlob);
@@ -624,11 +629,14 @@ codeunit 97957 "Price List Staged Tests"
         if Header.Get(ListCode) then
             Header.Delete(true);
         Item.Delete(true);
+        Currency.Delete(false);
         Setup.Get('');
         Setup."Item Price" := OriginalDomain;
         Setup.Modify(true);
         Commit();
-        AssertRefusal(Response, 'BusinessCentralError', 'stagingId[3].fields.' + FieldName);
+        Assert.AreEqual('Error', TextField(Response, 'status'), AsText(Response));
+        Assert.AreEqual('BusinessCentralError', TextField(Response, 'code'), AsText(Response));
+        Assert.AreEqual('stagingId[3].fields.' + FieldName, TextField(Response, 'parameter'), AsText(Response));
         Assert.AreEqual(Before, After, 'The list and its lines are as before.');
         Assert.IsTrue(FileKept, 'The file is kept.');
         Assert.AreEqual(FilesBefore, FilesAfter, 'No working copy remains.');
@@ -830,6 +838,29 @@ codeunit 97957 "Price List Staged Tests"
         ResponseContent.Read(ResponseStream);
         ResponseContent.GetSubText(ResponseText, 1);
         Response.ReadFrom(ResponseText);
+    end;
+
+    // Sends a request that Business Central refuses during the write, and returns the answer a real caller gets. The dispatcher
+    // stores and commits the message and then lets the error through. The stored message is then processed as the API and the
+    // task scheduler do it: Message Task ori, and Message Error ori after an error. Both are internal to Foundation.
+    local procedure CallRefusedByBusinessCentral(Request: JsonObject) Response: JsonObject
+    var
+        TempBlob: Codeunit "Temp Blob";
+        MessageRef: RecordRef;
+        ResponseInStream: InStream;
+        MessageVariant: Variant;
+    begin
+        asserterror Library.ExecuteType("Message Type ori"::"Price.List.Set", '', Request, false);
+        MessageRef.Open(10077897); // Message ori
+        MessageRef.SetView('SORTING(SystemCreatedAt) ORDER(Descending)');
+        MessageRef.FindFirst();
+        MessageVariant := MessageRef;
+        Assert.IsFalse(Codeunit.Run(10078251, MessageVariant), 'The write is refused.'); // Message Task ori
+        Codeunit.Run(10078249, MessageVariant); // Message Error ori
+        MessageRef.Find();
+        TempBlob.FromRecordRef(MessageRef, 9); // Response Data
+        TempBlob.CreateInStream(ResponseInStream, TextEncoding::UTF8);
+        Assert.IsTrue(Response.ReadFrom(ResponseInStream), 'The answer is JSON.');
     end;
 
     // Runs the type itself: the dispatcher does not offer it to a caller without the right.

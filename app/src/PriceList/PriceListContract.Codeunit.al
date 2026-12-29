@@ -289,7 +289,6 @@ codeunit 10076983 "Price List Contract ori"
     procedure Execute(var Argument: Record "Message Argument ori")
     var
         Process: Codeunit "Price List Process ori";
-        Staged: Codeunit "Price List Staged ori";
     begin
         if not HasNativePermission() then begin
             Argument.RespondWithError("Bifrost Error Code ori"::PermissionDenied, PermissionErrLbl, '', '', '', PermissionNextLbl);
@@ -303,14 +302,13 @@ codeunit 10076983 "Price List Contract ori"
         end;
         if not Process.ValidateRequest(Argument, Activating) then
             exit;
-        if Argument."Omit Commit" then
+        // An error on a staged record is not caught: Foundation rolls the call back and names the record and the field in the
+        // answer. Only Foundation knows the field, because the error text of Business Central does not name it.
+        if Argument."Omit Commit" or Process.HasStagedInput() then
             Process.Run(Argument)
         else
             if not Process.Run(Argument) then
-                if Process.HasStagedInput() then
-                    Staged.RespondWithNativeError(Staged.NativeNextStep(), Argument)
-                else
-                    Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), '', '', '', NativeNextLbl);
+                Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, GetLastErrorText(), '', '', '', NativeNextLbl);
         Argument."Content Type" := Argument.GetContentTypeJson();
     end;
 
