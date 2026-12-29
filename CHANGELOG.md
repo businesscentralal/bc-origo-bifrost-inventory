@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed - Inventory Setup is no longer in the search (#431)
+
+- The page Inventory Setup (10076835) is not found with Tell Me any more. Open it from the Bifröst page (Setup > Inventory Setup) or from Bifröst Setup. No page of this app is searchable now.
+- The action on the Bifröst page has `AccessByPermission` on the page, so only a user with the right to Inventory Setup sees it. Its name, place and texts are unchanged.
+- No new object IDs.
+
 ### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
 
 - `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.

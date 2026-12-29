@@ -197,7 +197,7 @@ Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Upps
 1. Install Bifrost Foundation 28.0.3.530 or later and complete its setup (Bifröst Setup).
 2. Install Bifrost Inventory. The install code creates the **Inventory Setup** record in every
    company, and Bifröst Setup lists the app with **Inventory Setup** as its setup page.
-3. Open **Inventory Setup** (search for *Inventory Setup*, or open it from Bifröst Setup) and switch
+3. Open **Inventory Setup** from the **Bifröst** page (**Setup** > **Inventory Setup**) or from Bifröst Setup, and switch
    the domains on or off: Attributes, Transfer Orders, Assembly, Reservations, Item Tracking,
    Physical Inventory, Costing, Reclassification, Item Application, Inventory Period, Item Price,
    Item Reference, Availability, Item Charge, Item Category, Item Substitution, Purchase Returns and Catalog Items.
