@@ -61,6 +61,86 @@ codeunit 96913 "Transfer Order Create Tests"
         Assert.AreEqual(ToLocation.Code, TransferHeader."Transfer-to Code", 'To location mismatch');
     end;
 
+    /// <summary>A subject is still ignored, also when it is the number of an existing order (#372).</summary>
+    [Test]
+    procedure Issue372_SubjectIsIgnored()
+    begin
+        InitializeLanguage();
+        Initialize();
+        VerifyIgnoredOrderKeys('');
+    end;
+
+    /// <summary>Every formerly accepted order key stays ignored without a target chapter (#372 AC3).</summary>
+    [Test]
+    procedure Issue372_ExistingOrderKeys_StayAccepted()
+    var
+        KeyName: Text;
+    begin
+        InitializeLanguage();
+        Initialize();
+        foreach KeyName in 'documentNo,transferOrderNo,no,systemId,recordSystemId,id'.Split(',') do
+            VerifyIgnoredOrderKeys(KeyName);
+    end;
+
+    /// <summary>Combined identifiers and a subject do not select or change an existing order (#372 AC3).</summary>
+    [Test]
+    procedure Issue372_CombinedOrderKeys_StayAccepted()
+    begin
+        InitializeLanguage();
+        Initialize();
+        VerifyIgnoredOrderKeys('documentNo,transferOrderNo,no,systemId,recordSystemId,id');
+    end;
+
+    /// <summary>Compatibility declarations do not accept unrelated unknown keys (#372 AC3).</summary>
+    [Test]
+    procedure Issue372_UnknownKey_IsStillRefused()
+    var
+        FromLocation, ToLocation, InTransitLocation : Record Location;
+        Item: Record Item;
+        TransferHeader: Record "Transfer Header";
+        RequestJson, ResponseJson : JsonObject;
+        Token: JsonToken;
+    begin
+        InitializeLanguage();
+        Initialize();
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
+        RequestJson := CreateRequest(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, false);
+        RequestJson.Add('documentNo', 'ORDER-372');
+        RequestJson.Add('unknownOrderKey372', 'UNKNOWN');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Create", RequestJson, ResponseJson);
+        Assert.IsTrue(ResponseJson.Get('code', Token), 'code missing');
+        Assert.AreEqual('UnknownParameter', Token.AsValue().AsText(), 'Unrelated keys stay refused.');
+        TransferHeader.SetRange("Transfer-from Code", FromLocation.Code);
+        Assert.RecordIsEmpty(TransferHeader);
+    end;
+
+    local procedure VerifyIgnoredOrderKeys(KeyNames: Text)
+    var
+        FromLocation, ToLocation, InTransitLocation : Record Location;
+        Item: Record Item;
+        ExistingHeader: Record "Transfer Header";
+        RequestJson, ResponseJson : JsonObject;
+        KeyName: Text;
+        NewNo: Code[20];
+    begin
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
+        Helper.CreateTransferHeader(ExistingHeader, FromLocation.Code, ToLocation.Code, InTransitLocation.Code);
+        // The new order goes the other way, so a change to the existing order would show.
+        RequestJson := CreateRequest(ToLocation.Code, FromLocation.Code, InTransitLocation.Code, false);
+        if KeyNames <> '' then
+            foreach KeyName in KeyNames.Split(',') do
+                if KeyName in ['systemId', 'recordSystemId', 'id'] then
+                    RequestJson.Add(KeyName, Format(ExistingHeader.SystemId, 0, 4))
+                else
+                    RequestJson.Add(KeyName, ExistingHeader."No.");
+        Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Create", ExistingHeader."No.", RequestJson, ResponseJson);
+        NewNo := VerifyResponseAndHeader(ResponseJson, false, InTransitLocation.Code);
+        Assert.AreNotEqual(ExistingHeader."No.", NewNo, KeyNames + ': creates a new order.');
+        ExistingHeader.Get(ExistingHeader."No.");
+        Assert.AreEqual(FromLocation.Code, ExistingHeader."Transfer-from Code", KeyNames + ': existing order is unchanged.');
+        Assert.AreEqual(ToLocation.Code, ExistingHeader."Transfer-to Code", KeyNames + ': existing order is unchanged.');
+    end;
+
     [Test]
     procedure Create_MissingFromCode_ReturnsError()
     var

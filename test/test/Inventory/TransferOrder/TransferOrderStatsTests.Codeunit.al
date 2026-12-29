@@ -53,6 +53,84 @@ codeunit 96917 "Transfer Order Stats. Tests"
         Assert.AreEqual(25.0, QtyToken.AsValue().AsDecimal(), 'Total quantity should be 25');
     end;
 
+    /// <summary>Each identifier key the help lists selects the order on its own, and also beside its own subject (#372).</summary>
+    [Test]
+    procedure Issue372_EachIdentifierKey_SelectsTheOrder()
+    var
+        TransferHeader: Record "Transfer Header";
+        KeyName: Text;
+        KeyValue: Text;
+    begin
+        Initialize();
+        CreateOrder(TransferHeader);
+        foreach KeyName in 'documentNo,systemId,transferOrderNo,no,recordSystemId,id'.Split(',') do begin
+            KeyValue := TransferHeader."No.";
+            if KeyName in ['systemId', 'recordSystemId', 'id'] then
+                KeyValue := Format(TransferHeader.SystemId, 0, 4);
+            Assert.AreEqual('Success', StatisticsAnswer('', KeyName, KeyValue, TransferHeader."No."), KeyName);
+            Assert.AreEqual('Success', StatisticsAnswer(TransferHeader."No.", KeyName, KeyValue, TransferHeader."No."), KeyName + ' beside subject');
+        end;
+    end;
+
+    /// <summary>Every identifier sent must find the same order: an unknown one and one of another order are refused (#372).</summary>
+    [Test]
+    procedure Issue372_EveryIdentifierSent_MustFindTheSameOrder()
+    var
+        TransferHeader, OtherHeader : Record "Transfer Header";
+    begin
+        Initialize();
+        CreateOrder(TransferHeader);
+        CreateOrder(OtherHeader);
+        Assert.AreEqual('ConflictingIdentifiers', StatisticsAnswer(TransferHeader."No.", 'documentNo', OtherHeader."No.", ''), 'Two orders.');
+        Assert.AreEqual('RecordNotFound', StatisticsAnswer(TransferHeader."No.", 'documentNo', 'NO-SUCH-ORDER-372', ''), 'Unknown number beside a good subject.');
+        Assert.AreEqual('InvalidParameterFormat', StatisticsAnswer('', 'systemId', TransferHeader."No.", ''), 'A number as SystemId.');
+        Assert.AreEqual('MissingParameter', StatisticsAnswer('', 'documentNo', '', ''), 'An empty text counts as not sent.');
+    end;
+
+    /// <summary>A caller with Bifrost Full Access and the native business user permissions, not SUPER, selects the order by an alias (#372).</summary>
+    [Test]
+    procedure Issue372_RestrictedCaller_SelectsByAlias()
+    var
+        TransferHeader: Record "Transfer Header";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Answer, UnknownAnswer : Text;
+    begin
+        Initialize();
+        CreateOrder(TransferHeader);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        Answer := StatisticsAnswer('', 'transferOrderNo', TransferHeader."No.", TransferHeader."No.");
+        UnknownAnswer := StatisticsAnswer('', 'transferOrderNo', 'NO-SUCH-ORDER-372', '');
+        LowerPermissions.SetOutsideO365Scope();
+        Assert.AreEqual('Success', Answer, 'The order is found by its alias key.');
+        Assert.AreEqual('RecordNotFound', UnknownAnswer, 'An unknown number is refused.');
+    end;
+
+    local procedure CreateOrder(var TransferHeader: Record "Transfer Header")
+    var
+        FromLocation, ToLocation, InTransitLocation : Record Location;
+        Item: Record Item;
+    begin
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
+        Helper.CreateTransferHeader(TransferHeader, FromLocation.Code, ToLocation.Code, InTransitLocation.Code);
+        Helper.CreateTransferLine(TransferHeader, Item."No.", 2);
+    end;
+
+    local procedure StatisticsAnswer(Subject: Text[250]; KeyName: Text; KeyValue: Text; ExpectedNo: Text): Text
+    var
+        RequestJson, ResponseJson : JsonObject;
+        Token: JsonToken;
+    begin
+        RequestJson.Add(KeyName, KeyValue);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Statistics", Subject, RequestJson, ResponseJson);
+        if ResponseJson.Get('code', Token) then
+            exit(Token.AsValue().AsText());
+        ResponseJson.Get('documentNo', Token);
+        Assert.AreEqual(ExpectedNo, Token.AsValue().AsText(), 'The order that was read.');
+        ResponseJson.Get('status', Token);
+        exit(Token.AsValue().AsText());
+    end;
+
     /// <summary>Document lookup rejects a non-string identifier at the message boundary.</summary>
     [Test]
     procedure Statistics_NumericDocumentNo_ReturnsTypedError()

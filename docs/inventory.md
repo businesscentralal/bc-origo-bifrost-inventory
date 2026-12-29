@@ -123,6 +123,10 @@ Attribute creation accepts `overwrite` **inside an object in `attributes`**, not
 root. Use that flag intentionally to replace an existing value, or use
 `Inventory.Attribute.Update`. Help examples use the registered `Inventory.Attribute.*` names.
 
+## Select a transfer order
+
+`subject` is not used by `Inventory.TransferOrder.Create`. `Release`, `Reopen`, `Post`, `PreviewPost` and `Statistics` take the order number or its SystemId in `subject`, or in `data` as `documentNo` or `systemId`; every identifier that is sent must find the same order.
+
 ## Post part of a transfer order
 
 Send `Inventory.TransferOrder.Ship` with this data:

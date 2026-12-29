@@ -178,6 +178,32 @@ codeunit 96922 "Inv. Lookup Contract Tests"
         AssertDescriptionContains('Inventory.AssemblyOrder.Release', 'documentNo', 'ConflictingIdentifiers');
     end;
 
+    /// <summary>The five transfer order types list every key the lookup reads, first and in one order, and keep postingType (#372).</summary>
+    [Test]
+    procedure Issue372_TransferTypes_ListEveryIdentifierKey()
+    var
+        TypeName: Text;
+    begin
+        // [GIVEN] The composed contract; [WHEN] parameters is read; [THEN] the exact keys, all optional text, each saying what applies with subject.
+        AssertIdentifierKeys('Inventory.TransferOrder.Release', TransferKeys(), '');
+        AssertIdentifierKeys('Inventory.TransferOrder.Reopen', TransferKeys(), '');
+        AssertIdentifierKeys('Inventory.TransferOrder.Statistics', TransferKeys(), '');
+        AssertIdentifierKeys('Inventory.TransferOrder.Post', TransferKeys(), 'postingType,expectedCount');
+        AssertIdentifierKeys('Inventory.TransferOrder.PreviewPost', TransferKeys(), 'postingType');
+        foreach TypeName in 'Release,Reopen,Statistics,Post,PreviewPost'.Split(',') do begin
+            TypeName := 'Inventory.TransferOrder.' + TypeName;
+            AssertDescriptionContains(TypeName, 'documentNo', 'The transfer order number.');
+            AssertDescriptionContains(TypeName, 'documentNo', 'MissingParameter');
+            AssertDescriptionContains(TypeName, 'documentNo', 'RecordNotFound');
+            AssertDescriptionContains(TypeName, 'documentNo', 'ConflictingIdentifiers');
+            AssertDescriptionContains(TypeName, 'systemId', 'InvalidParameterFormat');
+            AssertDescriptionContains(TypeName, 'transferOrderNo', 'Alias of documentNo');
+            AssertDescriptionContains(TypeName, 'no', 'Alias of documentNo');
+            AssertDescriptionContains(TypeName, 'recordSystemId', 'Alias of systemId');
+            AssertDescriptionContains(TypeName, 'id', 'Alias of systemId');
+        end;
+    end;
+
     /// <summary>The three item attribute types list every key the item lookup reads, in the order it reads them (#336).</summary>
     [Test]
     procedure Issue336_AttributeTypes_ListEveryIdentifierKey()
@@ -197,17 +223,29 @@ codeunit 96922 "Inv. Lookup Contract Tests"
     /// <summary>AssemblyOrder.Create has no existing order to name: subject is not used and no target is listed (#336).</summary>
     [Test]
     procedure Issue336_AssemblyCreate_SubjectIsNotUsed()
+    begin
+        AssertSubjectNotUsed('Inventory.AssemblyOrder.Create', 'The assembly order is created from data; subject is not used.');
+    end;
+
+    /// <summary>TransferOrder.Create has no existing order to name: subject is not used and no target is listed (#372).</summary>
+    [Test]
+    procedure Issue372_TransferCreate_SubjectIsNotUsed()
+    begin
+        AssertSubjectNotUsed('Inventory.TransferOrder.Create', 'The transfer order is created from data; subject is not used.');
+    end;
+
+    local procedure AssertSubjectNotUsed(TypeName: Text; ExpectedDescription: Text)
     var
         Contract: JsonObject;
         Subject: JsonObject;
         Token: JsonToken;
     begin
-        ReadContract('Inventory.AssemblyOrder.Create', Contract);
+        ReadContract(TypeName, Contract);
         Contract.Get('envelope', Token);
         Token.AsObject().Get('subject', Token);
         Subject := Token.AsObject();
         Assert.AreEqual('notUsed', EntryText(Subject, 'use'), 'subject use');
-        Assert.AreEqual('The assembly order is created from data; subject is not used.', EntryText(Subject, 'description'), 'subject description');
+        Assert.AreEqual(ExpectedDescription, EntryText(Subject, 'description'), 'subject description');
         Subject.Get('forms', Token);
         Assert.AreEqual(0, Token.AsArray().Count(), 'subject forms');
         Assert.IsFalse(Contract.Contains('target'), 'No existing order is a target.');
@@ -268,6 +306,11 @@ codeunit 96922 "Inv. Lookup Contract Tests"
     local procedure AssemblyKeys(): Text
     begin
         exit('documentNo,systemId,assemblyOrderNo,no,recordSystemId,id');
+    end;
+
+    local procedure TransferKeys(): Text
+    begin
+        exit('documentNo,systemId,transferOrderNo,no,recordSystemId,id');
     end;
 
     local procedure ItemKeys(): Text

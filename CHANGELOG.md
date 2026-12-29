@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed - help lists every key that selects the transfer order (#372)
+
+- The `parameters` chapter of `Inventory.TransferOrder.Release`, `Reopen`, `Statistics`, `Post` and `PreviewPost` now lists `documentNo`, `systemId`, `transferOrderNo`, `no`, `recordSystemId` and `id`, before `postingType`. Each entry says what applies when `subject` is sent. How the order is selected does not change.
+- `Inventory.TransferOrder.Create` says that `subject` is not used and has no `target` chapter. A subject or an order key that is sent is still accepted and ignored.
+- Tests in codeunits 96913, 96917, 96921, 96922 and 96970. No new object IDs.
+
 ### Fixed - a posting preview uses up a posted document number (#377)
 
 - When the number series for posted documents had `Implementation` = `Sequence`, each `Inventory.AssemblyOrder.PreviewPost` and `Inventory.TransferOrder.PreviewPost` used one number. An assembly preview that Business Central refused could use one too. A rollback does not give such a number back, so the next posted document got a later number. The previews of an assembly order, a transfer shipment and a transfer receipt now post with the placeholder `***` and use no number. The answer is unchanged: `predictedNumbers` showed `***` before too. A posting number that is already stored on the assembly order is kept.
