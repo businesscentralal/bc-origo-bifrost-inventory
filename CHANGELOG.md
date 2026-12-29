@@ -9,6 +9,13 @@
 - New search words in English and Icelandic, the short description names expiration dates, the help has two expiration date examples and says what to do when `expirationDate` was left out.
 - Tests in codeunits 96974, `Inv. Guard Execute` and 97901. No new production object IDs (test permission set 97932 is new), message types or parameters. Documentation updated in `docs/inventory.md` and README.
 
+### Fixed - a posting preview uses up a posted document number (#377)
+
+- When the number series for posted documents had `Implementation` = `Sequence`, each `Inventory.AssemblyOrder.PreviewPost` and `Inventory.TransferOrder.PreviewPost` used one number. An assembly preview that Business Central refused could use one too. A rollback does not give such a number back, so the next posted document got a later number. The previews of an assembly order, a transfer shipment and a transfer receipt now post with the placeholder `***` and use no number. The answer is unchanged: `predictedNumbers` showed `***` before too. A posting number that is already stored on the assembly order is kept.
+- A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
+- The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
+- New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
+
 ### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
 
 - `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.
