@@ -161,8 +161,8 @@ codeunit 10077010 "Tracking Info Get Impl ori" implements "Msg Interface ori", "
         MissingNextStepTxt: Label 'Send the item number in data.itemNo and one of lotNo, serialNo or packageNo.', Comment = 'is-IS=Sendu vörunúmerið í data.itemNo og eitt af lotNo, serialNo eða packageNo.';
         FormatMsgTxt: Label 'A tracking number, variant code or item identifier has the wrong JSON type or is too long.', Comment = 'is-IS=Rakningarnúmer, afbrigðiskóði eða vöruauðkenni hefur rangt JSON-tag eða er of langt.';
         FormatNextStepTxt: Label 'Send JSON strings: variantCode at most 10 characters, lotNo, serialNo and packageNo at most 50.', Comment = 'is-IS=Sendu JSON-strengi: variantCode að hámarki 10 stafir, lotNo, serialNo og packageNo að hámarki 50.';
-        InvalidMsgTxt: Label 'More than one of lotNo, serialNo and packageNo is sent, or the Item Tracking domain is turned off.', Comment = 'is-IS=Fleiri en eitt af lotNo, serialNo og packageNo er sent, eða slökkt er á vörurakningarsviðinu.';
-        InvalidNextStepTxt: Label 'Send only one tracking number; turn the domain on from Inventory Setup.', Comment = 'is-IS=Sendu aðeins eitt rakningarnúmer; kveiktu á sviðinu í uppsetningu birgða.';
+        InvalidWhenLbl: Label 'More than one of lotNo, serialNo and packageNo is sent.', Locked = true;
+        InvalidFixLbl: Label 'Send only one tracking number.', Locked = true;
         NotFoundMsgTxt: Label 'The item cannot be found, or the tracking number has no information card for the item and variant.', Comment = 'is-IS=Varan finnst ekki, eða rakningarnúmerið hefur ekkert upplýsingaspjald fyrir vöruna og afbrigðið.';
         PermissionMsgTxt: Label 'The caller cannot read the item, the information card, item tracking comments or item ledger entries.', Comment = 'is-IS=Kallandi getur ekki lesið vöruna, upplýsingaspjaldið, rakningarathugasemdir eða vörufærslur.';
         NativeMsgTxt: Label 'Native item selection or table view error.', Comment = 'is-IS=Villa í vöruvali eða töflusýn Business Central.';
@@ -172,7 +172,7 @@ codeunit 10077010 "Tracking Info Get Impl ori" implements "Msg Interface ori", "
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, MissingWhenTxt, MissingNextStepTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, FormatMsgTxt, FormatNextStepTxt));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidMsgTxt, InvalidNextStepTxt));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidWhenLbl, InvalidFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundMsgTxt, NoCardNextStepTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionMsgTxt, PermissionNextStepTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, NativeMsgTxt, NativeWhenTxt, NativeNextStepTxt));

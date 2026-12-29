@@ -88,7 +88,6 @@ codeunit 10076865 "Revaluation Calc Impl ori" implements "Msg Interface ori", "M
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'itemNo is missing, empty, or not a JSON value.', 'Send the item number in data.itemNo.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No item has the number in itemNo.', 'Check the item number and send it again.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The Costing domain is turned off in Inventory Setup.', 'Turn on the Costing domain in Inventory Setup.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot read item ledger entries.', 'Request read permission on item ledger entries from an administrator.'));
         exit(true);
     end;
@@ -104,7 +103,6 @@ codeunit 10076865 "Revaluation Calc Impl ori" implements "Msg Interface ori", "M
         Effect.Add('changes', 'None. Sums the remaining quantity and value of the open item ledger entries of one item. No revaluation journal line is created or changed.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Read ori');
-        Preconditions.Add('The Costing domain is turned on in Inventory Setup.');
         Preconditions.Add('The caller can read item ledger entries.');
         Effect.Add('preconditions', Preconditions);
         exit(true);
@@ -155,7 +153,7 @@ codeunit 10076865 "Revaluation Calc Impl ori" implements "Msg Interface ori", "M
         Clear(Notes);
         Notes := 'Despite its name this type does not calculate a revaluation journal: it reads, and it creates or changes no journal line. It sums over all open item ledger entries of the item, so there is no filter on location, variant or date. ' +
             'Each entry is valued at its actual plus expected cost amount, scaled by its remaining quantity, so the value is only as current as the last cost adjustment; run Inventory.AdjustCost.Run first when costIsAdjusted from Inventory.Cost.Get is false. ' +
-            'The item may be blocked. The caller needs the Bifrost "Read-Only" permission set and read permission on item ledger entries, and the Costing domain must be on in Inventory Setup.';
+            'The item may be blocked. The caller needs the Bifrost "Read-Only" permission set and read permission on item ledger entries.';
         exit(true);
     end;
 
