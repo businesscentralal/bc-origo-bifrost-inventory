@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
+
+- `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.
+- Tests in codeunit 96946. No new object IDs.
+
 ### Fixed - refusals name the parameter, the value received, what was expected and the next step (#337)
 
 - Four refusals now answer a typed code instead of `BusinessCentralError`, checked before anything is written:
@@ -34,7 +39,6 @@
 
 - The test runner opens a fresh client session after a transport drop and resumes at the first incomplete codeunit, sharing at most two recoveries across opening, test-list loading and execution. Completed results stay once; recorded failures and incomplete results fail the job. Offline recovery checks run in the pipeline guard.
 - Pull requests build the product app from their own source instead of reusing a previous main build. No AL objects or object IDs changed.
-
 
 ### Fixed - Inventory.PhysInventoryOrder.Create refuses an unknown location (#382)
 

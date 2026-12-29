@@ -330,6 +330,7 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
         Quantity: Decimal;
         QtyPerUOM: Decimal;
         ReservedQuantity: Decimal;
+        ReservedQuantityBase: Decimal;
         SourceType: Integer;
         SourceSubtype: Integer;
         SourceLineNo: Integer;
@@ -439,11 +440,12 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
         if SourceType in [Database::"Prod. Order Line", Database::"Prod. Order Component"] then
             ReservationEntry.SetRange("Source Prod. Order Line", SourceProdOrderLine);
         ReservationEntry.SetRange("Reservation Status", ReservationEntry."Reservation Status"::Reservation);
-        ReservationEntry.SetLoadFields("Entry No.", Quantity);
+        ReservationEntry.SetLoadFields("Entry No.", Quantity, "Quantity (Base)");
         if ReservationEntry.FindSet() then
             repeat
                 EntryNos.Add(ReservationEntry."Entry No.");
                 ReservedQuantity += Abs(ReservationEntry.Quantity);
+                ReservedQuantityBase += Abs(ReservationEntry."Quantity (Base)");
             until ReservationEntry.Next() = 0;
         if EntryNos.Count() = 0 then begin
             Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NothingReservedErr, 'quantity', Format(Quantity, 0, 9), NothingReservedExpectedTok, NothingReservedNextStepTok);
@@ -458,7 +460,8 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
         ResponseJson.Add('locationCode', LocationCode);
         ResponseJson.Add('quantity', ReservedQuantity);
         ResponseJson.Add('requestedQuantity', Quantity);
-        ResponseJson.Add('fullAutoReservation', Process.GetFullAutoReservation());
+        // Native AutoReserve caps the request at the open quantity of the line and still reports it as full.
+        ResponseJson.Add('fullAutoReservation', ReservedQuantityBase >= Round(Quantity * QtyPerUOM, 0.00001));
         ResponseJson.Add('sourceType', SourceType);
         ResponseJson.Add('sourceSubtype', SourceSubtype);
         ResponseJson.Add('sourceNo', SourceNoText);
