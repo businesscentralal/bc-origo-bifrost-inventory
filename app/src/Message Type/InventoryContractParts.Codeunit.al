@@ -29,10 +29,10 @@ codeunit 10076919 "Inventory Contract Parts ori"
         AttributeUpdateNotesLbl: Label 'Update is intentionally limited to mappings that already exist. The operation is isolated through its write process.', Comment = 'is-IS=Uppfærsla nær aðeins til tenginga sem þegar eru til. Aðgerðin fer fram í aðskildu skrifferli.';
         TransferCreateNotesLbl: Label 'The request is all-or-nothing. When lines are supplied, field names are camelCase and the line limit is 200. Dates use YYYY-MM-DD.', Comment = 'is-IS=Beiðnin er framkvæmd í heild eða alls ekki. Þegar línur eru gefnar nota svæðisheiti camelCase og hámarksfjöldi lína er 200. Dagsetningar nota YYYY-MM-DD.';
         TransferPostNotesLbl: Label 'Non-direct orders require postingType Ship or Receive; ShipReceive is refused. Direct transfers ignore postingType. In BC 29, posting and preview use the order''s Direct Transfer Posting Type; later Inventory Setup changes do not change an existing order''s posting mode. BC 28 uses the Inventory Setup direct-transfer posting configuration as a fallback. A Receive that receives the last quantity deletes the transfer order; the response is still Success with postedReceiptNo and orderDeleted true. The call commits: it commits the transaction before posting starts, Business Central''s own posting commits as well, and Omit Commit is not honoured, so a successful posting cannot be rolled back. It requires Inv. Posting Gate in addition to the Bifrost "Full Access" permission set. Use Inventory.TransferOrder.PreviewPost first to see the entries.', Comment = 'is-IS=Pantanir án beins flutnings krefjast postingType Ship eða Receive; ShipReceive er hafnað. Beinir flutningar hunsa postingType. Í BC 29 nota bókun og forskoðun bókunartegund beins flutnings úr pöntuninni; síðari breytingar á birgðagrunni breyta ekki bókunarham fyrirliggjandi pöntunar. Í BC 28 er bókunarstilling beinna flutninga í birgðagrunni notuð til vara. Móttaka sem tekur við síðasta magninu eyðir millifærslupöntuninni; svarið er samt Success með postedReceiptNo og orderDeleted true. Kallið vistar breytingar: það vistar færslu áður en bókun hefst, bókun Business Central vistar einnig og Omit Commit er ekki virt, svo ekki er hægt að afturkalla heppnaða bókun. Það krefst heimildasafnsins „Bókunarhlið birgða“ auk „Aðgangur að öllum hlutum“ í Bifröst. Notaðu Inventory.TransferOrder.PreviewPost fyrst til að sjá færslurnar.';
-        TransferPreviewNotesLbl: Label 'A successful preview includes rollback true. Nothing is persisted, including posted document numbers. PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.', Comment = 'is-IS=Heppnuð forskoðun inniheldur rollback true. Ekkert er vistað, þar á meðal númer bókaðra skjala. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.';
+        TransferPreviewNotesLbl: Label 'A successful preview includes rollback true and leaves the order and its lines unchanged. It takes no number from the number series of posted transfer shipments and receipts; predictedNumbers shows *** instead of a number. The exception is a direct transfer that is posted as one document: Business Central always takes a number for it. When the number series for posted direct transfers uses the Sequence implementation, that number is not given back, so each such preview can use one number. PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.', Locked = true;
         AssemblyCreateNotesLbl: Label 'refreshLines defaults to true. PostingDate defaults to WorkDate when omitted. Quantity must be positive.', Comment = 'is-IS=refreshLines er sjálfgefið true. postingDate er vinnudagsetning þegar henni er sleppt. quantity verður að vera jákvætt.';
         AssemblyPostNotesLbl: Label 'Requires Inv. Posting Gate in addition to the Bifrost "Full Access" permission set. Optional postingDate replaces the posting date, and quantityToAssemble (used only when greater than zero) replaces the quantity to assemble on the order. A call that is refused or fails changes nothing: the order, its lines and its item tracking stay as they were before the call, also when the posting fails after it has started, and no entries are posted. A number already taken from a number series is not given back. A successful call commits and Omit Commit is not honoured, so the posting cannot be rolled back afterwards. Use Inventory.AssemblyOrder.PreviewPost first to see the entries.', Locked = true;
-        AssemblyPreviewNotesLbl: Label 'The preview is rolled back and does not create posted documents or ledger entries. postingDate and quantityToAssemble, when sent, are applied inside that preview and roll back with it, so the stored posting date and quantity to assemble stay unchanged. PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.', Comment = 'is-IS=Forskoðun er afturkölluð og stofnar hvorki bókuð skjöl né fjárhags- eða birgðafærslur. postingDate og quantityToAssemble, þegar þau eru send, eru notuð inni í forskoðuninni og afturköllast með henni, svo vistuð bókunardagsetning og magn til samsetningar haldast óbreytt. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.';
+        AssemblyPreviewNotesLbl: Label 'The preview is rolled back and does not create posted documents or ledger entries. It takes no number from the number series of posted assembly orders; predictedNumbers shows *** instead of a number. postingDate and quantityToAssemble, when sent, are applied inside that preview and roll back with it, so the stored posting date and quantity to assemble stay unchanged. PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.', Locked = true;
 
     /// <summary>Describes each field of the existing source-bound tracking selector.</summary>
     procedure TrackingSourceParameter() Parameter: JsonObject
@@ -68,22 +68,13 @@ codeunit 10076919 "Inventory Contract Parts ori"
             Subject.Add('use', 'notUsed');
             Subject.Add('forms', Forms);
             Subject.Add('description', 'The attribute definition is created from data; no subject record is used.');
-        end else begin
-            Forms.Add('guid');
-            if MessageType.StartsWith('Item.Attribute') or MessageType.StartsWith('Inventory.Attribute') then
-                Forms.Add('item no.')
-            else
-                Forms.Add('document no.');
-            Subject.Add('use', 'optional');
-            Subject.Add('forms', Forms);
-            if MessageType.StartsWith('Item.Attribute') or MessageType.StartsWith('Inventory.Attribute') then
-                Subject.Add('description', 'The subject identifies the item by number or SystemId; use data item identifiers when subject is omitted.')
-            else
-                if MessageType.StartsWith('Inventory.TransferOrder.') then
-                    Subject.Add('description', 'The subject identifies the transfer order by number or SystemId; use data document identifiers when subject is omitted.')
-                else
-                    Subject.Add('description', 'The subject identifies the assembly order by number or SystemId; use data document identifiers when subject is omitted.');
-        end;
+        end else
+            if MessageType = 'Inventory.AssemblyOrder.Create' then begin
+                Subject.Add('use', 'notUsed');
+                Subject.Add('forms', Forms);
+                Subject.Add('description', 'The assembly order is created from data; subject is not used.');
+            end else
+                AddRecordSubject(MessageType, Subject, Forms);
         Envelope.Add('subject', Subject);
         Envelope.Add('dataRequired', true);
         Envelope.Add('version', '1.0');
@@ -91,12 +82,30 @@ codeunit 10076919 "Inventory Contract Parts ori"
         exit(Envelope);
     end;
 
+    local procedure AddRecordSubject(MessageType: Text; var Subject: JsonObject; var Forms: JsonArray)
+    begin
+        Forms.Add('guid');
+        if MessageType.StartsWith('Item.Attribute') or MessageType.StartsWith('Inventory.Attribute') then
+            Forms.Add('item no.')
+        else
+            Forms.Add('document no.');
+        Subject.Add('use', 'optional');
+        Subject.Add('forms', Forms);
+        if MessageType.StartsWith('Item.Attribute') or MessageType.StartsWith('Inventory.Attribute') then
+            Subject.Add('description', 'The subject identifies the item by number or SystemId; use data item identifiers when subject is omitted.')
+        else
+            if MessageType.StartsWith('Inventory.TransferOrder.') then
+                Subject.Add('description', 'The subject identifies the transfer order by number or SystemId; use data document identifiers when subject is omitted.')
+            else
+                Subject.Add('description', 'The subject identifies the assembly order by number or SystemId; use data document identifiers when subject is omitted.');
+    end;
+
     /// <summary>Builds the existing target chapter for matching Inventory and legacy Item helper selectors.</summary>
     procedure GetTarget(MessageType: Text) Target: JsonArray
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        if MessageType in ['Item.AttributeDefinition.Create', 'Inventory.AttributeDefinition.Create'] then
+        if MessageType in ['Item.AttributeDefinition.Create', 'Inventory.AttributeDefinition.Create', 'Inventory.AssemblyOrder.Create'] then
             exit;
         if MessageType in ['Item.Attribute.Get', 'Inventory.Attribute.Get', 'Item.Attribute.Create', 'Inventory.Attribute.Create', 'Item.Attribute.Update', 'Inventory.Attribute.Update'] then begin
             Target.Add(ContractMgt.TargetEntry('subject', 'guid', 'The SystemId of the Item.'));
@@ -124,12 +133,14 @@ codeunit 10076919 "Inventory Contract Parts ori"
         case MessageType of
             'Item.Attribute.Get', 'Inventory.Attribute.Get':
                 begin
+                    AddItemKeys(false, Parameters);
                     Parameters.Add(ContractMgt.Parameter('includeUnassigned', 'boolean', false, 'Include defined attributes with no value assigned to the item. Default false.'));
                     Parameters.Add(ContractMgt.Parameter('attributeNames', 'array', false, 'Array of attribute names; only attributes with exactly these names are returned. When attributeIds is sent as well, only attributeNames is applied. A value that is not an array of non-blank names is refused with InvalidParameterFormat.'));
                     Parameters.Add(ContractMgt.Parameter('attributeIds', 'array', false, 'Array of numeric attribute ids; only these attributes are returned. Ignored when attributeNames is sent. An entry that is not a whole number, or a value that is not an array, is refused with InvalidParameterFormat.'));
                 end;
             'Item.Attribute.Create', 'Inventory.Attribute.Create':
                 begin
+                    AddItemKeys(true, Parameters);
                     Parameter := ContractMgt.Parameter('attributes', 'array', true, 'Attribute objects containing name or attributeId and value, numericValue or dateValue. Each object may set overwrite (default false) and createValueIfMissing (default false for missing Option values).');
                     Parameter.Add('children', AttributeChildren(true));
                     Parameters.Add(Parameter);
@@ -137,6 +148,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 end;
             'Item.Attribute.Update', 'Inventory.Attribute.Update':
                 begin
+                    AddItemKeys(true, Parameters);
                     Parameter := ContractMgt.Parameter('attributes', 'array', true, 'Existing mapping objects containing name or attributeId and value, numericValue or dateValue. Each object may set createValueIfMissing (default false for missing Option values).');
                     Parameter.Add('children', AttributeChildren(false));
                     Parameters.Add(Parameter);
@@ -183,18 +195,60 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Parameters.Add(ContractMgt.Parameter('quantityToAssemble', 'number', false, 'Optional quantity to assemble; used only when greater than zero.'));
                     Parameters.Add(ContractMgt.Parameter('refreshLines', 'boolean', false, 'Refresh component lines from the BOM. Default true.'));
                 end;
+            'Inventory.AssemblyOrder.RefreshLines', 'Inventory.AssemblyOrder.Release', 'Inventory.AssemblyOrder.Reopen', 'Inventory.AssemblyOrder.Statistics':
+                AddAssemblyOrderKeys(Parameters);
             'Inventory.AssemblyOrder.Post':
                 begin
+                    AddAssemblyOrderKeys(Parameters);
                     Parameters.Add(ContractMgt.Parameter('postingDate', 'string', false, 'Replacement posting date in YYYY-MM-DD format; the date on the order is used when omitted.'));
                     Parameters.Add(ContractMgt.Parameter('quantityToAssemble', 'number', false, 'Optional quantity to assemble, used only when greater than zero. Applied together with posting; a refused or failed call leaves the order unchanged.'));
                     AddExpectedCountParameter(CountUnitAssemblyOrder(), Parameters);
                 end;
             'Inventory.AssemblyOrder.PreviewPost':
                 begin
+                    AddAssemblyOrderKeys(Parameters);
                     Parameters.Add(ContractMgt.Parameter('postingDate', 'string', false, 'Replacement posting date in YYYY-MM-DD format, applied inside the rolled-back preview; the stored date is unchanged. The date on the order is used when omitted.'));
                     Parameters.Add(ContractMgt.Parameter('quantityToAssemble', 'number', false, 'Optional quantity to assemble for the preview, applied inside the rolled-back preview when greater than zero. The stored quantity is unchanged and nothing is posted.'));
                 end;
         end;
+    end;
+
+    /// <summary>The keys Foundation's assembly order lookup reads; every identifier that is sent must find the same order.</summary>
+    local procedure AddAssemblyOrderKeys(var Parameters: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+    begin
+        Parameters.Add(ContractMgt.Parameter('documentNo', 'string', false, 'The assembly order number. Send subject or at least one identifier key; without any of them the call is refused with MissingParameter. Every identifier sent, subject included, must find the same order: one that finds no order is refused with RecordNotFound, and two that find different orders with ConflictingIdentifiers. An empty text counts as not sent.'));
+        Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'The SystemId (GUID) of the assembly order, instead of subject or documentNo. If subject is sent as well, both must find the same order. A value that is not a GUID is refused with InvalidParameterFormat.'));
+        Parameters.Add(ContractMgt.Parameter('assemblyOrderNo', 'string', false, 'Alias of documentNo. If subject is sent as well, both must find the same order.'));
+        Parameters.Add(ContractMgt.Parameter('no', 'string', false, 'Alias of documentNo. If subject is sent as well, both must find the same order.'));
+        Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'Alias of systemId. If subject is sent as well, both must find the same order.'));
+        Parameters.Add(ContractMgt.Parameter('id', 'string', false, 'Alias of systemId. If subject is sent as well, both must find the same order.'));
+    end;
+
+    /// <summary>The keys Foundation's item lookup reads, in the order it reads them; the first selection sent applies.</summary>
+    local procedure AddItemKeys(ForWrite: Boolean; var Parameters: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        NoSelectionText: Text;
+        TableViewText: Text;
+        ReadNoSelectionTxt: Label 'Without any of them every item that is not blocked is returned.', Locked = true;
+        ReadTableViewTxt: Label 'Every item it selects is returned.', Locked = true;
+        WriteNoSelectionTxt: Label 'Without any of them the call is refused with MissingParameter.', Locked = true;
+        WriteTableViewTxt: Label 'The values are written to the first item it selects.', Locked = true;
+    begin
+        NoSelectionText := ReadNoSelectionTxt;
+        TableViewText := ReadTableViewTxt;
+        if ForWrite then begin
+            NoSelectionText := WriteNoSelectionTxt;
+            TableViewText := WriteTableViewTxt;
+        end;
+        Parameters.Add(ContractMgt.Parameter('itemNo', 'string', false, 'The item number. Not used when subject is sent. One selection applies, the first valid one in the order subject, itemNo, itemId, id, systemId, recordSystemId, tableView. ' + NoSelectionText));
+        Parameters.Add(ContractMgt.Parameter('itemId', 'string', false, 'The SystemId (GUID) of the item. Not used when subject or itemNo is sent. A value that is not a GUID, or is all zeros, is refused with InvalidParameterFormat, unless the request also has a valid selection.'));
+        Parameters.Add(ContractMgt.Parameter('id', 'string', false, 'Alias of itemId. Not used when subject, itemNo or a valid itemId is sent.'));
+        Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'Alias of itemId. Not used when subject, itemNo or a valid itemId or id is sent.'));
+        Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'Alias of itemId. Not used when subject, itemNo or a valid itemId, id or systemId is sent.'));
+        Parameters.Add(ContractMgt.Parameter('tableView', 'string', false, 'An Item table view. Not used when subject or another item key selects the item. ' + TableViewText));
     end;
 
     local procedure AttributeChildren(WithOverwrite: Boolean) Children: JsonArray
@@ -322,7 +376,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Fields.Add(ContractMgt.ResponseField('directTransfer', 'boolean', 'Whether the order is direct.'));
                     Fields.Add(ContractMgt.ResponseField('postingType', 'string', 'Ship, Receive or DirectTransfer as previewed.'));
                     Fields.Add(ContractMgt.ResponseField('lcyCode', 'string', 'The local currency code of the company.'));
-                    Field := ContractMgt.ResponseField('predictedNumbers', 'object', 'Predicted posted document numbers.');
+                    Field := ContractMgt.ResponseField('predictedNumbers', 'object', 'Posted document numbers as the preview shows them. *** stands for a number that is assigned when the order is posted.');
                     Field.Add('children', TransferPredictedChildren());
                     Fields.Add(Field);
                     Field := ContractMgt.ResponseField('totals', 'object', 'Predicted G/L totals when applicable.');
@@ -411,7 +465,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Fields.Add(ContractMgt.ResponseField('locationCode', 'string', 'Location code.'));
                     Fields.Add(ContractMgt.ResponseField('quantityToAssemble', 'decimal', 'Quantity to assemble on the order.'));
                     Fields.Add(ContractMgt.ResponseField('lcyCode', 'string', 'The local currency code of the company.'));
-                    Field := ContractMgt.ResponseField('predictedNumbers', 'object', 'Predicted posted document numbers.');
+                    Field := ContractMgt.ResponseField('predictedNumbers', 'object', 'Posted document numbers as the preview shows them. *** stands for a number that is assigned when the order is posted.');
                     Field.Add('children', AssemblyPredictedChildren());
                     Fields.Add(Field);
                     Field := ContractMgt.ResponseField('totals', 'object', 'Predicted G/L totals when applicable.');
@@ -843,7 +897,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 end;
             'Inventory.TransferOrder.PreviewPost':
                 begin
-                    SetEffect(Effect, 'read', 'Simulates posting inside a transaction that is always rolled back. Nothing is written, including posted document numbers.', true, 'BIFROST Full ori');
+                    SetEffect(Effect, 'read', 'Simulates posting inside a transaction that is always rolled back. No document or entry is kept. The preview of a direct transfer that is posted as one document can use one number of a number series with the Sequence implementation.', true, 'BIFROST Full ori');
                     Preconditions.Add('The order has at least one line.');
                 end;
             'Inventory.TransferOrder.Statistics':
@@ -1186,7 +1240,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Inventory.TransferOrder.Post':
                 Examples.Add(ContractMgt.Example('Ship a released transfer order', '{"type":"Inventory.TransferOrder.Post","data":{"expectedCount":1,"documentNo":"TO000456","postingType":"Ship"}}', '{"status":"Success","documentNo":"TO000456","postingType":"Ship","directTransfer":false,"postedShipmentNo":"109001","postedReceiptNo":"","orderDeleted":false,"postingDate":"2026-10-22"}'));
             'Inventory.TransferOrder.PreviewPost':
-                Examples.Add(ContractMgt.Example('Preview shipping a transfer order', '{"type":"Inventory.TransferOrder.PreviewPost","data":{"documentNo":"TO000456","postingType":"Ship"}}', '{"status":"Success","entryCount":2,"glEntryCount":0,"rollback":true,"documentNo":"TO000456","postingType":"Ship","predictedNumbers":{"postedShipmentNo":"109001"}}'));
+                Examples.Add(ContractMgt.Example('Preview shipping a transfer order', '{"type":"Inventory.TransferOrder.PreviewPost","data":{"documentNo":"TO000456","postingType":"Ship"}}', '{"status":"Success","entryCount":2,"glEntryCount":0,"rollback":true,"documentNo":"TO000456","postingType":"Ship","predictedNumbers":{"postedShipmentNo":"***"}}'));
             'Inventory.TransferOrder.Statistics':
                 Examples.Add(ContractMgt.Example('Read transfer order totals', '{"type":"Inventory.TransferOrder.Statistics","data":{"documentNo":"TO000456"}}', '{"status":"Success","documentNo":"TO000456","directTransfer":false,"statusValue":"Released","totals":{"lineCount":1,"quantity":10,"parcels":0,"netWeight":0,"grossWeight":0,"volume":0}}'));
             'Inventory.AssemblyOrder.Create':
@@ -1200,7 +1254,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
             'Inventory.AssemblyOrder.Post':
                 Examples.Add(ContractMgt.Example('Post an assembly order', '{"type":"Inventory.AssemblyOrder.Post","data":{"expectedCount":1,"documentNo":"AO000456","postingDate":"2026-10-22"}}', '{"status":"Success","documentNo":"AO000456","postedDocumentNo":"32000001","itemNo":"1000","postingDate":"2026-10-22","assembleToOrder":false}'));
             'Inventory.AssemblyOrder.PreviewPost':
-                Examples.Add(ContractMgt.Example('Preview posting an assembly order', '{"type":"Inventory.AssemblyOrder.PreviewPost","data":{"documentNo":"AO000456"}}', '{"status":"Success","entryCount":4,"glEntryCount":0,"rollback":true,"documentNo":"AO000456","itemNo":"1000","predictedNumbers":{"postedAssemblyNo":"32000001"}}'));
+                Examples.Add(ContractMgt.Example('Preview posting an assembly order', '{"type":"Inventory.AssemblyOrder.PreviewPost","data":{"documentNo":"AO000456"}}', '{"status":"Success","entryCount":4,"glEntryCount":0,"rollback":true,"documentNo":"AO000456","itemNo":"1000","predictedNumbers":{"postedAssemblyNo":"***"}}'));
             'Inventory.AssemblyOrder.Statistics':
                 Examples.Add(ContractMgt.Example('Read assembly order statistics', '{"type":"Inventory.AssemblyOrder.Statistics","data":{"documentNo":"AO000456"}}', '{"status":"Success","documentNo":"AO000456","itemNo":"1000","quantity":1,"orderStatus":"Open","status_":"Open","lines":{"total":3,"item":3,"resource":0,"text":0}}'));
         end;

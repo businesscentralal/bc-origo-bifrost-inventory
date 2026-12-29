@@ -22,6 +22,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         ConfirmReply: Boolean;
         ConfirmCount: Integer;
         ConfirmText: Text;
+        SessionLanguageId: Integer;
 
     [Test]
     procedure Default_NewSetupHasEveryDomainOff()
@@ -30,6 +31,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         Domain: Enum "Inventory Domain ori";
         Ordinal: Integer;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC01 | A new setup row has every switch off even when the company has items.
         ClearSources();
         CreateItem();
@@ -49,6 +51,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         Domain: Enum "Inventory Domain ori";
         Ordinal: Integer;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC01 | No row counts as off.
         Setup.DeleteAll(false);
         foreach Ordinal in Domain.Ordinals() do
@@ -61,9 +64,12 @@ codeunit 97901 "Inventory Suggest Setup Tests"
     var
         Reason: Text;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC02/AC06 | Transfer Orders rule both ways.
         ClearSources();
+        GlobalLanguage(1033);
         Assert.IsFalse(SuggestSetup.Evaluate("Inventory Domain ori"::TransferOrders, Reason), 'No locations: off.');
+        GlobalLanguage(SessionLanguageId);
         Assert.IsTrue(Reason.Contains('no in-transit location (Use As In-Transit)'), 'Reason names the in-transit location.');
         CreateLocation('ZZ267A', false);
         CreateLocation('ZZ267B', false);
@@ -71,7 +77,9 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         CreateLocation('ZZ267T', true);
         Assert.IsTrue(SuggestSetup.Evaluate("Inventory Domain ori"::TransferOrders, Reason), 'In-transit plus two other locations: on.');
         DeleteLocation('ZZ267B');
+        GlobalLanguage(1033);
         Assert.IsFalse(SuggestSetup.Evaluate("Inventory Domain ori"::TransferOrders, Reason), 'In-transit plus one other location: off.');
+        GlobalLanguage(SessionLanguageId);
         Assert.IsTrue(Reason.Contains('fewer than two other locations'), 'Reason names the missing locations.');
     end;
 
@@ -81,6 +89,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         BOMComponent: Record "BOM Component";
         Reason: Text;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC02/AC06 | Assembly rule both ways.
         ClearSources();
         Assert.IsFalse(SuggestSetup.Evaluate("Inventory Domain ori"::Assembly, Reason), 'No BOM: off.');
@@ -102,6 +111,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         Item: Record Item;
         Reason: Text;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC02/AC06 | Item Tracking rule both ways.
         ClearSources();
         CreateItem();
@@ -118,6 +128,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         ItemCharge: Record "Item Charge";
         Reason: Text;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC02/AC06 | Item Charge rule both ways.
         ClearSources();
         Assert.IsFalse(SuggestSetup.Evaluate("Inventory Domain ori"::ItemCharge, Reason), 'No charge: off.');
@@ -133,6 +144,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         InventoryPeriod: Record "Inventory Period";
         Reason: Text;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC02/AC06 | Inventory Period rule both ways.
         ClearSources();
         Assert.IsFalse(SuggestSetup.Evaluate("Inventory Domain ori"::InventoryPeriod, Reason), 'No period: off.');
@@ -150,6 +162,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         Ordinal: Integer;
         Checked: Integer;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC02/AC06 | Every other domain follows the item rule both ways.
         ClearSources();
         foreach Ordinal in Domain.Ordinals() do
@@ -171,6 +184,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         Reason: Text;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC05 | Reason texts exist in en-US and is-IS.
         ClearSources();
         PreviousLanguage := GlobalLanguage();
@@ -191,6 +205,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         UpgradeTagLibrary: Codeunit "Upgrade Tag Library";
         PerCompanyTags: List of [Code[250]];
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC03/AC06 | The tag runs once; install and upgrade register it.
         ClearSources();
         CreateItem();
@@ -222,6 +237,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         UpgradeTagLibrary: Codeunit "Upgrade Tag Library";
         Before: Text;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC03/AC06 | An existing row is the administrator's choice.
         ClearSources();
         CreateItem();
@@ -248,6 +264,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         Setup: Record "Inventory Setup ori";
         After: Text;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC02/AC06 | Manual Suggest Setup shows the proposal and applies after Yes; twice gives the same result.
         ClearSources();
         CreateItem();
@@ -256,7 +273,9 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         // [WHEN] The administrator answers No.
         ConfirmReply := false;
         ConfirmCount := 0;
+        GlobalLanguage(1033);
         Assert.IsFalse(SuggestSetup.RunWithConfirmation(Setup), 'No change after No.');
+        GlobalLanguage(SessionLanguageId);
         Setup.Get();
         Assert.IsFalse(Setup.Availability, 'Nothing applied after No.');
         Assert.AreEqual(1, ConfirmCount, 'The proposal was shown.');
@@ -283,6 +302,7 @@ codeunit 97901 "Inventory Suggest Setup Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Gate: Codeunit "Inventory Domain Gate ori";
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue267 AC06 / #36 | A type is listed only when its switch is on; execution is never refused for a switch.
         Setup.DeleteAll(false);
         Setup.InsertIfNotExists();
@@ -360,5 +380,13 @@ codeunit 97901 "Inventory Suggest Setup Tests"
     begin
         Location.Get(LocationCode);
         Location.Delete(false);
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }

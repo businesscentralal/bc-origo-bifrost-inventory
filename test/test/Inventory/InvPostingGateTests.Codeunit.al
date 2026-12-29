@@ -23,76 +23,89 @@ codeunit 96918 "Inv. Posting Gate Tests"
 
     var
         Assert: Codeunit "Library Assert";
+        SessionLanguageId: Integer;
 
     [Test]
     procedure OlderReclassificationCheck_Denied1033()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.Reclassification.Check", 1033);
     end;
 
     [Test]
     procedure OlderReclassificationCheck_Denied1039()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.Reclassification.Check", 1039);
     end;
 
     [Test]
     procedure OlderReclassificationPreviewPost_Denied1033()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.Reclassification.PreviewPost", 1033);
     end;
 
     [Test]
     procedure OlderReclassificationPreviewPost_Denied1039()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.Reclassification.PreviewPost", 1039);
     end;
 
     [Test]
     procedure OlderItemApplicationUnapply_Denied1033()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.ItemApplication.Unapply", 1033);
     end;
 
     [Test]
     procedure OlderItemApplicationUnapply_Denied1039()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.ItemApplication.Unapply", 1039);
     end;
 
     [Test]
     procedure OlderItemApplicationReapply_Denied1033()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.ItemApplication.Reapply", 1033);
     end;
 
     [Test]
     procedure OlderItemApplicationReapply_Denied1039()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.ItemApplication.Reapply", 1039);
     end;
 
     [Test]
     procedure OlderReclassificationPost_Denied1033()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.Reclassification.Post", 1033);
     end;
 
     [Test]
     procedure OlderReclassificationPost_Denied1039()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.Reclassification.Post", 1039);
     end;
 
     [Test]
     procedure OlderItemApplicationGet_Denied1033()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.ItemApplication.Get", 1033);
     end;
 
     [Test]
     procedure OlderItemApplicationGet_Denied1039()
     begin
+        InitializeLanguage();
         VerifyOlderDenied("Message Type ori"::"Inventory.ItemApplication.Get", 1039);
     end;
 
@@ -166,6 +179,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
         LibraryLowerPermissions.AddPermissionSet('BIFROST InvPost ori');
         Setup.InsertIfNotExists();
@@ -226,6 +240,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         Impl: Codeunit "Assembly Undo Post Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
     begin
+        InitializeLanguage();
         LowerToInvWrite(LibraryLowerPermissions);
         Assert.IsTrue(Header.WritePermission(), 'Document access must be present before checking the posting token.');
         Assert.IsFalse(Impl.IsEnabled(), 'Undo posts reversing entries and requires the posting token.');
@@ -238,6 +253,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         Impl: Codeunit "Transfer Undo Shpt Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
     begin
+        InitializeLanguage();
         LowerToInvWrite(LibraryLowerPermissions);
         Assert.IsTrue(Header.WritePermission(), 'Document access must be present before checking the posting token.');
         Assert.IsFalse(Impl.IsEnabled(), 'Undo posts reversing entries and requires the posting token.');
@@ -252,6 +268,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         AttributeTranslation: Record "Item Attr. Value Translation";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
     begin
+        InitializeLanguage();
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
         Assert.IsTrue(ItemAttribute.ReadPermission(), 'Read role must retain attribute read.');
         Assert.IsTrue(AttributeValue.ReadPermission(), 'Read role must retain value read.');
@@ -272,6 +289,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         AttributeTranslation: Record "Item Attr. Value Translation";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
     begin
+        InitializeLanguage();
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
         Assert.IsTrue(ItemAttribute.WritePermission(), 'Full role must retain attribute writes.');
         Assert.IsTrue(AttributeValue.WritePermission(), 'Full role must retain value writes.');
@@ -286,6 +304,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         PostImpl: Codeunit "Transfer Order Post Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
     begin
+        InitializeLanguage();
         // [SCENARIO] TransferOrder.Post is disabled when the caller cannot write the inventory posting token.
         LowerToInvWrite(LibraryLowerPermissions);
         Assert.IsTrue(TransferHeader.WritePermission(), 'Transfer Header write must be present so IsEnabled tests the gate');
@@ -299,6 +318,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         PostImpl: Codeunit "Assembly Order Post Impl ori";
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
     begin
+        InitializeLanguage();
         // [SCENARIO] AssemblyOrder.Post is disabled when the caller cannot write the inventory posting token.
         LowerToInvWrite(LibraryLowerPermissions);
         Assert.IsTrue(AssemblyHeader.WritePermission(), 'Assembly Header write must be present so IsEnabled tests the gate');
@@ -315,6 +335,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         CodeToken: JsonToken;
         ErrorToken: JsonToken;
     begin
+        InitializeLanguage();
         // [SCENARIO] Denial names BIFROST InvPost ori, carries PermissionDenied, and does not mention BIFROST ItemPost ori.
         LowerToInvWrite(LibraryLowerPermissions);
         TempArgument.Init();
@@ -340,6 +361,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         DomainSetup: Codeunit "Inventory Test Library ori";
     begin
+        InitializeLanguage();
         // [SCENARIO] TransferOrder.PreviewPost stays enabled and does not return the posting-denied error.
         LibraryLowerPermissions.SetOutsideO365Scope();
         DomainSetup.EnableTransferOrders();
@@ -348,8 +370,8 @@ codeunit 96918 "Inv. Posting Gate Tests"
 
         PrepareUnlicensedArgument(TempArgument);
         asserterror PreviewImpl.ExecuteBifrostTask(TempArgument);
-        Assert.AreNotEqual(0, StrPos(GetLastErrorText(), 'license'), 'Expected the license check, not a posting-gate denial');
-        Assert.AreEqual(0, StrPos(GetLastErrorText(), 'Posting denied'), 'Preview must not be blocked by the posting gate');
+        AssertLicenseRefusal(GetLastErrorText(), 'Expected the license check, not a posting-gate denial');
+        Assert.AreEqual(0, StrPos(TempArgument.GetResponseText(), 'PermissionDenied'), 'Preview must not be blocked by the posting gate');
     end;
 
     [Test]
@@ -360,6 +382,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         DomainSetup: Codeunit "Inventory Test Library ori";
     begin
+        InitializeLanguage();
         // [SCENARIO] AssemblyOrder.PreviewPost stays enabled and does not return the posting-denied error.
         LibraryLowerPermissions.SetOutsideO365Scope();
         DomainSetup.EnableAssembly();
@@ -368,8 +391,8 @@ codeunit 96918 "Inv. Posting Gate Tests"
 
         PrepareUnlicensedArgument(TempArgument);
         asserterror PreviewImpl.ExecuteBifrostTask(TempArgument);
-        Assert.AreNotEqual(0, StrPos(GetLastErrorText(), 'license'), 'Expected the license check, not a posting-gate denial');
-        Assert.AreEqual(0, StrPos(GetLastErrorText(), 'Posting denied'), 'Preview must not be blocked by the posting gate');
+        AssertLicenseRefusal(GetLastErrorText(), 'Expected the license check, not a posting-gate denial');
+        Assert.AreEqual(0, StrPos(TempArgument.GetResponseText(), 'PermissionDenied'), 'Preview must not be blocked by the posting gate');
     end;
 
     [Test]
@@ -380,6 +403,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         Impl: Codeunit "Adjust Cost Run Impl ori";
     begin
+        InitializeLanguage();
         // [SCENARIO] #182 AC01/AC02: with the Costing domain on and the caller allowed, an unlicensed call stops at the license check before report 795 runs.
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
         LibraryLowerPermissions.AddPermissionSet('BIFROST InvPost ori');
@@ -390,7 +414,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         LibraryLowerPermissions.AddPermissionSet('Inv Cost Write Test');
         PrepareUnlicensedArgument(TempArgument);
         asserterror Impl.ExecuteBifrostTask(TempArgument);
-        Assert.AreNotEqual(0, StrPos(GetLastErrorText(), 'license'), 'Expected the license check before any costing work');
+        AssertLicenseRefusal(GetLastErrorText(), 'Expected the license check before any costing work');
     end;
 
     [Test]
@@ -401,6 +425,7 @@ codeunit 96918 "Inv. Posting Gate Tests"
         LibraryLowerPermissions: Codeunit "Library - Lower Permissions";
         Impl: Codeunit "Cost To GL Post Impl ori";
     begin
+        InitializeLanguage();
         // [SCENARIO] #182 AC01/AC02: with the Costing domain on and the caller allowed, an unlicensed call stops at the license check before report 1002 runs.
         LibraryLowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
         LibraryLowerPermissions.AddPermissionSet('BIFROST InvPost ori');
@@ -411,7 +436,19 @@ codeunit 96918 "Inv. Posting Gate Tests"
         LibraryLowerPermissions.AddPermissionSet('Inv Cost Write Test');
         PrepareUnlicensedArgument(TempArgument);
         asserterror Impl.ExecuteBifrostTask(TempArgument);
-        Assert.AreNotEqual(0, StrPos(GetLastErrorText(), 'license'), 'Expected the license check before any costing work');
+        AssertLicenseRefusal(GetLastErrorText(), 'Expected the license check before any costing work');
+    end;
+
+    local procedure AssertLicenseRefusal(ActualError: Text; FailureMessage: Text)
+    var
+        TempUnlicensedArgument: Record "Message Argument ori" temporary;
+    begin
+        // Foundation translates the refusal, so the expected text is Foundation's own in the session language.
+        // Call this after the type ran: asserterror rolls back the test's setup.
+        PrepareUnlicensedArgument(TempUnlicensedArgument);
+        asserterror TempUnlicensedArgument.AssertIsLicensed();
+        Assert.AreNotEqual('', GetLastErrorText(), 'Foundation returned no license refusal');
+        Assert.AreEqual(GetLastErrorText(), ActualError, FailureMessage);
     end;
 
     local procedure LowerToInvWrite(var LibraryLowerPermissions: Codeunit "Library - Lower Permissions")
@@ -426,5 +463,13 @@ codeunit 96918 "Inv. Posting Gate Tests"
         TempArgument.Init();
         TempArgument.Version := "Message Version ori"::"1.0";
         TempArgument.Insert(true);
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }

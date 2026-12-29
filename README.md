@@ -197,7 +197,7 @@ Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Upps
 1. Install Bifrost Foundation 28.0.3.530 or later and complete its setup (Bifröst Setup).
 2. Install Bifrost Inventory. The install code creates the **Inventory Setup** record in every
    company, and Bifröst Setup lists the app with **Inventory Setup** as its setup page.
-3. Open **Inventory Setup** (search for *Inventory Setup*, or open it from Bifröst Setup) and switch
+3. Open **Inventory Setup** from the **Bifröst** page (**Setup** > **Inventory Setup**) or from Bifröst Setup, and switch
    the domains on or off: Attributes, Transfer Orders, Assembly, Reservations, Item Tracking,
    Physical Inventory, Costing, Reclassification, Item Application, Inventory Period, Item Price,
    Item Reference, Availability, Item Charge, Item Category, Item Substitution, Purchase Returns and Catalog Items.
@@ -383,6 +383,7 @@ Physical inventory orders (#113) add codeunits **10076960–10076964**: `Phys Or
 | 10076897–10076900, 10077010 | Item tracking | Assign, Availability Get, Delete, Get; `Tracking Info Get Impl ori` (10077010) |
 | 10076994 | Item tracing | `Item Tracing Get Impl ori` |
 | 10076901–10076908 | Transfer orders | Preview Post, Create, Post, Reopen, Statistics, `Transfer Post Subscriber ori`, Release, Reopen process |
+| 10076968 | Transfer orders | `Transfer Preview No. ori` (no posted document number is used by a preview) |
 | 10076909–10076911 | Undo | Assembly, transfer shipment, transfer receipt |
 | 10076949, 10076939, 10076946 | Planning worksheet | `Plan Wksh Calc Impl ori`, `Plan Wksh Carry Impl ori`, `Req. Worksheet Engine ori` |
 | 10076931–10076932 | Items | `Item Create Impl ori`, `Item Create Proc ori` (`Inventory.Item.Create`) |
@@ -653,6 +654,8 @@ enum extension 10076849; tests 96947.
 | 97924, 97925 | Test permission sets | `Inv Price List User`, `Inv Feature Status` (#392) |
 | 97926 | Test codeunit | `Price List Product Tests ori` (#361) |
 | 97926 | Test permission set | `Inv Price Prod User` (#361) |
+| 97960 | Test codeunit | `Price List Source Tests ori` (#409) |
+| 97960 | Test permission set | `Inv Price Cust Read` (#409) |
 
 See [price-list maintenance](docs/price-lists.md) for native sales/purchase field mapping and activation refusals.
 

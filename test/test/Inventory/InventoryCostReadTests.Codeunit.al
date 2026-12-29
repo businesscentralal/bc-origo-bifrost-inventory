@@ -20,6 +20,7 @@ codeunit 96936 "Inventory Cost Read Tests"
         Assert: Codeunit "Library Assert";
         LibraryInventory: Codeunit "Library - Inventory";
         CostRead: Codeunit "Inventory Cost Read ori";
+        SessionLanguageId: Integer;
 
     /// <summary>Cost fields include the invariant costing method and calculated native status flags.</summary>
     [Test]
@@ -31,6 +32,7 @@ codeunit 96936 "Inventory Cost Read Tests"
         Row: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         // Story #4 AC1 | Time: independent | Risk: current card costs are not historical valuation.
         CreateItem(Item);
         Request.Add('itemNo', Item."No.");
@@ -60,6 +62,7 @@ codeunit 96936 "Inventory Cost Read Tests"
         Aliases: List of [Text];
         Alias: Text;
     begin
+        InitializeLanguage();
         // Story #4 AC1 | Time: independent | Risk: Foundation selection semantics.
         CreateItem(Item);
         Aliases.Add('itemId');
@@ -87,6 +90,7 @@ codeunit 96936 "Inventory Cost Read Tests"
         TempSystemIdArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         // Story #4 AC1 | Time: independent | Risk: contradictory identifiers must follow documented precedence.
         CreateItem(Item);
         CreateItem(OtherItem);
@@ -114,11 +118,12 @@ codeunit 96936 "Inventory Cost Read Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         // Story #4 AC1 | Time: independent | Risk: multi-item contract.
         CreateItem(Item);
         CreateItem(OtherItem);
         Item.SetFilter("No.", '%1|%2', Item."No.", OtherItem."No.");
-        Request.Add('tableView', Item.GetView(true));
+        Request.Add('tableView', EnglishView(Item));
         InitArgument(TempArgument);
         TempArgument.SetRequestJson(Request);
         CostRead.ReadCosts(TempArgument);
@@ -136,6 +141,7 @@ codeunit 96936 "Inventory Cost Read Tests"
         Request: JsonObject;
         Response: JsonObject;
     begin
+        InitializeLanguage();
         // Story #4 AC2 | Time: independent | Risk: no customer fixture dependency.
         Request.Add('itemId', Format(CreateGuid(), 0, 4));
         InitArgument(TempArgument);
@@ -153,6 +159,7 @@ codeunit 96936 "Inventory Cost Read Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         // Story #4 optional filters | Time: independent | Risk: malformed request must not widen selection.
         Request.ReadFrom('{"locationFilter":{}}');
         InitArgument(TempArgument);
@@ -177,6 +184,7 @@ codeunit 96936 "Inventory Cost Read Tests"
         ValueCount: Integer;
         ModifiedAt: DateTime;
     begin
+        InitializeLanguage();
         // Story #4 native quantity | Time: WorkDate() and prior day | Risk: costs remain current at asOfDate.
         CreateItem(Item);
         PostStock(Item."No.", WorkDate() - 1, 2, '');
@@ -221,6 +229,7 @@ codeunit 96936 "Inventory Cost Read Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         // Story #4 native variant filter | Time: WorkDate() | Risk: exact variant must not become a filter expression.
         CreateItem(Item);
         LibraryInventory.CreateItemVariant(Variant, Item."No.");
@@ -250,6 +259,7 @@ codeunit 96936 "Inventory Cost Read Tests"
     [Test]
     procedure Scenario_AC01_FIFO_NativeSnapshotIsReadOnlyInBothLanguages()
     begin
+        InitializeLanguage();
         // Story #4 AC1 | Time: WorkDate for owned stock posting | Risk: None.
         VerifyNativeMethodSnapshot("Costing Method"::FIFO, 'FIFO');
     end;
@@ -258,6 +268,7 @@ codeunit 96936 "Inventory Cost Read Tests"
     [Test]
     procedure Scenario_AC01_LIFO_NativeSnapshotIsReadOnlyInBothLanguages()
     begin
+        InitializeLanguage();
         // Story #4 AC1 | Time: WorkDate for owned stock posting | Risk: None.
         VerifyNativeMethodSnapshot("Costing Method"::LIFO, 'LIFO');
     end;
@@ -266,6 +277,7 @@ codeunit 96936 "Inventory Cost Read Tests"
     [Test]
     procedure Scenario_AC01_Average_NativeSnapshotIsReadOnlyInBothLanguages()
     begin
+        InitializeLanguage();
         // Story #4 AC1 | Time: WorkDate for owned stock posting | Risk: None.
         VerifyNativeMethodSnapshot("Costing Method"::Average, 'Average');
     end;
@@ -274,6 +286,7 @@ codeunit 96936 "Inventory Cost Read Tests"
     [Test]
     procedure Scenario_AC01_Standard_NativeSnapshotIsReadOnlyInBothLanguages()
     begin
+        InitializeLanguage();
         // Story #4 AC1 | Time: WorkDate for owned stock posting | Risk: None.
         VerifyNativeMethodSnapshot("Costing Method"::Standard, 'Standard');
     end;
@@ -282,6 +295,7 @@ codeunit 96936 "Inventory Cost Read Tests"
     [Test]
     procedure Scenario_AC01_Specific_NativeSnapshotIsReadOnlyInBothLanguages()
     begin
+        InitializeLanguage();
         // Story #4 AC1 | Time: WorkDate for owned serial stock posting | Risk: None.
         VerifyNativeMethodSnapshot("Costing Method"::Specific, 'Specific');
     end;
@@ -469,5 +483,24 @@ codeunit 96936 "Inventory Cost Read Tests"
         Assert.IsTrue(Row.Get(Name, Token), Name);
         Row.WriteTo(Serialized);
         Assert.AreEqual(Expected, Token.AsValue().AsDecimal(), Name + ': ' + Serialized);
+    end;
+
+    local procedure EnglishView(var Item: Record Item) View: Text
+    var
+        SessionLanguage: Integer;
+    begin
+        // A table view takes English field names; GetView(true) returns the captions of the current language.
+        SessionLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        View := Item.GetView(true);
+        GlobalLanguage(SessionLanguage);
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }

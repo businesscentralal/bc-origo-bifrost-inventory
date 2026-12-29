@@ -195,6 +195,11 @@ README "Objects" lists every object with its ID. In short:
 - Test codeunit 97914 `Inv. Perm. Refusal Tests`: one permission refusal test per message type.
 - Test permission sets 97914 `Inv Refuse Read`, 97915 `Inv Refuse Post`, 97916 `Inv Refuse Nonstock`, 97917 `Inv Refuse Exec`, 97918 `Inv Refuse Item` and 97919 `Inv Refuse No Item`. 97920 is claimed by PR #365.
 
+## Issue 377 object claims (Finnr, 27.12.2026)
+
+- Codeunit 10076968 `Transfer Preview No. ori`: placeholder number for the transfer shipment and receipt, bound only during a posting preview.
+- Test codeunit 97936 `Preview Number Tests ori`. Checked main `4302195` and the open PRs before allocation.
+
 ## Issue 337 object claim (Nár, 27.12.2026)
 
 - Test codeunit 97922 `Inv. 337 Refusal Tests ori`. Checked main `99c227f` and the open PRs #381, #387, #388, #390 and #391 before allocation.
@@ -215,3 +220,7 @@ README "Objects" lists every object with its ID. In short:
 ## Issue 392 object claims (Nýráðr, 27.12.2026)
 
 - Test codeunits 97923 `Price Feature Handler ori` (manual subscriber; answers for the one-way feature, never turn the feature on) and 97924 `Price Feature Perm Tests ori`; test permission sets 97924 `Inv Price List User` and 97925 `Inv Feature Status`.
+
+## Issue 409 object claims (Nár, 29.12.2026)
+
+- Test codeunit 97960 `Price List Source Tests ori` and test permission set 97960 `Inv Price Cust Read`. The story named 97927, which PR #429 also claims. Checked main `3b33374` and the 16 open PRs before allocation.
