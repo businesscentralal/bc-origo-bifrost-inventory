@@ -76,6 +76,13 @@
 - Two dates that fit, calculated forward from the shipment date or back from the receipt date, are stored as sent on the header and the lines. A request with one of the dates, or none, works as before.
 - The help of both parameters and the errors chapter describe the rule. Tests in codeunit 96913.
 
+### Fixed - refusals name the parameter and a next step (#347, #362)
+
+- `Inventory.Price.Update` answers its own refusals with their own code instead of `BusinessCentralError`: `MissingParameter` (no item selected), `InvalidParameterFormat` (a selection key is null, blank or not text), `UnknownParameter`, `AmbiguousRecord` (several items), `PreconditionFailed` on `allowBlocked` (blocked item) and `PermissionDenied` (no write permission on items, or a restricted Unit Price field). Errors that Business Central raises keep `BusinessCentralError`. Under Omit Commit these refusals are now an answer, not a raised error; nothing is written before them.
+- `Inventory.Transfer.UndoShipment` and `Inventory.Transfer.UndoReceipt` answer `MissingParameter` for an absent, null or blank `documentNo` and `InvalidParameterFormat` for an array, an object or a Boolean. `UndoReceipt` used to answer a conversion error for these (#362). An unknown number reports the value that was sent. The next step for a receipt is a new transfer order, because a posted receipt cannot be undone.
+- `Inventory.TransferOrder.Release` answers `PreconditionFailed` on `documentNo` for an open order that has no line with a quantity; it used to answer `BusinessCentralError`.
+- `Inventory.Reservation.Cancel` gives a next step when `entryNo` is missing or malformed, or when the entry is not a reservation. The codes are unchanged.
+- The help errors lists and the Icelandic texts follow. Tests in codeunits 96914, 96915, 96933, 96939, 96946 and 96970. No new object IDs.
 
 ### Fixed - Sales.ReturnOrder.CreateFromPosted returns the requested quantity of a split shipment (#364)
 
@@ -91,6 +98,7 @@
 - The next step names the Feature Management page, in English and Icelandic. An already active or a missing list gets the same answer, not a next step to a price-list page that cannot be opened.
 - The help of both types and `docs/price-lists.md` name the feature as a precondition.
 - New test objects: codeunits 97923 `Price Feature Handler ori` and 97924 `Price Feature Perm Tests ori`, permission sets 97924 `Inv Price List User` and 97925 `Inv Feature Status`; further tests in codeunit 96987. No new app object IDs.
+
 ### Fixed - Inventory.Reservation.AutoReserve suggests a next step that fits the refusal (#383)
 
 - Every `PreconditionFailed` refusal of a sales line told the caller to change the item's Reserve setting. Only the refusal for Reserve set to Never still does. A line without an outstanding quantity asks for a sales order line with an outstanding quantity (also in `expected`). A line that is not on a sales order, is not an item line, has no inventory item, is a drop shipment or special order, or has no shipment date gets its own next step, in English and Icelandic. Codeunit `Reserv. AutoReserve Proc ori` (10076896).

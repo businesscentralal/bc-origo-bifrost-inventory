@@ -76,4 +76,29 @@ codeunit 96915 "Transfer Order Release Tests"
         Assert.AreEqual('Released', StatusBeforeToken.AsValue().AsText(), 'statusBefore should be Released');
         Assert.AreEqual('Released', StatusAfterToken.AsValue().AsText(), 'statusAfter should be Released');
     end;
+
+    /// <summary>Issue 347 AC7: an order without a line that has a quantity is refused with a next step and stays open.</summary>
+    [Test]
+    procedure Issue347_Release_NothingToRelease_IsCoded()
+    var
+        FromLocation: Record Location;
+        ToLocation: Record Location;
+        InTransitLocation: Record Location;
+        Item: Record Item;
+        TransferHeader: Record "Transfer Header";
+        DocumentNo: Code[20];
+    begin
+        // [GIVEN] An open transfer order without lines
+        Initialize();
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 10);
+        Helper.CreateTransferHeader(TransferHeader, FromLocation.Code, ToLocation.Code, InTransitLocation.Code);
+        DocumentNo := TransferHeader."No.";
+        Helper.VerifyRefusal("Message Type ori"::"Inventory.TransferOrder.Release", DocumentNo, '{}', 'PreconditionFailed', 'documentNo', DocumentNo);
+        // [GIVEN] Its only line has no quantity
+        Helper.CreateTransferLine(TransferHeader, Item."No.", 0);
+        Helper.VerifyRefusal("Message Type ori"::"Inventory.TransferOrder.Release", DocumentNo, '{}', 'PreconditionFailed', 'documentNo', DocumentNo);
+        // [THEN] The order is still open
+        TransferHeader.Get(DocumentNo);
+        Assert.AreEqual(TransferHeader.Status::Open, TransferHeader.Status, 'The refused order stays open.');
+    end;
 }
