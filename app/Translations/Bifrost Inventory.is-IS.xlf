@@ -573,6 +573,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Forskoðar bókun samsetningar án frágangs; notaðu Post til að framkvæma óafturkræfa notkun íhluta og framleiðslu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Doc Prev. Post Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3173342289 - Method 3433924492 - NamedType 248647599" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The due date %1 is before the work date %2 on one or more component lines.</source>
+          <target>Eindaginn %1 er á undan vinnudagsetningunni %2 í einni eða fleiri íhlutalínum.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = due date of the component line, %2 = work date, both as YYYY-MM-DD; is-IS=Eindaginn %1 er á undan vinnudagsetningunni %2 í einni eða fleiri íhlutalínum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Due Date Warning ori - Method AddWarnings - NamedType DueDateBeforeWorkDateMsg</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2748083792 - Method 3873931489 - NamedType 1425329136" size-unit="char" translate="yes" xml:space="preserve">
           <source>Assembly order %1 is released, so its lines cannot be refreshed.</source>
           <target>Samsetningarpöntun %1 er útgefin og því er ekki hægt að endurnýja línur hennar.</target>
@@ -2540,6 +2546,12 @@
           <target>Virkjaðu aðeins sviðin sem þú þarft. Önnur svið mega vera óvirk; bókun þarf einnig heimildasafnið BIFROST InvPost ori.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Virkjaðu aðeins sviðin sem þú þarft. Önnur svið mega vera óvirk; bókun þarf einnig heimildasafnið BIFROST InvPost ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory App Status ori - Method GetAppStatus - NamedType OptionalDomainsTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1078444909 - Method 589592733 - NamedType 834416176" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inventory Setup cannot be read. An administrator can assign the BIFROST Read ori permission set.</source>
+          <target>Ekki er hægt að lesa Uppsetningu birgða. Kerfisstjóri getur úthlutað heimildasafninu BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að lesa Uppsetningu birgða. Kerfisstjóri getur úthlutað heimildasafninu BIFROST Read ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory App Status ori - Method GetAppStatus - NamedType SetupUnreadableTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 3621259247" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item %1 is blocked. Set allowBlocked=true only when the blocked-item change is intended.</source>

@@ -207,16 +207,41 @@ codeunit 10076888 "Reclass Post Impl ori" implements "Msg Interface ori", "Msg D
     procedure GetResponse(var Response: JsonObject): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Field: JsonObject;
+        Children: JsonArray;
         Fields: JsonArray;
     begin
         Clear(Response);
         Response.Add('contentType', 'text/json');
         Fields.Add(ContractMgt.ResponseField('status', 'string', 'Success when the batch was posted.'));
         Fields.Add(ContractMgt.ResponseField('journalTemplateName', 'string', 'The template that was posted, as read from the request.'));
-        Fields.Add(ContractMgt.ResponseField('itemRegisterNo', 'integer', 'Number of the item register that the posting created.'));
-        Fields.Add(ContractMgt.ResponseField('postedLineCount', 'integer', 'Number of journal lines that were posted.'));
-        Fields.Add(ContractMgt.ResponseField('result', 'array', 'One entry per posted line with systemId, lineNo, itemNo, quantity, from and to location, bin, lot, serial and package, and tracking.'));
         Fields.Add(ContractMgt.ResponseField('journalBatchName', 'string', 'The batch that was posted, as read from the request.'));
+        Fields.Add(ContractMgt.ResponseField('templateName', 'string', 'The journal template of the selected batch.'));
+        Fields.Add(ContractMgt.ResponseField('batchName', 'string', 'The selected journal batch.'));
+        Fields.Add(ContractMgt.ResponseField('postedLineCount', 'integer', 'Number of journal lines that were posted.'));
+        Fields.Add(ContractMgt.ResponseField('itemRegisterNo', 'integer', 'Number of the item register that the posting created.'));
+        Fields.Add(ContractMgt.ResponseField('fromEntryNo', 'integer', 'First item ledger entry number of the register.'));
+        Fields.Add(ContractMgt.ResponseField('toEntryNo', 'integer', 'Last item ledger entry number of the register.'));
+        Fields.Add(ContractMgt.ResponseField('fromPhysInventoryEntryNo', 'integer', 'First physical inventory ledger entry number of the register; 0 when the posting created none.'));
+        Fields.Add(ContractMgt.ResponseField('toPhysInventoryEntryNo', 'integer', 'Last physical inventory ledger entry number of the register; 0 when the posting created none.'));
+        Field := ContractMgt.ResponseField('result', 'array', 'The lines that were posted, as they were before posting.');
+        Children.Add(ContractMgt.ResponseField('systemId', 'string', 'SystemId of the journal line.'));
+        Children.Add(ContractMgt.ResponseField('lineNo', 'integer', 'Line number in the batch.'));
+        Children.Add(ContractMgt.ResponseField('itemNo', 'string', 'Item number of the line.'));
+        Children.Add(ContractMgt.ResponseField('quantity', 'decimal', 'The quantity of the line that was moved.'));
+        Children.Add(ContractMgt.ResponseField('locationCode', 'string', 'Location code of the line.'));
+        Children.Add(ContractMgt.ResponseField('newLocationCode', 'string', 'New location code of the line.'));
+        Children.Add(ContractMgt.ResponseField('binCode', 'string', 'Bin code of the line.'));
+        Children.Add(ContractMgt.ResponseField('newBinCode', 'string', 'New bin code of the line.'));
+        Children.Add(ContractMgt.ResponseField('lotNo', 'string', 'Lot number; empty when the line has no single tracking assignment.'));
+        Children.Add(ContractMgt.ResponseField('newLotNo', 'string', 'New lot number.'));
+        Children.Add(ContractMgt.ResponseField('serialNo', 'string', 'Serial number; empty when the line has no single tracking assignment.'));
+        Children.Add(ContractMgt.ResponseField('newSerialNo', 'string', 'New serial number.'));
+        Children.Add(ContractMgt.ResponseField('packageNo', 'string', 'Package number; empty when the line has no single tracking assignment.'));
+        Children.Add(ContractMgt.ResponseField('newPackageNo', 'string', 'New package number.'));
+        Children.Add(ContractMgt.ResponseField('tracking', 'array', 'Every item tracking assignment of the line: lotNo, newLotNo, serialNo, newSerialNo, packageNo, newPackageNo and quantityBase.'));
+        Field.Add('children', Children);
+        Fields.Add(Field);
         Response.Add('fields', Fields);
         exit(true);
     end;
@@ -311,8 +336,8 @@ codeunit 10076888 "Reclass Post Impl ori" implements "Msg Interface ori", "Msg D
         Examples.Add(ContractMgt.Example(
             'Post the reclassification batch DEFAULT',
             '{"type":"Inventory.Reclassification.Post","data":{"expectedCount":1,"journalTemplateName":"RECLASS","journalBatchName":"DEFAULT"}}',
-            '{"status":"Success","journalTemplateName":"RECLASS","journalBatchName":"DEFAULT"}'));
-        Examples.Add(ContractMgt.Example(ParameterExample1Lbl, '{"type":"Inventory.Reclassification.Post","data":{"expectedCount":1,"journalTemplateName":"RECLASS","journalBatchName":"DEFAULT","lineSystemIds":["11111111-1111-1111-1111-111111111111"]}}', '{"status":"Success","journalTemplateName":"RECLASS","journalBatchName":"DEFAULT"}'));
+            '{"status":"Success","templateName":"RECLASS","batchName":"DEFAULT","postedLineCount":1,"itemRegisterNo":1250,"fromEntryNo":8812,"toEntryNo":8813,"fromPhysInventoryEntryNo":0,"toPhysInventoryEntryNo":0,"result":[{"systemId":"6f1c1d2e-0000-0000-0000-000000000001","lineNo":10000,"itemNo":"1000","quantity":2,"locationCode":"BLUE","newLocationCode":"RED","binCode":"","newBinCode":"","lotNo":"","newLotNo":"","serialNo":"","newSerialNo":"","packageNo":"","newPackageNo":"","tracking":[]}],"journalTemplateName":"RECLASS","journalBatchName":"DEFAULT"}'));
+        Examples.Add(ContractMgt.Example(ParameterExample1Lbl, '{"type":"Inventory.Reclassification.Post","data":{"expectedCount":1,"journalTemplateName":"RECLASS","journalBatchName":"DEFAULT","lineSystemIds":["11111111-1111-1111-1111-111111111111"]}}', '{"status":"Success","templateName":"RECLASS","batchName":"DEFAULT","postedLineCount":1,"itemRegisterNo":1250,"fromEntryNo":8812,"toEntryNo":8813,"fromPhysInventoryEntryNo":0,"toPhysInventoryEntryNo":0,"result":[{"systemId":"11111111-1111-1111-1111-111111111111","lineNo":10000,"itemNo":"1000","quantity":2,"locationCode":"BLUE","newLocationCode":"RED","binCode":"","newBinCode":"","lotNo":"","newLotNo":"","serialNo":"","newSerialNo":"","packageNo":"","newPackageNo":"","tracking":[]}],"journalTemplateName":"RECLASS","journalBatchName":"DEFAULT"}'));
         exit(true);
     end;
 
