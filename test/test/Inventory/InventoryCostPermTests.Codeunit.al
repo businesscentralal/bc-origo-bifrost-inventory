@@ -185,6 +185,26 @@ codeunit 96933 "Inventory Cost Perm. Tests"
         Assert.IsTrue(PriceImpl.IsEnabled(), 'Shipping full role grants execution and native Item rights allow discovery.');
     end;
 
+    /// <summary>Issue 347: without write permission on items the price refusal is coded on itemNo and has a next step.</summary>
+    [Test]
+    procedure Issue347_PriceUpdate_ReadOnlyCaller_IsCodedOnItemNo()
+    var
+        Item: Record Item;
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        EnglishError: Text;
+        EnglishNextStep: Text;
+        IcelandicError: Text;
+        IcelandicNextStep: Text;
+    begin
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Read ori');
+        LowerPermissions.AddPermissionSet('Inv Cost Read Test');
+        Assert.IsFalse(Item.WritePermission(), 'The caller cannot write items.');
+        VerifyPriceWriteDenied(1033, EnglishError, EnglishNextStep);
+        VerifyPriceWriteDenied(1039, IcelandicError, IcelandicNextStep);
+        Assert.AreNotEqual(EnglishError, IcelandicError, 'The error text is translated.');
+        Assert.AreNotEqual(EnglishNextStep, IcelandicNextStep, 'The next step is translated.');
+    end;
+
     /// <summary>A restricted read caller can resolve dedicated cost/price hints without being granted card writes.</summary>
     [Test]
     procedure CostFieldHints_ReadCaller_KeepWritePermissionsAbsent()
@@ -199,6 +219,39 @@ codeunit 96933 "Inventory Cost Perm. Tests"
         Assert.IsFalse(Item.WritePermission(), 'Hint access confers no native card writes.');
         Assert.IsTrue(TempArgument.GetDedicatedMessageTypeHintForField(Database::Item, Item.FieldNo("Unit Cost")).Contains('Inventory.Cost.Update'), 'Restricted read caller can execute the hint subscriber.');
         Assert.AreEqual('Inventory.Price.Update', TempArgument.GetDedicatedMessageTypeHintForField(Database::Item, Item.FieldNo("Unit Price")), 'Read caller can discover the price hint.');
+    end;
+
+    local procedure VerifyPriceWriteDenied(LanguageId: Integer; var ErrorText: Text; var NextStep: Text)
+    var
+        TempArgument: Record "Message Argument ori" temporary;
+        CardWrite: Codeunit "Inventory Card Write ori";
+        Request: JsonObject;
+        Response: JsonObject;
+        Token: JsonToken;
+        PreviousLanguage: Integer;
+    begin
+        Request.Add('unitPrice', 20);
+        TempArgument.Init();
+        TempArgument.Version := "Message Version ori"::"1.0";
+        TempArgument.Subject := 'X347';
+        TempArgument.Insert(true);
+        TempArgument.SetRequestJson(Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        CardWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        AssertPermissionDenied(TempArgument);
+        Response := TempArgument.GetResponseJson();
+        Response.Get('parameter', Token);
+        Assert.AreEqual('itemNo', Token.AsValue().AsText(), 'parameter');
+        Response.Get('received', Token);
+        Assert.AreEqual('X347', Token.AsValue().AsText(), 'received');
+        Response.Get('error', Token);
+        ErrorText := Token.AsValue().AsText();
+        Assert.AreNotEqual('', ErrorText, 'error');
+        Response.Get('nextStep', Token);
+        NextStep := Token.AsValue().AsText();
+        Assert.AreNotEqual('', NextStep, 'nextStep');
     end;
 
     local procedure AssertPermissionDenied(var Argument: Record "Message Argument ori")

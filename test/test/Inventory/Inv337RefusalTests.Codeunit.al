@@ -96,7 +96,6 @@ codeunit 97922 "Inv. 337 Refusal Tests ori"
     end;
 
     [Test]
-    [HandlerFunctions('MessageHandler')]
     procedure AC2_AssemblyCreate_DefaultLocation_DecidesTheBin()
     var
         ParentItem, ComponentItem : Record Item;

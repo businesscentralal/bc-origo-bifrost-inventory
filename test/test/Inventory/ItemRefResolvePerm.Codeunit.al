@@ -17,6 +17,7 @@ codeunit 96951 "Item Ref. Resolve Perm"
 
     var
         Assert: Codeunit "Library Assert";
+        SessionLanguageId: Integer;
 
     [Test]
     procedure WithoutInvRead_ReturnsPermissionDenied()
@@ -28,6 +29,7 @@ codeunit 96951 "Item Ref. Resolve Perm"
         CodeToken: JsonToken;
         NextStepToken: JsonToken;
     begin
+        InitializeLanguage();
         Assert.IsFalse(ResolveImpl.IsEnabled(), 'Resolve should be disabled without item reference read');
 
         TempArgument.Init();
@@ -36,11 +38,21 @@ codeunit 96951 "Item Ref. Resolve Perm"
         RequestJson.Add('referenceNo', 'ANY');
         TempArgument.SetRequestJson(RequestJson);
 
+        GlobalLanguage(1033);
         ResolveImpl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.IsTrue(ResponseJson.Get('code', CodeToken), 'code missing');
         Assert.AreEqual('PermissionDenied', CodeToken.AsValue().AsText(), 'code');
         Assert.IsTrue(ResponseJson.Get('nextStep', NextStepToken), 'nextStep missing');
         Assert.AreNotEqual(0, StrPos(NextStepToken.AsValue().AsText(), 'the Bifrost "Read-Only" permission set with Inventory read permissions'), NextStepToken.AsValue().AsText());
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }

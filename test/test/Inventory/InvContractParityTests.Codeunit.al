@@ -3,6 +3,8 @@ namespace Origo.Bifrost.Inventory.Test;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
 using Microsoft.Inventory.Ledger;
+using Microsoft.Inventory.Location;
+using Microsoft.Inventory.Transfer;
 using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
 using System.Reflection;
@@ -546,13 +548,76 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
     [Test]
     procedure Scenario_AC02_NativeValidation_IsCoded()
     var
-        DomainSetup: Codeunit "Inventory Test Library ori";
+        FromLocation: Record Location;
+        ToLocation: Record Location;
+        InTransitLocation: Record Location;
+        Item: Record Item;
+        TransferHeader: Record "Transfer Header";
+        Helper: Codeunit "Transfer Order Test Helper";
         Request: JsonObject;
     begin
-        // Time: none | Risk: malformed selection fails before business writes; no fixture is reused.
-        DomainSetup.EnableItemPrice();
-        Request.Add('unitPrice', 1);
-        AssertRuntimeError("Message Type ori"::"Inventory.Price.Update", Request, 'BusinessCentralError');
+        // Time: none | Risk: Business Central itself refuses to release an order without an in-transit code (#347: our
+        // own refusals in Inventory.Price.Update have their own codes now, so they no longer prove this).
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 10);
+        Helper.CreateTransferHeader(TransferHeader, FromLocation.Code, ToLocation.Code, InTransitLocation.Code);
+        Helper.CreateTransferLine(TransferHeader, Item."No.", 1);
+        TransferHeader."In-Transit Code" := '';
+        TransferHeader.Modify(false);
+        Request.Add('documentNo', TransferHeader."No.");
+        AssertRuntimeError("Message Type ori"::"Inventory.TransferOrder.Release", Request, 'BusinessCentralError');
+        TransferHeader.Get(TransferHeader."No.");
+        Assert.AreEqual(TransferHeader.Status::Open, TransferHeader.Status, 'The refused order stays open.');
+    end;
+
+    /// <summary>Issue384: Foundation refuses an undeclared key for every type that is not read only, so help lists that code.</summary>
+    [Test]
+    procedure Scenario_384_EveryChangingType_ErrorsListUnknownParameter()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        MessageType: Enum "Message Type ori";
+        Contract: JsonObject;
+        EffectObject: JsonObject;
+        Token: JsonToken;
+        Entry: JsonToken;
+        Offenders: Text;
+        ChangingCount: Integer;
+        Found: Integer;
+    begin
+        // Issue384 | Time: no date dependency | Risk: metadata only, no data touched.
+        foreach MessageType in InventoryTypes() do begin
+            Clear(Contract);
+            ContractMgt.GetContract(MessageType, Contract);
+            Contract.Get('effect', Token);
+            EffectObject := Token.AsObject();
+            if TextOf(EffectObject, 'effect') <> 'read' then begin
+                ChangingCount += 1;
+                Found := 0;
+                foreach Entry in ArrayOf(Contract, 'errors') do
+                    if TextOf(Entry.AsObject(), 'code') = 'UnknownParameter' then
+                        Found += 1;
+                if Found <> 1 then
+                    Offenders += TypeNameOf(MessageType) + ' (' + Format(Found) + '); ';
+            end;
+        end;
+        Assert.IsTrue(ChangingCount >= 7, 'The changing types are checked.');
+        Assert.AreEqual('', Offenders, 'Every changing type lists UnknownParameter exactly once.');
+    end;
+
+    /// <summary>Issue384: the seven reported types refuse an unknown key with the code that their help lists.</summary>
+    [Test]
+    procedure Scenario_384_ReportedTypes_RefuseUnknownKey()
+    var
+        Request: JsonObject;
+    begin
+        // Issue384 | Time: no date dependency | Risk: the refusal happens before execution, no data touched.
+        Request.Add('bogusParam', 1);
+        AssertRuntimeError("Message Type ori"::"Inventory.PhysInventoryOrder.Create", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Inventory.PhysInventoryOrder.Finish", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Inventory.PhysInventoryOrder.Post", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Inventory.Tracking.Assign", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Inventory.Tracking.Delete", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Purchase.Requisition.Calculate", Request, 'UnknownParameter');
+        AssertRuntimeError("Message Type ori"::"Purchase.Requisition.CarryOut", Request, 'UnknownParameter');
     end;
 
     local procedure AssertRuntimeError(MessageType: Enum "Message Type ori"; Request: JsonObject; ExpectedCode: Text)
