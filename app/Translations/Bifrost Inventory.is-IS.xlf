@@ -3429,6 +3429,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Óþekkt birgðalesaðgerð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Read Process ori - NamedType UnknownOperationErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2744971959 - NamedType 1910414138" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost Inventory: Data.Records.Set also writes item prices and costs (Unit Price, Unit Cost, Standard Cost, Last Direct Cost), price list headers and lines, item categories, item attributes with their values, translations and mappings, item variants, item references, stockkeeping units and Inventory Setup. Reservation entries, tracking specifications and item charge assignments stay closed. Data.Records.Set cannot create a new item attribute; use Inventory.AttributeDefinition.Create.</source>
+          <target>Bifröst birgðir: Data.Records.Set skrifar einnig vöruverð og kostnaðarverð (einingarverð, kostnaðarverð einingar, staðlað kostnaðarverð, síðasta innkaupsverð), verðlistahausa og verðlistalínur, vöruflokka, eigindir vöru ásamt gildum, þýðingum og vörpunum, afbrigði vöru, vörutilvísanir, birgðageymsluvörur og Uppsetningu birgða. Frátekningarfærslur, rakningarlýsingar og úthlutanir kostnaðarauka eru áfram lokaðar. Data.Records.Set getur ekki stofnað nýja eigind vöru; notaðu Inventory.AttributeDefinition.Create.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst birgðir: Data.Records.Set skrifar einnig vöruverð og kostnaðarverð (einingarverð, kostnaðarverð einingar, staðlað kostnaðarverð, síðasta innkaupsverð), verðlistahausa og verðlistalínur, vöruflokka, eigindir vöru ásamt gildum, þýðingum og vörpunum, afbrigði vöru, vörutilvísanir, birgðageymsluvörur og Uppsetningu birgða. Frátekningarfærslur, rakningarlýsingar og úthlutanir kostnaðarauka eru áfram lokaðar. Data.Records.Set getur ekki stofnað nýja eigind vöru; notaðu Inventory.AttributeDefinition.Create.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Setup Restrict ori - NamedType SetupModeScopeTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 136850631 - NamedType 1568167631" size-unit="char" translate="yes" xml:space="preserve">
           <source>already on</source>
           <target>þegar virkt</target>
@@ -10875,6 +10881,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = source type, for example Customer, is-IS=Sendu í sourceNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í sourceType.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType MissingSourceNextLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1446474097 - NamedType 1111271506" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Price list %1 keeps the status %2, because Business Central did not confirm the change. Check the price list for duplicate lines, then change the status again.</source>
+          <target>Verðlisti %1 heldur stöðunni %2 því Business Central staðfesti ekki breytinguna. Athugaðu hvort línur verðlistans séu tvíteknar og breyttu stöðunni síðan aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = price list code, %2 = current status, is-IS=Verðlisti %1 heldur stöðunni %2 því Business Central staðfesti ekki breytinguna. Athugaðu hvort línur verðlistans séu tvíteknar og breyttu stöðunni síðan aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Restrict ori - NamedType StatusNotChangedErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2602827820 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Updates an item unit price.</source>
           <target>Uppfærir einingarverð vöru. (uppfæra vöruverð).</target>
@@ -17882,18 +17894,6 @@
           <target>Bókunarhlið birgða</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Bókunarhlið birgða</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST InvPost ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2744971959 - NamedType 1910414138" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Bifrost Inventory: Data.Records.Set also writes item prices and costs (Unit Price, Unit Cost, Standard Cost, Last Direct Cost), price list headers and lines, item categories, item attributes with their values, translations and mappings, item variants, item references, stockkeeping units and Inventory Setup. Reservation entries, tracking specifications and item charge assignments stay closed. Data.Records.Set cannot create a new item attribute; use Inventory.AttributeDefinition.Create.</source>
-          <target>Bifröst birgðir: Data.Records.Set skrifar einnig vöruverð og kostnaðarverð (einingarverð, kostnaðarverð einingar, staðlað kostnaðarverð, síðasta innkaupsverð), verðlistahausa og verðlistalínur, vöruflokka, eigindir vöru ásamt gildum, þýðingum og vörpunum, afbrigði vöru, vörutilvísanir, birgðageymsluvörur og Uppsetningu birgða. Frátekningarfærslur, rakningarlýsingar og úthlutanir kostnaðarauka eru áfram lokaðar. Data.Records.Set getur ekki stofnað nýja eigind vöru; notaðu Inventory.AttributeDefinition.Create.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst birgðir: Data.Records.Set skrifar einnig vöruverð og kostnaðarverð (einingarverð, kostnaðarverð einingar, staðlað kostnaðarverð, síðasta innkaupsverð), verðlistahausa og verðlistalínur, vöruflokka, eigindir vöru ásamt gildum, þýðingum og vörpunum, afbrigði vöru, vörutilvísanir, birgðageymsluvörur og Uppsetningu birgða. Frátekningarfærslur, rakningarlýsingar og úthlutanir kostnaðarauka eru áfram lokaðar. Data.Records.Set getur ekki stofnað nýja eigind vöru; notaðu Inventory.AttributeDefinition.Create.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Setup Restrict ori - NamedType SetupModeScopeTxt</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1446474097 - NamedType 1111271506" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Price list %1 keeps the status %2, because Business Central did not confirm the change. Check the price list for duplicate lines, then change the status again.</source>
-          <target>Verðlisti %1 heldur stöðunni %2 því Business Central staðfesti ekki breytinguna. Athugaðu hvort línur verðlistans séu tvíteknar og breyttu stöðunni síðan aftur.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = price list code, %2 = current status, is-IS=Verðlisti %1 heldur stöðunni %2 því Business Central staðfesti ekki breytinguna. Athugaðu hvort línur verðlistans séu tvíteknar og breyttu stöðunni síðan aftur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Restrict ori - NamedType StatusNotChangedErr</note>
         </trans-unit>
       </group>
     </body>
