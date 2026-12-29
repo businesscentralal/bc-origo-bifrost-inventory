@@ -110,6 +110,7 @@ codeunit 10076942 "Requisition Carry Impl ori" implements "Msg Interface ori", "
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'A required worksheet selector or date is absent.', 'Supply the named parameter.'));
@@ -118,6 +119,7 @@ codeunit 10076942 "Requisition Carry Impl ori" implements "Msg Interface ori", "
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The selection is empty or contains an unsafe action or existing-document link.', 'Select only new purchase or transfer suggestions without existing-document links.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'Native worksheet or order permissions are missing.', 'Ask an administrator for native worksheet and order permissions.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Native calculation or order creation failed.', NativeNextLbl));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

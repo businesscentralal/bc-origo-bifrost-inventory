@@ -25,6 +25,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         LibraryInventory: Codeunit "Library - Inventory";
         LibraryCosting: Codeunit "Library - Costing";
         Revaluation: Codeunit "Inventory Native Journal ori";
+        SessionLanguageId: Integer;
 
     /// <summary>Issue 306 AC2/AC3: the Icelandic dispatcher preview preserves the native rollback guarantees.</summary>
     [Test]
@@ -32,16 +33,23 @@ codeunit 96941 "Inventory Revaluation Tests"
     var
         SavedLanguage: Integer;
     begin
+        InitializeLanguage();
         // Story 306 AC2/AC3 | Time: WorkDate | Risk: Outbound routing persists native preview changes.
         SavedLanguage := GlobalLanguage();
         GlobalLanguage(1039);
-        Scenario_AC05_Preview_RollsBackNativeLedgerChanges();
+        PreviewAndAssertRollback();
         GlobalLanguage(SavedLanguage);
     end;
 
     /// <summary>Native preview captures revaluation value entries and preserves journal/ledger rows exactly.</summary>
     [Test]
     procedure Scenario_AC05_Preview_RollsBackNativeLedgerChanges()
+    begin
+        InitializeLanguage();
+        PreviewAndAssertRollback();
+    end;
+
+    local procedure PreviewAndAssertRollback()
     var
         Item: Record Item;
         Batch: Record "Item Journal Batch";
@@ -99,6 +107,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         CreateProposal(Item, Batch, Line);
         CreateProposal(OtherItem, OtherBatch, OtherLine);
         InitArgument(TempArgument, Batch, Request);
@@ -145,6 +154,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         ValuesBefore: Integer;
         RegistersBefore: Integer;
     begin
+        InitializeLanguage();
         CreateProposal(Item, Batch, Line);
         InvalidLine := Line;
         InvalidLine."Line No." += 10000;
@@ -171,11 +181,13 @@ codeunit 96941 "Inventory Revaluation Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateBatch(Batch, Batch."Template Type"::Item);
         InitArgument(TempArgument, Batch, Request);
         Commit();
         asserterror Revaluation.PostRevaluation(TempArgument);
-        Assert.ExpectedError('Revaluation');
+        // The native refusal names the template type by its caption in the session language.
+        Assert.ExpectedError(Format(Batch."Template Type"::Revaluation));
     end;
 
     /// <summary>Preview refuses a non-Revaluation journal before native work.</summary>
@@ -186,11 +198,13 @@ codeunit 96941 "Inventory Revaluation Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateBatch(Batch, Batch."Template Type"::Item);
         InitArgument(TempArgument, Batch, Request);
         Commit();
         asserterror Revaluation.PreviewRevaluation(TempArgument);
-        Assert.ExpectedError('Revaluation');
+        // The native refusal names the template type by its caption in the session language.
+        Assert.ExpectedError(Format(Batch."Template Type"::Revaluation));
     end;
 
     /// <summary>The process rolls back an error after actual native value-entry insertion, not merely prevalidation.</summary>
@@ -207,6 +221,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         Request: JsonObject;
         ValuesBefore: Integer;
     begin
+        InitializeLanguage();
         CreateProposal(Item, Batch, Line);
         ValuesBefore := ValueEntry.Count();
         InitArgument(TempArgument, Batch, Request);
@@ -226,6 +241,7 @@ codeunit 96941 "Inventory Revaluation Tests"
     [Test]
     procedure Revaluation_LIFO_NativePreviewAndPost()
     begin
+        InitializeLanguage();
         VerifyCostingMethod("Costing Method"::LIFO);
     end;
 
@@ -233,6 +249,7 @@ codeunit 96941 "Inventory Revaluation Tests"
     [Test]
     procedure Revaluation_Average_NativePreviewAndPost()
     begin
+        InitializeLanguage();
         VerifyCostingMethod("Costing Method"::Average);
     end;
 
@@ -240,6 +257,7 @@ codeunit 96941 "Inventory Revaluation Tests"
     [Test]
     procedure Revaluation_Standard_NativePreviewAndPost()
     begin
+        InitializeLanguage();
         VerifyCostingMethod("Costing Method"::Standard);
     end;
 
@@ -247,6 +265,7 @@ codeunit 96941 "Inventory Revaluation Tests"
     [Test]
     procedure Revaluation_Specific_NativeSerialPreviewAndPost()
     begin
+        InitializeLanguage();
         VerifyCostingMethod("Costing Method"::Specific);
     end;
 
@@ -331,6 +350,7 @@ codeunit 96941 "Inventory Revaluation Tests"
     [Test]
     procedure Issue354_Reval_RepeatPost_RefusesEmptyBatch_1033()
     begin
+        InitializeLanguage();
         VerifyRepeatedPost(1033, 'The revaluation batch has no lines to post.');
     end;
 
@@ -338,6 +358,7 @@ codeunit 96941 "Inventory Revaluation Tests"
     [Test]
     procedure Issue354_Reval_RepeatPost_RefusesEmptyBatch_1039()
     begin
+        InitializeLanguage();
         VerifyRepeatedPost(1039, 'Endurmatskeyrslan hefur engar línur til að bóka.');
     end;
 
@@ -351,6 +372,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         Request: JsonObject;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1033);
         PostThenKeepLeftover(Batch, Line);
@@ -377,6 +399,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         Response: JsonObject;
         ResponseText: Text;
     begin
+        InitializeLanguage();
         PostThenKeepLeftover(Batch, Line);
         Assert.IsTrue(Revaluation.HasNoPostableLines(Line), 'The leftover line alone is nothing to post.');
         Line.Quantity := 1;
@@ -409,6 +432,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         ResponseText: Text;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1033);
         CreateBatch(Batch, Batch."Template Type"::Revaluation);
@@ -648,5 +672,13 @@ codeunit 96941 "Inventory Revaluation Tests"
         CalculateValue.SetTableView(Item);
         CalculateValue.UseRequestPage(false);
         CalculateValue.Run();
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }
