@@ -6,6 +6,8 @@ using Origo.Bifrost;
 codeunit 10076957 "Inventory App Status ori"
 {
     Access = Internal;
+    InherentEntitlements = X;
+    InherentPermissions = X;
 
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Help Apps Events ori", 'OnGetAppStatus', '', false, false)]
     local procedure GetAppStatus(AppId: Guid; Detail: Boolean; var AppStatus: Codeunit "Help App Status ori")
@@ -17,10 +19,20 @@ codeunit 10076957 "Inventory App Status ori"
         OpenSetupTxt: Label 'Open Inventory Setup and enable the domains your company needs. Suggest Setup can help you choose.', Comment = 'is-IS=Opnaðu Uppsetningu birgða og virkjaðu sviðin sem fyrirtækið þarf. Tillaga að uppsetningu getur hjálpað þér að velja.';
         ReadTypesTxt: Label 'Read the available inventory message types with Help.MessageTypes.Get.', Comment = 'is-IS=Lestu tiltækar birgðaskilaboðategundir með Help.MessageTypes.Get.';
         OptionalDomainsTxt: Label 'Enable only the domains you need. Other domains can stay off; posting also needs the BIFROST InvPost ori permission set.', Comment = 'is-IS=Virkjaðu aðeins sviðin sem þú þarft. Önnur svið mega vera óvirk; bókun þarf einnig heimildasafnið BIFROST InvPost ori.';
+        SetupUnreadableTxt: Label 'Inventory Setup cannot be read. An administrator can assign the BIFROST Read ori permission set.', Comment = 'is-IS=Ekki er hægt að lesa Uppsetningu birgða. Kerfisstjóri getur úthlutað heimildasafninu BIFROST Read ori.';
     begin
         NavApp.GetCurrentModuleInfo(ThisModule);
         if AppId <> ThisModule.Id then
             exit;
+
+        // Foundation asks every app, so a caller without read on this setup gets an answer, not an error.
+        if not Setup.ReadPermission() then begin
+            AppStatus.SetReady(false);
+            AppStatus.SetNextStep(SetupUnreadableTxt, '', 0);
+            if Detail then
+                AppStatus.AddNote(OptionalDomainsTxt);
+            exit;
+        end;
 
         Setup.SetLoadFields(
             Setup.Attributes,

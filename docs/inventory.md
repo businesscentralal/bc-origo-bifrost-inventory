@@ -55,6 +55,14 @@ Icelandic translations are in `app/Translations/Bifrost Inventory.is-IS.xlf`. So
 
 `Inventory.AssemblyOrder.Post` and `PreviewPost` also refuse a `quantityToAssemble` of 0 or below with `InvalidParameter`. Leave `quantityToAssemble` out to use the quantity saved on the order; `null` and `""` count as left out. `Create` still ignores 0 or below and creates the order with the whole quantity to assemble.
 
+`Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` answer with `warnings`, an array of texts that is always present. It is empty when there is nothing to tell. When a component line is due before the work date it holds one text, in the language of the request, with both dates as YYYY-MM-DD:
+
+```json
+{"status":"Success","documentNo":"AO000456","warnings":["The due date 2028-01-26 is before the work date 2028-01-27 on one or more component lines."]}
+```
+
+The order and its lines are stored as usual. Business Central's own message box is not shown. Bifrost Foundation can add its own warnings to the same array, as objects with `code` and `message`.
+
 `description` accepts up to 100 characters. A nonempty value is stored on the assembly order and returned unchanged, whether `refreshLines` is omitted, `true` or `false`. Posting carries it to the posted assembly header. An omitted or empty description uses the item's description. Component lines still follow the item's BOM when refreshed.
 
 ## Save an item reference
