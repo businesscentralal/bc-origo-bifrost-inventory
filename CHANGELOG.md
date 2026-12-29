@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
+
+- `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.
+- Tests in codeunit 96946. No new object IDs.
 ### Fixed - Price.List.Set names an unknown customer or vendor number (#409)
 
 - **Behaviour change:** a `sourceNo` that does not exist is now refused with `RecordNotFound`, `parameter` `sourceNo` and `received`. Before, some calls answered `Success` and left the price list without its customer or vendor: a new list whose lines had no price or discount, and an existing list where only existing lines were updated. Other calls answered `BusinessCentralError` "Assign-to No. (custom) must have a value", although the caller had sent a number.
@@ -42,7 +46,6 @@
 - The test runner opens a fresh client session after a transport drop and resumes at the first incomplete codeunit, sharing at most two recoveries across opening, test-list loading and execution. Completed results stay once; recorded failures and incomplete results fail the job. Offline recovery checks run in the pipeline guard.
 - Pull requests build the product app from their own source instead of reusing a previous main build. No AL objects or object IDs changed.
 
-
 ### Fixed - Inventory.PhysInventoryOrder.Create refuses an unknown location (#382)
 
 - An unknown `locationCode` answered `BusinessCentralError` with English platform text. It now answers `RecordNotFound` with `parameter` `locationCode`, the code received, a translated message and a next step. Nothing is written. A location in transit is still accepted, and an omitted or empty code still means all locations. No new object IDs. No docs impact.
@@ -51,6 +54,13 @@
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.
 - The help of both `Post` types says to check the item register after a timeout before sending again. No new object IDs.
+
+### Fixed - Inventory.Reservation.Create says that only Transfer journal lines can be reserved (#393)
+
+- An item journal line (`sourceType` 83) with another entry type than Transfer answered `BusinessCentralError` on `sourceNo` with an English platform text and a next step that could not help. `Reservation Create Impl ori` (10076893) now answers `InvalidParameter` on `sourceSubtype`, in English and Icelandic, with a next step that names a Transfer journal line.
+- The entry type of the line decides, whatever `sourceSubtype` was sent. The check comes after the line is found and before `itemNo`, `locationCode` and any write. A Transfer line with another `sourceSubtype`, an unknown line and a missing batch answer as before.
+- The help of `sourceSubtype` and the errors chapter say that only 4 (Transfer) can be reserved for `sourceType` 83; the help text of `sourceSubtype` is now English only. Tests in codeunit 96946. No new object IDs.
+
 ### Tests - permission refusal of the release test package M11 types (#351, #357)
 
 - One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.
