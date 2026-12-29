@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Inventory.Test;
 
+using Microsoft.Assembly.Document;
 using Microsoft.Finance.GeneralLedger.Setup;
 using Microsoft.Inventory.Costing;
 using Microsoft.Inventory.Counting.Document;
@@ -172,6 +173,38 @@ codeunit 97903 "Inv. Confirm Order Tests ori"
     procedure CostToGLWarnings_1039()
     begin
         VerifyUnusedJournalWarnings(1039);
+    end;
+
+    /// <summary>Issue 394: an assembly posting with a quantity of 0 is refused, not put up for confirmation.</summary>
+    [Test]
+    [HandlerFunctions('PostingMessage')]
+    procedure Scenario_AC10_ConfirmZero_IsRefused()
+    var
+        ParentItem: Record Item;
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        AssemblyHelper: Codeunit "Assembly Order Test Helper";
+        FoundationSetup: RecordRef;
+        Request: JsonObject;
+        Response: JsonObject;
+        Changed: Boolean;
+        Previous: Boolean;
+    begin
+        // [GIVEN] Confirmation is required, and an order that can be posted
+        Changed := EnableRequiredConfirmation(FoundationSetup, Previous);
+        AssemblyHelper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
+        AssemblyHelper.CreateAssemblyOrder(Header, ParentItem."No.", 4);
+        Request.Add('documentNo', Header."No.");
+        Response := Dispatch("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, 1033);
+        AssertCode(Response, 'ConfirmationRequired');
+        // [WHEN] The call sends 0
+        Request.Add('quantityToAssemble', 0);
+        Response := Dispatch("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, 1033);
+        // [THEN] The quantity is refused instead
+        AssertCode(Response, 'InvalidParameter');
+        AssertText(Response, 'parameter', 'quantityToAssemble');
+        AssertText(Response, 'received', '0');
+        RestoreConfirmation(FoundationSetup, Changed, Previous);
     end;
 
     [MessageHandler]

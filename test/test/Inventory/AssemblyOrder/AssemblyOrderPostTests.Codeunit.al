@@ -123,6 +123,176 @@ codeunit 96909 "Assembly Order Post Tests"
         LowerPermissions.SetOutsideO365Scope();
     end;
 
+    /// <summary>Issue 394: Post refuses a quantity to assemble of 0, in English and Icelandic.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Scenario_AC01_PostZero_IsRefused()
+    var
+        ParentItem: Record Item;
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        Request: JsonObject;
+    begin
+        // [GIVEN] An order for 4 with 2 saved as quantity to assemble
+        CreatePartOrder(ParentItem, ComponentItem, Header);
+        // [WHEN] [THEN] A call with 0 is refused
+        Request.Add('documentNo', Header."No.");
+        Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, 0, '0');
+    end;
+
+    /// <summary>Issue 394: Post refuses a negative quantity to assemble, also a part of one.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Scenario_AC02_PostNegative_IsRefused()
+    var
+        ParentItem: Record Item;
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        Request: JsonObject;
+        SmallRequest: JsonObject;
+    begin
+        // [GIVEN] An order for 4 with 2 saved as quantity to assemble
+        CreatePartOrder(ParentItem, ComponentItem, Header);
+        // [WHEN] [THEN] A call with a negative value is refused
+        Request.Add('documentNo', Header."No.");
+        Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, -1, '-1');
+        SmallRequest.Add('documentNo', Header."No.");
+        Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.Post", SmallRequest, -0.5, '-0.5');
+    end;
+
+    /// <summary>Issue 394: a refused Post changes nothing, also when a posting date is sent with it.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Scenario_AC03_PostZero_ChangesNothing()
+    var
+        ParentItem: Record Item;
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        Request: JsonObject;
+        Before: Text;
+    begin
+        // [GIVEN] A lot-tracked order
+        CreateTrackedOrder(ParentItem, ComponentItem, Header);
+        Before := Snapshot(Header, ParentItem."No.", ComponentItem."No.");
+        // [WHEN] The call sends 0 and another posting date
+        Request.Add('postingDate', Format(WorkDate() + 1, 0, 9));
+        Request.Add('documentNo', Header."No.");
+        Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, 0, '0');
+        // [THEN] The order, its lines, its item tracking and the entries are as before
+        Assert.AreEqual(Before, Snapshot(Header, ParentItem."No.", ComponentItem."No."), 'The refused call changes nothing.');
+    end;
+
+    /// <summary>Issue 394: Post without the key posts the quantity saved on the order.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Scenario_AC06_PostOmitted_UsesSavedQuantity()
+    var
+        Request: JsonObject;
+    begin
+        VerifyPostsSavedQuantity(Request);
+    end;
+
+    /// <summary>Issue 394: Post with null posts the quantity saved on the order.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Scenario_AC07_PostNull_UsesSavedQuantity()
+    var
+        Request: JsonObject;
+        NullValue: JsonValue;
+    begin
+        NullValue.SetValueToNull();
+        Request.Add('quantityToAssemble', NullValue);
+        VerifyPostsSavedQuantity(Request);
+    end;
+
+    /// <summary>Issue 394: Post with an empty text posts the quantity saved on the order.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Scenario_AC08_PostEmptyText_UsesSavedQuantity()
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('quantityToAssemble', '');
+        VerifyPostsSavedQuantity(Request);
+    end;
+
+    /// <summary>Issue 394: a caller with the shipped Bifrost sets, without SUPER, gets the same refusal.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Scenario_AC11_RestrictedCaller_IsRefused()
+    var
+        ParentItem: Record Item;
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        Request: JsonObject;
+    begin
+        // [GIVEN] A caller with BIFROST Full, BIFROST InvPost and full business rights, but not SUPER
+        LowerPermissions.SetOutsideO365Scope();
+        CreatePartOrder(ParentItem, ComponentItem, Header);
+        LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('BIFROST InvPost ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        // [WHEN] [THEN] A call with 0 is refused
+        Request.Add('documentNo', Header."No.");
+        Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, 0, '0');
+        LowerPermissions.SetOutsideO365Scope();
+    end;
+
+    /// <summary>Issue 394: the Post help lists the refusal.</summary>
+    [Test]
+    procedure Scenario_AC12_PostHelp_ListsRefusal()
+    begin
+        Helper.VerifyHelpListsNotPositive("Message Type ori"::"Inventory.AssemblyOrder.Post");
+    end;
+
+    /// <summary>Issue 394: the Post help no longer says that the value is used only when greater than zero.</summary>
+    [Test]
+    procedure Scenario_AC14_PostHelp_OldRuleGone()
+    var
+        Contract: Interface "Msg Contract ori";
+        Notes: Text;
+        ParameterText: Text;
+    begin
+        Contract := "Message Type ori"::"Inventory.AssemblyOrder.Post";
+        Assert.IsTrue(Contract.GetNotes(Notes), 'The notes chapter is filled.');
+        Assert.IsFalse(Notes.Contains('only when greater than zero'), Notes);
+        Assert.IsTrue(Notes.Contains('0 or below is refused'), Notes);
+        ParameterText := Helper.QuantityParameterHelp("Message Type ori"::"Inventory.AssemblyOrder.Post");
+        Assert.IsTrue(ParameterText.Contains('0 or below is refused'), ParameterText);
+        Assert.IsFalse(ParameterText.Contains('only when greater than zero'), ParameterText);
+    end;
+
+    local procedure VerifyPostsSavedQuantity(Request: JsonObject)
+    var
+        ParentItem: Record Item;
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        PostedHeader: Record "Posted Assembly Header";
+        Response: JsonObject;
+    begin
+        // [GIVEN] An order for 4 with 2 saved as quantity to assemble
+        CreatePartOrder(ParentItem, ComponentItem, Header);
+        // [WHEN] The order is posted without a quantity
+        Request.Add('documentNo', Header."No.");
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Post", Request, Response);
+        // [THEN] The saved quantity is posted, not the whole quantity
+        Assert.AreEqual('Success', GetText(Response, 'status'), 'The order posts.');
+        PostedHeader.SetRange("Order No.", Header."No.");
+        PostedHeader.FindFirst();
+        Assert.AreEqual(1, PostedHeader.Count(), 'One posted document.');
+        Assert.AreEqual(2, PostedHeader.Quantity, 'The saved quantity is posted.');
+        Header.Get(Header."Document Type", Header."No.");
+        Assert.AreEqual(2, Header."Remaining Quantity", 'The rest is still on the order.');
+    end;
+
+    local procedure CreatePartOrder(var ParentItem: Record Item; var ComponentItem: Record Item; var Header: Record "Assembly Header")
+    begin
+        CreateOrder(ParentItem, ComponentItem, Header);
+        Header.Validate("Quantity to Assemble", 2);
+        Header.Modify(true);
+    end;
+
     local procedure VerifyDateRefusal(LanguageId: Integer)
     var
         ParentItem: Record Item;
