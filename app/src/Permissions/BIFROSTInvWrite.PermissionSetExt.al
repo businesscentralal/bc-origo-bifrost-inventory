@@ -86,6 +86,7 @@ permissionsetextension 10076836 "BIFROST InvWrite ori" extends "BIFROST Full ori
         codeunit "Transfer Order Reopen Impl ori" = X,
         codeunit "Transf. Order Reopen Proc. ori" = X,
         codeunit "Transfer Post Subscriber ori" = X,
+        codeunit "Transfer Preview No. ori" = X,
         codeunit "Transf Doc Prev. Post Impl ori" = X,
         codeunit "Transfer Order Stats Impl ori" = X,
         codeunit "Assembly Order Create Impl ori" = X,

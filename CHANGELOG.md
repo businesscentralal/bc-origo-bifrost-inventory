@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed - a posting preview uses up a posted document number (#377)
+
+- When the number series for posted documents had `Implementation` = `Sequence`, each `Inventory.AssemblyOrder.PreviewPost` and `Inventory.TransferOrder.PreviewPost` used one number. An assembly preview that Business Central refused could use one too. A rollback does not give such a number back, so the next posted document got a later number. The previews of an assembly order, a transfer shipment and a transfer receipt now post with the placeholder `***` and use no number. The answer is unchanged: `predictedNumbers` showed `***` before too. A posting number that is already stored on the assembly order is kept.
+- A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
+- The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
+- New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
 ### Changed - CI builds against Foundation build 1.0.23.1052 (#416)
 
 - The exact probed core build moves from `1.0.23.1014` to `1.0.23.1052` (core `5a108b4`), which contains `Staged Lines ori`. The floor `28.0.26.0` is unchanged.
