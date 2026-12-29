@@ -8,6 +8,11 @@
 - A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
 - The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
 - New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
+### Changed - Inventory Setup is no longer in the search (#431)
+
+- The page Inventory Setup (10076835) is not found with Tell Me any more. Open it from the Bifröst page (Setup > Inventory Setup) or from Bifröst Setup. No page of this app is searchable now.
+- The action on the Bifröst page has `AccessByPermission` on the page, so only a user with the right to Inventory Setup sees it. Its name, place and texts are unchanged.
+- No new object IDs.
 
 ### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
 
