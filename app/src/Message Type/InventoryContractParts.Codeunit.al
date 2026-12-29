@@ -68,22 +68,13 @@ codeunit 10076919 "Inventory Contract Parts ori"
             Subject.Add('use', 'notUsed');
             Subject.Add('forms', Forms);
             Subject.Add('description', 'The attribute definition is created from data; no subject record is used.');
-        end else begin
-            Forms.Add('guid');
-            if MessageType.StartsWith('Item.Attribute') or MessageType.StartsWith('Inventory.Attribute') then
-                Forms.Add('item no.')
-            else
-                Forms.Add('document no.');
-            Subject.Add('use', 'optional');
-            Subject.Add('forms', Forms);
-            if MessageType.StartsWith('Item.Attribute') or MessageType.StartsWith('Inventory.Attribute') then
-                Subject.Add('description', 'The subject identifies the item by number or SystemId; use data item identifiers when subject is omitted.')
-            else
-                if MessageType.StartsWith('Inventory.TransferOrder.') then
-                    Subject.Add('description', 'The subject identifies the transfer order by number or SystemId; use data document identifiers when subject is omitted.')
-                else
-                    Subject.Add('description', 'The subject identifies the assembly order by number or SystemId; use data document identifiers when subject is omitted.');
-        end;
+        end else
+            if MessageType = 'Inventory.AssemblyOrder.Create' then begin
+                Subject.Add('use', 'notUsed');
+                Subject.Add('forms', Forms);
+                Subject.Add('description', 'The assembly order is created from data; subject is not used.');
+            end else
+                AddRecordSubject(MessageType, Subject, Forms);
         Envelope.Add('subject', Subject);
         Envelope.Add('dataRequired', true);
         Envelope.Add('version', '1.0');
@@ -91,12 +82,30 @@ codeunit 10076919 "Inventory Contract Parts ori"
         exit(Envelope);
     end;
 
+    local procedure AddRecordSubject(MessageType: Text; var Subject: JsonObject; var Forms: JsonArray)
+    begin
+        Forms.Add('guid');
+        if MessageType.StartsWith('Item.Attribute') or MessageType.StartsWith('Inventory.Attribute') then
+            Forms.Add('item no.')
+        else
+            Forms.Add('document no.');
+        Subject.Add('use', 'optional');
+        Subject.Add('forms', Forms);
+        if MessageType.StartsWith('Item.Attribute') or MessageType.StartsWith('Inventory.Attribute') then
+            Subject.Add('description', 'The subject identifies the item by number or SystemId; use data item identifiers when subject is omitted.')
+        else
+            if MessageType.StartsWith('Inventory.TransferOrder.') then
+                Subject.Add('description', 'The subject identifies the transfer order by number or SystemId; use data document identifiers when subject is omitted.')
+            else
+                Subject.Add('description', 'The subject identifies the assembly order by number or SystemId; use data document identifiers when subject is omitted.');
+    end;
+
     /// <summary>Builds the existing target chapter for matching Inventory and legacy Item helper selectors.</summary>
     procedure GetTarget(MessageType: Text) Target: JsonArray
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        if MessageType in ['Item.AttributeDefinition.Create', 'Inventory.AttributeDefinition.Create'] then
+        if MessageType in ['Item.AttributeDefinition.Create', 'Inventory.AttributeDefinition.Create', 'Inventory.AssemblyOrder.Create'] then
             exit;
         if MessageType in ['Item.Attribute.Get', 'Inventory.Attribute.Get', 'Item.Attribute.Create', 'Inventory.Attribute.Create', 'Item.Attribute.Update', 'Inventory.Attribute.Update'] then begin
             Target.Add(ContractMgt.TargetEntry('subject', 'guid', 'The SystemId of the Item.'));
@@ -124,12 +133,14 @@ codeunit 10076919 "Inventory Contract Parts ori"
         case MessageType of
             'Item.Attribute.Get', 'Inventory.Attribute.Get':
                 begin
+                    AddItemKeys(false, Parameters);
                     Parameters.Add(ContractMgt.Parameter('includeUnassigned', 'boolean', false, 'Include defined attributes with no value assigned to the item. Default false.'));
                     Parameters.Add(ContractMgt.Parameter('attributeNames', 'array', false, 'Array of attribute names; only attributes with exactly these names are returned. When attributeIds is sent as well, only attributeNames is applied. A value that is not an array of non-blank names is refused with InvalidParameterFormat.'));
                     Parameters.Add(ContractMgt.Parameter('attributeIds', 'array', false, 'Array of numeric attribute ids; only these attributes are returned. Ignored when attributeNames is sent. An entry that is not a whole number, or a value that is not an array, is refused with InvalidParameterFormat.'));
                 end;
             'Item.Attribute.Create', 'Inventory.Attribute.Create':
                 begin
+                    AddItemKeys(true, Parameters);
                     Parameter := ContractMgt.Parameter('attributes', 'array', true, 'Attribute objects containing name or attributeId and value, numericValue or dateValue. Each object may set overwrite (default false) and createValueIfMissing (default false for missing Option values).');
                     Parameter.Add('children', AttributeChildren(true));
                     Parameters.Add(Parameter);
@@ -137,6 +148,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 end;
             'Item.Attribute.Update', 'Inventory.Attribute.Update':
                 begin
+                    AddItemKeys(true, Parameters);
                     Parameter := ContractMgt.Parameter('attributes', 'array', true, 'Existing mapping objects containing name or attributeId and value, numericValue or dateValue. Each object may set createValueIfMissing (default false for missing Option values).');
                     Parameter.Add('children', AttributeChildren(false));
                     Parameters.Add(Parameter);
@@ -183,18 +195,60 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Parameters.Add(ContractMgt.Parameter('quantityToAssemble', 'number', false, 'Optional quantity to assemble; used only when greater than zero.'));
                     Parameters.Add(ContractMgt.Parameter('refreshLines', 'boolean', false, 'Refresh component lines from the BOM. Default true.'));
                 end;
+            'Inventory.AssemblyOrder.RefreshLines', 'Inventory.AssemblyOrder.Release', 'Inventory.AssemblyOrder.Reopen', 'Inventory.AssemblyOrder.Statistics':
+                AddAssemblyOrderKeys(Parameters);
             'Inventory.AssemblyOrder.Post':
                 begin
+                    AddAssemblyOrderKeys(Parameters);
                     Parameters.Add(ContractMgt.Parameter('postingDate', 'string', false, 'Replacement posting date in YYYY-MM-DD format; the date on the order is used when omitted.'));
                     Parameters.Add(ContractMgt.Parameter('quantityToAssemble', 'number', false, 'Optional quantity to assemble, used only when greater than zero. Applied together with posting; a refused or failed call leaves the order unchanged.'));
                     AddExpectedCountParameter(CountUnitAssemblyOrder(), Parameters);
                 end;
             'Inventory.AssemblyOrder.PreviewPost':
                 begin
+                    AddAssemblyOrderKeys(Parameters);
                     Parameters.Add(ContractMgt.Parameter('postingDate', 'string', false, 'Replacement posting date in YYYY-MM-DD format, applied inside the rolled-back preview; the stored date is unchanged. The date on the order is used when omitted.'));
                     Parameters.Add(ContractMgt.Parameter('quantityToAssemble', 'number', false, 'Optional quantity to assemble for the preview, applied inside the rolled-back preview when greater than zero. The stored quantity is unchanged and nothing is posted.'));
                 end;
         end;
+    end;
+
+    /// <summary>The keys Foundation's assembly order lookup reads; every identifier that is sent must find the same order.</summary>
+    local procedure AddAssemblyOrderKeys(var Parameters: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+    begin
+        Parameters.Add(ContractMgt.Parameter('documentNo', 'string', false, 'The assembly order number. Send subject or at least one identifier key; without any of them the call is refused with MissingParameter. Every identifier sent, subject included, must find the same order: one that finds no order is refused with RecordNotFound, and two that find different orders with ConflictingIdentifiers. An empty text counts as not sent.'));
+        Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'The SystemId (GUID) of the assembly order, instead of subject or documentNo. If subject is sent as well, both must find the same order. A value that is not a GUID is refused with InvalidParameterFormat.'));
+        Parameters.Add(ContractMgt.Parameter('assemblyOrderNo', 'string', false, 'Alias of documentNo. If subject is sent as well, both must find the same order.'));
+        Parameters.Add(ContractMgt.Parameter('no', 'string', false, 'Alias of documentNo. If subject is sent as well, both must find the same order.'));
+        Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'Alias of systemId. If subject is sent as well, both must find the same order.'));
+        Parameters.Add(ContractMgt.Parameter('id', 'string', false, 'Alias of systemId. If subject is sent as well, both must find the same order.'));
+    end;
+
+    /// <summary>The keys Foundation's item lookup reads, in the order it reads them; the first selection sent applies.</summary>
+    local procedure AddItemKeys(ForWrite: Boolean; var Parameters: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        NoSelectionText: Text;
+        TableViewText: Text;
+        ReadNoSelectionTxt: Label 'Without any of them every item that is not blocked is returned.', Locked = true;
+        ReadTableViewTxt: Label 'Every item it selects is returned.', Locked = true;
+        WriteNoSelectionTxt: Label 'Without any of them the call is refused with MissingParameter.', Locked = true;
+        WriteTableViewTxt: Label 'The values are written to the first item it selects.', Locked = true;
+    begin
+        NoSelectionText := ReadNoSelectionTxt;
+        TableViewText := ReadTableViewTxt;
+        if ForWrite then begin
+            NoSelectionText := WriteNoSelectionTxt;
+            TableViewText := WriteTableViewTxt;
+        end;
+        Parameters.Add(ContractMgt.Parameter('itemNo', 'string', false, 'The item number. Not used when subject is sent. One selection applies, the first valid one in the order subject, itemNo, itemId, id, systemId, recordSystemId, tableView. ' + NoSelectionText));
+        Parameters.Add(ContractMgt.Parameter('itemId', 'string', false, 'The SystemId (GUID) of the item. Not used when subject or itemNo is sent. A value that is not a GUID, or is all zeros, is refused with InvalidParameterFormat, unless the request also has a valid selection.'));
+        Parameters.Add(ContractMgt.Parameter('id', 'string', false, 'Alias of itemId. Not used when subject, itemNo or a valid itemId is sent.'));
+        Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'Alias of itemId. Not used when subject, itemNo or a valid itemId or id is sent.'));
+        Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'Alias of itemId. Not used when subject, itemNo or a valid itemId, id or systemId is sent.'));
+        Parameters.Add(ContractMgt.Parameter('tableView', 'string', false, 'An Item table view. Not used when subject or another item key selects the item. ' + TableViewText));
     end;
 
     local procedure AttributeChildren(WithOverwrite: Boolean) Children: JsonArray

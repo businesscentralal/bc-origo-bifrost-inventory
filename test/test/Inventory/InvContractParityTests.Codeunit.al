@@ -825,10 +825,6 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
         Names.Add('Inventory.TransferOrder.Release');
         Names.Add('Inventory.TransferOrder.Reopen');
         Names.Add('Inventory.TransferOrder.Statistics');
-        Names.Add('Inventory.AssemblyOrder.RefreshLines');
-        Names.Add('Inventory.AssemblyOrder.Release');
-        Names.Add('Inventory.AssemblyOrder.Reopen');
-        Names.Add('Inventory.AssemblyOrder.Statistics');
     end;
 
     /// <summary>Array parameters whose items are plain values, so they have no children.</summary>
@@ -858,6 +854,7 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
     /// </summary>
     local procedure PinnedNoTargetTypes() Names: List of [Text]
     begin
+        Names.Add('Inventory.AssemblyOrder.Create');
         Names.Add('Inventory.AttributeDefinition.Create');
     end;
 

@@ -105,6 +105,13 @@
 - `Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` opened Business Central's message box when a component line was due before the work date, and the Bifröst chat waited until the user pressed OK. The box is no longer shown during these calls.
 - Both answers have a new field `warnings`, an array of texts that is always present. It holds one text, in English or Icelandic, that names the due date and the work date as YYYY-MM-DD, and it is empty when there is nothing to tell. `status` stays `Success`. Calls through the API get the same field.
 - New codeunit `Asm. Due Date Warning ori` (10076959), a manual subscriber bound only while the two types build the lines. `BIFROST InvWrite ori` includes it. The help lists the field. Tests in codeunits 96906 and 96908.
+### Fixed - help lists every key that selects the assembly order or the item (#336)
+
+- The `parameters` chapter of `Inventory.AssemblyOrder.Release`, `Reopen`, `RefreshLines`, `Statistics`, `Post` and `PreviewPost` now lists `documentNo`, `systemId`, `assemblyOrderNo`, `no`, `recordSystemId` and `id`, before the other parameters. `Inventory.Attribute.Get`, `Create` and `Update` list `itemNo`, `itemId`, `id`, `systemId`, `recordSystemId` and `tableView`. Each entry says what applies when `subject` is sent. How the order or the item is selected does not change.
+- `Inventory.AssemblyOrder.Create` says that `subject` is not used and has no `target` chapter. A subject that is sent is still ignored.
+- `Inventory.AssemblyOrder.Create` keeps all previously accepted request keys accepted. The former order keys remain ignored; validation-only declarations preserve compatibility without publishing them as selectors.
+- The source guard `Test-ContractParameterKeys.ps1` counts a call to `FindAssemblyHeader`, `FindTransferHeader` or `FindItemRange` of Foundation's `Document Lookup ori` as a read of exactly the keys that lookup reads.
+- Tests in codeunits 96908, 96910, 96921, 96922 and 96970. No new object IDs.
 
 ### Fixed - Inventory.TransferOrder.Create refuses two dates that do not fit (#350, #356)
 
