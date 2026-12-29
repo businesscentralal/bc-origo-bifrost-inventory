@@ -118,7 +118,7 @@ codeunit 96906 "Asm. Order RefreshLines Tests"
     var
         ParentItem, ComponentItem, NewComponentItem : Record Item;
         Header: Record "Assembly Header";
-        ErrorText: Text;
+        Response: JsonObject;
         PreviousLanguage: Integer;
         Language: Integer;
     begin
@@ -126,14 +126,13 @@ codeunit 96906 "Asm. Order RefreshLines Tests"
         Header.Status := Header.Status::Released;
         Header.Modify();
         ReplaceBOMComponent(ParentItem."No.", ComponentItem, NewComponentItem, 2);
-        Commit(); // Keep the fixture across the rollback of the refused call.
         PreviousLanguage := GlobalLanguage();
         foreach Language in LanguageList() do begin
             GlobalLanguage(Language);
-            asserterror Refresh(Header);
-            ErrorText := GetLastErrorText();
+            Response := Refresh(Header);
             GlobalLanguage(PreviousLanguage);
-            Assert.IsTrue(ErrorText.Contains(Header."No."), ErrorText);
+            // The refusal is a coded answer since #337; before, it was the native status error.
+            AssertStatus(Response, 'Error');
             AssertOnlyLine(Header, ComponentItem."No.", 4, 1);
         end;
     end;
