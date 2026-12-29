@@ -240,6 +240,106 @@ codeunit 96905 "Asm. Doc Prev. Post Tests"
         Assert.IsTrue(PostedAssemblyHeader.IsEmpty(), 'Preview must not post the order.');
     end;
 
+    /// <summary>Issue 394: PreviewPost refuses a quantity to assemble of 0, in English and Icelandic.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Scenario_AC04_PreviewZero_IsRefused()
+    var
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        Request: JsonObject;
+    begin
+        // [GIVEN] An order for 4 with 2 saved as quantity to assemble
+        CreatePartOrder(ComponentItem, Header);
+        // [WHEN] [THEN] A preview with 0 is refused
+        Request.Add('documentNo', Header."No.");
+        Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.PreviewPost", Request, 0, '0');
+    end;
+
+    /// <summary>Issue 394: PreviewPost refuses a negative quantity to assemble.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Scenario_AC05_PreviewNegative_IsRefused()
+    var
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        Request: JsonObject;
+    begin
+        // [GIVEN] An order for 4 with 2 saved as quantity to assemble
+        CreatePartOrder(ComponentItem, Header);
+        // [WHEN] [THEN] A preview with a negative value is refused
+        Request.Add('documentNo', Header."No.");
+        Helper.VerifyNotPositiveRefused("Message Type ori"::"Inventory.AssemblyOrder.PreviewPost", Request, -1, '-1');
+    end;
+
+    /// <summary>Issue 394: PreviewPost without a quantity previews the quantity saved on the order; null and an empty text count as left out.</summary>
+    [Test]
+    [HandlerFunctions('MessageHandler')]
+    procedure Scenario_AC09_PreviewOmitted_UsesSavedQuantity()
+    var
+        ComponentItem: Record Item;
+        Header: Record "Assembly Header";
+        OmittedRequest: JsonObject;
+        NullRequest: JsonObject;
+        EmptyRequest: JsonObject;
+        NullValue: JsonValue;
+    begin
+        // [GIVEN] An order for 4 with 2 saved as quantity to assemble
+        CreatePartOrder(ComponentItem, Header);
+        // [WHEN] [THEN] The key left out, null and an empty text all preview 2
+        VerifyPreviewsSavedQuantity(Header, OmittedRequest);
+        NullValue.SetValueToNull();
+        NullRequest.Add('quantityToAssemble', NullValue);
+        VerifyPreviewsSavedQuantity(Header, NullRequest);
+        EmptyRequest.Add('quantityToAssemble', '');
+        VerifyPreviewsSavedQuantity(Header, EmptyRequest);
+    end;
+
+    /// <summary>Issue 394: the PreviewPost help lists the refusal.</summary>
+    [Test]
+    procedure Scenario_AC13_PreviewHelp_ListsRefusal()
+    begin
+        Helper.VerifyHelpListsNotPositive("Message Type ori"::"Inventory.AssemblyOrder.PreviewPost");
+    end;
+
+    /// <summary>Issue 394: the PreviewPost help says that leaving the quantity out uses the saved quantity.</summary>
+    [Test]
+    procedure Scenario_AC15_PreviewHelp_SaysLeaveOut()
+    var
+        ParameterText: Text;
+    begin
+        ParameterText := Helper.QuantityParameterHelp("Message Type ori"::"Inventory.AssemblyOrder.PreviewPost");
+        Assert.IsTrue(ParameterText.Contains('Leave it out to use the quantity saved on the order'), ParameterText);
+        Assert.IsTrue(ParameterText.Contains('0 or below is refused'), ParameterText);
+    end;
+
+    local procedure VerifyPreviewsSavedQuantity(Header: Record "Assembly Header"; Request: JsonObject)
+    var
+        Response: JsonObject;
+        Token: JsonToken;
+        ResponseText: Text;
+    begin
+        Request.Add('documentNo', Header."No.");
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.PreviewPost", Request, Response);
+        Response.WriteTo(ResponseText);
+        Assert.IsTrue(Response.Get('status', Token), ResponseText);
+        Assert.AreEqual('Success', Token.AsValue().AsText(), ResponseText);
+        Assert.IsTrue(Response.Get('quantityToAssemble', Token), ResponseText);
+        Assert.AreEqual(2, Token.AsValue().AsDecimal(), ResponseText);
+        AssertAdjustedPreview(Response, 2, Header."Posting Date");
+    end;
+
+    local procedure CreatePartOrder(var ComponentItem: Record Item; var Header: Record "Assembly Header")
+    var
+        ParentItem: Record Item;
+    begin
+        Helper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
+        Helper.CreatePositiveAdjustment(ComponentItem."No.", 100);
+        Helper.CreateAssemblyOrder(Header, ParentItem."No.", 4);
+        Header.Validate("Quantity to Assemble", 2);
+        Header.Modify(true);
+    end;
+
     local procedure AssertAdjustedPreview(ResponseJson: JsonObject; ExpectedQuantity: Decimal; ExpectedPostingDate: Date)
     var
         PreviewToken: JsonToken;

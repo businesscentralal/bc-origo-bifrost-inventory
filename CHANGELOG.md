@@ -9,12 +9,24 @@
 - New search words in English and Icelandic, the short description names expiration dates, the help has two expiration date examples and says what to do when `expirationDate` was left out.
 - Tests in codeunits 96974, `Inv. Guard Execute` and 97901. No new production object IDs (test permission set 97932 is new), message types or parameters. Documentation updated in `docs/inventory.md` and README.
 
+### Changed - Inventory.AssemblyOrder.Post and PreviewPost refuse a quantityToAssemble of 0 or below (#394)
+
+- **A call that sends 0 or a negative `quantityToAssemble` is now refused** with `InvalidParameter`, before anything is written. Until now the value was ignored and the quantity saved on the order was posted or previewed. An integration that sends 0 to mean "use the saved quantity" must leave the key out; `null` and `""` still count as left out.
+- The refusal comes before the confirmation of an irreversible posting. The error text, what was expected and the next step are in English and Icelandic.
+- `Inventory.AssemblyOrder.Create` does not change: it still ignores 0 or below.
+- The help of both types and `docs/inventory.md` describe the refusal. Tests in codeunits 96905, 96909 and 97903. No new object IDs.
+
 ### Fixed - a posting preview uses up a posted document number (#377)
 
 - When the number series for posted documents had `Implementation` = `Sequence`, each `Inventory.AssemblyOrder.PreviewPost` and `Inventory.TransferOrder.PreviewPost` used one number. An assembly preview that Business Central refused could use one too. A rollback does not give such a number back, so the next posted document got a later number. The previews of an assembly order, a transfer shipment and a transfer receipt now post with the placeholder `***` and use no number. The answer is unchanged: `predictedNumbers` showed `***` before too. A posting number that is already stored on the assembly order is kept.
 - A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
 - The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
 - New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
+### Changed - Inventory Setup is no longer in the search (#431)
+
+- The page Inventory Setup (10076835) is not found with Tell Me any more. Open it from the Bifröst page (Setup > Inventory Setup) or from Bifröst Setup. No page of this app is searchable now.
+- The action on the Bifröst page has `AccessByPermission` on the page, so only a user with the right to Inventory Setup sees it. Its name, place and texts are unchanged.
+- No new object IDs.
 
 ### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
 
@@ -25,6 +37,12 @@
 - `Inventory App Status ori` has inherent execute rights. A caller with only `BIFROST Full ori` no longer gets a permission error from `Help.Apps.Get`, also when the question is about another app.
 - A caller who cannot read Inventory Setup gets an answer: not ready, with a next step that names `BIFROST Read ori`. The setup step and the page link are left out.
 - Tests only: codeunit 97927 and permission sets 97927-97929.
+### Fixed - Price.List.Set names an unknown customer or vendor number (#409)
+
+- **Behaviour change:** a `sourceNo` that does not exist is now refused with `RecordNotFound`, `parameter` `sourceNo` and `received`. Before, some calls answered `Success` and left the price list without its customer or vendor: a new list whose lines had no price or discount, and an existing list where only existing lines were updated. Other calls answered `BusinessCentralError` "Assign-to No. (custom) must have a value", although the caller had sent a number.
+- `Price List Process ori` (10076982) looks the number up before the price list is created or changed and before the products are checked. The text and the next step, in English or Icelandic, name the source type. Without `sourceType` the type of the existing list is used, also a type set on the Price Lists page, such as Customer Price Group.
+- Unchanged: the number already stored on the list is accepted again, a blank `sourceNo` is left to Business Central, and a missing read permission is still a `BusinessCentralError`. The source table is read before the refusal, because Business Central answers an unknown number without testing that permission.
+- The Set help and `docs/price-lists.md` describe the refusal. New test objects: codeunit 97960 `Price List Source Tests ori` and permission set 97960 `Inv Price Cust Read`. No new app object IDs.
 
 ### Fixed - refusals name the parameter, the value received, what was expected and the next step (#337)
 
@@ -106,6 +124,13 @@
 - `Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` opened Business Central's message box when a component line was due before the work date, and the Bifröst chat waited until the user pressed OK. The box is no longer shown during these calls.
 - Both answers have a new field `warnings`, an array of texts that is always present. It holds one text, in English or Icelandic, that names the due date and the work date as YYYY-MM-DD, and it is empty when there is nothing to tell. `status` stays `Success`. Calls through the API get the same field.
 - New codeunit `Asm. Due Date Warning ori` (10076959), a manual subscriber bound only while the two types build the lines. `BIFROST InvWrite ori` includes it. The help lists the field. Tests in codeunits 96906 and 96908.
+### Fixed - help lists every key that selects the assembly order or the item (#336)
+
+- The `parameters` chapter of `Inventory.AssemblyOrder.Release`, `Reopen`, `RefreshLines`, `Statistics`, `Post` and `PreviewPost` now lists `documentNo`, `systemId`, `assemblyOrderNo`, `no`, `recordSystemId` and `id`, before the other parameters. `Inventory.Attribute.Get`, `Create` and `Update` list `itemNo`, `itemId`, `id`, `systemId`, `recordSystemId` and `tableView`. Each entry says what applies when `subject` is sent. How the order or the item is selected does not change.
+- `Inventory.AssemblyOrder.Create` says that `subject` is not used and has no `target` chapter. A subject that is sent is still ignored.
+- `Inventory.AssemblyOrder.Create` keeps all previously accepted request keys accepted. The former order keys remain ignored; validation-only declarations preserve compatibility without publishing them as selectors.
+- The source guard `Test-ContractParameterKeys.ps1` counts a call to `FindAssemblyHeader`, `FindTransferHeader` or `FindItemRange` of Foundation's `Document Lookup ori` as a read of exactly the keys that lookup reads.
+- Tests in codeunits 96908, 96910, 96921, 96922 and 96970. No new object IDs.
 
 ### Fixed - Inventory.TransferOrder.Create refuses two dates that do not fit (#350, #356)
 

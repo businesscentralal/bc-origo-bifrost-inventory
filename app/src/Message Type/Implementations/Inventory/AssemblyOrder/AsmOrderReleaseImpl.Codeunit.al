@@ -57,8 +57,11 @@ codeunit 10076851 "Asm. Order Release Impl ori" implements "Msg Interface ori", 
     end;
 
     procedure GetParameters(var Parameters: JsonArray): Boolean
+    var
+        Parts: Codeunit "Inventory Contract Parts ori";
     begin
-        exit(false);
+        Parameters := Parts.GetParameters('Inventory.AssemblyOrder.Release');
+        exit(true);
     end;
 
     procedure GetResponse(var Response: JsonObject): Boolean

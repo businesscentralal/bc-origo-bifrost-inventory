@@ -49,9 +49,13 @@ Icelandic translations are in `app/Translations/Bifrost Inventory.is-IS.xlf`. So
 {"type":"Inventory.AssemblyOrder.Create","data":{"itemNo":"1924-W","quantity":4,"description":"Assembly for the showroom"}}
 ```
 
+`subject` is not used when an order is created. The other assembly order types take the order number or its SystemId in `subject`, or in `data` as `documentNo` or `systemId`; every identifier that is sent must find the same order.
+
 `Inventory.AssemblyOrder.RefreshLines` rebuilds only the component lines of an Open assembly order from the current BOM of the parent item. Manual changes to component lines are replaced. The order header stays as it is, including the description, quantity, quantity to assemble, variant, unit of measure, location, bin, dates and dimensions. An order that is Released or linked to a sales line, or whose parent item is blocked, is refused. For a Released order the answer is `PreconditionFailed`: reopen it with `Inventory.AssemblyOrder.Reopen` first.
 
 `Inventory.AssemblyOrder.Create`, `Post` and `PreviewPost` refuse a `quantityToAssemble` above the quantity that is left with `InvalidParameter`. `Create` also refuses a `variantCode`, `unitOfMeasureCode` or `binCode` that does not exist with `RecordNotFound`. No order is created or changed.
+
+`Inventory.AssemblyOrder.Post` and `PreviewPost` also refuse a `quantityToAssemble` of 0 or below with `InvalidParameter`. Leave `quantityToAssemble` out to use the quantity saved on the order; `null` and `""` count as left out. `Create` still ignores 0 or below and creates the order with the whole quantity to assemble.
 
 `Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` answer with `warnings`, an array of texts that is always present. It is empty when there is nothing to tell. When a component line is due before the work date it holds one text, in the language of the request, with both dates as YYYY-MM-DD:
 

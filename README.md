@@ -197,7 +197,7 @@ Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Upps
 1. Install Bifrost Foundation 28.0.3.530 or later and complete its setup (Bifröst Setup).
 2. Install Bifrost Inventory. The install code creates the **Inventory Setup** record in every
    company, and Bifröst Setup lists the app with **Inventory Setup** as its setup page.
-3. Open **Inventory Setup** (search for *Inventory Setup*, or open it from Bifröst Setup) and switch
+3. Open **Inventory Setup** from the **Bifröst** page (**Setup** > **Inventory Setup**) or from Bifröst Setup, and switch
    the domains on or off: Attributes, Transfer Orders, Assembly, Reservations, Item Tracking,
    Physical Inventory, Costing, Reclassification, Item Application, Inventory Period, Item Price,
    Item Reference, Availability, Item Charge, Item Category, Item Substitution, Purchase Returns and Catalog Items.
@@ -654,6 +654,8 @@ enum extension 10076849; tests 96947.
 | 97924, 97925 | Test permission sets | `Inv Price List User`, `Inv Feature Status` (#392) |
 | 97926 | Test codeunit | `Price List Product Tests ori` (#361) |
 | 97926 | Test permission set | `Inv Price Prod User` (#361) |
+| 97960 | Test codeunit | `Price List Source Tests ori` (#409) |
+| 97960 | Test permission set | `Inv Price Cust Read` (#409) |
 
 See [price-list maintenance](docs/price-lists.md) for native sales/purchase field mapping and activation refusals.
 
