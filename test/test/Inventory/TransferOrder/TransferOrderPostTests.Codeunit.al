@@ -22,11 +22,13 @@ codeunit 96914 "Transfer Order Post Tests"
         Assert: Codeunit "Library Assert";
         Helper: Codeunit "Transfer Order Test Helper";
         IsInitialized: Boolean;
+        SessionLanguageId: Integer;
 
     /// <summary>BC 29 reads the order's single-document mode even when setup differs; BC 28 retains its setup mode.</summary>
     [Test]
     procedure PostingChoices_SingleDocument_UsesActiveSchema()
     begin
+        InitializeLanguage();
         // Issue #104 prerequisite | Time: none | Risk: BC 28/29 schema compatibility
         Initialize();
         VerifyPostingChoices(true);
@@ -36,6 +38,7 @@ codeunit 96914 "Transfer Order Post Tests"
     [Test]
     procedure PostingChoices_ShipmentAndReceipt_UsesActiveSchema()
     begin
+        InitializeLanguage();
         // Issue #104 prerequisite | Time: none | Risk: BC 28/29 schema compatibility
         Initialize();
         VerifyPostingChoices(false);
@@ -87,6 +90,7 @@ codeunit 96914 "Transfer Order Post Tests"
         LibraryUtility: Codeunit "Library - Utility";
         ExistingAccountId: Guid;
     begin
+        InitializeLanguage();
         // PR #201 amendment | Time: none; no stock posting | Risk: None
         Initialize();
         // Initialize native posting accounts before reserving a counter value for the collision.
@@ -116,30 +120,35 @@ codeunit 96914 "Transfer Order Post Tests"
     [Test]
     procedure UndoShipment_SelectedDocumentOnly()
     begin
+        InitializeLanguage();
         VerifyShipmentUndo(false);
     end;
 
     [Test]
     procedure UndoShipment_SecondLineFailureRollsBackAll()
     begin
+        InitializeLanguage();
         VerifyShipmentUndo(true);
     end;
 
     [Test]
     procedure UndoShipment_ReceivedIsCodedAndPreserved_EN()
     begin
+        InitializeLanguage();
         VerifyReceivedRefusal(1033);
     end;
 
     [Test]
     procedure UndoShipment_ReceivedIsCodedAndPreserved_IS()
     begin
+        InitializeLanguage();
         VerifyReceivedRefusal(1039);
     end;
 
     [Test]
     procedure UndoReceipt_PostedReceipt_RefusesInEnglish()
     begin
+        InitializeLanguage();
         // Story #150, AC3 | Time: WorkDate from the transfer posting helper | Risk: None
         VerifyReceiptUndoRefusal(1033);
     end;
@@ -147,6 +156,7 @@ codeunit 96914 "Transfer Order Post Tests"
     [Test]
     procedure UndoReceipt_PostedReceipt_RefusesInIcelandic()
     begin
+        InitializeLanguage();
         // Story #150, AC3 | Time: WorkDate from the transfer posting helper | Risk: None
         VerifyReceiptUndoRefusal(1039);
     end;
@@ -154,6 +164,7 @@ codeunit 96914 "Transfer Order Post Tests"
     [Test]
     procedure Scenario_AC01_SelectedLine_OtherLinePreserved_EN()
     begin
+        InitializeLanguage();
         // Issue #39 AC01 | Time: WorkDate for posting | Risk: None.
         VerifySelectedLine(1033);
     end;
@@ -161,6 +172,7 @@ codeunit 96914 "Transfer Order Post Tests"
     [Test]
     procedure Scenario_AC01_SelectedLine_OtherLinePreserved_IS()
     begin
+        InitializeLanguage();
         // Issue #39 AC01 | Time: WorkDate for posting | Risk: None.
         VerifySelectedLine(1039);
     end;
@@ -219,6 +231,7 @@ codeunit 96914 "Transfer Order Post Tests"
         ShipmentNo: Code[20];
         BeforeCount: Integer;
     begin
+        InitializeLanguage();
         // Issue #39 AC02 | Time: WorkDate for fixture posting | Risk: None.
         Initialize();
         // [GIVEN] A real shipment and an invalid string instead of an integer.
@@ -279,6 +292,7 @@ codeunit 96914 "Transfer Order Post Tests"
         Languages: List of [Integer];
         DeclaresCount: Boolean;
     begin
+        InitializeLanguage();
         // Issue #39 AC06 | Time: no date dependency | Risk: None.
         // Foundation owns expectedCount. The app documents the one-document unit in effect help and examples.
         Initialize();
@@ -326,6 +340,7 @@ codeunit 96914 "Transfer Order Post Tests"
     var
         LowerPermissions: Codeunit "Library - Lower Permissions";
     begin
+        InitializeLanguage();
         // Issue #344 AC1 | Time: no date dependency | Risk: a translation inside the source text reads as an extra rule.
         // [GIVEN] A caller with Bifrost Full Access, not SUPER.
         LowerPermissions.PushPermissionSetWithoutDefaults('BIFROST Full ori');
@@ -593,6 +608,7 @@ codeunit 96914 "Transfer Order Post Tests"
         RequestJson, ResponseJson : JsonObject;
         StatusToken, ShipmentToken : JsonToken;
     begin
+        InitializeLanguage();
         // [SCENARIO] Posting Ship on a released transfer returns postedShipmentNo
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 100);
@@ -619,6 +635,7 @@ codeunit 96914 "Transfer Order Post Tests"
         RequestJson, ResponseJson : JsonObject;
         StatusToken: JsonToken;
     begin
+        InitializeLanguage();
         // [SCENARIO] Invalid postingType value returns Error
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 100);
@@ -644,6 +661,7 @@ codeunit 96914 "Transfer Order Post Tests"
         StatusToken: JsonToken;
         ResponseText: Text;
     begin
+        InitializeLanguage();
         // [SCENARIO] #159 ShipReceive is refused and is not described as a valid postingType
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 100);
@@ -654,9 +672,16 @@ codeunit 96914 "Transfer Order Post Tests"
         RequestJson.Add('postingType', 'ShipReceive');
         Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Post", TransferHeader."No.", RequestJson, ResponseJson);
 
-        ResponseJson.WriteTo(ResponseText);
         Assert.IsTrue(ResponseJson.Get('status', StatusToken), 'status missing');
         Assert.AreEqual('Error', StatusToken.AsValue().AsText(), 'Status should be Error');
+        Assert.IsTrue(ResponseJson.Get('code', StatusToken), 'code missing');
+        Assert.AreEqual('InvalidParameter', StatusToken.AsValue().AsText(), 'code');
+        Assert.IsTrue(ResponseJson.Get('parameter', StatusToken), 'parameter missing');
+        Assert.AreEqual('postingType', StatusToken.AsValue().AsText(), 'parameter');
+        Assert.IsTrue(ResponseJson.Get('received', StatusToken), 'received missing');
+        Assert.AreEqual('ShipReceive', StatusToken.AsValue().AsText(), 'received');
+
+        ResponseJson.WriteTo(ResponseText);
         if GlobalLanguage() = 1039 then begin
             Assert.IsTrue(ResponseText.Contains('er ekki tekið'), 'The refusal must say ShipReceive is not accepted.');
             Assert.IsFalse(ResponseText.Contains('eða \"ShipReceive'), 'The refusal must not list ShipReceive as a valid postingType.');
@@ -664,6 +689,15 @@ codeunit 96914 "Transfer Order Post Tests"
             Assert.IsTrue(ResponseText.Contains('not accepted'), 'The refusal must say ShipReceive is not accepted.');
             Assert.IsFalse(ResponseText.Contains('or \"ShipReceive'), 'The refusal must not list ShipReceive as a valid postingType.');
         end;
+
+        // The wording is checked on a response made in English; the refused call posts nothing.
+        Clear(ResponseJson);
+        GlobalLanguage(1033);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Post", TransferHeader."No.", RequestJson, ResponseJson);
+        GlobalLanguage(SessionLanguageId);
+        ResponseJson.WriteTo(ResponseText);
+        Assert.IsTrue(ResponseText.Contains('not accepted'), 'The refusal must say ShipReceive is not accepted.');
+        Assert.IsFalse(ResponseText.Contains('or \"ShipReceive'), 'The refusal must not list ShipReceive as a valid postingType.');
     end;
 
     [Test]
@@ -682,6 +716,7 @@ codeunit 96914 "Transfer Order Post Tests"
         ShipmentNo: Code[20];
         ReceiptNo: Code[20];
     begin
+        InitializeLanguage();
         // [SCENARIO] Receipt and Shipment on a direct transfer posts the shipment and the receipt together.
         Initialize();
         Helper.SetDirectTransferPosting(false, OriginalSetup);
@@ -723,6 +758,7 @@ codeunit 96914 "Transfer Order Post Tests"
         Token: JsonToken;
         DocumentNo: Code[20];
     begin
+        InitializeLanguage();
         // [SCENARIO] #228 The selected single-document mode posts a direct transfer, not a shipment and receipt.
         Initialize();
         Helper.SetDirectTransferPosting(true, OriginalSetup);
@@ -762,6 +798,7 @@ codeunit 96914 "Transfer Order Post Tests"
         DocumentNo: Code[20];
         ReceiptNo: Code[20];
     begin
+        InitializeLanguage();
         // [SCENARIO] Full Receive after Ship deletes the transfer order and still returns Success with postedReceiptNo.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 10);
@@ -806,6 +843,7 @@ codeunit 96914 "Transfer Order Post Tests"
         DocumentNo: Code[20];
         ReceiptNo: Code[20];
     begin
+        InitializeLanguage();
         // [SCENARIO] Partial Receive after Ship keeps the transfer order and returns postedReceiptNo.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 10);
@@ -883,6 +921,7 @@ codeunit 96914 "Transfer Order Post Tests"
         ShipmentNo: Code[20];
         ReceiptNo: Code[20];
     begin
+        InitializeLanguage();
         // [SCENARIO] Receipt and Shipment on a direct transfer posts the shipment and the receipt together.
         Initialize();
         Helper.SetDirectTransferPosting(false, OriginalSetup);
@@ -926,6 +965,7 @@ codeunit 96914 "Transfer Order Post Tests"
         Token: JsonToken;
         DocumentNo: Code[20];
     begin
+        InitializeLanguage();
         // [SCENARIO] #228 The selected single-document mode posts a direct transfer, not a shipment and receipt.
         Initialize();
         Helper.SetDirectTransferPosting(true, OriginalSetup);
@@ -955,16 +995,26 @@ codeunit 96914 "Transfer Order Post Tests"
         Assert.IsFalse(TransferHeader.Get(DocumentNo), 'Full direct transfer removes the order');
     end;
 
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
+    end;
+
     /// <summary>Issue 347 AC4-AC6 and issue 362: both undo types name a missing, malformed or unknown documentNo.</summary>
     [Test]
     procedure Issue347_UndoShipment_DocumentNoRefusals()
     begin
+        InitializeLanguage();
         VerifyDocumentNoRefusals("Message Type ori"::"Inventory.Transfer.UndoShipment");
     end;
 
     [Test]
     procedure Issue347_UndoReceipt_DocumentNoRefusals()
     begin
+        InitializeLanguage();
         VerifyDocumentNoRefusals("Message Type ori"::"Inventory.Transfer.UndoReceipt");
     end;
 
@@ -979,6 +1029,7 @@ codeunit 96914 "Transfer Order Post Tests"
         ShipmentNo: Code[20];
         LineCount: Integer;
     begin
+        InitializeLanguage();
         Initialize();
         ShipmentNo := CreateUndoShipment();
         Request.Add('documentNo', ShipmentNo);
