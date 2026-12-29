@@ -194,6 +194,7 @@ codeunit 96929 "Inv Setup Mode Tests"
         Commit();
 
         // [WHEN] The status question is declined. The event gives the answer, so it does not depend on the session having a UI.
+        StatusQuestionDeclined := false;
         BindSubscription(this);
         Response := SetRecord('Price List Header', OneField('Code', ListCode), OneField('Status', 'Active'));
         UnbindSubscription(this);
@@ -216,6 +217,59 @@ codeunit 96929 "Inv Setup Mode Tests"
         Assert.IsFalse(IsDeclinedStatusRefusal(Response), 'The refusal is the source check of Business Central.');
         Header.Get(ListCode);
         Assert.AreEqual(Header.Status::Draft, Header.Status, 'Invalid list stays Draft.');
+        StopSetupMode();
+    end;
+
+    [Test]
+    [HandlerFunctions('SetupModeConfirm')]
+    procedure Setup414_AC1_PriceListActivate_DeclinedIsRefusedThenActivates()
+    var
+        Item: Record Item;
+        Header: Record "Price List Header";
+        Line: Record "Price List Line";
+        LibraryInventory: Codeunit "Library - Inventory";
+        PriceFeature: Codeunit "Price Feature Handler ori";
+        Response: JsonObject;
+        ListCode: Code[20];
+        ResponseText: Text;
+    begin
+        // [SCENARIO #414] Price.List.Activate calls Validate with the new value, so xRec differs from Rec, as in
+        // Data.Records.Set since core#2150. This proves the refusal on that path with every Foundation build.
+        PriceFeature.SetEnabled(true);
+        BindSubscription(PriceFeature);
+        LibraryInventory.CreateItem(Item);
+        ListCode := NewListCode();
+        StartSetupMode(WindowState::Active);
+        AssertWritten(SetRecord('Price List Header', OneField('Code', ListCode), Fields('PriceType', 'Sale', 'SourceType', 'All Customers')));
+        AssertWritten(SetRecord('Price List Line', LineKey(ListCode, 10000), Fields('AssetType', 'Item', 'AssetNo_', Item."No.")));
+        AssertWritten(SetRecord('Price List Line', LineKey(ListCode, 10000), Fields('AmountType', 'Price', 'UnitPrice', '12')));
+        Commit();
+
+        // [WHEN] The status question is declined.
+        StatusQuestionDeclined := false;
+        BindSubscription(this);
+        Response := ActivateList(ListCode);
+        UnbindSubscription(this);
+
+        // [THEN] The refusal is the one this app raises and nothing changes.
+        AssertRefused(Response, '');
+        Response.WriteTo(ResponseText);
+        Assert.IsTrue(StatusQuestionDeclined, 'The status question was reached and declined. ' + ResponseText);
+        Assert.IsTrue(IsDeclinedStatusRefusal(Response), 'The refusal is the one this app raises. ' + ResponseText);
+        Header.Get(ListCode);
+        Line.Get(ListCode, 10000);
+        Assert.AreEqual(Header.Status::Draft, Header.Status, 'Header stays Draft.');
+        Assert.AreEqual(Line.Status::Draft, Line.Status, 'Line stays Draft.');
+
+        // [THEN] The same list activates when the question is confirmed: a refusal leaves nothing behind.
+        ConfirmReply := true;
+        Response := ActivateList(ListCode);
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', TextOf(Response, 'status'), ResponseText);
+        Header.Get(ListCode);
+        Line.Get(ListCode, 10000);
+        Assert.AreEqual(Header.Status::Active, Header.Status, 'Header active.');
+        Assert.AreEqual(Line.Status::Active, Line.Status, 'Line active.');
         StopSetupMode();
     end;
 
@@ -489,26 +543,37 @@ codeunit 96929 "Inv Setup Mode Tests"
         Source.DeleteAll(false);
     end;
 
-    local procedure SetRecord(TableName: Text; PrimaryKey: JsonObject; FieldValues: JsonObject) Response: JsonObject
+    local procedure SetRecord(TableName: Text; PrimaryKey: JsonObject; FieldValues: JsonObject): JsonObject
     var
-        Dispatcher: Codeunit "Dispatcher ori";
-        RequestContent: BigText;
-        ResponseContent: BigText;
         Request: JsonObject;
         Entry: JsonObject;
         Data: JsonArray;
-        ResponseContentType: Text[100];
-        RequestText: Text;
-        ResponseText: Text;
     begin
         Entry.Add('primaryKey', PrimaryKey);
         Entry.Add('fields', FieldValues);
         Data.Add(Entry);
         Request.Add('tableName', TableName);
         Request.Add('data', Data);
+        exit(Send("Message Type ori"::"Data.Records.Set", Request));
+    end;
+
+    local procedure ActivateList(ListCode: Code[20]): JsonObject
+    begin
+        exit(Send("Message Type ori"::"Price.List.Activate", OneField('code', ListCode)));
+    end;
+
+    local procedure Send(MessageType: Enum "Message Type ori"; Request: JsonObject) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        RequestText: Text;
+        ResponseText: Text;
+    begin
         Request.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
-        Dispatcher.Execute("Message Type ori"::"Data.Records.Set", "Message Version ori"::"1.0", '', SessionSourceTok, 'application/json', RequestContent, ResponseContent, ResponseContentType, false);
+        Dispatcher.Execute(MessageType, "Message Version ori"::"1.0", '', SessionSourceTok, 'application/json', RequestContent, ResponseContent, ResponseContentType, false);
         ResponseContent.GetSubText(ResponseText, 1);
         Response.ReadFrom(ResponseText);
     end;

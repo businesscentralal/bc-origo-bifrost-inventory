@@ -43,9 +43,9 @@ codeunit 10076847 "Item Category Restrict ori"
         end;
     end;
 
-    // Setup mode: Data.Records.Set assigns a value before it calls Validate, so xRec already holds the new value
-    // and a Business Central trigger that compares with xRec would skip its check. These subscribers give xRec the
-    // stored value of that one field. An ordinary Validate (xRec differs from Rec) is left alone.
+    // Setup mode: a Foundation without core#2150 assigns a value before it calls Validate, so xRec already holds the
+    // new value and a Business Central trigger that compares with xRec would skip its check. These subscribers give
+    // xRec the stored value of that one field. A Validate where xRec differs from Rec keeps its xRec.
 
     [EventSubscriber(ObjectType::Table, Database::"Item Category", OnBeforeValidateEvent, "Parent Category", false, false)]
     local procedure KeepCategoryParentCategory(var Rec: Record "Item Category"; var xRec: Record "Item Category")

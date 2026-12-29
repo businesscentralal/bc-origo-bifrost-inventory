@@ -36,9 +36,9 @@ codeunit 10076999 "SKU Restrict ori"
             Hint := SKUWriteHintTxt;
     end;
 
-    // Setup mode: Data.Records.Set assigns a value before it calls Validate, so xRec already holds the new value
-    // and a Business Central trigger that compares with xRec would skip its check. These subscribers give xRec the
-    // stored value of that one field. An ordinary Validate (xRec differs from Rec) is left alone.
+    // Setup mode: a Foundation without core#2150 assigns a value before it calls Validate, so xRec already holds the
+    // new value and a Business Central trigger that compares with xRec would skip its check. These subscribers give
+    // xRec the stored value of that one field. A Validate where xRec differs from Rec keeps its xRec.
 
     [EventSubscriber(ObjectType::Table, Database::"Stockkeeping Unit", OnBeforeValidateEvent, "Vendor No.", false, false)]
     local procedure KeepSKUVendorNo(var Rec: Record "Stockkeeping Unit"; var xRec: Record "Stockkeeping Unit")

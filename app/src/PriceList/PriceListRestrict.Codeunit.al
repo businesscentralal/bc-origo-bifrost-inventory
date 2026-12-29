@@ -33,9 +33,9 @@ codeunit 10076984 "Price List Restrict ori"
             Hint := 'Price.List.Set / Price.List.Activate';
     end;
 
-    // Setup mode: Data.Records.Set assigns a value before it calls Validate, so xRec already holds the new value
-    // and a Business Central trigger that compares with xRec would skip its check. These subscribers give xRec the
-    // stored value of that one field. An ordinary Validate (xRec differs from Rec) is left alone.
+    // Setup mode: a Foundation without core#2150 assigns a value before it calls Validate, so xRec already holds the
+    // new value and a Business Central trigger that compares with xRec would skip its check. These subscribers give
+    // xRec the stored value of that one field. A Validate where xRec differs from Rec keeps its xRec.
 
     [EventSubscriber(ObjectType::Table, Database::"Price List Header", OnBeforeValidateEvent, "Source Type", false, false)]
     local procedure KeepHeaderSourceType(var Rec: Record "Price List Header"; var xRec: Record "Price List Header")
@@ -185,14 +185,16 @@ codeunit 10076984 "Price List Restrict ori"
         Stored: Record "Price List Header";
     begin
         StatusChangeRequested := false;
-        if Rec.IsTemporary() or (xRec.Status <> Rec.Status) then
+        if Rec.IsTemporary() then
             exit;
         if not IsSetupModeActive() then
             exit;
-        if not Stored.Get(Rec.Code) then
-            exit;
-        xRec.Status := Stored.Status;
-        StatusChangeRequested := Stored.Status <> Rec.Status;
+        // xRec is corrected only when it equals Rec. The requested change is remembered in both cases, because
+        // Business Central can decline it in both.
+        if xRec.Status = Rec.Status then
+            if Stored.Get(Rec.Code) then
+                xRec.Status := Stored.Status;
+        StatusChangeRequested := xRec.Status <> Rec.Status;
     end;
 
     // Business Central puts the old status back without an error when its question is answered No.
