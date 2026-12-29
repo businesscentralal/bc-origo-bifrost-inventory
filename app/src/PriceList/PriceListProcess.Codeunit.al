@@ -1,12 +1,18 @@
 namespace Origo.Bifrost.Inventory;
 
+using Microsoft.CRM.Campaign;
+using Microsoft.CRM.Contact;
 using Microsoft.Finance.GeneralLedger.Account;
 using Microsoft.Inventory.Item;
 using Microsoft.Pricing.Asset;
 using Microsoft.Pricing.Calculation;
 using Microsoft.Pricing.PriceList;
 using Microsoft.Pricing.Source;
+using Microsoft.Projects.Project.Job;
 using Microsoft.Projects.Resources.Resource;
+using Microsoft.Purchases.Vendor;
+using Microsoft.Sales.Customer;
+using Microsoft.Sales.Pricing;
 using Origo.Bifrost;
 
 /// <summary>Runs native price-list upserts or activation in one Codeunit.Run transaction.</summary>
@@ -213,7 +219,7 @@ codeunit 10076982 "Price List Process ori"
     /// <summary>Refuses an unknown source number. Business Central clears such a number and then reports it as missing, or keeps the list without its source.</summary>
     local procedure CheckSource(var Argument: Record "Message Argument ori"; Header: Record "Price List Header"; Created: Boolean; PriceType: Enum "Price Type"): Boolean
     var
-        TempPriceSource: Record "Price Source";
+        TempPriceSource: Record "Price Source" temporary;
         Request: JsonObject;
         SourceNo: Code[20];
         SourceType: Enum "Price Source Type";
@@ -244,8 +250,39 @@ codeunit 10076982 "Price List Process ori"
         TempPriceSource.Validate("Source No.", SourceNo);
         if TempPriceSource."Source No." <> '' then
             exit(true);
+        CheckSourceReadable(SourceType);
         Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(MissingSourceLbl, SourceType, TextValue(Request, 'sourceNo')), 'sourceNo', CopyStr(TextValue(Request, 'sourceNo'), 1, 250), '', StrSubstNo(MissingSourceNextLbl, SourceType));
         exit(false);
+    end;
+
+    /// <summary>Raises the native error when the caller cannot read the source table. Get answers false for an unknown number without testing that right.</summary>
+    local procedure CheckSourceReadable(SourceType: Enum "Price Source Type")
+    var
+        SourceRef: RecordRef;
+        TableNo: Integer;
+    begin
+        case SourceType of
+            SourceType::Customer:
+                TableNo := Database::Customer;
+            SourceType::"Customer Price Group":
+                TableNo := Database::"Customer Price Group";
+            SourceType::"Customer Disc. Group":
+                TableNo := Database::"Customer Discount Group";
+            SourceType::Vendor:
+                TableNo := Database::Vendor;
+            SourceType::Campaign:
+                TableNo := Database::Campaign;
+            SourceType::Contact:
+                TableNo := Database::Contact;
+            SourceType::Job:
+                TableNo := Database::Job;
+            SourceType::"Job Task":
+                TableNo := Database::"Job Task";
+            else
+                exit;
+        end;
+        SourceRef.Open(TableNo);
+        if SourceRef.IsEmpty() then;
     end;
 
     local procedure RequestedSourceType(Request: JsonObject; CurrentSourceType: Enum "Price Source Type"): Enum "Price Source Type"
