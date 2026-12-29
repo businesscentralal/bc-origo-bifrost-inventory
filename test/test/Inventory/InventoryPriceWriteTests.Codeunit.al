@@ -16,7 +16,9 @@ codeunit 96939 "Inventory Price Write Tests"
         Assert: Codeunit "Library Assert";
         ContractLibrary: Codeunit "Inventory Test Library ori";
         LibraryInventory: Codeunit "Library - Inventory";
+        Helper: Codeunit "Transfer Order Test Helper";
         PriceWrite: Codeunit "Inventory Card Write ori";
+        SessionLanguageId: Integer;
 
     /// <summary>Actual native validation updates the selected item and returns stored before/after prices.</summary>
     [Test]
@@ -30,6 +32,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         // Story #4 price decision | Time: independent | Risk: caller scope and truthful response.
         CreateItem(Item);
         CreateItem(OtherItem);
@@ -61,6 +64,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.Add('itemId', Format(Item.SystemId, 0, 4));
         Request.Add('unitPrice', 0);
@@ -78,9 +82,10 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Item.SetRange("No.", Item."No.");
-        Request.Add('tableView', Item.GetView(true));
+        Request.Add('tableView', EnglishView(Item));
         Request.Add('unitPrice', '12.75');
         InitArgument(TempArgument, '', Request);
         PriceWrite.UpdatePrice(TempArgument);
@@ -97,15 +102,15 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         CreateItem(OtherItem);
         Item.SetFilter("No.", '%1|%2', Item."No.", OtherItem."No.");
-        Request.Add('tableView', Item.GetView(true));
+        Request.Add('tableView', EnglishView(Item));
         Request.Add('unitPrice', 99);
         InitArgument(TempArgument, '', Request);
         Commit();
-        asserterror PriceWrite.UpdatePrice(TempArgument);
-        Assert.ExpectedError('exactly one item');
+        VerifyRefused(TempArgument, 'AmbiguousRecord', 'itemNo', 'exactly one item');
         Item.Get(Item."No.");
         OtherItem.Get(OtherItem."No.");
         Assert.AreEqual(10, Item."Unit Price", 'First item unchanged.');
@@ -123,6 +128,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Request: JsonObject;
         PreviousDescription: Text;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         PreviousDescription := Item.Description;
         Request.Add('unitPrice', 99);
@@ -148,8 +154,10 @@ codeunit 96939 "Inventory Price Write Tests"
         FieldAccess: TestPage "Field Accesses ori";
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         // Reuse a row left by an earlier run (same user, table and field) instead of inserting a duplicate key.
+        GlobalLanguage(1033);
         FieldAccess.OpenEdit();
         FieldAccess.CurrentUserName.SetValue(CurrentUserBufferName());
         FieldAccess.Filter.SetFilter("Table No.", Format(Database::Item));
@@ -161,13 +169,14 @@ codeunit 96939 "Inventory Price Write Tests"
         end;
         FieldAccess."Restriction Type".SetValue('Write');
         FieldAccess.Close();
+        GlobalLanguage(SessionLanguageId);
         Request.Add('unitPrice', 99);
         InitArgument(TempArgument, Item."No.", Request);
         Commit();
-        asserterror PriceWrite.UpdatePrice(TempArgument);
-        Assert.ExpectedError('Permission denied');
+        VerifyRefusedBilingual(TempArgument, 'PermissionDenied', 'unitPrice', '99', 'Permission denied');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Restricted field unchanged.');
+        GlobalLanguage(1033);
         FieldAccess.OpenEdit();
         FieldAccess.CurrentUserName.SetValue(CurrentUserBufferName());
         FieldAccess.Filter.SetFilter("Table No.", Format(Database::Item));
@@ -175,6 +184,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Assert.IsTrue(FieldAccess.First(), 'Owned restriction found.');
         FieldAccess."Restriction Type".SetValue('None');
         FieldAccess.Close();
+        GlobalLanguage(SessionLanguageId);
     end;
 
     /// <summary>Blocked item needs explicit opt-in, which still uses native Validate.</summary>
@@ -185,14 +195,14 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Item.Validate(Blocked, true);
         Item.Modify(true);
         Request.Add('unitPrice', 20);
         InitArgument(TempArgument, Item."No.", Request);
         Commit();
-        asserterror PriceWrite.UpdatePrice(TempArgument);
-        Assert.ExpectedError('blocked');
+        VerifyRefused(TempArgument, 'PreconditionFailed', 'allowBlocked', 'blocked');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'No implicit blocked-item update.');
         Request.Add('allowBlocked', true);
@@ -206,6 +216,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_MissingPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{}');
     end;
 
@@ -213,6 +224,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NullPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":null}');
     end;
 
@@ -220,6 +232,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_BooleanPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":true}');
     end;
 
@@ -227,6 +240,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_ObjectPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":{}}');
     end;
 
@@ -234,6 +248,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_ArrayPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":[]}');
     end;
 
@@ -241,6 +256,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_MalformedPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":"1,2"}');
     end;
 
@@ -248,6 +264,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NullOptIn_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":99,"allowBlocked":null}');
     end;
 
@@ -255,6 +272,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_StringOptIn_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":99,"allowBlocked":"true"}');
     end;
 
@@ -266,12 +284,12 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99}');
         InitArgument(TempArgument, '', Request);
         Commit();
-        asserterror PriceWrite.UpdatePrice(TempArgument);
-        Assert.ExpectedError('exactly one item');
+        VerifyRefused(TempArgument, 'MissingParameter', 'itemNo', 'exactly one item');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Refusal preserves stored price.');
     end;
@@ -284,12 +302,12 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99,"itemNo":""}');
         InitArgument(TempArgument, '', Request);
         Commit();
-        asserterror PriceWrite.UpdatePrice(TempArgument);
-        Assert.ExpectedError('nonempty text');
+        VerifyRefused(TempArgument, 'InvalidParameterFormat', 'itemNo', 'nonempty text');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Refusal preserves stored price.');
     end;
@@ -302,12 +320,12 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99,"unitCost":44}');
         InitArgument(TempArgument, Item."No.", Request);
         Commit();
-        asserterror PriceWrite.UpdatePrice(TempArgument);
-        Assert.ExpectedError('Unsupported price parameter');
+        VerifyRefused(TempArgument, 'UnknownParameter', 'unitCost', 'Unsupported price parameter');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Refusal preserves stored price.');
     end;
@@ -320,12 +338,12 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99,"priceListCode":"NEW"}');
         InitArgument(TempArgument, Item."No.", Request);
         Commit();
-        asserterror PriceWrite.UpdatePrice(TempArgument);
-        Assert.ExpectedError('Unsupported price parameter');
+        VerifyRefused(TempArgument, 'UnknownParameter', 'priceListCode', 'Unsupported price parameter');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Refusal preserves stored price.');
     end;
@@ -341,6 +359,7 @@ codeunit 96939 "Inventory Price Write Tests"
         PreviousValue: Decimal;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         PreviousValue := Item."Unit Price";
         Item.Validate(Blocked, true);
@@ -350,9 +369,9 @@ codeunit 96939 "Inventory Price Write Tests"
         Commit();
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1039);
-        asserterror PriceWrite.UpdatePrice(TempArgument);
-        Refusal := GetLastErrorText();
+        PriceWrite.UpdatePrice(TempArgument);
         GlobalLanguage(PreviousLanguage);
+        Refusal := ResponseText(TempArgument.GetResponseJson(), 'error');
         Assert.AreEqual('Vara ' + Item."No." + ' er lokuð. Stilltu allowBlocked=true aðeins ef breyting á lokaðri vöru er fyrirhuguð.', Refusal, 'Native refusal is entirely Icelandic apart from the invariant request key.');
         Item.Get(Item."No.");
         Assert.AreEqual(PreviousValue, Item."Unit Price", 'Translated refusal does not change the stored value.');
@@ -362,6 +381,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NegativeNumber_RefusesWithoutWrites()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":-1}', '-1', 1033);
     end;
 
@@ -369,6 +389,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NegativeText_RefusesWithoutWrites()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":"-1"}', '-1', 1033);
     end;
 
@@ -376,6 +397,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_SmallNegative_RefusesWithoutWrites()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":-0.01}', '-0.01', 1033);
     end;
 
@@ -383,6 +405,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NegativeIcelandic_ReturnsTranslatedRefusal()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":-1}', '-1', 1039);
     end;
 
@@ -393,6 +416,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         Request.ReadFrom('{"unitPrice":-1,"itemNo":"NO-SUCH-ITEM-349"}');
         InitArgument(TempArgument, '', Request);
         TempArgument."Omit Commit" := true;
@@ -410,6 +434,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Token: JsonToken;
         Serialized: Text;
     begin
+        InitializeLanguage();
         ContractMgt.GetContract("Message Type ori"::"Inventory.Price.Update", Contract);
         Contract.Get('errors', Token);
         Token.WriteTo(Serialized);
@@ -521,5 +546,177 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument.Subject := ItemNo;
         TempArgument.Insert(true);
         TempArgument.SetRequestJson(Request);
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
+    end;
+
+    local procedure EnglishView(var Item: Record Item) View: Text
+    var
+        SessionLanguage: Integer;
+    begin
+        // A table view takes English field names; GetView(true) returns the captions of the current language.
+        SessionLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        View := Item.GetView(true);
+        GlobalLanguage(SessionLanguage);
+    end;
+
+    /// <summary>Issue 347 AC1: no selection key and a blank subject answer MissingParameter, also when unitPrice is malformed.</summary>
+    [Test]
+    procedure Issue347_NoSelection_IsMissingParameter()
+    var
+        Item: Record Item;
+    begin
+        InitializeLanguage();
+        ContractLibrary.EnableItemPrice();
+        CreateItem(Item);
+        VerifyDispatched('', '{}', 'MissingParameter', 'itemNo', '<missing>');
+        VerifyDispatched('', '{"unitPrice":99}', 'MissingParameter', 'itemNo', '<missing>');
+        VerifyDispatched('', '{"unitPrice":"abc"}', 'MissingParameter', 'itemNo', '<missing>');
+        VerifyDispatched('   ', '{"unitPrice":99}', 'MissingParameter', 'itemNo', '<missing>');
+        VerifyPrice(Item."No.", 10);
+    end;
+
+    /// <summary>Issue 347: a selection key that is null, blank or not text is named, also next to a valid subject.</summary>
+    [Test]
+    procedure Issue347_BlankSelectionKey_IsInvalidParameterFormat()
+    var
+        Item: Record Item;
+    begin
+        InitializeLanguage();
+        ContractLibrary.EnableItemPrice();
+        CreateItem(Item);
+        VerifyDispatched('', '{"unitPrice":99,"itemNo":null}', 'InvalidParameterFormat', 'itemNo', 'null');
+        VerifyDispatched('', '{"unitPrice":99,"itemNo":""}', 'InvalidParameterFormat', 'itemNo', '""');
+        VerifyDispatched('', '{"unitPrice":99,"itemNo":5}', 'InvalidParameterFormat', 'itemNo', '5');
+        VerifyDispatched('', '{"unitPrice":99,"systemId":null}', 'InvalidParameterFormat', 'systemId', 'null');
+        VerifyDispatched(Item."No.", '{"unitPrice":99,"tableView":"  "}', 'InvalidParameterFormat', 'tableView', '"  "');
+        VerifyDispatched(Item."No.", '{"unitPrice":99,"tableView":["x"]}', 'InvalidParameterFormat', 'tableView', '["x"]');
+        VerifyPrice(Item."No.", 10);
+    end;
+
+    /// <summary>Issue 347: several items, a blocked item and an unsupported key are coded refusals that change nothing.</summary>
+    [Test]
+    procedure Issue347_AmbiguousBlockedUnknown_AreCoded()
+    var
+        Item: Record Item;
+        OtherItem: Record Item;
+        Request: JsonObject;
+        RequestText: Text;
+        TableView: Text;
+        PreviousLanguage: Integer;
+    begin
+        InitializeLanguage();
+        ContractLibrary.EnableItemPrice();
+        ClearFieldAccess();
+        CreateItem(Item);
+        CreateItem(OtherItem);
+        OtherItem.Validate(Blocked, true);
+        OtherItem.Modify(true);
+        VerifyDispatched(Item."No.", '{"unitPrice":99,"unitCost":44}', 'UnknownParameter', 'unitCost', '44');
+        VerifyDispatched(OtherItem."No.", '{"unitPrice":99}', 'PreconditionFailed', 'allowBlocked', 'false');
+        VerifyDispatched(OtherItem."No.", '{"unitPrice":99,"allowBlocked":false}', 'PreconditionFailed', 'allowBlocked', 'false');
+        OtherItem.SetFilter("No.", '%1|%2', Item."No.", OtherItem."No.");
+        // The view carries field captions, so it is written in English in any session language.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        TableView := OtherItem.GetView(true);
+        GlobalLanguage(PreviousLanguage);
+        Request.Add('tableView', TableView);
+        Request.Add('unitPrice', 99);
+        Request.WriteTo(RequestText);
+        VerifyDispatched('', RequestText, 'AmbiguousRecord', 'itemNo', TableView);
+        VerifyPrice(Item."No.", 10);
+        VerifyPrice(OtherItem."No.", 10);
+    end;
+
+    /// <summary>
+    /// Removes the current user's field restrictions. The page in the restricted-field test leaves a row for all tables
+    /// behind for the rest of this codeunit, and it closes every item field. Test isolation restores the rows.
+    /// </summary>
+    local procedure ClearFieldAccess()
+    var
+        FieldAccess: RecordRef;
+    begin
+        FieldAccess.Open(10077889); // Field Access ori is internal to Foundation.
+        FieldAccess.Field(1).SetRange(UserSecurityId());
+        FieldAccess.DeleteAll(false);
+        FieldAccess.Close();
+    end;
+
+    local procedure VerifyDispatched(Subject: Text[250]; RequestText: Text; ExpectedCode: Text; ExpectedParameter: Text; ExpectedReceived: Text)
+    begin
+        Helper.VerifyRefusal("Message Type ori"::"Inventory.Price.Update", Subject, RequestText, ExpectedCode, ExpectedParameter, ExpectedReceived);
+    end;
+
+    local procedure VerifyPrice(ItemNo: Code[20]; ExpectedPrice: Decimal)
+    var
+        Item: Record Item;
+    begin
+        Item.Get(ItemNo);
+        Assert.AreEqual(ExpectedPrice, Item."Unit Price", 'A refusal leaves the price unchanged.');
+    end;
+
+    /// <summary>Runs the update in English and checks that the refusal is an answer with a next step, not a raised error.</summary>
+    local procedure VerifyRefused(var TempArgument: Record "Message Argument ori" temporary; ExpectedCode: Text; ExpectedParameter: Text; ExpectedText: Text)
+    var
+        Response: JsonObject;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        Response := TempArgument.GetResponseJson();
+        Assert.AreEqual('Error', ResponseText(Response, 'status'), 'The request is refused.');
+        Assert.AreEqual(ExpectedCode, ResponseText(Response, 'code'), 'code');
+        Assert.AreEqual(ExpectedParameter, ResponseText(Response, 'parameter'), 'parameter');
+        Assert.IsTrue(ResponseText(Response, 'error').Contains(ExpectedText), 'The refusal keeps its text: ' + ResponseText(Response, 'error'));
+        Assert.AreNotEqual('', ResponseText(Response, 'nextStep'), 'nextStep');
+    end;
+
+    // Runs the same refusal in English and Icelandic: same code, parameter and received value, translated error and next step.
+    local procedure VerifyRefusedBilingual(var TempArgument: Record "Message Argument ori" temporary; ExpectedCode: Text; ExpectedParameter: Text; ExpectedReceived: Text; ExpectedText: Text)
+    var
+        English: JsonObject;
+        Icelandic: JsonObject;
+        Request: JsonObject;
+        ItemNo: Code[20];
+        PreviousLanguage: Integer;
+    begin
+        Request := TempArgument.GetRequestJson();
+        ItemNo := CopyStr(TempArgument.Subject, 1, MaxStrLen(ItemNo));
+        VerifyRefused(TempArgument, ExpectedCode, ExpectedParameter, ExpectedText);
+        English := TempArgument.GetResponseJson();
+        // An argument keeps the errors it has answered, so each language gets its own.
+        InitArgument(TempArgument, ItemNo, Request);
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        PriceWrite.UpdatePrice(TempArgument);
+        GlobalLanguage(PreviousLanguage);
+        Icelandic := TempArgument.GetResponseJson();
+        Assert.AreEqual('Error', ResponseText(Icelandic, 'status'), 'The request is refused in Icelandic.');
+        Assert.AreEqual(ExpectedCode, ResponseText(Icelandic, 'code'), 'code in Icelandic');
+        Assert.AreEqual(ExpectedParameter, ResponseText(Icelandic, 'parameter'), 'parameter in Icelandic');
+        Assert.AreEqual(ExpectedReceived, ResponseText(English, 'received'), 'received');
+        Assert.AreEqual(ExpectedReceived, ResponseText(Icelandic, 'received'), 'received in Icelandic');
+        Assert.AreNotEqual('', ResponseText(Icelandic, 'nextStep'), 'nextStep in Icelandic');
+        Assert.AreNotEqual(ResponseText(English, 'error'), ResponseText(Icelandic, 'error'), 'The error text is translated.');
+        Assert.AreNotEqual(ResponseText(English, 'nextStep'), ResponseText(Icelandic, 'nextStep'), 'The next step is translated.');
+    end;
+
+    local procedure ResponseText(Response: JsonObject; Name: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        if Response.Get(Name, Token) then
+            exit(Token.AsValue().AsText());
+        exit('');
     end;
 }

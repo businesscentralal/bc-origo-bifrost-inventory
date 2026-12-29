@@ -140,6 +140,7 @@ codeunit 10076970 "Cycle Count Calc Impl ori" implements "Msg Interface ori", "M
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         ReadResLbl: Label 'The caller has no read permission on the Reservation Entry table.', Comment = 'is-IS=Notandinn hefur ekki lesheimild á töfluna Reservation Entry.';
         ReadSpecLbl: Label 'The caller has no read permission on the Tracking Specification table.', Comment = 'is-IS=Notandinn hefur ekki lesheimild á töfluna Tracking Specification.';
         JournalWriteLbl: Label 'The caller has no write permission on the Item Journal Line table.', Comment = 'is-IS=Notandinn hefur ekki skrifheimild á töfluna Item Journal Line.';
@@ -163,6 +164,7 @@ codeunit 10076970 "Cycle Count Calc Impl ori" implements "Msg Interface ori", "M
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'Parameter documentNo must be nonempty text of at most 20 characters.', 'documentNo is absent, empty, not text or longer than 20 characters.', 'Send a document number of at most 20 characters.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Unsupported journal parameter %1.', 'A key is sent that this type does not read.', 'Remove the key; only the batch selectors and the declared parameters are accepted.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Identify one existing journal batch using templateName and batchName or subject TEMPLATE|BATCH or SystemId.', 'No batch is identified, the selectors name different batches, the subject is neither TEMPLATE|BATCH nor a SystemId, its template is not a Phys. Inventory template or is recurring.', 'Identify one existing batch of a non-recurring Phys. Inventory template with consistent selectors.'));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 
