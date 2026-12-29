@@ -9,6 +9,7 @@ using Microsoft.Inventory.Setup;
 using Microsoft.Inventory.Transfer;
 using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
+using System.TestLibraries.Utilities;
 
 /// <summary>
 /// Shared test helper for Transfer Order tests.
@@ -19,6 +20,7 @@ codeunit 96904 "Transfer Order Test Helper"
     Access = Internal;
 
     var
+        Assert: Codeunit "Library Assert";
         LibraryInventory: Codeunit "Library - Inventory";
         LibraryWarehouse: Codeunit "Library - Warehouse";
         InventoryLibrary: Codeunit "Inventory Test Library ori";
@@ -279,5 +281,46 @@ codeunit 96904 "Transfer Order Test Helper"
                 PostingField.Value := 0;
         end;
         SetupReference.SetTable(InventorySetup);
+    end;
+
+    /// <summary>
+    /// Sends a request in English and Icelandic and checks the coded refusal: code, parameter, received, an error text
+    /// and a next step that is translated (#347).
+    /// </summary>
+    internal procedure VerifyRefusal(MessageType: Enum "Message Type ori"; Subject: Text[250]; RequestText: Text; ExpectedCode: Text; ExpectedParameter: Text; ExpectedReceived: Text)
+    var
+        English: JsonObject;
+        Icelandic: JsonObject;
+    begin
+        VerifyRefusal(MessageType, Subject, RequestText, 1033, ExpectedCode, ExpectedParameter, ExpectedReceived, English);
+        VerifyRefusal(MessageType, Subject, RequestText, 1039, ExpectedCode, ExpectedParameter, ExpectedReceived, Icelandic);
+        Assert.AreNotEqual(ResponseValue(English, 'error'), ResponseValue(Icelandic, 'error'), 'The error text is translated: ' + RequestText);
+        Assert.AreNotEqual(ResponseValue(English, 'nextStep'), ResponseValue(Icelandic, 'nextStep'), 'The next step is translated: ' + RequestText);
+    end;
+
+    local procedure VerifyRefusal(MessageType: Enum "Message Type ori"; Subject: Text[250]; RequestText: Text; LanguageId: Integer; ExpectedCode: Text; ExpectedParameter: Text; ExpectedReceived: Text; var Response: JsonObject)
+    var
+        Request: JsonObject;
+        Context: Text;
+    begin
+        Request.ReadFrom(RequestText);
+        ProcessMessage(MessageType, Subject, Request, LanguageId, Response);
+        Response.WriteTo(Context);
+        Context := RequestText + ' -> ' + Context;
+        Assert.AreEqual('Error', ResponseValue(Response, 'status'), Context);
+        Assert.AreEqual(ExpectedCode, ResponseValue(Response, 'code'), Context);
+        Assert.AreEqual(ExpectedParameter, ResponseValue(Response, 'parameter'), Context);
+        Assert.AreEqual(ExpectedReceived, ResponseValue(Response, 'received'), Context);
+        Assert.AreNotEqual('', ResponseValue(Response, 'error'), Context);
+        Assert.AreNotEqual('', ResponseValue(Response, 'nextStep'), Context);
+    end;
+
+    local procedure ResponseValue(Response: JsonObject; Name: Text): Text
+    var
+        Token: JsonToken;
+    begin
+        if Response.Get(Name, Token) then
+            exit(Token.AsValue().AsText());
+        exit('');
     end;
 }

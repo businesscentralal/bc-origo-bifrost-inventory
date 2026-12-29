@@ -144,6 +144,7 @@ codeunit 10076850 "Asm. Order RefreshLn Impl ori" implements "Msg Interface ori"
         AssemblyHeader: Record "Assembly Header";
         AssemblyLine: Record "Assembly Line";
         AssemblyLineManagement: Codeunit "Assembly Line Management";
+        DueDateWarning: Codeunit "Asm. Due Date Warning ori";
         DomainGate: Codeunit "Inventory Domain Gate ori";
         DocumentLookup: Codeunit "Document Lookup ori";
         ResponseJson: JsonObject;
@@ -165,7 +166,9 @@ codeunit 10076850 "Asm. Order RefreshLn Impl ori" implements "Msg Interface ori"
         if not CheckCanRefresh(Argument, AssemblyHeader) then
             exit;
         // Rebuild the lines only. Validating "Item No." again would reset the description, unit, bin, dates, dimensions and quantity to assemble.
+        BindSubscription(DueDateWarning);
         AssemblyLineManagement.UpdateAssemblyLines(AssemblyHeader, AssemblyHeader, AssemblyHeader.FieldNo("Item No."), true, 0, AssemblyHeader.FieldNo("Item No."));
+        UnbindSubscription(DueDateWarning);
 
         LinesAfter := AssemblyLine.Count();
         AssemblyHeader.Get(AssemblyHeader."Document Type", AssemblyHeader."No.");
@@ -176,6 +179,7 @@ codeunit 10076850 "Asm. Order RefreshLn Impl ori" implements "Msg Interface ori"
         ResponseJson.Add('quantity', AssemblyHeader.Quantity);
         ResponseJson.Add('linesBefore', LinesBefore);
         ResponseJson.Add('linesAfter', LinesAfter);
+        DueDateWarning.AddWarnings(ResponseJson);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
     end;
