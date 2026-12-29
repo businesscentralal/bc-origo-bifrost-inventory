@@ -53,6 +53,14 @@ Icelandic translations are in `app/Translations/Bifrost Inventory.is-IS.xlf`. So
 
 `Inventory.AssemblyOrder.Create`, `Post` and `PreviewPost` refuse a `quantityToAssemble` above the quantity that is left with `InvalidParameter`. `Create` also refuses a `variantCode`, `unitOfMeasureCode` or `binCode` that does not exist with `RecordNotFound`. No order is created or changed.
 
+`Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` answer with `warnings`, an array of texts that is always present. It is empty when there is nothing to tell. When a component line is due before the work date it holds one text, in the language of the request, with both dates as YYYY-MM-DD:
+
+```json
+{"status":"Success","documentNo":"AO000456","warnings":["The due date 2028-01-26 is before the work date 2028-01-27 on one or more component lines."]}
+```
+
+The order and its lines are stored as usual. Business Central's own message box is not shown. Bifrost Foundation can add its own warnings to the same array, as objects with `code` and `message`.
+
 `description` accepts up to 100 characters. A nonempty value is stored on the assembly order and returned unchanged, whether `refreshLines` is omitted, `true` or `false`. Posting carries it to the posted assembly header. An omitted or empty description uses the item's description. Component lines still follow the item's BOM when refreshed.
 
 ## Save an item reference
@@ -74,7 +82,7 @@ Omitted descriptions and validity dates retain their saved values. Send `startin
 {"type":"Inventory.Reservation.Create","data":{"sourceType":37,"sourceNo":"SO-1001","sourceLineNo":10000,"quantity":2,"itemLedgerEntryNo":8842,"lotNo":"LOT-A"}}
 ```
 
-Create supports Sales Line (37), Purchase Line (39), Transfer Line (5741), Assembly Header (900), Assembly Line (901), Service Line (5902), Prod. Order Line (5406), Prod. Order Component (5407), Item Journal Line (83), and Job Planning Line (1003, a project planning line). For a project planning line send `sourceType` 1003, `sourceNo` (project number), `sourceTaskNo` (task number) and `sourceLineNo` (planning line number); only item lines with Usage Link on in a project that is not completed can be reserved, otherwise the request is refused with a `nextStep`. `Inventory.Reservation.Cancel` takes the same four keys and uses the native cancel. For journals, send `sourceNo` as the template and `sourceBatchName` as the batch, with the entry type in `sourceSubtype`. For production, send the status ordinal in `sourceSubtype` and the parent line in `sourceProdOrderLine`; `sourceLineNo` is 0 for an output line and the component line number for a component. Assembly headers also use `sourceLineNo:0`. Use the same source pointer for Get or Cancel, omitting blank optional parts. BC permits reservation pairs for transfer journal entries; other journal entry types still receive BC's native refusal.
+Create supports Sales Line (37), Purchase Line (39), Transfer Line (5741), Assembly Header (900), Assembly Line (901), Service Line (5902), Prod. Order Line (5406), Prod. Order Component (5407), Item Journal Line (83), and Job Planning Line (1003, a project planning line). For a project planning line send `sourceType` 1003, `sourceNo` (project number), `sourceTaskNo` (task number) and `sourceLineNo` (planning line number); only item lines with Usage Link on in a project that is not completed can be reserved, otherwise the request is refused with a `nextStep`. `Inventory.Reservation.Cancel` takes the same four keys and uses the native cancel. For journals, send `sourceNo` as the template and `sourceBatchName` as the batch, with the entry type in `sourceSubtype`; only 4 (Transfer) can be reserved. For production, send the status ordinal in `sourceSubtype` and the parent line in `sourceProdOrderLine`; `sourceLineNo` is 0 for an output line and the component line number for a component. Assembly headers also use `sourceLineNo:0`. Use the same source pointer for Get or Cancel, omitting blank optional parts. Business Central reserves only item journal lines with entry type Transfer. Create refuses any other journal line with `InvalidParameter` on `sourceSubtype`, whatever `sourceSubtype` was sent, before it checks `itemNo` and `locationCode`; nothing is written.
 
 A `serialNo` request must represent exactly one base unit, including conversion from the source unit of measure.
 

@@ -87,8 +87,9 @@ codeunit 10076911 "Transf Undo Rcpt Impl ori" implements "Msg Interface ori", "M
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller does not hold the Inv. Posting Gate permission set.', 'Assign Inv. Posting Gate. Note that the type refuses every receipt anyway.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'documentNo must be specified.', 'documentNo was not sent.', 'Send documentNo, the number of the posted transfer receipt.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'Posted transfer receipt %1 was not found.', 'No Transfer Receipt Header has that number.', 'Check the number of the posted transfer receipt.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'documentNo must be specified.', 'documentNo is absent, null or blank.', 'Send the number of the posted transfer receipt as text in documentNo. A posted receipt cannot be undone: return the goods with a new transfer order (Inventory.TransferOrder.Create).'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'documentNo is an array, an object or a Boolean.', 'Send the number of the posted transfer receipt as text in documentNo. A posted receipt cannot be undone: return the goods with a new transfer order (Inventory.TransferOrder.Create).'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'Posted transfer receipt %1 was not found.', 'No Transfer Receipt Header has that number.', 'Check the number with Data.Records.Get on table Transfer Receipt Header. A posted receipt cannot be undone: return the goods with a new transfer order (Inventory.TransferOrder.Create).'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Posted transfer receipts cannot be undone in this Business Central version.', 'The posted transfer receipt exists. Every such call is refused.', 'Do not call this type for a correction. Undo the shipment with Inventory.Transfer.UndoShipment, or correct the stock with a new posting.'));
         Parts.AddUnknownKeyError(Errors, '');
         exit(true);
@@ -165,9 +166,13 @@ codeunit 10076911 "Transf Undo Rcpt Impl ori" implements "Msg Interface ori", "M
         ReceiptHeader: Record "Transfer Receipt Header";
         Parts: Codeunit "Inventory Contract Parts ori";
         DomainGate: Codeunit "Inventory Domain Gate ori";
+        Parts: Codeunit "Inventory Contract Parts ori";
         RequestJson: JsonObject;
-        Token: JsonToken;
         DocumentNo: Code[20];
+        SendReceiptNoLbl: Label 'Send the number of the posted transfer receipt as text in documentNo. A posted receipt cannot be undone: return the goods with a new transfer order (Inventory.TransferOrder.Create).', Comment = 'is-IS=Sendu númer bókuðu millifærslumóttökunnar sem texta í documentNo. Ekki er hægt að afturkalla bókaða móttöku: skilaðu vörunum með nýrri millifærslupöntun (Inventory.TransferOrder.Create).';
+        CheckReceiptNoLbl: Label 'Check the number with Data.Records.Get on table Transfer Receipt Header. A posted receipt cannot be undone: return the goods with a new transfer order (Inventory.TransferOrder.Create).', Comment = 'is-IS=Athugaðu númerið með Data.Records.Get á töflunni Transfer Receipt Header. Ekki er hægt að afturkalla bókaða móttöku: skilaðu vörunum með nýrri millifærslupöntun (Inventory.TransferOrder.Create).';
+        ReceiptExpectedTok: Label 'the number of a posted transfer receipt', Comment = 'is-IS=númer bókaðrar millifærslumóttöku';
+        ReceivedNo: Text;
         MissingDocErr: Label 'documentNo must be specified.', Comment = 'is-IS=documentNo verður að vera tilgreint.';
         NotFoundErr: Label 'Posted transfer receipt %1 was not found.', Comment = '%1 = document no., is-IS=Bókuð millifærslumóttaka %1 fannst ekki.';
         UnsupportedTxt: Label 'Transfer receipt undo is unavailable.', Comment = 'is-IS=Afturköllun flutningsmóttöku er ekki í boði.';
@@ -182,13 +187,11 @@ codeunit 10076911 "Transf Undo Rcpt Impl ori" implements "Msg Interface ori", "M
         if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
             exit;
         RequestJson := Argument.GetRequestJson();
-        if not RequestJson.Get('documentNo', Token) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingDocErr, '', '', '', '');
+        if not Parts.TryReadDocumentNo(RequestJson, 'documentNo', Argument, MissingDocErr, ReceiptExpectedTok, SendReceiptNoLbl, ReceivedNo) then
             exit;
-        end;
-        DocumentNo := CopyStr(Token.AsValue().AsCode(), 1, MaxStrLen(DocumentNo));
+        DocumentNo := CopyStr(DelChr(ReceivedNo, '<>', ' '), 1, MaxStrLen(DocumentNo));
         if not ReceiptHeader.Get(DocumentNo) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundErr, DocumentNo), '', '', '', '');
+            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundErr, DocumentNo), 'documentNo', ReceivedNo, ReceiptExpectedTok, CheckReceiptNoLbl);
             exit;
         end;
         Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, NotSupportedErr, 'documentNo', DocumentNo, UnsupportedTxt, ReturnGoodsTxt);

@@ -130,10 +130,14 @@ codeunit 10076907 "Transf. Order Release Impl ori" implements "Msg Interface ori
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
         TransferHeader: Record "Transfer Header";
+        TransferLine: Record "Transfer Line";
         DocumentLookup: Codeunit "Document Lookup ori";
         DomainGate: Codeunit "Inventory Domain Gate ori";
         ResponseJson: JsonObject;
         StatusBefore: Option Open,Released;
+        NoLinesErr: Label 'Transfer order %1 has no line with a quantity to release.', Comment = '%1 = order no.; is-IS=Millifærslupöntun %1 hefur enga línu með magni til að gefa út.';
+        NoLinesExpectedTok: Label 'a transfer order with at least one line that has a quantity', Comment = 'is-IS=millifærslupöntun með að minnsta kosti einni línu sem hefur magn';
+        NoLinesNextStepLbl: Label 'Add a line with an item and a quantity to the transfer order, then release it again.', Comment = 'is-IS=Bættu línu með vöru og magni við millifærslupöntunina og gefðu hana svo út aftur.';
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::TransferOrders, Database::"Transfer Header", true, false) then
             exit;
@@ -149,6 +153,13 @@ codeunit 10076907 "Transf. Order Release Impl ori" implements "Msg Interface ori
             BuildSuccessResponse(TransferHeader, StatusBefore, ResponseJson);
             Argument.SetResponseJson(ResponseJson);
             Argument."Content Type" := Argument.GetContentTypeJson();
+            exit;
+        end;
+
+        TransferLine.SetRange("Document No.", TransferHeader."No.");
+        TransferLine.SetFilter(Quantity, '<>0');
+        if TransferLine.IsEmpty() then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoLinesErr, TransferHeader."No."), 'documentNo', TransferHeader."No.", NoLinesExpectedTok, NoLinesNextStepLbl);
             exit;
         end;
 
