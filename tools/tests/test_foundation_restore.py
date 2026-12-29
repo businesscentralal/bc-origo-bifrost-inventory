@@ -139,7 +139,7 @@ class FoundationRestore(unittest.TestCase):
         self.dependencies = self.root / ".dependencies"
         self.dependencies.mkdir()
         self.identity = dict(S.PROFILES[S.DEFAULT_PROFILE]["identity"])
-        self.collision = self.dependencies / "Origo_Bifrost Foundation_28.0.26.1014.app"
+        self.collision = self.dependencies / "Origo_Bifrost Foundation_28.0.26.1052.app"
         fixture(self.collision, self.identity)
         with_friend(self.collision)
         self.approved_source = self.root / "approved.app"
@@ -177,7 +177,7 @@ class FoundationRestore(unittest.TestCase):
         self.collision.unlink()
         symbols = self.root / "compiler-symbols"
         symbols.mkdir()
-        external = symbols / "Origo_Bifrost Foundation_28.0.26.1014.app"
+        external = symbols / "Origo_Bifrost Foundation_28.0.26.1052.app"
         fixture(external, self.identity)
         with_friend(external)
         self.config["testPin"] = S.file_hash(external)

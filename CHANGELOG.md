@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed - CI builds against Foundation build 1.0.23.1052 (#416)
+
+- The exact probed core build moves from `1.0.23.1014` to `1.0.23.1052` (core `5a108b4`), which contains `Staged Lines ori`. The floor `28.0.26.0` is unchanged.
+
 ### Added - Inventory.TransferOrder.Create accepts the lines as a staged file (#416)
 
 - New optional `stagingId`: a staged JSON file with an array of `{"fields":{"<jsonName>":<value>}}` records, with no limit on the number of records. Any field that a user can change on a transfer line can be sent. `stagingId` cannot be sent with `lines`. Every record is checked before the order is created; a refusal names `stagingId[n].fields.<jsonName>`, nothing is written and the file is kept. After success the file is gone.

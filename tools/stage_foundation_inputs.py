@@ -33,16 +33,16 @@ BUILD_URL = f'https://github.com/OrigoSoftwareSolutions/bc-origo-bifrost-core/ac
 MAX_FILES = 128
 MAX_BYTES = 128 * 1024 * 1024
 
-DEFAULT_PROFILE = 'build1014'
+DEFAULT_PROFILE = 'build1052'
 PROFILES = {
-    # Core main build 1.0.23.1014 (package 28.0.26.1014), workflow artifacts of one exact run.
-    'build1014': dict(source=FOUNDATION_CANDIDATE['sourceCommit'], run=51797103294, attempt=2,
+    # Core main build 1.0.23.1052 (package 28.0.26.1052), workflow artifacts of one exact run.
+    'build1052': dict(source=FOUNDATION_CANDIDATE['sourceCommit'], run=52343915611, attempt=1,
         artifacts={
             'Apps': (FOUNDATION_CANDIDATE['artifactId'], FOUNDATION_CANDIDATE['archiveSha256']),
-            'TestApps': (17858741260, 'cf66bc8c475750d0a8544515200be58d3c8cefb04af677066b549270912e2a6a'),
+            'TestApps': (18075521620, 'fa081b50f8601f938980a56e5d110e123464c1f1318760f84cbc327f57ddb120'),
         },
         identity=FOUNDATION_CANDIDATE['identity'], pin=FOUNDATION_CANDIDATE['sha256'],
-        testPin='8d11a292cb41b0bffced40a48750fd819e5b3fccf989210093de2636e2bc9d79',
+        testPin='99c532c7b43c0236b3e256a42a6fe879f6dfe10a6d868c9ec37e480283d5a490',
         buildUrl=FOUNDATION_CANDIDATE['buildUrl']),
     # Historical release 28.0.22 (package 28.0.22.896); explicit input only, never the default.
     'release896': dict(source='9c79c86da18d9540cdd31edafdf1babc9e07e633', run=47902459757, attempt=1,
