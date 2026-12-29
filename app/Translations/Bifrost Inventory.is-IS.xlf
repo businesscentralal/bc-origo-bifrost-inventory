@@ -573,6 +573,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Forskoðar bókun samsetningar án frágangs; notaðu Post til að framkvæma óafturkræfa notkun íhluta og framleiðslu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Doc Prev. Post Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2748083792 - Method 3873931489 - NamedType 1425329136" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assembly order %1 is released, so its lines cannot be refreshed.</source>
+          <target>Samsetningarpöntun %1 er útgefin og því er ekki hægt að endurnýja línur hennar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = document no.; is-IS=Samsetningarpöntun %1 er útgefin og því er ekki hægt að endurnýja línur hennar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Order RefreshLn Impl ori - Method CheckCanRefresh - NamedType NotOpenErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2748083792 - Method 3873931489 - NamedType 3492082071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An open assembly order.</source>
+          <target>Opin samsetningarpöntun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opin samsetningarpöntun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Order RefreshLn Impl ori - Method CheckCanRefresh - NamedType NotOpenExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2748083792 - Method 3873931489 - NamedType 3843676362" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reopen the order with Inventory.AssemblyOrder.Reopen, then send the call again.</source>
+          <target>Opnaðu pöntunina aftur með Inventory.AssemblyOrder.Reopen og sendu kallið svo aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu pöntunina aftur með Inventory.AssemblyOrder.Reopen og sendu kallið svo aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Order RefreshLn Impl ori - Method CheckCanRefresh - NamedType NotOpenNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2748083792 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Refreshes assembly order component lines from the parent item's BOM (RefreshBOM).</source>
           <target>Endurnýjar íhlutalínur samsetningarpöntunar úr uppskrift móðurvörunnar (RefreshBOM). (uppfæra samsetningarlínur, uppfæra íhluti úr uppskrift, endurhlaða íhlutalista, endurreikna íhluti).</target>
@@ -999,6 +1017,96 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu heimildasafninu „Lesaðgangur“ í Bifröst með lesheimildum birgða og Business Central heimildasafni sem getur lesið þessar töflur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly BOM Get Impl ori - Method RespondPermission - NamedType PermissionNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 731518717 - NamedType 618991764" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Location %1 has no bin %2.</source>
+          <target>Birgðageymslan %1 er ekki með hólfið %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code, %2 = bin code; is-IS=Birgðageymslan %1 er ekki með hólfið %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckBin - NamedType BinErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 731518717 - NamedType 2545864837" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The code of a bin at location %1.</source>
+          <target>Kóði hólfs í birgðageymslunni %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code; is-IS=Kóði hólfs í birgðageymslunni %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckBin - NamedType BinExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 731518717 - NamedType 3353411060" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a bin of the location in data.binCode, or leave it out.</source>
+          <target>Sendu hólf birgðageymslunnar í data.binCode, eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu hólf birgðageymslunnar í data.binCode, eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckBin - NamedType BinNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 731518717 - NamedType 4227065835" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bin %1 cannot be used because the order has no location.</source>
+          <target>Ekki er hægt að nota hólfið %1 því pöntunin er ekki með birgðageymslu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = bin code; is-IS=Ekki er hægt að nota hólfið %1 því pöntunin er ekki með birgðageymslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckBin - NamedType NoLocationErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 731518717 - NamedType 2797274782" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A bin at the location of the order.</source>
+          <target>Hólf í birgðageymslu pöntunarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Hólf í birgðageymslu pöntunarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckBin - NamedType NoLocationExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 731518717 - NamedType 1965269611" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the location of the bin in data.locationCode, or leave binCode out.</source>
+          <target>Sendu birgðageymslu hólfsins í data.locationCode, eða slepptu binCode.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu birgðageymslu hólfsins í data.locationCode, eða slepptu binCode.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckBin - NamedType NoLocationNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 165809869 - NamedType 3694726510" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item %1 has no variant %2.</source>
+          <target>Vara %1 er ekki með afbrigðið %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number, %2 = variant code; is-IS=Vara %1 er ekki með afbrigðið %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckItemValues - NamedType VariantErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 165809869 - NamedType 1640489787" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The code of a variant of item %1.</source>
+          <target>Kóði afbrigðis vörunnar %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number; is-IS=Kóði afbrigðis vörunnar %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckItemValues - NamedType VariantExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 165809869 - NamedType 2506054718" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a variant of the item in data.variantCode, or leave it out.</source>
+          <target>Sendu afbrigði vörunnar í data.variantCode, eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu afbrigði vörunnar í data.variantCode, eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckItemValues - NamedType VariantNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 165809869 - NamedType 1676801253" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item %1 has no unit of measure %2.</source>
+          <target>Vara %1 er ekki með mælieininguna %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number, %2 = unit of measure code; is-IS=Vara %1 er ekki með mælieininguna %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckItemValues - NamedType UnitErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 165809869 - NamedType 1650823796" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The code of a unit of measure of item %1.</source>
+          <target>Kóði mælieiningar vörunnar %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number; is-IS=Kóði mælieiningar vörunnar %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckItemValues - NamedType UnitExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 165809869 - NamedType 2122435349" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a unit of measure of the item in data.unitOfMeasureCode, or leave it out to use the base unit of measure.</source>
+          <target>Sendu mælieiningu vörunnar í data.unitOfMeasureCode, eða slepptu henni til að nota grunnmælieininguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu mælieiningu vörunnar í data.unitOfMeasureCode, eða slepptu henni til að nota grunnmælieininguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckItemValues - NamedType UnitNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 1198307448 - NamedType 3447705985" size-unit="char" translate="yes" xml:space="preserve">
+          <source>quantityToAssemble %1 is higher than the order quantity, %2.</source>
+          <target>quantityToAssemble %1 er hærra en magn pöntunarinnar, %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested quantity to assemble, %2 = order quantity; is-IS=quantityToAssemble %1 er hærra en magn pöntunarinnar, %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckQuantityToAssemble - NamedType TooHighErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 1198307448 - NamedType 2918804866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A quantity of at most %1.</source>
+          <target>Magn sem er í mesta lagi %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = highest quantity; is-IS=Magn sem er í mesta lagi %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckQuantityToAssemble - NamedType ExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3669049620 - Method 1198307448 - NamedType 761809759" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a quantityToAssemble that is not higher than quantity, or leave it out to assemble the whole order.</source>
+          <target>Sendu quantityToAssemble sem er ekki hærra en quantity, eða slepptu því til að setja alla pöntunina saman.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu quantityToAssemble sem er ekki hærra en quantity, eða slepptu því til að setja alla pöntunina saman.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method CheckQuantityToAssemble - NamedType NextStepTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3669049620 - Method 3571782927 - NamedType 1018346614" size-unit="char" translate="yes" xml:space="preserve">
           <source>quantity must be specified and greater than 0 in the request JSON.</source>
           <target>Magn verður að vera tilgreint og stærra en 0 í JSON-beiðninni.</target>
@@ -1064,6 +1172,24 @@
           <target>Býr til nýja samsetningarpöntun fyrir móðurvöru; notaðu RefreshLines, Release eða Post eftir stofnun.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Býr til nýja samsetningarpöntun fyrir móðurvöru; notaðu RefreshLines, Release eða Post eftir stofnun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 3447705985" size-unit="char" translate="yes" xml:space="preserve">
+          <source>quantityToAssemble %1 is higher than the remaining quantity of assembly order %2, %3.</source>
+          <target>quantityToAssemble %1 er hærra en eftirstandandi magn samsetningarpöntunar %2, %3.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested quantity, %2 = document no., %3 = remaining quantity; is-IS=quantityToAssemble %1 er hærra en eftirstandandi magn samsetningarpöntunar %2, %3.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Post Impl ori - Method CheckQuantityToAssemble - NamedType TooHighErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 4120398360" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A quantity of at most %1.</source>
+          <target>Magn sem er í mesta lagi %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = remaining quantity; is-IS=Magn sem er í mesta lagi %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Post Impl ori - Method CheckQuantityToAssemble - NamedType ExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a quantityToAssemble that is not higher than the remaining quantity, or leave it out to use the quantity saved on the order.</source>
+          <target>Sendu quantityToAssemble sem er ekki hærra en eftirstandandi magn, eða slepptu því til að nota magnið sem er vistað á pöntuninni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu quantityToAssemble sem er ekki hærra en eftirstandandi magn, eða slepptu því til að nota magnið sem er vistað á pöntuninni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Post Impl ori - Method CheckQuantityToAssemble - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2987745232 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Posts an assembly order with the standard Business Central assembly posting and returns the posted assembly document number.</source>
@@ -2097,12 +2223,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=lesa vörukostnað,kostnaðarverð,birgðavirði</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost Get Impl ori - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1869433643 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Select the item with the message subject (an item number or SystemId), data.itemNo, an item SystemId key or data.tableView; a call with none of them is refused. One selected item is also answered at the top level, several items only in items. Unit cost, standard cost, last direct cost, indirect cost percent and both flags are current card values. locationFilter, variantCode and asOfDate change the inventory quantity only: asOfDate counts item ledger entries up to that posting date, and no historical card cost is available. An empty variantCode does not restrict the variant, the same way an empty locationFilter does not restrict the location; a non-empty variantCode is an exact variant. costIsAdjusted false means Inventory.AdjustCost.Run is due; costIsPostedToGL false means value entries are not yet posted to the general ledger. Nothing is changed.</source>
-          <target>Veldu vöruna með subject (vörunúmer eða SystemId), data.itemNo, SystemId-lykli vöru eða data.tableView; kalli án þessara er hafnað. Ef ein vara er valin er svarið einnig á efsta stigi, en ef fleiri vörur eru valdar eingöngu í items. Kostnaðarverð, staðalkostnaður, síðasta beina kostnaðarverð, óbeinn kostnaður í prósentum og báðar stöðurnar eru núverandi gildi á vöruspjaldi. locationFilter, variantCode og asOfDate breyta aðeins birgðamagni: asOfDate telur vörufærslur til og með bókunardagsetningunni og enginn sögulegur spjaldkostnaður er í boði. Tómur variantCode takmarkar ekki afbrigði, eins og tómur locationFilter takmarkar ekki staðsetningu; variantCode sem er ekki tómur er nákvæmt afbrigði. costIsAdjusted false þýðir að tímabært er að keyra Inventory.AdjustCost.Run; costIsPostedToGL false þýðir að virðisfærslur hafa ekki enn verið bókaðar á fjárhag. Engu er breytt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Veldu vöruna með subject (vörunúmer eða SystemId), data.itemNo, SystemId-lykli vöru eða data.tableView; kalli án þessara er hafnað. Ef ein vara er valin er svarið einnig á efsta stigi, en ef fleiri vörur eru valdar eingöngu í items. Kostnaðarverð, staðalkostnaður, síðasta beina kostnaðarverð, óbeinn kostnaður í prósentum og báðar stöðurnar eru núverandi gildi á vöruspjaldi. locationFilter, variantCode og asOfDate breyta aðeins birgðamagni: asOfDate telur vörufærslur til og með bókunardagsetningunni og enginn sögulegur spjaldkostnaður er í boði. Tómur variantCode takmarkar ekki afbrigði, eins og tómur locationFilter takmarkar ekki staðsetningu; variantCode sem er ekki tómur er nákvæmt afbrigði. costIsAdjusted false þýðir að tímabært er að keyra Inventory.AdjustCost.Run; costIsPostedToGL false þýðir að virðisfærslur hafa ekki enn verið bókaðar á fjárhag. Engu er breytt.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Cost Get Impl ori - NamedType NotesLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1869433643 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reads current item costs and filtered inventory for one or more items.</source>
           <target>Les núverandi vörukostnað og síað birgðamagn fyrir eina eða fleiri vörur.</target>
@@ -2900,6 +3020,18 @@
           <target>Færibreytan %1 verður að vera texti.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter; is-IS=Færibreytan %1 verður að vera texti.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Cost Read ori - NamedType InvalidTextErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1835610377 - NamedType 4046059910" size-unit="char" translate="yes" xml:space="preserve">
+          <source>text</source>
+          <target>texti</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=texti</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Cost Read ori - NamedType InvalidTextExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1835610377 - NamedType 2568575523" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send %1 as JSON text, or leave it out.</source>
+          <target>Sendu %1 sem JSON-texta, eða slepptu gildinu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter; is-IS=Sendu %1 sem JSON-texta, eða slepptu gildinu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Cost Read ori - NamedType InvalidTextNextStepTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 1835610377 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item %1 was not found.</source>
@@ -3705,23 +3837,23 @@
           <note from="Developer" annotates="general" priority="2">is-IS=itemLedgerEntryNo verður að vera JSON heiltala.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method ExecuteBifrostTask - NamedType NotIntegerErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 3571782927 - NamedType 4262812612" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the Entry No. of an item ledger entry as a JSON integer</source>
+          <target>færslunúmer vörufærslu sem JSON-heiltala</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=færslunúmer vörufærslu sem JSON-heiltala</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method ExecuteBifrostTask - NamedType EntryExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 886104080 - Method 3571782927 - NamedType 1940128085" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the entry number in data.itemLedgerEntryNo, or send itemNo to list the applications of the item.</source>
+          <target>Sendu færslunúmerið í data.itemLedgerEntryNo, eða sendu itemNo til að fá jafnanir vörunnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu færslunúmerið í data.itemLedgerEntryNo, eða sendu itemNo til að fá jafnanir vörunnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method ExecuteBifrostTask - NamedType EntryNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 886104080 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reads item applications and joined ledger entries by item or ledger entry.</source>
           <target>Les vörujafnanir og tengdar vörufærslur eftir vöru eða færslu. (vörujöfnun, jafnaðar færslur).</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Les vörujafnanir og tengdar vörufærslur eftir vöru eða færslu. (vörujöfnun, jafnaðar færslur).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 886104080 - Method 1158096087 - NamedType 2959677318" size-unit="char" translate="yes" xml:space="preserve">
-          <source>itemLedgerEntryNo is not sent.</source>
-          <target>itemLedgerEntryNo vantar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=itemLedgerEntryNo vantar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method GetErrors - NamedType ErrorHelp1Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 886104080 - Method 1158096087 - NamedType 4259185251" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send the Entry No. of the item ledger entry in data.itemLedgerEntryNo.</source>
-          <target>Sendu færslunúmer vörufærslunnar í data.itemLedgerEntryNo.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu færslunúmer vörufærslunnar í data.itemLedgerEntryNo.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Appl. Get Impl ori - Method GetErrors - NamedType ErrorHelp2Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 886104080 - Method 1158096087 - NamedType 2547837378" size-unit="char" translate="yes" xml:space="preserve">
           <source>The caller cannot read item application entries.</source>
@@ -4292,6 +4424,24 @@
           <target>Sendu attributeIds sem fylki heiltalna, t.d. [1], eða slepptu því.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu attributeIds sem fylki heiltalna, t.d. [1], eða slepptu því.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method CheckGetFilters - NamedType IdsNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 1078548621 - NamedType 2266268523" size-unit="char" translate="yes" xml:space="preserve">
+          <source>includeUnassigned must be true or false.</source>
+          <target>includeUnassigned verður að vera true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=includeUnassigned verður að vera true eða false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method CheckGetFilters - NamedType BooleanErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 1078548621 - NamedType 3030677188" size-unit="char" translate="yes" xml:space="preserve">
+          <source>true or false</source>
+          <target>true eða false</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=true eða false</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method CheckGetFilters - NamedType BooleanExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2673034515 - Method 1078548621 - NamedType 1253300643" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send includeUnassigned as true or false, or leave it out.</source>
+          <target>Sendu includeUnassigned sem true eða false, eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu includeUnassigned sem true eða false, eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Attribute Resolve ori - Method CheckGetFilters - NamedType BooleanNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2673034515 - Method 2269396757 - NamedType 3910568712" size-unit="char" translate="yes" xml:space="preserve">
           <source>itemNo is required: name one item.</source>
@@ -5211,12 +5361,6 @@
           <note from="Developer" annotates="general" priority="2">%1 = value, is-IS=Gildi eigindarinnar %1 er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Category Set Proc ori - Method ApplyOneAttribute - NamedType ValueMissingErr</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1188006982 - Method 3681382969 - NamedType 1726356118" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The assigned quantity %1 is greater than the charge quantity still assignable, %2.</source>
-          <target>Úthlutað magn %1 er meira en kostnaðaraukamagnið sem enn má úthluta, %2.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = requested quantity, %2 = assignable quantity, is-IS=Úthlutað magn %1 er meira en kostnaðaraukamagnið sem enn má úthluta, %2.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Charge Assign Impl ori - Method AssertTargetQuantityWithinCharge - NamedType TooMuchErr</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1188006982 - Method 3697097979 - NamedType 1405722854" size-unit="char" translate="yes" xml:space="preserve">
           <source>The target line is not an item line or belongs to another vendor or customer.</source>
           <target>Marklínan er ekki vörulína eða tilheyrir öðrum lánardrottni eða viðskiptamanni.</target>
@@ -5354,18 +5498,6 @@
           <target>Notaðu equally eða byAmount, eða fylltu út þyngd/rúmmál vörunnar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu equally eða byAmount, eða fylltu út þyngd/rúmmál vörunnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Charge Assign Impl ori - Method GetErrors - NamedType MeasureFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1188006982 - Method 1158096087 - NamedType 3939208423" size-unit="char" translate="yes" xml:space="preserve">
-          <source>documentType, method or appliesToDocType has a value this type does not know, or qtyToAssign is not greater than zero.</source>
-          <target>documentType, method eða appliesToDocType hefur gildi sem þessi tegund þekkir ekki, eða qtyToAssign er ekki stærra en núll.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=documentType, method eða appliesToDocType hefur gildi sem þessi tegund þekkir ekki, eða qtyToAssign er ekki stærra en núll.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Charge Assign Impl ori - Method GetErrors - NamedType ValueWhenLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1188006982 - Method 1158096087 - NamedType 851118914" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send purchase or sales, one of the listed methods and target types, and a positive qtyToAssign.</source>
-          <target>Sendu purchase eða sales, eina af aðferðunum og gerðum marka sem eru taldar upp, og jákvætt qtyToAssign.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu purchase eða sales, eina af aðferðunum og gerðum marka sem eru taldar upp, og jákvætt qtyToAssign.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Charge Assign Impl ori - Method GetErrors - NamedType ValueFixLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1188006982 - Method 1158096087 - NamedType 3806772855" size-unit="char" translate="yes" xml:space="preserve">
           <source>The caller cannot change item charge assignments or read the document.</source>
@@ -5546,6 +5678,24 @@
           <target>Athugaðu appliesToDocType, documentNo og lineNo marksins.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu appliesToDocType, documentNo og lineNo marksins.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Charge Assign Impl ori - Method RespondTargetNotFound - NamedType NotFoundNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1188006982 - Method 2881984711 - NamedType 1726356118" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The assigned quantity %1 is greater than the charge quantity still assignable, %2.</source>
+          <target>Úthlutað magn %1 er meira en kostnaðaraukamagnið sem enn má úthluta, %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested quantity, %2 = assignable quantity, is-IS=Úthlutað magn %1 er meira en kostnaðaraukamagnið sem enn má úthluta, %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Charge Assign Impl ori - Method TargetQuantityWithinCharge - NamedType TooMuchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1188006982 - Method 2881984711 - NamedType 4120398360" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A total quantity of at most %1.</source>
+          <target>Heildarmagn sem er í mesta lagi %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = assignable quantity, is-IS=Heildarmagn sem er í mesta lagi %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Charge Assign Impl ori - Method TargetQuantityWithinCharge - NamedType ExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1188006982 - Method 2881984711 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Lower qtyToAssign so that the total of all targets is not higher than the quantity still assignable, then send the call again.</source>
+          <target>Lækkaðu qtyToAssign þannig að samtala allra marka sé ekki hærri en magnið sem enn má úthluta og sendu kallið svo aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lækkaðu qtyToAssign þannig að samtala allra marka sé ekki hærri en magnið sem enn má úthluta og sendu kallið svo aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Charge Assign Impl ori - Method TargetQuantityWithinCharge - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1188006982 - Method 3709521362 - NamedType 1342218725" size-unit="char" translate="yes" xml:space="preserve">
           <source>method and targets were both sent.</source>
@@ -6243,17 +6393,11 @@
           <note from="Developer" annotates="general" priority="2">%1 = template code, is-IS=Business Central stofnaði ekki vöru út frá sniðmáti %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Create Proc ori - Method CreateFromTemplate - NamedType NotCreatedErr</note>
         </trans-unit>
-        <trans-unit id="Codeunit 556072390 - Method 720166676 - NamedType 4148992451" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Several items match this reference.</source>
-          <target>Nokkrar vörur passa við þessa tilvísun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Nokkrar vörur passa við þessa tilvísun.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method AnswerItemOrGtin - NamedType AmbiguousErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 556072390 - Method 720166676 - NamedType 3127681293" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass referenceType and referenceTypeNo to narrow it.</source>
-          <target>Sendu referenceType og referenceTypeNo til að þrengja leitina.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu referenceType og referenceTypeNo til að þrengja leitina.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method AnswerItemOrGtin - NamedType AmbiguousNextStepLbl</note>
+        <trans-unit id="Codeunit 556072390 - Method 3577826929 - NamedType 3451997121" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an existing item reference, item number or GTIN</source>
+          <target>vörutilvísun, vörunúmer eða GTIN sem er til</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=vörutilvísun, vörunúmer eða GTIN sem er til</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method AnswerNotFound - NamedType NotFoundExpectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 556072390 - Method 3577826929 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
           <source>No item reference, item number, or GTIN matched.</source>
@@ -6267,18 +6411,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu strikamerkið, eða bættu tilvísuninni við í BC (vörutilvísanir).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method AnswerNotFound - NamedType NotFoundNextStepLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 556072390 - Method 1584783920 - NamedType 4148992451" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Several items match this reference.</source>
-          <target>Nokkrar vörur passa við þessa tilvísun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Nokkrar vörur passa við þessa tilvísun.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method AnswerReferences - NamedType AmbiguousErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 556072390 - Method 1584783920 - NamedType 3127681293" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Pass referenceType and referenceTypeNo to narrow it.</source>
-          <target>Sendu referenceType og referenceTypeNo til að þrengja leitina.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu referenceType og referenceTypeNo til að þrengja leitina.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method AnswerReferences - NamedType AmbiguousNextStepLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 556072390 - Method 3638512304 - NamedType 1902290539" size-unit="char" translate="yes" xml:space="preserve">
           <source>Permission denied for this inventory message type.</source>
           <target>Heimild hafnað fyrir þessa birgðaskilaboðategund.</target>
@@ -6290,6 +6422,24 @@
           <target>Úthlutaðu heimildasafninu „Lesaðgangur“ í Bifröst með lesheimildum birgða og Business Central heimildasafni sem getur lesið þessar töflur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu heimildasafninu „Lesaðgangur“ í Bifröst með lesheimildum birgða og Business Central heimildasafni sem getur lesið þessar töflur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method AssertCanRead - NamedType PermissionNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 556072390 - Method 3571782927 - NamedType 2354194539" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The entry is not an object.</source>
+          <target>Færslan er ekki hlutur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslan er ekki hlutur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method ExecuteBifrostTask - NamedType EntryErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 556072390 - Method 3571782927 - NamedType 4262812612" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an object with referenceNo</source>
+          <target>hlutur með referenceNo</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=hlutur með referenceNo</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method ExecuteBifrostTask - NamedType EntryExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 556072390 - Method 3571782927 - NamedType 1940128085" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send each entry of references as an object, for example {"referenceNo":"1000"}.</source>
+          <target>Sendu hverja færslu í references sem hlut, til dæmis {"referenceNo":"1000"}.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu hverja færslu í references sem hlut, til dæmis {"referenceNo":"1000"}.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method ExecuteBifrostTask - NamedType EntryNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 556072390 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Resolves a barcode, customer reference, or vendor reference to an item.</source>
@@ -6332,12 +6482,6 @@
           <target>Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru referenceNo, referenceType, referenceTypeNo, date og references.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru referenceNo, referenceType, referenceTypeNo, date og references.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method GetErrors - NamedType UnknownFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 556072390 - Method 1158096087 - NamedType 1399190847" size-unit="char" translate="yes" xml:space="preserve">
-          <source>No reference, item number, or GTIN matched.</source>
-          <target>Engin tilvísun, vörunúmer eða GTIN fannst.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Engin tilvísun, vörunúmer eða GTIN fannst.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method GetErrors - NamedType NotFoundWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 556072390 - Method 1158096087 - NamedType 3952560250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Check the barcode, or add the reference in BC (Item References).</source>
@@ -6489,6 +6633,30 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu óþekkta lykilinn. Leyfðir lyklar eru referenceNo, referenceType, referenceTypeNo, date og references.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method RejectUnknownKeys - NamedType UnknownNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 556072390 - Method 1686048143 - NamedType 4148992451" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Several items match this reference.</source>
+          <target>Nokkrar vörur passa við þessa tilvísun.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Nokkrar vörur passa við þessa tilvísun.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method RespondAmbiguous - NamedType AmbiguousErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 556072390 - Method 1686048143 - NamedType 75564044" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a reference that matches one item</source>
+          <target>tilvísun sem passar við eina vöru</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=tilvísun sem passar við eina vöru</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method RespondAmbiguous - NamedType AmbiguousExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 556072390 - Method 1686048143 - NamedType 3127681293" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Pass referenceType and referenceTypeNo to narrow it.</source>
+          <target>Sendu referenceType og referenceTypeNo til að þrengja leitina.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu referenceType og referenceTypeNo til að þrengja leitina.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method RespondAmbiguous - NamedType AmbiguousNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 556072390 - Method 4082714256 - NamedType 2259664671" size-unit="char" translate="yes" xml:space="preserve">
+          <source>no value for a bar code or a blank reference type</source>
+          <target>ekkert gildi fyrir strikamerki eða auða tilvísunargerð</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=ekkert gildi fyrir strikamerki eða auða tilvísunargerð</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method RespondBarcodeTypeNo - NamedType TypeNoExpectedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 556072390 - Method 4082714256 - NamedType 4236658184" size-unit="char" translate="yes" xml:space="preserve">
           <source>referenceTypeNo is only for a customer or a vendor.</source>
           <target>referenceTypeNo er aðeins fyrir viðskiptavin eða birgja.</target>
@@ -6536,6 +6704,18 @@
           <target>Sendu annaðhvort referenceNo eða references, ekki bæði.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu annaðhvort referenceNo eða references, ekki bæði.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Resolve Impl ori - Method ValidateTopLevelShape - NamedType ConflictNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - NamedType 611807707" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the number of an existing item</source>
+          <target>númer vöru sem er til</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=númer vöru sem er til</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - NamedType ItemExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - NamedType 112194586" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a reference number of at most 50 characters</source>
+          <target>tilvísunarnúmer sem er í mesta lagi 50 stafir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=tilvísunarnúmer sem er í mesta lagi 50 stafir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - NamedType ReferenceNoExpectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3640557848 - Method 3571782927 - NamedType 2612954968" size-unit="char" translate="yes" xml:space="preserve">
           <source>Read the Business Central error, correct the related item, variant, unit, customer or vendor record and retry.</source>
@@ -6759,17 +6939,209 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Finndu tilvísunina til að staðfesta vistaða vöru og lýsigögn hennar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method GetWorkflow - NamedType ReadLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3640557848 - Method 2962684526 - NamedType 3131523370" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The item reference request is invalid: %1.</source>
-          <target>Beiðni um vörutilvísun er ógild: %1.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = field, is-IS=Beiðni um vörutilvísun er ógild: %1.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method Refuse - NamedType ReasonLbl</note>
+        <trans-unit id="Codeunit 3640557848 - Method 4162298428 - NamedType 2536816860" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the number of an existing customer</source>
+          <target>númer viðskiptamanns sem er til</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=númer viðskiptamanns sem er til</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method PartyExpected - NamedType CustomerExpectedLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3640557848 - Method 2962684526 - NamedType 2029447175" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Correct %1 using Inventory.ItemReference.Set help and retry. For a conflicting reference, choose another reference or the item it already identifies.</source>
-          <target>Leiðréttu %1 samkvæmt hjálp Inventory.ItemReference.Set og reyndu aftur. Fyrir tilvísun sem stangast á skaltu velja aðra tilvísun eða vöruna sem hún auðkennir þegar.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = field, is-IS=Leiðréttu %1 samkvæmt hjálp Inventory.ItemReference.Set og reyndu aftur. Fyrir tilvísun sem stangast á skaltu velja aðra tilvísun eða vöruna sem hún auðkennir þegar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method Refuse - NamedType NextLbl</note>
+        <trans-unit id="Codeunit 3640557848 - Method 4162298428 - NamedType 1109851092" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the number of an existing vendor</source>
+          <target>númer lánardrottins sem er til</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=númer lánardrottins sem er til</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method PartyExpected - NamedType VendorExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 3727569130 - NamedType 1707647923" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 is not a valid date.</source>
+          <target>%1 er ekki gild dagsetning.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=%1 er ekki gild dagsetning.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method RefuseDate - NamedType DateErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 3727569130 - NamedType 1098416156" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a date written as yyyy-mm-dd</source>
+          <target>dagsetning á sniðinu yyyy-mm-dd</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=dagsetning á sniðinu yyyy-mm-dd</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method RefuseDate - NamedType DateExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 3727569130 - NamedType 1412843979" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send %1 as yyyy-mm-dd, or as an empty text to clear it.</source>
+          <target>Sendu %1 á sniðinu yyyy-mm-dd, eða sem tóman texta til að hreinsa gildið.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=Sendu %1 á sniðinu yyyy-mm-dd, eða sem tóman texta til að hreinsa gildið.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method RefuseDate - NamedType DateNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 1668614503" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 is not a parameter of Inventory.ItemReference.Set.</source>
+          <target>%1 er ekki færibreyta í Inventory.ItemReference.Set.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=%1 er ekki færibreyta í Inventory.ItemReference.Set.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType UnknownErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 2001379935" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove %1 and send the call again.</source>
+          <target>Fjarlægðu %1 og sendu kallið aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=Fjarlægðu %1 og sendu kallið aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType UnknownNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 1280085756" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 must be text.</source>
+          <target>%1 verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=%1 verður að vera texti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType TextErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 3255873965" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 is longer than %2 characters.</source>
+          <target>%1 er lengra en %2 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key, %2 = maximum length; is-IS=%1 er lengra en %2 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType TooLongErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 1879669363" size-unit="char" translate="yes" xml:space="preserve">
+          <source>text of at most %1 characters</source>
+          <target>texti sem er í mesta lagi %1 stafir</target>
+          <note from="Developer" annotates="general" priority="2">%1 = maximum length; is-IS=texti sem er í mesta lagi %1 stafir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType TextExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 1125374237" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct %1 and send the call again.</source>
+          <target>Leiðréttu %1 og sendu kallið aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=Leiðréttu %1 og sendu kallið aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType CorrectNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 is required.</source>
+          <target>%1 er nauðsynlegt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=%1 er nauðsynlegt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 3129818787" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add %1 and send the call again.</source>
+          <target>Bættu %1 við og sendu kallið aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=Bættu %1 við og sendu kallið aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType MissingNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 450116916" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item %1 does not exist.</source>
+          <target>Vara %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number; is-IS=Vara %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType ItemErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 504795836" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the item number with Data.Records.Get on table Item.</source>
+          <target>Athugaðu vörunúmerið með Data.Records.Get á töflunni Item.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu vörunúmerið með Data.Records.Get á töflunni Item.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType ItemNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 3694726510" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item %1 has no variant %2.</source>
+          <target>Vara %1 er ekki með afbrigðið %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number, %2 = variant code; is-IS=Vara %1 er ekki með afbrigðið %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType VariantErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 4202141637" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the code of a variant of item %1</source>
+          <target>kóði afbrigðis vörunnar %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number; is-IS=kóði afbrigðis vörunnar %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType VariantExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 2460899798" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a variant of the item in variantCode, or leave it out.</source>
+          <target>Sendu afbrigði vörunnar í variantCode, eða slepptu því.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu afbrigði vörunnar í variantCode, eða slepptu því.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType VariantNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 1676801253" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item %1 has no unit of measure %2.</source>
+          <target>Vara %1 er ekki með mælieininguna %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number, %2 = unit of measure code; is-IS=Vara %1 er ekki með mælieininguna %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType UnitErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 3102636078" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the code of a unit of measure of item %1</source>
+          <target>kóði mælieiningar vörunnar %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number; is-IS=kóði mælieiningar vörunnar %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType UnitExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 1469190333" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a unit of measure of the item in unitOfMeasure, or leave it out to use the base unit of measure.</source>
+          <target>Sendu mælieiningu vörunnar í unitOfMeasure, eða slepptu henni til að nota grunnmælieininguna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu mælieiningu vörunnar í unitOfMeasure, eða slepptu henni til að nota grunnmælieininguna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType UnitNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 856751175" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reference type %1 is not supported.</source>
+          <target>Tilvísunargerðin %1 er ekki studd.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested reference type; is-IS=Tilvísunargerðin %1 er ekki studd.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType TypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 674342452" size-unit="char" translate="yes" xml:space="preserve">
+          <source>referenceTypeNo is required when referenceType is %1.</source>
+          <target>referenceTypeNo er nauðsynlegt þegar referenceType er %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = customer or vendor; is-IS=referenceTypeNo er nauðsynlegt þegar referenceType er %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType MissingTypeNoErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 282344563" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Customer %1 does not exist.</source>
+          <target>Viðskiptamaður %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = customer number; is-IS=Viðskiptamaður %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType CustomerErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 2605746843" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Vendor %1 does not exist.</source>
+          <target>Lánardrottinn %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = vendor number; is-IS=Lánardrottinn %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType VendorErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 4236658184" size-unit="char" translate="yes" xml:space="preserve">
+          <source>referenceTypeNo is only for a customer or a vendor.</source>
+          <target>referenceTypeNo er aðeins fyrir viðskiptamann eða lánardrottin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=referenceTypeNo er aðeins fyrir viðskiptamann eða lánardrottin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType TypeNoErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 2259664671" size-unit="char" translate="yes" xml:space="preserve">
+          <source>no value for a bar code or a blank reference type</source>
+          <target>ekkert gildi fyrir strikamerki eða auða tilvísunargerð</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=ekkert gildi fyrir strikamerki eða auða tilvísunargerð</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType TypeNoExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 4086165680" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave referenceTypeNo out, or send referenceType customer or vendor.</source>
+          <target>Slepptu referenceTypeNo, eða sendu referenceType customer eða vendor.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu referenceTypeNo, eða sendu referenceType customer eða vendor.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType TypeNoNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 1342218725" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reference %1 already belongs to item %2.</source>
+          <target>Tilvísun %1 tilheyrir þegar vöru %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = reference number, %2 = item number; is-IS=Tilvísun %1 tilheyrir þegar vöru %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType ConflictErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 2609014062" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a reference number that no other item uses</source>
+          <target>tilvísunarnúmer sem engin önnur vara notar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=tilvísunarnúmer sem engin önnur vara notar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType ConflictExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 3299433917" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose another reference, or send the item it already belongs to.</source>
+          <target>Veldu aðra tilvísun, eða sendu vöruna sem hún tilheyrir þegar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu aðra tilvísun, eða sendu vöruna sem hún tilheyrir þegar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType ConflictNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 4182279705" size-unit="char" translate="yes" xml:space="preserve">
+          <source>endingDate %1 is before startingDate %2.</source>
+          <target>endingDate %1 er á undan startingDate %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = ending date, %2 = starting date; is-IS=endingDate %1 er á undan startingDate %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType DateOrderErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 2387850130" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a date that is not before %1</source>
+          <target>dagsetning sem er ekki á undan %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = starting date; is-IS=dagsetning sem er ekki á undan %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType DateOrderExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3640557848 - Method 1380282473 - NamedType 1030307537" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct startingDate or endingDate and send the call again.</source>
+          <target>Leiðréttu startingDate eða endingDate og sendu kallið aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu startingDate eða endingDate og sendu kallið aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Item Ref. Set Impl ori - Method ValidateRequest - NamedType DateOrderNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2423449542 - NamedType 2588563411" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 must be JSON text.</source>
