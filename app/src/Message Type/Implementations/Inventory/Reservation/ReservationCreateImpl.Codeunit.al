@@ -110,7 +110,7 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         SourceTypeLbl: Label 'Source table number: 37 Sales Line, 39 Purchase Line, 5741 Transfer Line, 900 Assembly Header, 901 Assembly Line, 5902 Service Line, 5406 Prod. Order Line, 5407 Prod. Order Component, 83 Item Journal Line, 1003 Job Planning Line (project planning line).', Comment = 'is-IS=Númer upprunatöflu: 37 sölulína, 39 innkaupalína, 5741 millifærslulína, 900 samsetningarhaus, 901 samsetningarlína, 5902 þjónustulína, 5406 framleiðslupöntunarlína, 5407 framleiðsluíhlutur, 83 vörubókarlína, 1003 verkáætlunarlína.';
         SourceTaskNoLbl: Label 'Required for a project planning line (sourceType 1003): the project task number. sourceNo is the project number and sourceLineNo the planning line number.', Comment = 'is-IS=Nauðsynlegt fyrir verkáætlunarlínu (sourceType 1003): verkþáttarnúmer. sourceNo er verkefnisnúmerið og sourceLineNo línunúmer verkáætlunarlínunnar.';
-        SourceSubtypeLbl: Label 'Source subtype: document type ordinal (default 1 = Order for sales, purchase, assembly and service), or transfer direction (default 0 outbound, 1 inbound). Required for production (status ordinal) and item journals (entry type ordinal).', Comment = 'is-IS=Undirtegund uppruna: raðtala skjalategundar (sjálfgefið 1 = pöntun fyrir sölu, innkaup, samsetningu og þjónustu), eða stefna millifærslu (sjálfgefið 0 út, 1 inn). Nauðsynlegt fyrir framleiðslu (stöðuröð) og vörubækur (færslutegund).';
+        SourceSubtypeLbl: Label 'Source subtype: document type ordinal (default 1 = Order for sales, purchase, assembly and service), or transfer direction (default 0 outbound, 1 inbound). Required for production (status ordinal) and item journals (entry type ordinal). For an item journal line (sourceType 83) only 4 (Transfer) can be reserved.', Locked = true;
         SourceNoLbl: Label 'Source document number, or journal template name (at most 10 characters) for an item journal source.', Comment = 'is-IS=Númer upprunaskjals eða bókarsniðmát (að hámarki 10 stafir) fyrir vörubókaruppruna.';
         SourceLineNoLbl: Label 'Native Source Ref. No.; use 0 for a production order line or assembly header.', Comment = 'is-IS=Source Ref. No.; notaðu 0 fyrir framleiðslupöntunarlínu eða samsetningarhaus.';
         QuantityLbl: Label 'Quantity to reserve, in the source line unit of measure. Greater than 0.', Comment = 'is-IS=Magn til frátekningar, í mælieiningu upprunalínunnar. Stærra en 0.';
@@ -194,6 +194,7 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'sourceType, sourceSubtype or sourceLineNo is not a whole number of 0 or more, quantity is not a number, or sourceNo, itemNo or locationCode is not text within 20, 20 and 10 characters (sourceNo must not be blank).', 'Send the integers as JSON numbers and the codes as JSON strings within their length.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundWhenLbl, NotFoundFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidWhenLbl, InvalidFixLbl));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The item journal line (sourceType 83) has another entry type than Transfer. Only 4 (Transfer) can be reserved, whatever sourceSubtype is sent.', 'Name an item journal line with entry type Transfer and send sourceSubtype 4. The line that was named cannot be reserved.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'The source line is not an item line.', 'Reserve for an item line.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, NothingWhenLbl, NothingFixLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller cannot change reservation entries.', 'Assign the Bifrost "Full Access" permission set (extended by Inventory write permissions) and a Business Central permission set that can change reservation entries.'));
@@ -562,6 +563,9 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
                 begin
                     Found := ItemJournalLine.Get(CopyStr(SourceNo, 1, 10), SourceBatchName, SourceLineNo);
                     if Found then begin
+                        // Business Central reserves only Transfer journal lines; the line decides, not the subtype that was sent.
+                        if ItemJournalLine."Entry Type" <> ItemJournalLine."Entry Type"::Transfer then
+                            exit(RespondNotTransferJournal(Argument, SourceSubtype, SourceNo, SourceBatchName, SourceLineNo));
                         if ItemJournalLine."Entry Type".AsInteger() <> SourceSubtype then
                             exit(RespondSubtype(Argument, SubtypeErr, SourceSubtype, SourceType));
                         SourceItemNo := ItemJournalLine."Item No.";
@@ -677,6 +681,16 @@ codeunit 10076893 "Reservation Create Impl ori" implements "Msg Interface ori", 
     local procedure RespondSubtype(var Argument: Record "Message Argument ori"; SubtypeErr: Text; SourceSubtype: Integer; SourceType: Integer): Boolean
     begin
         Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(SubtypeErr, SourceSubtype, SourceType), 'sourceSubtype', Format(SourceSubtype, 0, 9), SourceExpectedLbl, SourceNextStepLbl);
+        exit(false);
+    end;
+
+    local procedure RespondNotTransferJournal(var Argument: Record "Message Argument ori"; SourceSubtype: Integer; TemplateName: Code[20]; BatchName: Code[10]; LineNo: Integer): Boolean
+    var
+        NotTransferErr: Label 'Item journal line %1 %2 %3 cannot be reserved. Only item journal lines with entry type Transfer (4) can be reserved.', Comment = '%1 = journal template name; %2 = journal batch name; %3 = line number; is-IS=Ekki er hægt að taka frá fyrir vörubókarlínu %1 %2 %3. Aðeins er hægt að taka frá fyrir vörubókarlínur með færslutegundinni Millifærsla (4).';
+        NotTransferExpectedTok: Label 'an item journal line with entry type Transfer (4)', Comment = 'is-IS=vörubókarlína með færslutegundinni Millifærsla (4)';
+        NotTransferNextStepTok: Label 'Name an item journal line with entry type Transfer and send sourceSubtype 4. This line cannot be reserved.', Comment = 'is-IS=Tilgreindu vörubókarlínu með færslutegundinni Millifærsla og sendu sourceSubtype 4. Ekki er hægt að taka frá fyrir þessa línu.';
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(NotTransferErr, TemplateName, BatchName, LineNo), 'sourceSubtype', Format(SourceSubtype, 0, 9), NotTransferExpectedTok, NotTransferNextStepTok);
         exit(false);
     end;
 
