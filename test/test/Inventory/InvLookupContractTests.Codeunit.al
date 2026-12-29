@@ -163,6 +163,118 @@ codeunit 96922 "Inv. Lookup Contract Tests"
         end;
     end;
 
+    /// <summary>The six assembly order types list every key the lookup reads, first and in one order, and keep their other parameters (#336).</summary>
+    [Test]
+    procedure Issue336_AssemblyTypes_ListEveryIdentifierKey()
+    begin
+        // [GIVEN] The composed contract; [WHEN] parameters is read; [THEN] the exact keys, all optional text, each saying what applies with subject.
+        AssertIdentifierKeys('Inventory.AssemblyOrder.Release', AssemblyKeys(), '');
+        AssertIdentifierKeys('Inventory.AssemblyOrder.Reopen', AssemblyKeys(), '');
+        AssertIdentifierKeys('Inventory.AssemblyOrder.RefreshLines', AssemblyKeys(), '');
+        AssertIdentifierKeys('Inventory.AssemblyOrder.Statistics', AssemblyKeys(), '');
+        AssertIdentifierKeys('Inventory.AssemblyOrder.Post', AssemblyKeys(), 'postingDate,quantityToAssemble,expectedCount');
+        AssertIdentifierKeys('Inventory.AssemblyOrder.PreviewPost', AssemblyKeys(), 'postingDate,quantityToAssemble');
+        AssertDescriptionContains('Inventory.AssemblyOrder.Release', 'documentNo', 'MissingParameter');
+        AssertDescriptionContains('Inventory.AssemblyOrder.Release', 'documentNo', 'ConflictingIdentifiers');
+    end;
+
+    /// <summary>The three item attribute types list every key the item lookup reads, in the order it reads them (#336).</summary>
+    [Test]
+    procedure Issue336_AttributeTypes_ListEveryIdentifierKey()
+    begin
+        AssertIdentifierKeys('Inventory.Attribute.Get', ItemKeys(), 'includeUnassigned,attributeNames,attributeIds');
+        AssertIdentifierKeys('Inventory.Attribute.Create', ItemKeys(), 'attributes,allowBlocked');
+        AssertIdentifierKeys('Inventory.Attribute.Update', ItemKeys(), 'attributes,allowBlocked');
+        // Without a selection Get reads every item that is not blocked; Create and Update are refused (#335).
+        AssertDescriptionContains('Inventory.Attribute.Get', 'itemNo', 'every item that is not blocked');
+        AssertDescriptionContains('Inventory.Attribute.Create', 'itemNo', 'MissingParameter');
+        AssertDescriptionContains('Inventory.Attribute.Update', 'itemNo', 'MissingParameter');
+        AssertDescriptionContains('Inventory.Attribute.Get', 'tableView', 'Every item it selects');
+        AssertDescriptionContains('Inventory.Attribute.Create', 'tableView', 'the first item it selects');
+        AssertDescriptionContains('Inventory.Attribute.Update', 'tableView', 'the first item it selects');
+    end;
+
+    /// <summary>AssemblyOrder.Create has no existing order to name: subject is not used and no target is listed (#336).</summary>
+    [Test]
+    procedure Issue336_AssemblyCreate_SubjectIsNotUsed()
+    var
+        Contract: JsonObject;
+        Subject: JsonObject;
+        Token: JsonToken;
+    begin
+        ReadContract('Inventory.AssemblyOrder.Create', Contract);
+        Contract.Get('envelope', Token);
+        Token.AsObject().Get('subject', Token);
+        Subject := Token.AsObject();
+        Assert.AreEqual('notUsed', EntryText(Subject, 'use'), 'subject use');
+        Assert.AreEqual('The assembly order is created from data; subject is not used.', EntryText(Subject, 'description'), 'subject description');
+        Subject.Get('forms', Token);
+        Assert.AreEqual(0, Token.AsArray().Count(), 'subject forms');
+        Assert.IsFalse(Contract.Contains('target'), 'No existing order is a target.');
+    end;
+
+    local procedure AssertIdentifierKeys(TypeName: Text; IdentifierKeys: Text; OtherKeys: Text)
+    var
+        Contract: JsonObject;
+        Entry: JsonToken;
+        Token: JsonToken;
+        Actual: Text;
+        Expected: Text;
+        KeyName: Text;
+    begin
+        ReadContract(TypeName, Contract);
+        Assert.IsTrue(Contract.Get('parameters', Token), TypeName + ' has a parameters chapter.');
+        foreach Entry in Token.AsArray() do begin
+            KeyName := EntryText(Entry.AsObject(), 'name');
+            Actual += ',' + KeyName;
+            if IdentifierKeys.Split(',').Contains(KeyName) then begin
+                Assert.AreEqual('string', EntryText(Entry.AsObject(), 'type'), TypeName + ' type of ' + KeyName);
+                Assert.AreEqual('false', LowerCase(EntryText(Entry.AsObject(), 'required')), TypeName + ' required of ' + KeyName);
+                Assert.IsTrue(EntryText(Entry.AsObject(), 'description').Contains('subject'), TypeName + ' says what applies with subject for ' + KeyName);
+            end;
+        end;
+        Expected := ',' + IdentifierKeys;
+        if OtherKeys <> '' then
+            Expected += ',' + OtherKeys;
+        Assert.AreEqual(Expected, Actual, TypeName + ' parameters, exact list and order.');
+    end;
+
+    local procedure AssertDescriptionContains(TypeName: Text; KeyName: Text; Expected: Text)
+    var
+        Contract: JsonObject;
+        Entry: JsonToken;
+        Token: JsonToken;
+    begin
+        ReadContract(TypeName, Contract);
+        Contract.Get('parameters', Token);
+        foreach Entry in Token.AsArray() do
+            if EntryText(Entry.AsObject(), 'name') = KeyName then begin
+                Assert.IsTrue(EntryText(Entry.AsObject(), 'description').Contains(Expected), TypeName + ' ' + KeyName + ': ' + Expected);
+                exit;
+            end;
+        Assert.Fail(TypeName + ' does not list ' + KeyName);
+    end;
+
+    local procedure ReadContract(TypeName: Text; var Contract: JsonObject)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        MessageType: Enum "Message Type ori";
+    begin
+        MessageType := Enum::"Message Type ori".FromInteger(MessageType.Ordinals().Get(MessageType.Names().IndexOf(TypeName)));
+        Clear(Contract);
+        Assert.IsTrue(ContractMgt.GetContract(MessageType, Contract), TypeName + ' has a contract.');
+    end;
+
+    local procedure AssemblyKeys(): Text
+    begin
+        exit('documentNo,systemId,assemblyOrderNo,no,recordSystemId,id');
+    end;
+
+    local procedure ItemKeys(): Text
+    begin
+        exit('itemNo,itemId,id,systemId,recordSystemId,tableView');
+    end;
+
     local procedure ErrorByCode(Errors: JsonArray; Code: Text) Result: JsonObject
     var
         Entry: JsonToken;

@@ -20,6 +20,12 @@
 - On a price list with Allow Updating Defaults, changed header dates do not reach existing lines, so the caller writes the line dates.
 - The app adds its lines to the setup mode text (`OnCollectSetupModeScope`). No new object IDs.
 
+### Changed - Inventory Setup is no longer in the search (#431)
+
+- The page Inventory Setup (10076835) is not found with Tell Me any more. Open it from the Bifröst page (Setup > Inventory Setup) or from Bifröst Setup. No page of this app is searchable now.
+- The action on the Bifröst page has `AccessByPermission` on the page, so only a user with the right to Inventory Setup sees it. Its name, place and texts are unchanged.
+- No new object IDs.
+
 ### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
 
 - `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.
@@ -116,6 +122,13 @@
 - `Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` opened Business Central's message box when a component line was due before the work date, and the Bifröst chat waited until the user pressed OK. The box is no longer shown during these calls.
 - Both answers have a new field `warnings`, an array of texts that is always present. It holds one text, in English or Icelandic, that names the due date and the work date as YYYY-MM-DD, and it is empty when there is nothing to tell. `status` stays `Success`. Calls through the API get the same field.
 - New codeunit `Asm. Due Date Warning ori` (10076959), a manual subscriber bound only while the two types build the lines. `BIFROST InvWrite ori` includes it. The help lists the field. Tests in codeunits 96906 and 96908.
+### Fixed - help lists every key that selects the assembly order or the item (#336)
+
+- The `parameters` chapter of `Inventory.AssemblyOrder.Release`, `Reopen`, `RefreshLines`, `Statistics`, `Post` and `PreviewPost` now lists `documentNo`, `systemId`, `assemblyOrderNo`, `no`, `recordSystemId` and `id`, before the other parameters. `Inventory.Attribute.Get`, `Create` and `Update` list `itemNo`, `itemId`, `id`, `systemId`, `recordSystemId` and `tableView`. Each entry says what applies when `subject` is sent. How the order or the item is selected does not change.
+- `Inventory.AssemblyOrder.Create` says that `subject` is not used and has no `target` chapter. A subject that is sent is still ignored.
+- `Inventory.AssemblyOrder.Create` keeps all previously accepted request keys accepted. The former order keys remain ignored; validation-only declarations preserve compatibility without publishing them as selectors.
+- The source guard `Test-ContractParameterKeys.ps1` counts a call to `FindAssemblyHeader`, `FindTransferHeader` or `FindItemRange` of Foundation's `Document Lookup ori` as a read of exactly the keys that lookup reads.
+- Tests in codeunits 96908, 96910, 96921, 96922 and 96970. No new object IDs.
 
 ### Fixed - Inventory.TransferOrder.Create refuses two dates that do not fit (#350, #356)
 

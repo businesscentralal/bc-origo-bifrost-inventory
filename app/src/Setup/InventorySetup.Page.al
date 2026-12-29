@@ -9,7 +9,7 @@ page 10076835 "Inventory Setup ori"
     Caption = 'Inventory Setup', Comment = 'is-IS=Uppsetning birgða';
     PageType = Card;
     SourceTable = "Inventory Setup ori";
-    UsageCategory = Administration;
+    UsageCategory = None;
     ContextSensitiveHelpPage = 'inventory-setup';
 
     layout
