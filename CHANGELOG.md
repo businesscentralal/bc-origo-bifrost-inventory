@@ -9,6 +9,20 @@
 - The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
 - New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
 
+### Fixed - refusals name the parameter, the value received, what was expected and the next step (#337)
+
+- Four refusals now answer a typed code instead of `BusinessCentralError`, checked before anything is written:
+  - `Inventory.AssemblyOrder.Create` with an unknown `binCode`: `RecordNotFound`. The bin is checked at the location the order gets, also the default location for orders in Assembly Setup. An unknown `variantCode` or `unitOfMeasureCode` answers the same code, and a `quantityToAssemble` above `quantity` answers `InvalidParameter`.
+  - `Inventory.AssemblyOrder.Post` and `PreviewPost` with a `quantityToAssemble` above the remaining quantity: `InvalidParameter`.
+  - `Inventory.AssemblyOrder.RefreshLines` on a released order: `PreconditionFailed`, and the next step names `Inventory.AssemblyOrder.Reopen`.
+  - `Inventory.ItemCharge.Assign` with targets above the assignable quantity: `InvalidParameter`. The existing assignment rows stay as they were.
+- `Inventory.Cost.Get` (`locationFilter`, `variantCode`) and `Inventory.ItemApplication.Get` (`itemLedgerEntryNo`) answer `InvalidParameterFormat` instead of `InvalidParameter` for a value of the wrong type.
+- `Inventory.Attribute.Get` answers `InvalidParameterFormat` for an `includeUnassigned` that is not true or false. An object or an array was ignored before and is now refused.
+- null and "" count as not sent for `includeUnassigned`, `locationFilter` and `itemLedgerEntryNo`; null also for `variantCode` in `Cost.Get`, where "" is still the blank variant. An empty `locationFilter` therefore no longer clears a location filter in `tableView`, and the `Cost.Get` help now says what an empty value does for both.
+- `Inventory.ItemReference.Set` says what is wrong in each refusal, for example that the item does not exist. `Inventory.ItemReference.Resolve` names the entry of a list, for example `references[2]` or `references[2].referenceType`.
+- `Inventory.Cost.Update` with an unknown item has an error text again.
+- The errors chapter in help lists the codes in use. New test codeunit 97922 `Inv. 337 Refusal Tests ori`; further tests in 96906, 96909 and 96954. No new app object IDs. `docs/inventory.md` describes the new answers.
+
 ### Fixed - Sales.ReturnOrder.CreateFromPosted names the posted document in Icelandic (#420)
 
 - Four refusals (line not found, line of another customer, text line, quantity above what is left) put the English word "Invoice" or "Shipment" into the Icelandic sentence. `Sales Ret. Ord. Post. Impl ori` (10077032) now has a separate text for the invoice and for the shipment, for example "Lína 10000 í bókuðum reikningi NOPE fannst ekki." The English texts, the codes and the parameters do not change.
@@ -37,6 +51,13 @@
 
 - Business Central leaves a blank journal line after posting. A second `Inventory.Revaluation.Post` answered `BusinessCentralError` "Item No. must have a value", and `Inventory.Reclassification.Post` answered "No native item register was produced". Both, and both `PreviewPost` types, now answer `PreconditionFailed` as for an empty batch. A batch or `lineSystemIds` selection counts as empty only when every line is such a blank line without item tracking; nothing is deleted.
 - The help of both `Post` types says to check the item register after a timeout before sending again. No new object IDs.
+
+### Fixed - Inventory.Reservation.Create says that only Transfer journal lines can be reserved (#393)
+
+- An item journal line (`sourceType` 83) with another entry type than Transfer answered `BusinessCentralError` on `sourceNo` with an English platform text and a next step that could not help. `Reservation Create Impl ori` (10076893) now answers `InvalidParameter` on `sourceSubtype`, in English and Icelandic, with a next step that names a Transfer journal line.
+- The entry type of the line decides, whatever `sourceSubtype` was sent. The check comes after the line is found and before `itemNo`, `locationCode` and any write. A Transfer line with another `sourceSubtype`, an unknown line and a missing batch answer as before.
+- The help of `sourceSubtype` and the errors chapter say that only 4 (Transfer) can be reserved for `sourceType` 83; the help text of `sourceSubtype` is now English only. Tests in codeunit 96946. No new object IDs.
+
 ### Tests - permission refusal of the release test package M11 types (#351, #357)
 
 - One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.

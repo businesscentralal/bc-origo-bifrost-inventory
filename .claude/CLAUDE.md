@@ -200,6 +200,10 @@ README "Objects" lists every object with its ID. In short:
 - Codeunit 10076968 `Transfer Preview No. ori`: placeholder number for the transfer shipment and receipt, bound only during a posting preview.
 - Test codeunit 97936 `Preview Number Tests ori`. Checked main `4302195` and the open PRs before allocation.
 
+## Issue 337 object claim (Nár, 27.12.2026)
+
+- Test codeunit 97922 `Inv. 337 Refusal Tests ori`. Checked main `99c227f` and the open PRs #381, #387, #388, #390 and #391 before allocation.
+
 ## Issue 351 object claims (Hanarr, 27.12.2026)
 
 - Test codeunit 97940 `Inv. Type Refusal Tests`: permission refusal tests for the M11 types (#351, #357).
