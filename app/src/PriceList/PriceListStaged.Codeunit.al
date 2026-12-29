@@ -24,7 +24,6 @@ codeunit 10076972 "Price List Staged ori"
         AssetTypeTok: Label 'AssetType', Locked = true;
         ProductNoTok: Label 'ProductNo_', Locked = true;
         AmountTypeTok: Label 'AmountType', Locked = true;
-        CurrencyCodeTok: Label 'CurrencyCode', Locked = true;
         AllowLineDiscTok: Label 'AllowLineDisc_', Locked = true;
         AllowInvoiceDiscTok: Label 'AllowInvoiceDisc_', Locked = true;
         MinimumQuantityTok: Label 'MinimumQuantity', Locked = true;
@@ -398,8 +397,8 @@ codeunit 10076972 "Price List Staged ori"
     end;
 
     /// <summary>
-    /// Price List Line leaves the validation of Amount Type and Currency Code when the value equals xRec. Apply assigns a value
-    /// before it validates it, so both are always equal to xRec there. They are validated here from the value before the change.
+    /// Price List Line skips the validation of Amount Type when the value equals xRec. Apply assigns a value
+    /// before it validates it, so the two are always equal there. It is validated here from the value before the change.
     /// </summary>
     local procedure RepeatSkippedValidation(StoredLine: Record "Price List Line"; RecordIndex: Integer; RecordFields: JsonObject; var Line: Record "Price List Line"; var Argument: Record "Message Argument ori")
     var
@@ -425,11 +424,6 @@ codeunit 10076972 "Price List Staged ori"
                 if RecordFields.Contains(AllowInvoiceDiscTok) then
                     Line."Allow Invoice Disc." := AppliedLine."Allow Invoice Disc.";
             end;
-        end;
-        if AppliedLine."Currency Code" <> StoredLine."Currency Code" then begin
-            SetFieldContext(RecordIndex, CurrencyCodeTok, Argument);
-            Line."Currency Code" := StoredLine."Currency Code";
-            Line.Validate("Currency Code", AppliedLine."Currency Code");
         end;
     end;
 
