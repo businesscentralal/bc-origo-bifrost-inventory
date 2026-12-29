@@ -94,11 +94,11 @@ codeunit 10076910 "Transfer Undo Shpt Impl ori" implements "Msg Interface ori", 
         ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks Inv. Posting Gate or cannot write Transfer Shipment Header records.', 'Assign Inv. Posting Gate, the Bifrost "Full Access" permission set (extended by Inventory write permissions) and a Business Central permission set that can change the posted transfer tables.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'documentNo was not sent.', 'Send documentNo, the number of the posted transfer shipment.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'lineNos has the wrong JSON format.', 'Send a document number and, optionally, an array of positive integer line numbers.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'documentNo is absent, null or blank.', 'Send the number of the posted transfer shipment as text in documentNo. Read the numbers with Data.Records.Get on table Transfer Shipment Header.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'documentNo is an array, an object or a Boolean, or lineNos has the wrong JSON format.', 'Send documentNo as text and, optionally, lineNos as an array of positive integer line numbers.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'lineNos is empty, has duplicate or non-positive values, or has more than 100 values.', 'Send 1 to 100 distinct positive line numbers or omit lineNos.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No Transfer Shipment Header has that number.', 'Check the number of the posted transfer shipment.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Posted transfer shipment %1 has no lines to undo.', 'The posted transfer shipment has no line that is not a correction line, so there is nothing to undo.', 'Check that the shipment is the original posted shipment and not one that only holds correction lines.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'No Transfer Shipment Header has that number.', 'Check the number with Data.Records.Get on table Transfer Shipment Header and send the number of an existing posted shipment.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Posted transfer shipment %1 has no lines to undo.', 'The posted transfer shipment has no line that is not a correction line, so there is nothing to undo.', 'Read the lines with Data.Records.Get on table Transfer Shipment Line. If they are already undone, there is nothing more to do; otherwise send the number of the shipment to undo.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Transfer shipment %1 has already been received and cannot be undone.', 'The selected shipment line has already been received.', 'Create a new transfer order to return the received goods to their original location.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The error text of Business Central', 'Business Central refuses the undo of one line, for example because the line was already undone. The answer carries BusinessCentralError and Business Central''s own error text.', 'Read the text and correct the cause in Business Central. The native operation is atomic: no selected line remains undone after a refusal.'));
         ContractParts.AddUnknownParameterError(Errors);
@@ -220,8 +220,14 @@ codeunit 10076910 "Transfer Undo Shpt Impl ori" implements "Msg Interface ori", 
         TransferLine: Record "Transfer Line";
         TransferReceiptLine: Record "Transfer Receipt Line";
         Gate: Codeunit "Inventory Domain Gate ori";
+        Parts: Codeunit "Inventory Contract Parts ori";
         RequestJson: JsonObject;
-        Token: JsonToken;
+        SendShipmentNoLbl: Label 'Send the number of the posted transfer shipment as text in documentNo. Read the numbers with Data.Records.Get on table Transfer Shipment Header.', Comment = 'is-IS=Sendu númer bókuðu millifærsluafhendingarinnar sem texta í documentNo. Lestu númerin með Data.Records.Get á töflunni Transfer Shipment Header.';
+        CheckShipmentNoLbl: Label 'Check the number with Data.Records.Get on table Transfer Shipment Header and send the number of an existing posted shipment.', Comment = 'is-IS=Athugaðu númerið með Data.Records.Get á töflunni Transfer Shipment Header og sendu númer bókaðrar afhendingar sem er til.';
+        ShipmentExpectedTok: Label 'the number of a posted transfer shipment', Comment = 'is-IS=númer bókaðrar millifærsluafhendingar';
+        LinesExpectedTok: Label 'a posted transfer shipment with lines that are not correction lines', Comment = 'is-IS=bókuð millifærsluafhending með línum sem eru ekki leiðréttingarlínur';
+        NoLinesNextStepLbl: Label 'Read the lines with Data.Records.Get on table Transfer Shipment Line. If they are already undone, there is nothing more to do; otherwise send the number of the shipment to undo.', Comment = 'is-IS=Lestu línurnar með Data.Records.Get á töflunni Transfer Shipment Line. Ef þær hafa þegar verið afturkallaðar þarf ekkert að gera frekar; annars sendu númer afhendingarinnar sem á að afturkalla.';
+        ReceivedNo: Text;
         MissingDocErr: Label 'documentNo is required.', Comment = 'is-IS=documentNo er nauðsynlegt.';
         NotFoundErr: Label 'Posted transfer shipment %1 was not found.', Comment = '%1 = document no., is-IS=Bókuð millifærsluafhending %1 fannst ekki.';
         ReceivedErr: Label 'Transfer shipment %1 has already been received and cannot be undone.', Comment = '%1 = document number, is-IS=Flutningsafhending %1 hefur þegar verið móttekin og er ekki hægt að afturkalla hana.';
@@ -236,14 +242,12 @@ codeunit 10076910 "Transfer Undo Shpt Impl ori" implements "Msg Interface ori", 
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
         RequestJson := Argument.GetRequestJson();
-        if not RequestJson.Get('documentNo', Token) or not Token.IsValue() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingDocErr, 'documentNo', '', '', '');
+        if not Parts.TryReadDocumentNo(RequestJson, 'documentNo', Argument, MissingDocErr, ShipmentExpectedTok, SendShipmentNoLbl, ReceivedNo) then
             exit(false);
-        end;
-        DocumentNo := CopyStr(Token.AsValue().AsCode(), 1, MaxStrLen(DocumentNo));
+        DocumentNo := CopyStr(DelChr(ReceivedNo, '<>', ' '), 1, MaxStrLen(DocumentNo));
         // Default isolation: an update lock taken while confirming is still held when the undo runs in the same transaction.
         if not TransferShipmentHeader.Get(DocumentNo) then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundErr, DocumentNo), 'documentNo', '', '', '');
+            Argument.RespondWithError("Bifrost Error Code ori"::RecordNotFound, StrSubstNo(NotFoundErr, DocumentNo), 'documentNo', ReceivedNo, ShipmentExpectedTok, CheckShipmentNoLbl);
             exit(false);
         end;
         TransferShipmentLine.SetRange("Document No.", TransferShipmentHeader."No.");
@@ -251,7 +255,7 @@ codeunit 10076910 "Transfer Undo Shpt Impl ori" implements "Msg Interface ori", 
             exit(false);
         TransferShipmentLine.SetRange("Correction Line", false);
         if not TransferShipmentLine.FindSet() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoLinesErr, DocumentNo), '', '', '', '');
+            Argument.RespondWithError("Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoLinesErr, DocumentNo), 'documentNo', ReceivedNo, LinesExpectedTok, NoLinesNextStepLbl);
             exit(false);
         end;
         repeat

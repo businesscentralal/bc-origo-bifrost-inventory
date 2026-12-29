@@ -3,6 +3,8 @@ namespace Origo.Bifrost.Inventory.Test;
 using Microsoft.Inventory.Item;
 using Microsoft.Inventory.Journal;
 using Microsoft.Inventory.Ledger;
+using Microsoft.Inventory.Location;
+using Microsoft.Inventory.Transfer;
 using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
 using System.Reflection;
@@ -546,13 +548,25 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
     [Test]
     procedure Scenario_AC02_NativeValidation_IsCoded()
     var
-        DomainSetup: Codeunit "Inventory Test Library ori";
+        FromLocation: Record Location;
+        ToLocation: Record Location;
+        InTransitLocation: Record Location;
+        Item: Record Item;
+        TransferHeader: Record "Transfer Header";
+        Helper: Codeunit "Transfer Order Test Helper";
         Request: JsonObject;
     begin
-        // Time: none | Risk: malformed selection fails before business writes; no fixture is reused.
-        DomainSetup.EnableItemPrice();
-        Request.Add('unitPrice', 1);
-        AssertRuntimeError("Message Type ori"::"Inventory.Price.Update", Request, 'BusinessCentralError');
+        // Time: none | Risk: Business Central itself refuses to release an order without an in-transit code (#347: our
+        // own refusals in Inventory.Price.Update have their own codes now, so they no longer prove this).
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 10);
+        Helper.CreateTransferHeader(TransferHeader, FromLocation.Code, ToLocation.Code, InTransitLocation.Code);
+        Helper.CreateTransferLine(TransferHeader, Item."No.", 1);
+        TransferHeader."In-Transit Code" := '';
+        TransferHeader.Modify(false);
+        Request.Add('documentNo', TransferHeader."No.");
+        AssertRuntimeError("Message Type ori"::"Inventory.TransferOrder.Release", Request, 'BusinessCentralError');
+        TransferHeader.Get(TransferHeader."No.");
+        Assert.AreEqual(TransferHeader.Status::Open, TransferHeader.Status, 'The refused order stays open.');
     end;
 
     /// <summary>Issue384: Foundation refuses an undeclared key for every type that is not read only, so help lists that code.</summary>

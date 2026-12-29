@@ -2547,6 +2547,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = item number; is-IS=Vara %1 er lokuð. Stilltu allowBlocked=true aðeins ef breyting á lokaðri vöru er fyrirhuguð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType BlockedErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 581399833" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send allowBlocked as true if the price of the blocked item is to change, or select another item.</source>
+          <target>Sendu allowBlocked sem true ef breyta á verði lokuðu vörunnar, eða veldu aðra vöru.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu allowBlocked sem true ef breyta á verði lokuðu vörunnar, eða veldu aðra vöru.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType BlockedNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 1728894929" size-unit="char" translate="yes" xml:space="preserve">
           <source>One eligible non-Standard item and permitted native cost values.</source>
           <target>Ein gjaldgeng vara sem notar ekki staðalkostnað og leyfileg innbyggð kostnaðargildi.</target>
@@ -2577,6 +2583,30 @@
           <note from="Developer" annotates="general" priority="2">%1 = parameter name; is-IS=Vöruvalsfæribreytan %1 verður að vera texti sem er ekki tómur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType IdentifierErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 3217846231" size-unit="char" translate="yes" xml:space="preserve">
+          <source>text that is not empty</source>
+          <target>texti sem er ekki tómur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=texti sem er ekki tómur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType IdentifierExpectedTok</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 1893560544" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send %1 as text that selects the item, or leave it out and select the item with another key.</source>
+          <target>Sendu %1 sem texta sem velur vöruna, eða slepptu því og veldu vöruna með öðrum lykli.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name; is-IS=Sendu %1 sem texta sem velur vöruna, eða slepptu því og veldu vöruna með öðrum lykli.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType IdentifierNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 1949459066" size-unit="char" translate="yes" xml:space="preserve">
+          <source>write permission on items</source>
+          <target>skrifheimild fyrir vörur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skrifheimild fyrir vörur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType ItemWriteExpectedTok</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 1609471633" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for a permission set that can change items.</source>
+          <target>Biddu stjórnanda um heimildasamstæðu sem getur breytt vörum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um heimildasamstæðu sem getur breytt vörum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType ItemWriteNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 160901118" size-unit="char" translate="yes" xml:space="preserve">
           <source>expectedCostingMethod does not match the current costing method %1.</source>
           <target>expectedCostingMethod passar ekki við núverandi kostnaðaraðferð %1.</target>
@@ -2601,11 +2631,35 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu unitCost, lastDirectCost eða standardCost.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType NoFieldsErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 1369858617" size-unit="char" translate="yes" xml:space="preserve">
+          <source>exactly one item</source>
+          <target>nákvæmlega ein vara</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=nákvæmlega ein vara</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType OneItemExpectedTok</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 2191129744" size-unit="char" translate="yes" xml:space="preserve">
           <source>Unsupported price parameter %1.</source>
           <target>Verðfæribreytan %1 er ekki studd.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter name; is-IS=Verðfæribreytan %1 er ekki studd.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType ParameterErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 2934711530" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the key, or correct its name to one of the supported keys.</source>
+          <target>Fjarlægðu lykilinn, eða leiðréttu heiti hans svo að það sé meðal studdra lykla.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu lykilinn, eða leiðréttu heiti hans svo að það sé meðal studdra lykla.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType ParameterNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 1887328963" size-unit="char" translate="yes" xml:space="preserve">
+          <source>write access to the Unit Price field</source>
+          <target>skrifaðgangur að reitnum Ein.verð</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=skrifaðgangur að reitnum Ein.verð</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType PriceFieldExpectedTok</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 4127391740" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator to remove the write restriction on the Unit Price field of items for this user.</source>
+          <target>Biddu stjórnanda um að fjarlægja skrifhömlun á reitnum Ein.verð á vörum fyrir þennan notanda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um að fjarlægja skrifhömlun á reitnum Ein.verð á vörum fyrir þennan notanda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType PriceFieldNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 1648259694" size-unit="char" translate="yes" xml:space="preserve">
           <source>Permission denied to update item unit price.</source>
@@ -2618,6 +2672,12 @@
           <target>Veldu nákvæmlega eina vöru með subject, vöruauðkenni eða tableView.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Veldu nákvæmlega eina vöru með subject, vöruauðkenni eða tableView.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType SelectionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3975037305 - NamedType 3171282886" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send subject, itemNo, itemId or a tableView that selects one item.</source>
+          <target>Sendu subject, itemNo, itemId eða tableView sem velur eina vöru.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu subject, itemNo, itemId eða tableView sem velur eina vöru.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Card Write ori - NamedType SelectItemNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 2278941802" size-unit="char" translate="yes" xml:space="preserve">
           <source>Standard-costed items require Inventory.Revaluation.Post. No item-card cost was changed.</source>
@@ -2942,6 +3002,12 @@
           <target>Valfrjálst Outbound eða Inbound; sjálfgefið Outbound. Velur afhendingar- eða móttökuhlið TransferLine. Aðrar upprunagerðir nota ekki stefnuna.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst Outbound eða Inbound; sjálfgefið Outbound. Velur afhendingar- eða móttökuhlið TransferLine. Aðrar upprunagerðir nota ekki stefnuna.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method TrackingSourceParameter - NamedType DirectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1115573132 - Method 232665821 - NamedType 1468028954" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 must be text.</source>
+          <target>%1 verður að vera texti.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name; is-IS=%1 verður að vera texti.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method TryReadDocumentNo - NamedType FormatErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1115573132 - Method 3606448188 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 is required.</source>
@@ -13287,6 +13353,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=sölupöntunarlína sem er til</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reserv. AutoReserve Proc ori - Method RespondNotFound - NamedType ExistingLineExpectedLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1014119422 - NamedType 2259951957" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send entryNo, or sourceType, sourceNo and sourceLineNo (with sourceBatchName for an item journal line and sourceProdOrderLine and sourceSubtype for production output and components).</source>
+          <target>Sendu entryNo, eða sourceType, sourceNo og sourceLineNo (með sourceBatchName fyrir vörubókarlínu og sourceProdOrderLine og sourceSubtype fyrir framleiðsluafurðir og íhluti).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu entryNo, eða sourceType, sourceNo og sourceLineNo (með sourceBatchName fyrir vörubókarlínu og sourceProdOrderLine og sourceSubtype fyrir framleiðsluafurðir og íhluti).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Cancel Impl ori - NamedType MissingNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1014119422 - Method 1098293502 - NamedType 3981522027" size-unit="char" translate="yes" xml:space="preserve">
           <source>entryNo is required.</source>
           <target>entryNo er nauðsynlegt.</target>
@@ -13317,6 +13389,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=jákvæð JSON-heiltala</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Cancel Impl ori - Method CancelEntry - NamedType IntegerExpectedTok</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1014119422 - Method 1098293502 - NamedType 411309594" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an entry with status Reservation</source>
+          <target>færsla með stöðuna Reservation</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=færsla með stöðuna Reservation</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Cancel Impl ori - Method CancelEntry - NamedType ReservationExpectedTok</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1014119422 - Method 1098293502 - NamedType 2384232379" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send entryNo as a JSON number without quotes. Read the entry numbers with Inventory.Reservation.Get.</source>
+          <target>Sendu entryNo sem JSON-tölu án gæsalappa. Lestu færslunúmerin með Inventory.Reservation.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu entryNo sem JSON-tölu án gæsalappa. Lestu færslunúmerin með Inventory.Reservation.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Cancel Impl ori - Method CancelEntry - NamedType EntryNoFormatNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1014119422 - Method 1098293502 - NamedType 3966791644" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reservation %1 does not contain a consistent reservation pair.</source>
           <target>Frátekning %1 inniheldur ekki samræmt frátekningarpar.</target>
@@ -13340,12 +13424,6 @@
           <target>%1 er nauðsynlegt til að afturkalla frátekningar upprunalínu.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter name; is-IS=%1 er nauðsynlegt til að afturkalla frátekningar upprunalínu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Cancel Impl ori - Method CancelSourceLine - NamedType MissingErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1014119422 - Method 996019247 - NamedType 2259951957" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send entryNo, or sourceType, sourceNo and sourceLineNo (with sourceBatchName for an item journal line and sourceProdOrderLine and sourceSubtype for production output and components).</source>
-          <target>Sendu entryNo, eða sourceType, sourceNo og sourceLineNo (með sourceBatchName fyrir vörubókarlínu og sourceProdOrderLine og sourceSubtype fyrir framleiðsluafurðir og íhluti).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu entryNo, eða sourceType, sourceNo og sourceLineNo (með sourceBatchName fyrir vörubókarlínu og sourceProdOrderLine og sourceSubtype fyrir framleiðsluafurðir og íhluti).</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Cancel Impl ori - Method CancelSourceLine - NamedType MissingNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1014119422 - Method 996019247 - NamedType 3966791644" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reservation %1 does not contain a consistent reservation pair.</source>
@@ -13641,12 +13719,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Nauðsynlegt fyrir verkáætlunarlínu (sourceType 1003): verkþáttarnúmer. sourceNo er verkefnisnúmerið og sourceLineNo línunúmer verkáætlunarlínunnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method GetParameters - NamedType SourceTaskNoLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 436777468 - Method 3615801952 - NamedType 2182983805" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Source subtype: document type ordinal (default 1 = Order for sales, purchase, assembly and service), or transfer direction (default 0 outbound, 1 inbound). Required for production (status ordinal) and item journals (entry type ordinal).</source>
-          <target>Undirtegund uppruna: raðtala skjalategundar (sjálfgefið 1 = pöntun fyrir sölu, innkaup, samsetningu og þjónustu), eða stefna millifærslu (sjálfgefið 0 út, 1 inn). Nauðsynlegt fyrir framleiðslu (stöðuröð) og vörubækur (færslutegund).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Undirtegund uppruna: raðtala skjalategundar (sjálfgefið 1 = pöntun fyrir sölu, innkaup, samsetningu og þjónustu), eða stefna millifærslu (sjálfgefið 0 út, 1 inn). Nauðsynlegt fyrir framleiðslu (stöðuröð) og vörubækur (færslutegund).</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method GetParameters - NamedType SourceSubtypeLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 436777468 - Method 3615801952 - NamedType 1598139322" size-unit="char" translate="yes" xml:space="preserve">
           <source>Source document number, or journal template name (at most 10 characters) for an item journal source.</source>
           <target>Númer upprunaskjals eða bókarsniðmát (að hámarki 10 stafir) fyrir vörubókaruppruna.</target>
@@ -13838,6 +13910,24 @@
           <target>locationCode %1 passar ekki við staðsetningu upprunalínunnar %2.</target>
           <note from="Developer" annotates="general" priority="2">%1 = requested location; %2 = source location; is-IS=locationCode %1 passar ekki við staðsetningu upprunalínunnar %2.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method ReadSourceLine - NamedType LocationMismatchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 436777468 - Method 2182193274 - NamedType 1430402981" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item journal line %1 %2 %3 cannot be reserved. Only item journal lines with entry type Transfer (4) can be reserved.</source>
+          <target>Ekki er hægt að taka frá fyrir vörubókarlínu %1 %2 %3. Aðeins er hægt að taka frá fyrir vörubókarlínur með færslutegundinni Millifærsla (4).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = journal template name; %2 = journal batch name; %3 = line number; is-IS=Ekki er hægt að taka frá fyrir vörubókarlínu %1 %2 %3. Aðeins er hægt að taka frá fyrir vörubókarlínur með færslutegundinni Millifærsla (4).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method RespondNotTransferJournal - NamedType NotTransferErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 436777468 - Method 2182193274 - NamedType 1288973636" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an item journal line with entry type Transfer (4)</source>
+          <target>vörubókarlína með færslutegundinni Millifærsla (4)</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=vörubókarlína með færslutegundinni Millifærsla (4)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method RespondNotTransferJournal - NamedType NotTransferExpectedTok</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 436777468 - Method 2182193274 - NamedType 1766732709" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Name an item journal line with entry type Transfer and send sourceSubtype 4. This line cannot be reserved.</source>
+          <target>Tilgreindu vörubókarlínu með færslutegundinni Millifærsla og sendu sourceSubtype 4. Ekki er hægt að taka frá fyrir þessa línu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu vörubókarlínu með færslutegundinni Millifærsla og sendu sourceSubtype 4. Ekki er hægt að taka frá fyrir þessa línu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Create Impl ori - Method RespondNotTransferJournal - NamedType NotTransferNextStepTok</note>
         </trans-unit>
         <trans-unit id="Codeunit 870418814 - Method 3571782927 - NamedType 2791289126" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reservation entry %1 was not found.</source>
@@ -16275,6 +16365,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Forskoðar bókun millifærslu án frágangs; notaðu Post til að framkvæma óafturkræfa afhendingu eða móttöku.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf Doc Prev. Post Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3398809111 - Method 3571782927 - NamedType 2231312429" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the number of the posted transfer receipt as text in documentNo. A posted receipt cannot be undone: return the goods with a new transfer order (Inventory.TransferOrder.Create).</source>
+          <target>Sendu númer bókuðu millifærslumóttökunnar sem texta í documentNo. Ekki er hægt að afturkalla bókaða móttöku: skilaðu vörunum með nýrri millifærslupöntun (Inventory.TransferOrder.Create).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu númer bókuðu millifærslumóttökunnar sem texta í documentNo. Ekki er hægt að afturkalla bókaða móttöku: skilaðu vörunum með nýrri millifærslupöntun (Inventory.TransferOrder.Create).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf Undo Rcpt Impl ori - Method ExecuteBifrostTask - NamedType SendReceiptNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3398809111 - Method 3571782927 - NamedType 2977639435" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the number with Data.Records.Get on table Transfer Receipt Header. A posted receipt cannot be undone: return the goods with a new transfer order (Inventory.TransferOrder.Create).</source>
+          <target>Athugaðu númerið með Data.Records.Get á töflunni Transfer Receipt Header. Ekki er hægt að afturkalla bókaða móttöku: skilaðu vörunum með nýrri millifærslupöntun (Inventory.TransferOrder.Create).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu númerið með Data.Records.Get á töflunni Transfer Receipt Header. Ekki er hægt að afturkalla bókaða móttöku: skilaðu vörunum með nýrri millifærslupöntun (Inventory.TransferOrder.Create).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf Undo Rcpt Impl ori - Method ExecuteBifrostTask - NamedType CheckReceiptNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3398809111 - Method 3571782927 - NamedType 1725918774" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the number of a posted transfer receipt</source>
+          <target>númer bókaðrar millifærslumóttöku</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=númer bókaðrar millifærslumóttöku</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf Undo Rcpt Impl ori - Method ExecuteBifrostTask - NamedType ReceiptExpectedTok</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3398809111 - Method 3571782927 - NamedType 424003699" size-unit="char" translate="yes" xml:space="preserve">
           <source>documentNo must be specified.</source>
           <target>documentNo verður að vera tilgreint.</target>
@@ -16328,6 +16436,24 @@
           <target>Aðgerð ekki í boði. Notaðu nýja flutningspöntun til að skila mótteknum vörum.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Aðgerð ekki í boði. Notaðu nýja flutningspöntun til að skila mótteknum vörum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf Undo Rcpt Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3816472531 - Method 3571782927 - NamedType 3359697259" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Transfer order %1 has no line with a quantity to release.</source>
+          <target>Millifærslupöntun %1 hefur enga línu með magni til að gefa út.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = order no.; is-IS=Millifærslupöntun %1 hefur enga línu með magni til að gefa út.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf. Order Release Impl ori - Method ExecuteBifrostTask - NamedType NoLinesErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3816472531 - Method 3571782927 - NamedType 27502910" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a transfer order with at least one line that has a quantity</source>
+          <target>millifærslupöntun með að minnsta kosti einni línu sem hefur magn</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=millifærslupöntun með að minnsta kosti einni línu sem hefur magn</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf. Order Release Impl ori - Method ExecuteBifrostTask - NamedType NoLinesExpectedTok</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3816472531 - Method 3571782927 - NamedType 2219115093" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add a line with an item and a quantity to the transfer order, then release it again.</source>
+          <target>Bættu línu með vöru og magni við millifærslupöntunina og gefðu hana svo út aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bættu línu með vöru og magni við millifærslupöntunina og gefðu hana svo út aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf. Order Release Impl ori - Method ExecuteBifrostTask - NamedType NoLinesNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3816472531 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Releases a transfer order, changing its status from Open to Released.</source>
@@ -16568,6 +16694,36 @@
           <target>Sama aðgerð og Afturkalla afhendingu á bókaðri millifærsluafhendingu.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sama aðgerð og Afturkalla afhendingu á bókaðri millifærsluafhendingu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Undo Shpt Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3607684 - Method 4292429323 - NamedType 146408817" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the number of the posted transfer shipment as text in documentNo. Read the numbers with Data.Records.Get on table Transfer Shipment Header.</source>
+          <target>Sendu númer bókuðu millifærsluafhendingarinnar sem texta í documentNo. Lestu númerin með Data.Records.Get á töflunni Transfer Shipment Header.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu númer bókuðu millifærsluafhendingarinnar sem texta í documentNo. Lestu númerin með Data.Records.Get á töflunni Transfer Shipment Header.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Undo Shpt Impl ori - Method PrepareUndo - NamedType SendShipmentNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3607684 - Method 4292429323 - NamedType 1942991615" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the number with Data.Records.Get on table Transfer Shipment Header and send the number of an existing posted shipment.</source>
+          <target>Athugaðu númerið með Data.Records.Get á töflunni Transfer Shipment Header og sendu númer bókaðrar afhendingar sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu númerið með Data.Records.Get á töflunni Transfer Shipment Header og sendu númer bókaðrar afhendingar sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Undo Shpt Impl ori - Method PrepareUndo - NamedType CheckShipmentNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3607684 - Method 4292429323 - NamedType 3189788842" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the number of a posted transfer shipment</source>
+          <target>númer bókaðrar millifærsluafhendingar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=númer bókaðrar millifærsluafhendingar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Undo Shpt Impl ori - Method PrepareUndo - NamedType ShipmentExpectedTok</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3607684 - Method 4292429323 - NamedType 638250069" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a posted transfer shipment with lines that are not correction lines</source>
+          <target>bókuð millifærsluafhending með línum sem eru ekki leiðréttingarlínur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=bókuð millifærsluafhending með línum sem eru ekki leiðréttingarlínur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Undo Shpt Impl ori - Method PrepareUndo - NamedType LinesExpectedTok</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3607684 - Method 4292429323 - NamedType 2219115093" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the lines with Data.Records.Get on table Transfer Shipment Line. If they are already undone, there is nothing more to do; otherwise send the number of the shipment to undo.</source>
+          <target>Lestu línurnar með Data.Records.Get á töflunni Transfer Shipment Line. Ef þær hafa þegar verið afturkallaðar þarf ekkert að gera frekar; annars sendu númer afhendingarinnar sem á að afturkalla.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu línurnar með Data.Records.Get á töflunni Transfer Shipment Line. Ef þær hafa þegar verið afturkallaðar þarf ekkert að gera frekar; annars sendu númer afhendingarinnar sem á að afturkalla.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Undo Shpt Impl ori - Method PrepareUndo - NamedType NoLinesNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3607684 - Method 4292429323 - NamedType 424003699" size-unit="char" translate="yes" xml:space="preserve">
           <source>documentNo is required.</source>
