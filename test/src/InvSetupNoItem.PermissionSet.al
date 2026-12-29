@@ -5,7 +5,7 @@ using System.Security.AccessControl;
 using System.TestLibraries.Security.AccessControl;
 
 /// <summary>Test caller for #423 who opens Inventory Setup but cannot read Item.</summary>
-permissionset 97953 "Inv Setup No Item"
+permissionset 97932 "Inv Setup No Item"
 {
     Assignable = true;
     Caption = 'Inventory setup no item read', MaxLength = 30;
