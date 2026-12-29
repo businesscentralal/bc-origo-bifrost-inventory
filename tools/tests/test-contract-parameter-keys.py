@@ -326,6 +326,31 @@ dependency_cases = {
 }
 for name, expected in dependency_cases.items():
  cases.append((name, literal('selectedKey'), '        Lookup.Read(RequestJson);', expected, ''))
+# Foundation's Document Lookup ori (#336): a call counts as a read of exactly the keys that lookup reads.
+lookup_keys = {
+ 'FindAssemblyHeader': ['systemId', 'recordSystemId', 'id', 'documentNo', 'assemblyOrderNo', 'no'],
+ 'FindTransferHeader': ['systemId', 'recordSystemId', 'id', 'documentNo', 'transferOrderNo', 'no'],
+ 'FindItemRange': ['itemNo', 'itemId', 'id', 'systemId', 'recordSystemId', 'tableView'],
+}
+lookup_names = set()
+for lookup, keys in lookup_keys.items():
+ declare = lambda names: '\n'.join("        Parameters.Add(Mgt.Parameter('%s', 'string', false, 'Key'));" % name for name in names)
+ call = '        if not Lookup.%s(Argument, Header) then;' % lookup
+ every_key = declare(keys)
+ unread = ['declared-not-read|' + key for key in keys] + ['no-reads-seen|*']
+ for name, contract, execute, expected in [
+  ('declared', every_key, call, []),
+  ('undeclared', declare(keys[1:]), call, ['read-not-declared|' + keys[0]]),
+  ('foreign-key', every_key + '\n' + declare(['orderNo']), call, ['declared-not-read|orderNo']),
+  ('other-codeunit', every_key, call.replace('Lookup.', 'Other.'), unread),
+  ('comment-decoy', every_key, '        Clear(Header); // Lookup.%s(Argument, Header);' % lookup, unread),
+  ('text-decoy', every_key, "        Error('Lookup.%s(Argument, Header)');" % lookup, unread),
+  ('block-comment-decoy', every_key, '        /* Lookup.%s(Argument, Header); */' % lookup, unread),
+  ('multiline-block-comment-decoy', every_key, "        /* not a lookup: 'text'\n        Lookup.%s(Argument, Header);\n        */" % lookup, unread),
+  ('block-comment-before-call', every_key, '        /* Lookup.Other(Argument); */\n' + call, []),
+ ]:
+  lookup_names.add('lookup-%s-%s' % (lookup, name))
+  cases.append(('lookup-%s-%s' % (lookup, name), contract, execute, expected, ''))
 results=[]
 for name,contract,execute,expected,part in cases:
  root=app(name,contract,execute,part)
@@ -412,6 +437,10 @@ for name,contract,execute,expected,part in cases:
   impl = root/'src'/'Impl.al'
   text = impl.read_text()
   impl.write_text(text.rsplit('}', 1)[0] + rejection_cases[name][0] + '}\n')
+ if name in lookup_names:
+  impl = root/'src'/'Impl.al'
+  impl.write_text(impl.read_text().replace('        RequestJson: JsonObject;', '        Lookup: Codeunit "Document Lookup ori";\n        Other: Codeunit "Other Lookup";\n        RequestJson: JsonObject;', 1))
+  (root/'src'/'Other.al').write_text('codeunit 9 "Other Lookup"\n{\n' + ''.join('    procedure %s(var Argument: Record "Message Argument ori"; var Header: Record "Header")\n    begin\n    end;\n' % lookup for lookup in lookup_keys) + '}\n')
  if name in dependency_cases:
   impl = root/'src'/'Impl.al'
   impl.write_text(impl.read_text().replace('        RequestJson: JsonObject;', '        Lookup: Codeunit "External Lookup";\n        RequestJson: JsonObject;', 1))

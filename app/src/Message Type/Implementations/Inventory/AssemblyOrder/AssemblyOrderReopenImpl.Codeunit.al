@@ -57,8 +57,11 @@ codeunit 10076856 "Assembly Order Reopen Impl ori" implements "Msg Interface ori
     end;
 
     procedure GetParameters(var Parameters: JsonArray): Boolean
+    var
+        Parts: Codeunit "Inventory Contract Parts ori";
     begin
-        exit(false);
+        Parameters := Parts.GetParameters('Inventory.AssemblyOrder.Reopen');
+        exit(true);
     end;
 
     procedure GetResponse(var Response: JsonObject): Boolean

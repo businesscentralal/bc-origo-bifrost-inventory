@@ -54,10 +54,13 @@ codeunit 10076854 "Assembly Order Create Impl ori" implements "Msg Interface ori
 
     procedure GetTarget(var Target: JsonArray): Boolean
     var
-        Parts: Codeunit "Inventory Contract Parts ori";
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        Target := Parts.GetTarget('Inventory.AssemblyOrder.Create');
-        exit(true);
+        // Foundation reads these paths for strict validation even when no target chapter is published.
+        // Preserve the formerly accepted, ignored data keys without presenting an existing order as a selector (#336).
+        Target.Add(ContractMgt.TargetEntry('data.documentNo, data.assemblyOrderNo, data.no', 'string', ''));
+        Target.Add(ContractMgt.TargetEntry('data.systemId, data.recordSystemId', 'string', ''));
+        exit(false);
     end;
 
     procedure GetParameters(var Parameters: JsonArray): Boolean
