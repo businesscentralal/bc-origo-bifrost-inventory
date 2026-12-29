@@ -573,6 +573,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Forskoðar bókun samsetningar án frágangs; notaðu Post til að framkvæma óafturkræfa notkun íhluta og framleiðslu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Doc Prev. Post Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3173342289 - Method 3433924492 - NamedType 248647599" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The due date %1 is before the work date %2 on one or more component lines.</source>
+          <target>Eindaginn %1 er á undan vinnudagsetningunni %2 í einni eða fleiri íhlutalínum.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = due date of the component line, %2 = work date, both as YYYY-MM-DD; is-IS=Eindaginn %1 er á undan vinnudagsetningunni %2 í einni eða fleiri íhlutalínum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Asm. Due Date Warning ori - Method AddWarnings - NamedType DueDateBeforeWorkDateMsg</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2748083792 - Method 3873931489 - NamedType 1425329136" size-unit="char" translate="yes" xml:space="preserve">
           <source>Assembly order %1 is released, so its lines cannot be refreshed.</source>
           <target>Samsetningarpöntun %1 er útgefin og því er ekki hægt að endurnýja línur hennar.</target>
@@ -2541,6 +2547,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Virkjaðu aðeins sviðin sem þú þarft. Önnur svið mega vera óvirk; bókun þarf einnig heimildasafnið BIFROST InvPost ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory App Status ori - Method GetAppStatus - NamedType OptionalDomainsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1078444909 - Method 589592733 - NamedType 834416176" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inventory Setup cannot be read. An administrator can assign the BIFROST Read ori permission set.</source>
+          <target>Ekki er hægt að lesa Uppsetningu birgða. Kerfisstjóri getur úthlutað heimildasafninu BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að lesa Uppsetningu birgða. Kerfisstjóri getur úthlutað heimildasafninu BIFROST Read ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory App Status ori - Method GetAppStatus - NamedType SetupUnreadableTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 3621259247" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item %1 is blocked. Set allowBlocked=true only when the blocked-item change is intended.</source>
           <target>Vara %1 er lokuð. Stilltu allowBlocked=true aðeins ef breyting á lokaðri vöru er fyrirhuguð.</target>
@@ -2703,12 +2715,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bókar samsetningarpöntun og skilar númeri bókaða skjalsins.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType AssemblyPostOverviewLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1115573132 - NamedType 2136020775" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The preview is rolled back and does not create posted documents or ledger entries. postingDate and quantityToAssemble, when sent, are applied inside that preview and roll back with it, so the stored posting date and quantity to assemble stay unchanged. PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.</source>
-          <target>Forskoðun er afturkölluð og stofnar hvorki bókuð skjöl né fjárhags- eða birgðafærslur. postingDate og quantityToAssemble, þegar þau eru send, eru notuð inni í forskoðuninni og afturköllast með henni, svo vistuð bókunardagsetning og magn til samsetningar haldast óbreytt. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Forskoðun er afturkölluð og stofnar hvorki bókuð skjöl né fjárhags- eða birgðafærslur. postingDate og quantityToAssemble, þegar þau eru send, eru notuð inni í forskoðuninni og afturköllast með henni, svo vistuð bókunardagsetning og magn til samsetningar haldast óbreytt. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType AssemblyPreviewNotesLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1115573132 - NamedType 3075615847" size-unit="char" translate="yes" xml:space="preserve">
           <source>Simulates Assembly Order posting and returns predicted entries without committing changes.</source>
           <target>Hermir eftir bókun samsetningarpöntunar og skilar fyrirhuguðum færslum án þess að vista breytingar.</target>
@@ -2798,12 +2804,6 @@
           <target>Bókar flutningspöntun sem afhendingu, móttöku eða beinan flutning og stofnar samsvarandi birgðaskjöl og færslur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Bókar flutningspöntun sem afhendingu, móttöku eða beinan flutning og stofnar samsvarandi birgðaskjöl og færslur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType TransferPostOverviewLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1115573132 - NamedType 869806268" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A successful preview includes rollback true. Nothing is persisted, including posted document numbers. PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.</source>
-          <target>Heppnuð forskoðun inniheldur rollback true. Ekkert er vistað, þar á meðal númer bókaðra skjala. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Heppnuð forskoðun inniheldur rollback true. Ekkert er vistað, þar á meðal númer bókaðra skjala. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType TransferPreviewNotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1115573132 - NamedType 171082100" size-unit="char" translate="yes" xml:space="preserve">
           <source>Simulates Transfer Order posting, returns predicted entries and always rolls back the transaction.</source>

@@ -195,9 +195,18 @@ README "Objects" lists every object with its ID. In short:
 - Test codeunit 97914 `Inv. Perm. Refusal Tests`: one permission refusal test per message type.
 - Test permission sets 97914 `Inv Refuse Read`, 97915 `Inv Refuse Post`, 97916 `Inv Refuse Nonstock`, 97917 `Inv Refuse Exec`, 97918 `Inv Refuse Item` and 97919 `Inv Refuse No Item`. 97920 is claimed by PR #365.
 
+## Issue 377 object claims (Finnr, 27.12.2026)
+
+- Codeunit 10076968 `Transfer Preview No. ori`: placeholder number for the transfer shipment and receipt, bound only during a posting preview.
+- Test codeunit 97936 `Preview Number Tests ori`. Checked main `4302195` and the open PRs before allocation.
+
 ## Issue 337 object claim (Nár, 27.12.2026)
 
 - Test codeunit 97922 `Inv. 337 Refusal Tests ori`. Checked main `99c227f` and the open PRs #381, #387, #388, #390 and #391 before allocation.
+
+## Issue 369 object claim (Glóinn, 27.12.2026)
+
+- Codeunit 10076959 `Asm. Due Date Warning ori`: manual subscriber that turns the assembly due date message box into the answer field `warnings`. Checked main `e87ed59` and the open PRs #365, #381, #387 and #388 before allocation.
 
 ## Issue 351 object claims (Hanarr, 27.12.2026)
 

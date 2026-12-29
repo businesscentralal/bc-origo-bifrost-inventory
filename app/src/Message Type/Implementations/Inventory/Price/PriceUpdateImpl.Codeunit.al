@@ -110,6 +110,7 @@ codeunit 10076886 "Price Update Impl ori" implements "Msg Interface ori", "Msg D
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Clear(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'No item is selected: the subject is blank and no selection key is sent.', 'Send subject, itemNo, itemId or a tableView that selects one item.'));
@@ -118,7 +119,7 @@ codeunit 10076886 "Price Update Impl ori" implements "Msg Interface ori", "Msg D
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The subject, itemNo, SystemId key or tableView matches no item.', 'Select an existing item.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::AmbiguousRecord, 'Several items match the selection.', 'Send subject, itemNo, itemId or a tableView that selects one item.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The item is blocked and allowBlocked is not true.', 'Send allowBlocked as true if the price of the blocked item is to change, or select another item.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'A key other than the selection keys, unitPrice and allowBlocked is sent.', 'Remove the key, or correct its name.'));
+        ContractParts.AddUnknownParameterError(Errors);
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller has no write permission on items, or the Unit Price field is restricted for the caller.', 'Request the required permission from an administrator, or ask for the write restriction on the field to be removed.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'unitPrice is not a number, allowBlocked is not a Boolean, an item SystemId key is not a GUID and no valid selection is sent, a selection key is null or blank, or itemNo or tableView is not text.', 'Use a JSON number or invariant decimal text for unitPrice, and JSON true or false for allowBlocked. For the item, send its SystemId, or an item number as data.itemNo. Send a selection key as non-empty text, or leave it out.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'The error text of Business Central.', 'Business Central validation refuses the new price. The text is returned as it is and nothing is changed.', 'Read the text, correct the item or the price it names, and send the request again.'));

@@ -15,6 +15,7 @@ codeunit 96959 "Reserv. AutoReserve Perm"
 
     var
         Assert: Codeunit "Library Assert";
+        SessionLanguageId: Integer;
 
     [Test]
     procedure WithoutInvWrite_AutoReserveReturnsPermissionDenied()
@@ -24,6 +25,7 @@ codeunit 96959 "Reserv. AutoReserve Perm"
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
     begin
+        InitializeLanguage();
         Assert.IsFalse(AutoImpl.IsEnabled(), 'AutoReserve should be disabled without write permission');
         TempArgument.Init();
         TempArgument.Version := "Message Version ori"::"1.0";
@@ -32,7 +34,9 @@ codeunit 96959 "Reserv. AutoReserve Perm"
         RequestJson.Add('documentNo', 'X');
         RequestJson.Add('lineNo', 10000);
         TempArgument.SetRequestJson(RequestJson);
+        GlobalLanguage(1033);
         AutoImpl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', ReadText(ResponseJson, 'code'), 'code');
         Assert.AreNotEqual(0, StrPos(ReadText(ResponseJson, 'nextStep'), 'the Bifrost "Full Access" permission set with Inventory write permissions'), ReadText(ResponseJson, 'nextStep'));
@@ -46,6 +50,7 @@ codeunit 96959 "Reserv. AutoReserve Perm"
         RequestJson: JsonObject;
         ResponseJson: JsonObject;
     begin
+        InitializeLanguage();
         Assert.IsFalse(TrackImpl.IsEnabled(), 'OrderTracking should be disabled without the inventory read permission');
         TempArgument.Init();
         TempArgument.Version := "Message Version ori"::"1.0";
@@ -54,7 +59,9 @@ codeunit 96959 "Reserv. AutoReserve Perm"
         RequestJson.Add('documentNo', 'X');
         RequestJson.Add('lineNo', 10000);
         TempArgument.SetRequestJson(RequestJson);
+        GlobalLanguage(1033);
         TrackImpl.ExecuteBifrostTask(TempArgument);
+        GlobalLanguage(SessionLanguageId);
         ResponseJson := TempArgument.GetResponseJson();
         Assert.AreEqual('PermissionDenied', ReadText(ResponseJson, 'code'), 'code');
         Assert.AreNotEqual(0, StrPos(ReadText(ResponseJson, 'nextStep'), 'the Bifrost "Read-Only" permission set with Inventory read permissions'), ReadText(ResponseJson, 'nextStep'));
@@ -67,5 +74,13 @@ codeunit 96959 "Reserv. AutoReserve Perm"
         if ResponseJson.Get(KeyName, Token) and Token.IsValue() then
             exit(Token.AsValue().AsText());
         exit('');
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }

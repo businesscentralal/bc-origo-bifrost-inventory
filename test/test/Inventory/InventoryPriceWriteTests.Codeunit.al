@@ -18,6 +18,7 @@ codeunit 96939 "Inventory Price Write Tests"
         LibraryInventory: Codeunit "Library - Inventory";
         Helper: Codeunit "Transfer Order Test Helper";
         PriceWrite: Codeunit "Inventory Card Write ori";
+        SessionLanguageId: Integer;
 
     /// <summary>Actual native validation updates the selected item and returns stored before/after prices.</summary>
     [Test]
@@ -31,6 +32,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Response: JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         // Story #4 price decision | Time: independent | Risk: caller scope and truthful response.
         CreateItem(Item);
         CreateItem(OtherItem);
@@ -62,6 +64,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.Add('itemId', Format(Item.SystemId, 0, 4));
         Request.Add('unitPrice', 0);
@@ -79,9 +82,10 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Item.SetRange("No.", Item."No.");
-        Request.Add('tableView', Item.GetView(true));
+        Request.Add('tableView', EnglishView(Item));
         Request.Add('unitPrice', '12.75');
         InitArgument(TempArgument, '', Request);
         PriceWrite.UpdatePrice(TempArgument);
@@ -98,10 +102,11 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         CreateItem(OtherItem);
         Item.SetFilter("No.", '%1|%2', Item."No.", OtherItem."No.");
-        Request.Add('tableView', Item.GetView(true));
+        Request.Add('tableView', EnglishView(Item));
         Request.Add('unitPrice', 99);
         InitArgument(TempArgument, '', Request);
         Commit();
@@ -123,6 +128,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Request: JsonObject;
         PreviousDescription: Text;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         PreviousDescription := Item.Description;
         Request.Add('unitPrice', 99);
@@ -148,8 +154,10 @@ codeunit 96939 "Inventory Price Write Tests"
         FieldAccess: TestPage "Field Accesses ori";
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         // Reuse a row left by an earlier run (same user, table and field) instead of inserting a duplicate key.
+        GlobalLanguage(1033);
         FieldAccess.OpenEdit();
         FieldAccess.CurrentUserName.SetValue(CurrentUserBufferName());
         FieldAccess.Filter.SetFilter("Table No.", Format(Database::Item));
@@ -161,12 +169,14 @@ codeunit 96939 "Inventory Price Write Tests"
         end;
         FieldAccess."Restriction Type".SetValue('Write');
         FieldAccess.Close();
+        GlobalLanguage(SessionLanguageId);
         Request.Add('unitPrice', 99);
         InitArgument(TempArgument, Item."No.", Request);
         Commit();
         VerifyRefusedBilingual(TempArgument, 'PermissionDenied', 'unitPrice', '99', 'Permission denied');
         Item.Get(Item."No.");
         Assert.AreEqual(10, Item."Unit Price", 'Restricted field unchanged.');
+        GlobalLanguage(1033);
         FieldAccess.OpenEdit();
         FieldAccess.CurrentUserName.SetValue(CurrentUserBufferName());
         FieldAccess.Filter.SetFilter("Table No.", Format(Database::Item));
@@ -174,6 +184,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Assert.IsTrue(FieldAccess.First(), 'Owned restriction found.');
         FieldAccess."Restriction Type".SetValue('None');
         FieldAccess.Close();
+        GlobalLanguage(SessionLanguageId);
     end;
 
     /// <summary>Blocked item needs explicit opt-in, which still uses native Validate.</summary>
@@ -184,6 +195,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Item.Validate(Blocked, true);
         Item.Modify(true);
@@ -204,6 +216,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_MissingPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{}');
     end;
 
@@ -211,6 +224,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NullPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":null}');
     end;
 
@@ -218,6 +232,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_BooleanPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":true}');
     end;
 
@@ -225,6 +240,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_ObjectPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":{}}');
     end;
 
@@ -232,6 +248,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_ArrayPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":[]}');
     end;
 
@@ -239,6 +256,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_MalformedPrice_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":"1,2"}');
     end;
 
@@ -246,6 +264,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NullOptIn_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":99,"allowBlocked":null}');
     end;
 
@@ -253,6 +272,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_StringOptIn_ReturnsError()
     begin
+        InitializeLanguage();
         VerifyMalformed('{"unitPrice":99,"allowBlocked":"true"}');
     end;
 
@@ -264,6 +284,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99}');
         InitArgument(TempArgument, '', Request);
@@ -281,6 +302,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99,"itemNo":""}');
         InitArgument(TempArgument, '', Request);
@@ -298,6 +320,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99,"unitCost":44}');
         InitArgument(TempArgument, Item."No.", Request);
@@ -315,6 +338,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         Request.ReadFrom('{"unitPrice":99,"priceListCode":"NEW"}');
         InitArgument(TempArgument, Item."No.", Request);
@@ -335,6 +359,7 @@ codeunit 96939 "Inventory Price Write Tests"
         PreviousValue: Decimal;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         CreateItem(Item);
         PreviousValue := Item."Unit Price";
         Item.Validate(Blocked, true);
@@ -356,6 +381,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NegativeNumber_RefusesWithoutWrites()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":-1}', '-1', 1033);
     end;
 
@@ -363,6 +389,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NegativeText_RefusesWithoutWrites()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":"-1"}', '-1', 1033);
     end;
 
@@ -370,6 +397,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_SmallNegative_RefusesWithoutWrites()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":-0.01}', '-0.01', 1033);
     end;
 
@@ -377,6 +405,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NegativeIcelandic_ReturnsTranslatedRefusal()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":-1}', '-1', 1039);
     end;
 
@@ -387,6 +416,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         Request.ReadFrom('{"unitPrice":-1,"itemNo":"NO-SUCH-ITEM-349"}');
         InitArgument(TempArgument, '', Request);
         TempArgument."Omit Commit" := true;
@@ -404,6 +434,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Token: JsonToken;
         Serialized: Text;
     begin
+        InitializeLanguage();
         ContractMgt.GetContract("Message Type ori"::"Inventory.Price.Update", Contract);
         Contract.Get('errors', Token);
         Token.WriteTo(Serialized);
@@ -517,12 +548,32 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument.SetRequestJson(Request);
     end;
 
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
+    end;
+
+    local procedure EnglishView(var Item: Record Item) View: Text
+    var
+        SessionLanguage: Integer;
+    begin
+        // A table view takes English field names; GetView(true) returns the captions of the current language.
+        SessionLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        View := Item.GetView(true);
+        GlobalLanguage(SessionLanguage);
+    end;
+
     /// <summary>Issue 347 AC1: no selection key and a blank subject answer MissingParameter, also when unitPrice is malformed.</summary>
     [Test]
     procedure Issue347_NoSelection_IsMissingParameter()
     var
         Item: Record Item;
     begin
+        InitializeLanguage();
         ContractLibrary.EnableItemPrice();
         CreateItem(Item);
         VerifyDispatched('', '{}', 'MissingParameter', 'itemNo', '<missing>');
@@ -538,6 +589,7 @@ codeunit 96939 "Inventory Price Write Tests"
     var
         Item: Record Item;
     begin
+        InitializeLanguage();
         ContractLibrary.EnableItemPrice();
         CreateItem(Item);
         VerifyDispatched('', '{"unitPrice":99,"itemNo":null}', 'InvalidParameterFormat', 'itemNo', 'null');
@@ -560,6 +612,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TableView: Text;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         ContractLibrary.EnableItemPrice();
         ClearFieldAccess();
         CreateItem(Item);

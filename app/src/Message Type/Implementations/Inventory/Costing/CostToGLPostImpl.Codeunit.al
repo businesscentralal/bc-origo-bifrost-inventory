@@ -290,9 +290,12 @@ codeunit 10076861 "Cost To GL Post Impl ori" implements "Msg Interface ori", "Ms
     /// <param name="Errors">Receives this contract chapter.</param>
     /// <returns>True when this chapter is supplied.</returns>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Clear(Errors);
         Errors.ReadFrom('[{"code":"InvalidParameterFormat","when":"itemNoFilter or postingDateFilter is not a JSON string.","fix":"Use the reported parameter, expected format and nextStep. Nothing is posted."},{"code":"InvalidParameter","when":"itemNoFilter or postingDateFilter is not a valid Business Central filter.","fix":"Correct the filter and send the request again. Nothing is posted."},{"code":"PermissionDenied","when":"The inventory posting token is missing.","fix":"Assign Inv. Posting Gate in addition to native posting permissions."},{"code":"BusinessCentralError","when":"Native posting or selection fails.","fix":"Correct the native setup or selected entries. If journal templates are mandatory, supply journalTemplateName and journalBatchName with a number series."}]');
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

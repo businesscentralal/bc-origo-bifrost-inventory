@@ -164,6 +164,7 @@ codeunit 10076964 "Phys Order Contract ori"
     procedure Errors(Operation: Text) Result: JsonArray
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, ErrorWhenLbl, ErrorFixLbl));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, ErrorWhenLbl, ErrorFixLbl));
@@ -179,6 +180,7 @@ codeunit 10076964 "Phys Order Contract ori"
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::LimitExceeded, ErrorWhenLbl, ErrorFixLbl));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BlockedByWriteGuard, ErrorWhenLbl, ErrorFixLbl));
         Result.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, ErrorWhenLbl, ErrorFixLbl));
+        ContractParts.AddUnknownParameterError(Result);
     end;
 
     /// <summary>Distinguishes reversible document preparation from permanent posting.</summary>
