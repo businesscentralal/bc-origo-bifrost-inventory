@@ -408,6 +408,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NegativeNumber_RefusesWithoutWrites()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":-1}', '-1', 1033);
     end;
 
@@ -415,6 +416,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NegativeText_RefusesWithoutWrites()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":"-1"}', '-1', 1033);
     end;
 
@@ -422,6 +424,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_SmallNegative_RefusesWithoutWrites()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":-0.01}', '-0.01', 1033);
     end;
 
@@ -429,6 +432,7 @@ codeunit 96939 "Inventory Price Write Tests"
     [Test]
     procedure UpdatePrice_NegativeIcelandic_ReturnsTranslatedRefusal()
     begin
+        InitializeLanguage();
         VerifyNegative('{"unitPrice":-1}', '-1', 1039);
     end;
 
@@ -439,6 +443,7 @@ codeunit 96939 "Inventory Price Write Tests"
         TempArgument: Record "Message Argument ori" temporary;
         Request: JsonObject;
     begin
+        InitializeLanguage();
         Request.ReadFrom('{"unitPrice":-1,"itemNo":"NO-SUCH-ITEM-349"}');
         InitArgument(TempArgument, '', Request);
         TempArgument."Omit Commit" := true;
@@ -456,6 +461,7 @@ codeunit 96939 "Inventory Price Write Tests"
         Token: JsonToken;
         Serialized: Text;
     begin
+        InitializeLanguage();
         ContractMgt.GetContract("Message Type ori"::"Inventory.Price.Update", Contract);
         Contract.Get('errors', Token);
         Token.WriteTo(Serialized);

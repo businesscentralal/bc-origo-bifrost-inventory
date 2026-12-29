@@ -391,6 +391,7 @@ codeunit 96913 "Transfer Order Create Tests"
     [Test]
     procedure Issue350_NoShippingTime_DifferentDates_Refused()
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC1 | Time: 21.12.2026 and 22.12.2026 | Risk: without a route the receipt date is the shipment date, so the later receipt date used to move the shipment date.
         VerifyPairRefused('', 20261221D, 20261222D, 20261221D);
     end;
@@ -398,6 +399,7 @@ codeunit 96913 "Transfer Order Create Tests"
     [Test]
     procedure Issue356_NoShippingTime_WeekApart_Refused()
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue356 AC1 | Time: 07.02.2028 and 14.02.2028 | Risk: the example of the duplicate issue.
         VerifyPairRefused('', 20280207D, 20280214D, 20280207D);
     end;
@@ -405,6 +407,7 @@ codeunit 96913 "Transfer Order Create Tests"
     [Test]
     procedure Issue350_ShipmentAfterReceipt_Refused()
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC1 | Time: shipment one day after receipt, without and with a shipping time | Risk: an impossible pair used to create an order.
         VerifyPairRefused('', 20261222D, 20261221D, 20261222D);
         VerifyPairRefused('<1D>', 20261222D, 20261221D, 20261223D);
@@ -413,6 +416,7 @@ codeunit 96913 "Transfer Order Create Tests"
     [Test]
     procedure Issue350_ShippingTimeOneDay_SameDay_Refused()
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC1 | Time: both 21.12.2026 with a shipping time of one day | Risk: the expected date must come from the route, not from the request.
         VerifyPairRefused('<1D>', 20261221D, 20261221D, 20261222D);
     end;
@@ -420,6 +424,7 @@ codeunit 96913 "Transfer Order Create Tests"
     [Test]
     procedure Issue350_PairFits_StoredAsSent()
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC2 | Time: same day without a route, next day with a shipping time of one day | Risk: a pair that fits must not be refused.
         VerifyPairStored('', 20261221D, 20261221D);
         VerifyPairStored('<1D>', 20261221D, 20261222D);
@@ -433,6 +438,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LanguageId: Integer;
         ResponseJson: JsonObject;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC2 | Time: receipt on 22.12.2026, a day the receiving location is closed | Risk: forward gives 21.12.2026, only the calculation back from the receipt date gives the requested shipment date.
         Initialize();
         foreach LanguageId in SupportedLanguages() do begin
@@ -452,6 +458,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LanguageId: Integer;
         ResponseJson: JsonObject;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC3 | Time: one date, or none, with a shipping time of one day | Risk: the check must only run when both dates are sent.
         Initialize();
         foreach LanguageId in SupportedLanguages() do begin
@@ -482,6 +489,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LowerPermissions: Codeunit "Library - Lower Permissions";
         StoredJson, RefusedJson : JsonObject;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC1 AC2 | Time: 21.12.2026 with a shipping time of one day | Risk: a caller with Bifrost Full Access and the native business user permissions, not SUPER.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -506,6 +514,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LanguageId, OriginalLanguage : Integer;
         ParametersFound, ErrorsFound : Integer;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC4 | Time: none | Risk: the help said nothing about the calculated date. Help chapters are English in every language.
         OriginalLanguage := GlobalLanguage();
         foreach LanguageId in SupportedLanguages() do begin

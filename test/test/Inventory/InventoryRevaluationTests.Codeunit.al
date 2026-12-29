@@ -350,6 +350,7 @@ codeunit 96941 "Inventory Revaluation Tests"
     [Test]
     procedure Issue354_Reval_RepeatPost_RefusesEmptyBatch_1033()
     begin
+        InitializeLanguage();
         VerifyRepeatedPost(1033, 'The revaluation batch has no lines to post.');
     end;
 
@@ -357,6 +358,7 @@ codeunit 96941 "Inventory Revaluation Tests"
     [Test]
     procedure Issue354_Reval_RepeatPost_RefusesEmptyBatch_1039()
     begin
+        InitializeLanguage();
         VerifyRepeatedPost(1039, 'Endurmatskeyrslan hefur engar línur til að bóka.');
     end;
 
@@ -370,6 +372,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         Request: JsonObject;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1033);
         PostThenKeepLeftover(Batch, Line);
@@ -396,6 +399,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         Response: JsonObject;
         ResponseText: Text;
     begin
+        InitializeLanguage();
         PostThenKeepLeftover(Batch, Line);
         Assert.IsTrue(Revaluation.HasNoPostableLines(Line), 'The leftover line alone is nothing to post.');
         Line.Quantity := 1;
@@ -428,6 +432,7 @@ codeunit 96941 "Inventory Revaluation Tests"
         ResponseText: Text;
         PreviousLanguage: Integer;
     begin
+        InitializeLanguage();
         PreviousLanguage := GlobalLanguage();
         GlobalLanguage(1033);
         CreateBatch(Batch, Batch."Template Type"::Revaluation);
