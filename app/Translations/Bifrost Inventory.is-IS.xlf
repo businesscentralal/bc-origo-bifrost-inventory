@@ -2541,6 +2541,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Virkjaðu aðeins sviðin sem þú þarft. Önnur svið mega vera óvirk; bókun þarf einnig heimildasafnið BIFROST InvPost ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory App Status ori - Method GetAppStatus - NamedType OptionalDomainsTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1078444909 - Method 589592733 - NamedType 834416176" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inventory Setup cannot be read. An administrator can assign the BIFROST Read ori permission set.</source>
+          <target>Ekki er hægt að lesa Uppsetningu birgða. Kerfisstjóri getur úthlutað heimildasafninu BIFROST Read ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki er hægt að lesa Uppsetningu birgða. Kerfisstjóri getur úthlutað heimildasafninu BIFROST Read ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory App Status ori - Method GetAppStatus - NamedType SetupUnreadableTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3975037305 - NamedType 3621259247" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item %1 is blocked. Set allowBlocked=true only when the blocked-item change is intended.</source>
           <target>Vara %1 er lokuð. Stilltu allowBlocked=true aðeins ef breyting á lokaðri vöru er fyrirhuguð.</target>
