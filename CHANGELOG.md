@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - the next step for a refused Item cost field holds no English words (#434)
+
+- A `Data.Records.Set` write to Unit Cost, Standard Cost or Last Direct Cost on Item now answers with the next step `Inventory.Cost.Update; Inventory.Revaluation.Post`. The English words after the names are gone, so Icelandic callers no longer get them. The help of `Inventory.Cost.Update` already says to use `Inventory.Revaluation.Post` for Standard-costed items.
+- Tests in codeunit 97930. No new object IDs.
+
 ### Fixed - help lists every key that selects the transfer order (#372)
 
 - The `parameters` chapter of `Inventory.TransferOrder.Release`, `Reopen`, `Statistics`, `Post` and `PreviewPost` now lists `documentNo`, `systemId`, `transferOrderNo`, `no`, `recordSystemId` and `id`, before `postingType`. Each entry says what applies when `subject` is sent. How the order is selected does not change.

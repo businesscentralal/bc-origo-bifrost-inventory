@@ -31,7 +31,7 @@ codeunit 10076838 "Inventory Cost Data Guard ori"
         if TableNo <> Database::Item then
             exit;
         if FieldNo in [Item.FieldNo("Unit Cost"), Item.FieldNo("Standard Cost"), Item.FieldNo("Last Direct Cost")] then
-            Hint := 'Inventory.Cost.Update; Inventory.Revaluation.Post for Standard-costed items.';
+            Hint := 'Inventory.Cost.Update; Inventory.Revaluation.Post';
         if FieldNo = Item.FieldNo("Unit Price") then
             Hint := 'Inventory.Price.Update';
     end;
