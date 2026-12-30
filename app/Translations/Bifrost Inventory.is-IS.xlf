@@ -2991,6 +2991,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = parameter name; is-IS=Sendu %1 sem texta á skjalfestu sniði.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method ReadRequestText - NamedType NextStepTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1115573132 - Method 823118087 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request contains an unknown key: %1.</source>
+          <target>Beiðnin inniheldur óþekktan lykil: %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=Beiðnin inniheldur óþekktan lykil: %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method RefuseUnknownKey - NamedType UnknownKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1115573132 - Method 823118087 - NamedType 3063323812" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove or correct the key %1. Allowed keys: %2.</source>
+          <target>Fjarlægðu eða leiðréttu lykilinn %1. Leyfðir lyklar: %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key, %2 = allowed keys; is-IS=Fjarlægðu eða leiðréttu lykilinn %1. Leyfðir lyklar: %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method RefuseUnknownKey - NamedType UnknownKeyNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1115573132 - Method 3981430822 - NamedType 494448295" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the reported request values before retrying.</source>
           <target>Leiðréttu tilgreind gildi beiðninnar áður en þú reynir aftur.</target>

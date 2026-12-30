@@ -69,6 +69,12 @@
 - `Inventory.ItemReference.Set` says what is wrong in each refusal, for example that the item does not exist. `Inventory.ItemReference.Resolve` names the entry of a list, for example `references[2]` or `references[2].referenceType`.
 - `Inventory.Cost.Update` with an unknown item has an error text again.
 - The errors chapter in help lists the codes in use. New test codeunit 97922 `Inv. 337 Refusal Tests ori`; further tests in 96906, 96909 and 96954. No new app object IDs. `docs/inventory.md` describes the new answers.
+### Changed - read and preview types refuse an unknown data key (#355)
+
+- `Inventory.Reservation.Get`, `TransferOrder.Statistics`, `TransferOrder.PreviewPost`, `Valuation.Get`, `Reclassification.PreviewPost`, `Revaluation.Calculate`, `Tracking.Get`, `TrackingAvailability.Get`, `TrackingInfo.Get` and `Transfer.UndoReceipt` answered a request with a misspelt or undeclared `data` key with only an `UnknownParameter` warning, so a misspelt filter returned the unfiltered result. **Behaviour change:** they now answer `Error` with `UnknownParameter`, before any record is read or changed. `parameter` and `received` name the first unknown key and `expected` lists the allowed keys. `Tracking.Get` also checks the keys inside `source` (`parameter` is `source.<key>`). A refused request no longer carries the warning that the key "may be ignored". Data that is not a JSON object gets the same answer as before.
+- Every documented key and every older key that a type reads keeps working. `expectedCount` is still accepted on `Transfer.UndoReceipt`.
+- The help of the ten types describes the refusal. Tests in codeunit 97945. No new app object IDs.
+
 ### Fixed - help errors list UnknownParameter for every type that changes data (#384)
 
 - A request with an undeclared key was already refused with `UnknownParameter`, but the help `errors` chapter of 42 Inventory and Purchase types that are not read only did not list the code. Each now lists it once: nothing is executed; remove the key or correct its name. Behaviour is unchanged. No new object IDs.
