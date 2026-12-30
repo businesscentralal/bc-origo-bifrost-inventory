@@ -160,6 +160,10 @@ root. Use that flag intentionally to replace an existing value, or use
 - A record may not send values that come from the header, or fields that Business Central maintains. The help of the message type lists them.
 - `output` `staged` stores the created lines in a new staged file. It also works with `lines`. The answer then has `noOfLines`, `staged` and the new `stagingId` instead of the lines.
 
+## Select a transfer order
+
+`subject` is not used by `Inventory.TransferOrder.Create`. `Release`, `Reopen`, `Post`, `PreviewPost` and `Statistics` take the order number or its SystemId in `subject`, or in `data` as `documentNo` or `systemId`; every identifier that is sent must find the same order.
+
 ## Post part of a transfer order
 
 Send `Inventory.TransferOrder.Ship` with this data:

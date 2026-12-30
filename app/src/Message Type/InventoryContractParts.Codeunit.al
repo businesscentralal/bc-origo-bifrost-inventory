@@ -75,7 +75,12 @@ codeunit 10076919 "Inventory Contract Parts ori"
                 Subject.Add('forms', Forms);
                 Subject.Add('description', 'The assembly order is created from data; subject is not used.');
             end else
-                AddRecordSubject(MessageType, Subject, Forms);
+                if MessageType = 'Inventory.TransferOrder.Create' then begin
+                    Subject.Add('use', 'notUsed');
+                    Subject.Add('forms', Forms);
+                    Subject.Add('description', 'The transfer order is created from data; subject is not used.');
+                end else
+                    AddRecordSubject(MessageType, Subject, Forms);
         Envelope.Add('subject', Subject);
         Envelope.Add('dataRequired', true);
         Envelope.Add('version', '1.0');
@@ -106,7 +111,7 @@ codeunit 10076919 "Inventory Contract Parts ori"
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
-        if MessageType in ['Item.AttributeDefinition.Create', 'Inventory.AttributeDefinition.Create', 'Inventory.AssemblyOrder.Create'] then
+        if MessageType in ['Item.AttributeDefinition.Create', 'Inventory.AttributeDefinition.Create', 'Inventory.AssemblyOrder.Create', 'Inventory.TransferOrder.Create'] then
             exit;
         if MessageType in ['Item.Attribute.Get', 'Inventory.Attribute.Get', 'Item.Attribute.Create', 'Inventory.Attribute.Create', 'Item.Attribute.Update', 'Inventory.Attribute.Update'] then begin
             Target.Add(ContractMgt.TargetEntry('subject', 'guid', 'The SystemId of the Item.'));
@@ -178,10 +183,18 @@ codeunit 10076919 "Inventory Contract Parts ori"
                     Parameters.Add(Parameter);
                     StagedLines.AddParameters(Parameters, 'ItemNo_, VariantCode, UnitofMeasureCode, Quantity, ShipmentDate, Description', '');
                 end;
+            'Inventory.TransferOrder.Release', 'Inventory.TransferOrder.Reopen', 'Inventory.TransferOrder.Statistics':
+                AddTransferOrderKeys(Parameters);
             'Inventory.TransferOrder.Post':
-                Parameters.Add(ContractMgt.Parameter('postingType', 'string', false, 'Ship or Receive. Required for a non-direct transfer; ignored for a direct transfer. ShipReceive is refused.'));
+                begin
+                    AddTransferOrderKeys(Parameters);
+                    Parameters.Add(ContractMgt.Parameter('postingType', 'string', false, 'Ship or Receive. Required for a non-direct transfer; ignored for a direct transfer. ShipReceive is refused.'));
+                end;
             'Inventory.TransferOrder.PreviewPost':
-                Parameters.Add(ContractMgt.Parameter('postingType', 'string', false, 'Ship or Receive. Required for a non-direct transfer; ignored for a direct transfer.'));
+                begin
+                    AddTransferOrderKeys(Parameters);
+                    Parameters.Add(ContractMgt.Parameter('postingType', 'string', false, 'Ship or Receive. Required for a non-direct transfer; ignored for a direct transfer.'));
+                end;
             'Inventory.AssemblyOrder.Create':
                 begin
                     Parameters.Add(ContractMgt.Parameter('itemNo', 'string', true, 'Parent item number.'));
@@ -224,6 +237,19 @@ codeunit 10076919 "Inventory Contract Parts ori"
         Parameters.Add(ContractMgt.Parameter('documentNo', 'string', false, 'The assembly order number. Send subject or at least one identifier key; without any of them the call is refused with MissingParameter. Every identifier sent, subject included, must find the same order: one that finds no order is refused with RecordNotFound, and two that find different orders with ConflictingIdentifiers. An empty text counts as not sent.'));
         Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'The SystemId (GUID) of the assembly order, instead of subject or documentNo. If subject is sent as well, both must find the same order. A value that is not a GUID is refused with InvalidParameterFormat.'));
         Parameters.Add(ContractMgt.Parameter('assemblyOrderNo', 'string', false, 'Alias of documentNo. If subject is sent as well, both must find the same order.'));
+        Parameters.Add(ContractMgt.Parameter('no', 'string', false, 'Alias of documentNo. If subject is sent as well, both must find the same order.'));
+        Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'Alias of systemId. If subject is sent as well, both must find the same order.'));
+        Parameters.Add(ContractMgt.Parameter('id', 'string', false, 'Alias of systemId. If subject is sent as well, both must find the same order.'));
+    end;
+
+    /// <summary>The keys Foundation's transfer order lookup reads; every identifier that is sent must find the same order.</summary>
+    local procedure AddTransferOrderKeys(var Parameters: JsonArray)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+    begin
+        Parameters.Add(ContractMgt.Parameter('documentNo', 'string', false, 'The transfer order number. Send subject or at least one identifier key; without any of them the call is refused with MissingParameter. Every identifier sent, subject included, must find the same order: one that finds no order is refused with RecordNotFound, and two that find different orders with ConflictingIdentifiers. An empty text counts as not sent.'));
+        Parameters.Add(ContractMgt.Parameter('systemId', 'string', false, 'The SystemId (GUID) of the transfer order, instead of subject or documentNo. If subject is sent as well, both must find the same order. A value that is not a GUID is refused with InvalidParameterFormat.'));
+        Parameters.Add(ContractMgt.Parameter('transferOrderNo', 'string', false, 'Alias of documentNo. If subject is sent as well, both must find the same order.'));
         Parameters.Add(ContractMgt.Parameter('no', 'string', false, 'Alias of documentNo. If subject is sent as well, both must find the same order.'));
         Parameters.Add(ContractMgt.Parameter('recordSystemId', 'string', false, 'Alias of systemId. If subject is sent as well, both must find the same order.'));
         Parameters.Add(ContractMgt.Parameter('id', 'string', false, 'Alias of systemId. If subject is sent as well, both must find the same order.'));
