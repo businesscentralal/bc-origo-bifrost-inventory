@@ -107,6 +107,7 @@ codeunit 10076868 "Item Appl. Reapply Impl ori" implements "Msg Interface ori", 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
         ErrorHelp3Lbl: Label 'The caller has no write permission on item application entries.', Comment = 'is-IS=Kallandi hefur ekki skrifheimild á vörujöfnunarfærslum.';
         ErrorHelp4Lbl: Label 'Request the permission from an administrator.', Comment = 'is-IS=Biddu stjórnanda um heimildina.';
         ErrorHelp5Lbl: Label 'A required entry number is absent.', Comment = 'is-IS=Nauðsynlegt færslunúmer vantar.';
@@ -124,6 +125,7 @@ codeunit 10076868 "Item Appl. Reapply Impl ori" implements "Msg Interface ori", 
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, ErrorHelp7Lbl, ErrorHelp8Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorHelp9Lbl, ErrorHelp10Lbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, ErrorHelp11Lbl, ErrorHelp12Lbl));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 

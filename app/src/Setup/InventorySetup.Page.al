@@ -1,5 +1,7 @@
 namespace Origo.Bifrost.Inventory;
 
+using Microsoft.Inventory.Item;
+
 /// <summary>
 /// Company page for turning Bifrost Inventory domains on or off.
 /// </summary>
@@ -9,7 +11,7 @@ page 10076835 "Inventory Setup ori"
     Caption = 'Inventory Setup', Comment = 'is-IS=Uppsetning birgða';
     PageType = Card;
     SourceTable = "Inventory Setup ori";
-    UsageCategory = Administration;
+    UsageCategory = None;
     ContextSensitiveHelpPage = 'inventory-setup';
 
     layout
@@ -99,7 +101,7 @@ page 10076835 "Inventory Setup ori"
             group(SetupModeHelp)
             {
                 Caption = 'Setup mode', Comment = 'is-IS=Uppsetningarhamur';
-                InstructionalText = 'While Bifrost setup mode is active for a session source, Data.Records.Set can write Inventory Setup, the only table Bifrost Inventory opens. Items, item cost and price fields, item categories, attributes, variants, stockkeeping units, price lists, reservation and tracking entries and item charge assignments stay refused; use the Inventory message types for them. Setup mode does not change permissions, the domain gate or what is protected when it is off.', Comment = 'is-IS=Meðan uppsetningarhamur Bifröst er virkur fyrir uppruna setu getur Data.Records.Set skrifað í Uppsetningu birgða, einu töfluna sem Bifröst birgðir opna. Vörur, kostnaðar- og verðreitir vara, vöruflokkar, eigindir, afbrigði, birgðageymsluvörur, verðlistar, frátektar- og rakningarfærslur og úthlutun kostnaðarauka eru áfram lokuð; notaðu skilaboðategundir Birgða fyrir þau. Uppsetningarhamur breytir ekki heimildum, svæðahliðinu né því sem er varið þegar hann er óvirkur.';
+                InstructionalText = 'While Bifrost setup mode is active for a session source, Data.Records.Set can write item prices and costs, price lists, item categories, attributes, variants, item references, stockkeeping units and Inventory Setup. Reservation and tracking entries and item charge assignments stay refused. A new item attribute is created with Inventory.AttributeDefinition.Create. Business Central validation, permissions and Field Access still apply.', Comment = 'is-IS=Meðan uppsetningarhamur Bifröst er virkur fyrir uppruna setu getur Data.Records.Set skrifað vöruverð og kostnaðarverð, verðlista, vöruflokka, eigindir, afbrigði vöru, vörutilvísanir, birgðageymsluvörur og Uppsetningu birgða. Frátekningar- og rakningarfærslur og úthlutanir kostnaðarauka eru áfram lokaðar. Ný eigind vöru er stofnuð með Inventory.AttributeDefinition.Create. Sannprófun Business Central, heimildir og reitaaðgangur gilda áfram.';
             }
         }
     }
@@ -134,5 +136,24 @@ page 10076835 "Inventory Setup ori"
     trigger OnOpenPage()
     begin
         Rec.InsertIfNotExists();
+        NotifyTrackedItemsWhileOff();
+    end;
+
+    // The switch is never turned on here: a switch that is off cannot be told apart from one an administrator turned off.
+    local procedure NotifyTrackedItemsWhileOff()
+    var
+        Item: Record Item;
+        TrackingNotification: Notification;
+        TrackedItemsLbl: Label 'Items use item tracking, but Item Tracking is off, so the item tracking message types are not listed. Use Suggest Setup or turn on Item Tracking.', Comment = 'is-IS=Vörur nota vörurakningu en Vörurakning er óvirk og því eru skilaboðategundir vörurakningar ekki listaðar. Notaðu Tillögu að uppsetningu eða kveiktu á Vörurakningu.';
+    begin
+        if Rec."Item Tracking" or not Item.ReadPermission() then
+            exit;
+        Item.SetFilter("Item Tracking Code", '<>%1', '');
+        if Item.IsEmpty() then
+            exit;
+        TrackingNotification.Id := '3f0f6f0b-5a0e-4a53-9a43-6b0c1f0e4231';
+        TrackingNotification.Message := TrackedItemsLbl;
+        TrackingNotification.Scope := NotificationScope::LocalScope;
+        TrackingNotification.Send();
     end;
 }

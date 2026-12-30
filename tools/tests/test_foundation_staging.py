@@ -293,8 +293,8 @@ class Candidate530(unittest.TestCase):
             S.validate(self.root / 'stage/selection.json', self.request['context'], arrays['installApps'], arrays['installTestApps'])
 
 
-class Build1014(Candidate530):
-    profile = 'build1014'
+class Build1052(Candidate530):
+    profile = 'build1052'
 
     def test_current_build_and_manifests_agree(self):
         root = Path(__file__).parents[2]
@@ -312,7 +312,7 @@ class Build1014(Candidate530):
             self.assertLessEqual(tuple(map(int, foundation['version'].split('.'))), build)
 
     def test_build_artifact_provenance_cannot_be_substituted(self):
-        for key, value in [('run', 1), ('attempt', 1), ('artifactId', 1), ('expired', True), ('archiveSha256', '0' * 64)]:
+        for key, value in [('run', 1), ('attempt', 2), ('artifactId', 1), ('expired', True), ('archiveSha256', '0' * 64)]:
             request = copy.deepcopy(self.request)
             request['artifacts']['Apps']['provenance'][key] = value
             with self.subTest(key=key), self.assertRaises(G.GateError):

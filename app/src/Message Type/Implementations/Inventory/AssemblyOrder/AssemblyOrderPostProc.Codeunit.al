@@ -22,9 +22,9 @@ codeunit 10076958 "Assembly Order Post Proc ori"
         PostInOneTransaction(Rec);
     end;
 
-    /// <summary>Sets the optional request values. A blank date or a quantity that is not positive keeps the value on the order.</summary>
+    /// <summary>Sets the optional request values. A blank date or a quantity of 0 was not sent and keeps the value on the order.</summary>
     /// <param name="PostingDate">Posting date that replaces the date on the order.</param>
-    /// <param name="QuantityToAssemble">Quantity to assemble in this posting.</param>
+    /// <param name="QuantityToAssemble">Quantity to assemble in this posting, or 0 when it was not sent. A sent quantity of 0 or below is refused before this.</param>
     procedure Configure(PostingDate: Date; QuantityToAssemble: Decimal)
     begin
         NewPostingDate := PostingDate;

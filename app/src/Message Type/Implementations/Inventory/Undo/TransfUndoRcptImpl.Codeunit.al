@@ -70,17 +70,20 @@ codeunit 10076911 "Transf Undo Rcpt Impl ori" implements "Msg Interface ori", "M
 
     procedure GetResponse(var Response: JsonObject): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
     begin
         Fields.Add(ContractMgt.ResponseField('status', 'string', 'This type never answers Success: a call that passes the checks is answered with the error status and the text that receipt undo is not available.'));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
+        Parts.AddUnknownKeyWarnings(Response);
         exit(true);
     end;
 
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller does not hold the Inv. Posting Gate permission set.', 'Assign Inv. Posting Gate. Note that the type refuses every receipt anyway.'));
@@ -88,6 +91,7 @@ codeunit 10076911 "Transf Undo Rcpt Impl ori" implements "Msg Interface ori", "M
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'documentNo is an array, an object or a Boolean.', 'Send the number of the posted transfer receipt as text in documentNo. A posted receipt cannot be undone: return the goods with a new transfer order (Inventory.TransferOrder.Create).'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'Posted transfer receipt %1 was not found.', 'No Transfer Receipt Header has that number.', 'Check the number with Data.Records.Get on table Transfer Receipt Header. A posted receipt cannot be undone: return the goods with a new transfer order (Inventory.TransferOrder.Create).'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Posted transfer receipts cannot be undone in this Business Central version.', 'The posted transfer receipt exists. Every such call is refused.', 'Do not call this type for a correction. Undo the shipment with Inventory.Transfer.UndoShipment, or correct the stock with a new posting.'));
+        Parts.AddUnknownKeyError(Errors, '');
         exit(true);
     end;
 
@@ -173,11 +177,14 @@ codeunit 10076911 "Transf Undo Rcpt Impl ori" implements "Msg Interface ori", "M
         UnsupportedTxt: Label 'Transfer receipt undo is unavailable.', Comment = 'is-IS=Afturköllun flutningsmóttöku er ekki í boði.';
         ReturnGoodsTxt: Label 'Create a new transfer order to return the received goods.', Comment = 'is-IS=Stofnaðu nýja flutningspöntun til að skila mótteknum vörum.';
         NotSupportedErr: Label 'Posted transfer receipts cannot be undone in this Business Central version.', Comment = 'is-IS=Ekki er hægt að afturkalla bókaðar millifærslumóttökur í þessari útgáfu Business Central.';
+        AllowedKeysTok: Label 'documentNo, expectedCount', Locked = true;
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::TransferOrders, Database::"Transfer Receipt Header", false, true) then
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
+            exit;
         RequestJson := Argument.GetRequestJson();
         if not Parts.TryReadDocumentNo(RequestJson, 'documentNo', Argument, MissingDocErr, ReceiptExpectedTok, SendReceiptNoLbl, ReceivedNo) then
             exit;

@@ -51,6 +51,96 @@ codeunit 96908 "Assembly Order Create Tests"
         Assert.AreEqual(ParentItem."No.", AssemblyHeader."Item No.", 'Item No. mismatch');
     end;
 
+    /// <summary>A subject is still ignored, also when it is the number of an existing order (#336).</summary>
+    [Test]
+    procedure Issue336_SubjectIsIgnored()
+    var
+        ParentItem, ComponentItem : Record Item;
+        ExistingHeader, NewHeader : Record "Assembly Header";
+        RequestJson, ResponseJson : JsonObject;
+    begin
+        Helper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
+        CreateExistingOrder(ExistingHeader, ParentItem."No.");
+        RequestJson.Add('itemNo', ParentItem."No.");
+        RequestJson.Add('quantity', 5);
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", ExistingHeader."No.", RequestJson, ResponseJson);
+        AssertSuccess(ResponseJson);
+        Assert.AreNotEqual(ExistingHeader."No.", GetResponseText(ResponseJson, 'documentNo'), 'A new order is created.');
+        NewHeader.Get(NewHeader."Document Type"::Order, GetResponseText(ResponseJson, 'documentNo'));
+        Assert.AreEqual(5, NewHeader.Quantity, 'Quantity of the new order.');
+        ExistingHeader.Get(ExistingHeader."Document Type", ExistingHeader."No.");
+        Assert.AreEqual(2, ExistingHeader.Quantity, 'The order in subject is unchanged.');
+    end;
+
+    /// <summary>Every formerly accepted order key stays ignored without a target chapter (#336 AC4).</summary>
+    [Test]
+    procedure Issue336_ExistingOrderKeys_StayAccepted()
+    var
+        KeyName: Text;
+    begin
+        foreach KeyName in 'documentNo,assemblyOrderNo,no,systemId,recordSystemId,id'.Split(',') do
+            VerifyIgnoredOrderKeys(KeyName);
+    end;
+
+    /// <summary>Combined identifiers and a subject do not select or change an existing order (#336 AC4).</summary>
+    [Test]
+    procedure Issue336_CombinedOrderKeys_StayAccepted()
+    begin
+        VerifyIgnoredOrderKeys('documentNo,assemblyOrderNo,no,systemId,recordSystemId,id');
+    end;
+
+    /// <summary>Compatibility declarations do not accept unrelated unknown keys (#336 AC4).</summary>
+    [Test]
+    procedure Issue336_UnknownKey_IsStillRefused()
+    var
+        ParentItem, ComponentItem : Record Item;
+        AssemblyHeader: Record "Assembly Header";
+        RequestJson, ResponseJson : JsonObject;
+    begin
+        Helper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
+        RequestJson.Add('itemNo', ParentItem."No.");
+        RequestJson.Add('quantity', 5);
+        RequestJson.Add('documentNo', 'ORDER-336');
+        RequestJson.Add('unknownOrderKey336', 'UNKNOWN');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", RequestJson, ResponseJson);
+        Assert.AreEqual('UnknownParameter', GetResponseText(ResponseJson, 'code'), 'Unrelated keys stay refused.');
+        AssemblyHeader.SetRange("Item No.", ParentItem."No.");
+        Assert.RecordIsEmpty(AssemblyHeader);
+    end;
+
+    local procedure CreateExistingOrder(var AssemblyHeader: Record "Assembly Header"; ItemNo: Code[20])
+    var
+        LibraryAssembly: Codeunit "Library - Assembly";
+    begin
+        // A later due date keeps the component lines off the past, so creating the fixture opens no message box.
+        LibraryAssembly.CreateAssemblyHeader(AssemblyHeader, WorkDate() + 30, ItemNo, '', 2, '');
+    end;
+
+    local procedure VerifyIgnoredOrderKeys(KeyNames: Text)
+    var
+        ParentItem, ComponentItem : Record Item;
+        ExistingHeader, NewHeader : Record "Assembly Header";
+        RequestJson, ResponseJson : JsonObject;
+        KeyName: Text;
+    begin
+        Helper.CreateAssemblyItemWithBOM(ParentItem, ComponentItem);
+        CreateExistingOrder(ExistingHeader, ParentItem."No.");
+        RequestJson.Add('itemNo', ParentItem."No.");
+        RequestJson.Add('quantity', 5);
+        foreach KeyName in KeyNames.Split(',') do
+            if KeyName in ['systemId', 'recordSystemId', 'id'] then
+                RequestJson.Add(KeyName, Format(ExistingHeader.SystemId, 0, 4))
+            else
+                RequestJson.Add(KeyName, ExistingHeader."No.");
+        Helper.ProcessMessage("Message Type ori"::"Inventory.AssemblyOrder.Create", ExistingHeader."No.", RequestJson, ResponseJson);
+        AssertSuccess(ResponseJson);
+        Assert.AreNotEqual(ExistingHeader."No.", GetResponseText(ResponseJson, 'documentNo'), KeyNames + ': creates a new order.');
+        NewHeader.Get(NewHeader."Document Type"::Order, GetResponseText(ResponseJson, 'documentNo'));
+        Assert.AreEqual(5, NewHeader.Quantity, KeyNames + ': new order quantity.');
+        ExistingHeader.Get(ExistingHeader."Document Type", ExistingHeader."No.");
+        Assert.AreEqual(2, ExistingHeader.Quantity, KeyNames + ': existing order is unchanged.');
+    end;
+
     [Test]
     procedure Create_MissingItemNo_ReturnsError()
     var

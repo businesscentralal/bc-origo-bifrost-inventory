@@ -20,6 +20,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Assert: Codeunit "Library Assert";
         Helper: Codeunit "Transfer Order Test Helper";
         IsInitialized: Boolean;
+        SessionLanguageId: Integer;
 
     local procedure Initialize()
     begin
@@ -36,6 +37,7 @@ codeunit 96913 "Transfer Order Create Tests"
         RequestJson, ResponseJson : JsonObject;
         DocumentNoToken, StatusToken : JsonToken;
     begin
+        InitializeLanguage();
         // [SCENARIO] Create a transfer order with all required fields
         Initialize();
 
@@ -59,6 +61,86 @@ codeunit 96913 "Transfer Order Create Tests"
         Assert.AreEqual(ToLocation.Code, TransferHeader."Transfer-to Code", 'To location mismatch');
     end;
 
+    /// <summary>A subject is still ignored, also when it is the number of an existing order (#372).</summary>
+    [Test]
+    procedure Issue372_SubjectIsIgnored()
+    begin
+        InitializeLanguage();
+        Initialize();
+        VerifyIgnoredOrderKeys('');
+    end;
+
+    /// <summary>Every formerly accepted order key stays ignored without a target chapter (#372 AC3).</summary>
+    [Test]
+    procedure Issue372_ExistingOrderKeys_StayAccepted()
+    var
+        KeyName: Text;
+    begin
+        InitializeLanguage();
+        Initialize();
+        foreach KeyName in 'documentNo,transferOrderNo,no,systemId,recordSystemId,id'.Split(',') do
+            VerifyIgnoredOrderKeys(KeyName);
+    end;
+
+    /// <summary>Combined identifiers and a subject do not select or change an existing order (#372 AC3).</summary>
+    [Test]
+    procedure Issue372_CombinedOrderKeys_StayAccepted()
+    begin
+        InitializeLanguage();
+        Initialize();
+        VerifyIgnoredOrderKeys('documentNo,transferOrderNo,no,systemId,recordSystemId,id');
+    end;
+
+    /// <summary>Compatibility declarations do not accept unrelated unknown keys (#372 AC3).</summary>
+    [Test]
+    procedure Issue372_UnknownKey_IsStillRefused()
+    var
+        FromLocation, ToLocation, InTransitLocation : Record Location;
+        Item: Record Item;
+        TransferHeader: Record "Transfer Header";
+        RequestJson, ResponseJson : JsonObject;
+        Token: JsonToken;
+    begin
+        InitializeLanguage();
+        Initialize();
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
+        RequestJson := CreateRequest(FromLocation.Code, ToLocation.Code, InTransitLocation.Code, false);
+        RequestJson.Add('documentNo', 'ORDER-372');
+        RequestJson.Add('unknownOrderKey372', 'UNKNOWN');
+        Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Create", RequestJson, ResponseJson);
+        Assert.IsTrue(ResponseJson.Get('code', Token), 'code missing');
+        Assert.AreEqual('UnknownParameter', Token.AsValue().AsText(), 'Unrelated keys stay refused.');
+        TransferHeader.SetRange("Transfer-from Code", FromLocation.Code);
+        Assert.RecordIsEmpty(TransferHeader);
+    end;
+
+    local procedure VerifyIgnoredOrderKeys(KeyNames: Text)
+    var
+        FromLocation, ToLocation, InTransitLocation : Record Location;
+        Item: Record Item;
+        ExistingHeader: Record "Transfer Header";
+        RequestJson, ResponseJson : JsonObject;
+        KeyName: Text;
+        NewNo: Code[20];
+    begin
+        Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
+        Helper.CreateTransferHeader(ExistingHeader, FromLocation.Code, ToLocation.Code, InTransitLocation.Code);
+        // The new order goes the other way, so a change to the existing order would show.
+        RequestJson := CreateRequest(ToLocation.Code, FromLocation.Code, InTransitLocation.Code, false);
+        if KeyNames <> '' then
+            foreach KeyName in KeyNames.Split(',') do
+                if KeyName in ['systemId', 'recordSystemId', 'id'] then
+                    RequestJson.Add(KeyName, Format(ExistingHeader.SystemId, 0, 4))
+                else
+                    RequestJson.Add(KeyName, ExistingHeader."No.");
+        Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Create", ExistingHeader."No.", RequestJson, ResponseJson);
+        NewNo := VerifyResponseAndHeader(ResponseJson, false, InTransitLocation.Code);
+        Assert.AreNotEqual(ExistingHeader."No.", NewNo, KeyNames + ': creates a new order.');
+        ExistingHeader.Get(ExistingHeader."No.");
+        Assert.AreEqual(FromLocation.Code, ExistingHeader."Transfer-from Code", KeyNames + ': existing order is unchanged.');
+        Assert.AreEqual(ToLocation.Code, ExistingHeader."Transfer-to Code", KeyNames + ': existing order is unchanged.');
+    end;
+
     [Test]
     procedure Create_MissingFromCode_ReturnsError()
     var
@@ -67,6 +149,7 @@ codeunit 96913 "Transfer Order Create Tests"
         RequestJson, ResponseJson : JsonObject;
         StatusToken: JsonToken;
     begin
+        InitializeLanguage();
         // [SCENARIO] Missing transferFromCode produces an Error response
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -104,6 +187,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LinesArray: JsonArray;
         DocumentNo: Code[20];
     begin
+        InitializeLanguage();
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
         LineJson.Add('itemNo', Item."No.");
@@ -146,6 +230,7 @@ codeunit 96913 "Transfer Order Create Tests"
         ErrorText: Text;
         HeaderCount: Integer;
     begin
+        InitializeLanguage();
         Initialize();
         HeaderCount := TransferHeader.Count();
         Line1.Add('itemNo', 'NO-SUCH-ITEM');
@@ -158,7 +243,9 @@ codeunit 96913 "Transfer Order Create Tests"
         RequestJson.Add('transferToCode', 'TO');
         RequestJson.Add('inTransitCode', 'TRANSIT');
         RequestJson.Add('lines', Lines);
+        GlobalLanguage(1033);
         Helper.ProcessMessage("Message Type ori"::"Inventory.TransferOrder.Create", RequestJson, ResponseJson);
+        GlobalLanguage(SessionLanguageId);
         ResponseJson.Get('error', ErrorToken);
         ResponseJson.WriteTo(ErrorText); // lines[n] is the "parameter" of each entry
         Assert.IsTrue(StrPos(ErrorText, 'lines[1].itemNo') > 0, ErrorText);
@@ -178,6 +265,7 @@ codeunit 96913 "Transfer Order Create Tests"
         ResponseJson: JsonObject;
         StatusToken: JsonToken;
     begin
+        InitializeLanguage();
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
         RequestJson.Add('transferFromCode', FromLocation.Code);
@@ -197,6 +285,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Contract: JsonObject;
         ContractText: Text;
     begin
+        InitializeLanguage();
         MessageType := "Message Type ori"::"Inventory.TransferOrder.Create";
         Assert.IsTrue(ContractMgt.GetContract(MessageType, Contract), 'Transfer order create declares a contract');
         Assert.IsTrue(Contract.Contains('notes'), 'Contract has notes');
@@ -224,6 +313,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Token: JsonToken;
         HeaderCount: Integer;
     begin
+        InitializeLanguage();
         // PR #29 B2 | Time: WorkDate defaults; no date input | Risk: None
         // [GIVEN] A valid route with a malformed typed option. The public surface is message dispatch.
         Initialize();
@@ -251,6 +341,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Item: Record Item;
         LanguageId: Integer;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC1 | Time: WorkDate default | Risk: the location validation resets Direct Transfer when there is no route.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -266,6 +357,7 @@ codeunit 96913 "Transfer Order Create Tests"
         TransferLine: Record "Transfer Line";
         LanguageId: Integer;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC1 | Time: WorkDate default | Risk: the line was refused because the in-transit code was missing.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -284,6 +376,7 @@ codeunit 96913 "Transfer Order Create Tests"
         FromLocation, ToLocation, InTransitLocation : Record Location;
         Item: Record Item;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC3 (a) | Time: WorkDate default | Risk: the route decides instead of the request.
         // [GIVEN] A route with an in-transit code and a request for a direct transfer
         Initialize();
@@ -301,6 +394,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Item: Record Item;
         RequestJson: JsonObject;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC2, AC3 (b) | Time: WorkDate default | Risk: a direct order that also has an in-transit code.
         // [GIVEN] A route with another in-transit code, direct where the platform has that route field (BC 29)
         Initialize();
@@ -323,6 +417,7 @@ codeunit 96913 "Transfer Order Create Tests"
         RequestJson, ResponseJson : JsonObject;
         Token: JsonToken;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC2 refusal | Time: none | Risk: a direct route stands in for the missing request value.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -345,6 +440,7 @@ codeunit 96913 "Transfer Order Create Tests"
         Item: Record Item;
         LibraryWarehouse: Codeunit "Library - Warehouse";
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC2 | Time: WorkDate default | Risk: validating Direct Transfer as false checks the receiving location for warehouse handling.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -360,6 +456,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LowerPermissions: Codeunit "Library - Lower Permissions";
         RequestJson, ResponseJson : JsonObject;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue348 AC1 | Time: WorkDate default | Risk: a caller with Bifrost Full Access and the native business user permissions, not SUPER.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -374,6 +471,7 @@ codeunit 96913 "Transfer Order Create Tests"
     [Test]
     procedure Issue350_NoShippingTime_DifferentDates_Refused()
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC1 | Time: 21.12.2026 and 22.12.2026 | Risk: without a route the receipt date is the shipment date, so the later receipt date used to move the shipment date.
         VerifyPairRefused('', 20261221D, 20261222D, 20261221D);
     end;
@@ -381,6 +479,7 @@ codeunit 96913 "Transfer Order Create Tests"
     [Test]
     procedure Issue356_NoShippingTime_WeekApart_Refused()
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue356 AC1 | Time: 07.02.2028 and 14.02.2028 | Risk: the example of the duplicate issue.
         VerifyPairRefused('', 20280207D, 20280214D, 20280207D);
     end;
@@ -388,6 +487,7 @@ codeunit 96913 "Transfer Order Create Tests"
     [Test]
     procedure Issue350_ShipmentAfterReceipt_Refused()
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC1 | Time: shipment one day after receipt, without and with a shipping time | Risk: an impossible pair used to create an order.
         VerifyPairRefused('', 20261222D, 20261221D, 20261222D);
         VerifyPairRefused('<1D>', 20261222D, 20261221D, 20261223D);
@@ -396,6 +496,7 @@ codeunit 96913 "Transfer Order Create Tests"
     [Test]
     procedure Issue350_ShippingTimeOneDay_SameDay_Refused()
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC1 | Time: both 21.12.2026 with a shipping time of one day | Risk: the expected date must come from the route, not from the request.
         VerifyPairRefused('<1D>', 20261221D, 20261221D, 20261222D);
     end;
@@ -403,6 +504,7 @@ codeunit 96913 "Transfer Order Create Tests"
     [Test]
     procedure Issue350_PairFits_StoredAsSent()
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC2 | Time: same day without a route, next day with a shipping time of one day | Risk: a pair that fits must not be refused.
         VerifyPairStored('', 20261221D, 20261221D);
         VerifyPairStored('<1D>', 20261221D, 20261222D);
@@ -416,6 +518,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LanguageId: Integer;
         ResponseJson: JsonObject;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC2 | Time: receipt on 22.12.2026, a day the receiving location is closed | Risk: forward gives 21.12.2026, only the calculation back from the receipt date gives the requested shipment date.
         Initialize();
         foreach LanguageId in SupportedLanguages() do begin
@@ -435,6 +538,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LanguageId: Integer;
         ResponseJson: JsonObject;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC3 | Time: one date, or none, with a shipping time of one day | Risk: the check must only run when both dates are sent.
         Initialize();
         foreach LanguageId in SupportedLanguages() do begin
@@ -465,6 +569,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LowerPermissions: Codeunit "Library - Lower Permissions";
         StoredJson, RefusedJson : JsonObject;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC1 AC2 | Time: 21.12.2026 with a shipping time of one day | Risk: a caller with Bifrost Full Access and the native business user permissions, not SUPER.
         Initialize();
         Helper.SetupLocationsAndItem(FromLocation, ToLocation, InTransitLocation, Item, 0);
@@ -489,6 +594,7 @@ codeunit 96913 "Transfer Order Create Tests"
         LanguageId, OriginalLanguage : Integer;
         ParametersFound, ErrorsFound : Integer;
     begin
+        InitializeLanguage();
         // [SCENARIO] Issue350 AC4 | Time: none | Risk: the help said nothing about the calculated date. Help chapters are English in every language.
         OriginalLanguage := GlobalLanguage();
         foreach LanguageId in SupportedLanguages() do begin
@@ -739,5 +845,13 @@ codeunit 96913 "Transfer Order Create Tests"
         Assert.AreEqual(ExpectedDirect, TransferHeader."Direct Transfer", 'Direct Transfer on the stored header');
         Assert.AreEqual(ExpectedInTransitCode, TransferHeader."In-Transit Code", 'In-Transit Code on the stored header');
         exit(TransferHeader."No.");
+    end;
+
+    local procedure InitializeLanguage()
+    begin
+        // A failed test skips its own restore, so every test starts in the language of the test session.
+        if SessionLanguageId = 0 then
+            SessionLanguageId := GlobalLanguage();
+        GlobalLanguage(SessionLanguageId);
     end;
 }

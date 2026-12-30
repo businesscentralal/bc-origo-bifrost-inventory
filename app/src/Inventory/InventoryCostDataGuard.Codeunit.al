@@ -14,7 +14,10 @@ codeunit 10076838 "Inventory Cost Data Guard ori"
     local procedure RestrictCostFields(TableNo: Integer; FieldNo: Integer; Force: Boolean; var IsRestricted: Boolean)
     var
         Item: Record Item;
+        SetupMode: Codeunit "Bifrost Setup Mode ori";
     begin
+        if SetupMode.IsActive() then
+            exit;
         if TableNo = Database::Item then
             if FieldNo in [Item.FieldNo("Unit Cost"), Item.FieldNo("Standard Cost"), Item.FieldNo("Last Direct Cost"), Item.FieldNo("Unit Price")] then
                 IsRestricted := true;

@@ -121,6 +121,7 @@ codeunit 10077010 "Tracking Info Get Impl ori" implements "Msg Interface ori", "
     /// <summary>Provides GetResponse for Inventory.TrackingInfo.Get.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
         CommentFields: JsonArray;
@@ -150,12 +151,14 @@ codeunit 10077010 "Tracking Info Get Impl ori" implements "Msg Interface ori", "
         CommentsField.Add('children', CommentFields);
         Fields.Add(CommentsField);
         Response.Add('fields', Fields);
+        Parts.AddUnknownKeyWarnings(Response);
         exit(true);
     end;
 
     /// <summary>Provides GetErrors for Inventory.TrackingInfo.Get.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         MissingWhenTxt: Label 'data.itemNo is not sent or blank and no other item selection is sent, or none of lotNo, serialNo and packageNo is sent.', Comment = 'is-IS=data.itemNo er ekki sent eða autt og ekkert annað vöruval er sent, eða ekkert af lotNo, serialNo og packageNo er sent.';
         MissingNextStepTxt: Label 'Send the item number in data.itemNo and one of lotNo, serialNo or packageNo.', Comment = 'is-IS=Sendu vörunúmerið í data.itemNo og eitt af lotNo, serialNo eða packageNo.';
@@ -176,6 +179,7 @@ codeunit 10077010 "Tracking Info Get Impl ori" implements "Msg Interface ori", "
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundMsgTxt, NoCardNextStepTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionMsgTxt, PermissionNextStepTxt));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, NativeMsgTxt, NativeWhenTxt, NativeNextStepTxt));
+        Parts.AddUnknownKeyError(Errors, '');
         exit(true);
     end;
 
@@ -252,6 +256,7 @@ codeunit 10077010 "Tracking Info Get Impl ori" implements "Msg Interface ori", "
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
         Item: Record Item;
+        Parts: Codeunit "Inventory Contract Parts ori";
         DomainGate: Codeunit "Inventory Domain Gate ori";
         TrackingRead: Codeunit "Inventory Tracking Read ori";
         ItemResolve: Codeunit "Item Attribute Resolve ori";
@@ -261,11 +266,14 @@ codeunit 10077010 "Tracking Info Get Impl ori" implements "Msg Interface ori", "
         SerialNo: Text;
         PackageNo: Text;
         Sent: Integer;
+        AllowedKeysTok: Label 'itemNo, itemId, id, systemId, recordSystemId, tableView, variantCode, lotNo, serialNo, packageNo', Locked = true;
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::ItemTracking, Database::"Item Ledger Entry", false, false) then
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
+            exit;
         if not TrackingRead.HasItemSelection(Argument) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingItemErr, 'itemNo', '', ItemNoExpectedTxt, ItemNoNextStepTxt);
             exit;

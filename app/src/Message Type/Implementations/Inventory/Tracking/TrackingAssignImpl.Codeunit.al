@@ -25,7 +25,7 @@ codeunit 10076897 "Tracking Assign Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Returns the localized discovery description.</summary>
     procedure GetDescription(): Text[250]
     var
-        DescriptionLbl: Label 'Assigns lot, serial or package tracking to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.', Comment = 'is-IS=Úthlutar lotu-, rað- eða pakkarakningu á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki).';
+        DescriptionLbl: Label 'Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.', Comment = 'is-IS=Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu).';
     begin
         exit(DescriptionLbl);
     end;
@@ -33,7 +33,7 @@ codeunit 10076897 "Tracking Assign Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Returns localized discovery keywords.</summary>
     procedure GetKeywords(): Text
     var
-        KeywordsLbl: Label 'assign lot, assign serial, assign package, item tracking', Comment = 'is-IS=úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki';
+        KeywordsLbl: Label 'assign lot, assign serial, assign package, item tracking, expiration date, expiry, best before, lot on purchase receipt, lot on item journal', Comment = 'is-IS=úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu';
     begin
         exit(KeywordsLbl);
     end;
@@ -41,7 +41,7 @@ codeunit 10076897 "Tracking Assign Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Returns localized source selection guidance.</summary>
     procedure GetSelectionDescription(): Text
     var
-        SelectionDescriptionLbl: Label 'Assigns lot, serial or package tracking to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.', Comment = 'is-IS=Úthlutar lotu-, rað- eða pakkarakningu á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu.';
+        SelectionDescriptionLbl: Label 'Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.', Comment = 'is-IS=Úthlutar lotu-, rað- eða pakkarakningu, með fyrningardagsetningum, á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu.';
     begin
         exit(SelectionDescriptionLbl);
     end;
@@ -120,6 +120,7 @@ codeunit 10076897 "Tracking Assign Impl ori" implements "Msg Interface ori", "Ms
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        ContractParts: Codeunit "Inventory Contract Parts ori";
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'A source selector, quantity or entryNo is absent.', 'Send the required source and tracking parameters.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'A selector or tracking value has the wrong JSON type.', 'Use the declared JSON types, positive integer entry numbers and ISO dates.'));
@@ -129,6 +130,7 @@ codeunit 10076897 "Tracking Assign Impl ori" implements "Msg Interface ori", "Ms
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'The selected tracking is reserved or cannot be removed.', 'Cancel the reservation using Inventory.Reservation.Cancel before removing its tracking.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'Native source or tracking permissions are missing.', 'Assign the Bifrost "Full Access" permission set and the required Business Central document and reservation permissions.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Native item tracking validation refuses the operation.', 'Correct the source or tracking values in Business Central. A standalone failure rolls back; Omit Commit propagates the failure to the caller transaction.'));
+        ContractParts.AddUnknownParameterError(Errors);
         exit(true);
     end;
 
@@ -183,16 +185,20 @@ codeunit 10076897 "Tracking Assign Impl ori" implements "Msg Interface ori", "Ms
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         ParameterExample1Lbl: Label 'Assign a lot to a sales line using entries; replace systemId with your own line GUID', Comment = 'is-IS=Úthluta lotu á sölulínu með entries; notaðu eigin GUID-línuauðkenni í systemId';
+        PurchaseExpiryExampleLbl: Label 'Two lots with different expiration dates on one purchase line, before the receipt is posted', Locked = true;
+        JournalExpiryExampleLbl: Label 'A lot with an expiration date on an item journal line, before the journal is posted', Locked = true;
     begin
         Examples.Add(ContractMgt.Example('Use your own purchase line SystemId and tracking entry', '{"type":"Inventory.Tracking.Assign","data":{"source":{"type":"PurchaseLine","systemId":"11111111-1111-1111-1111-111111111111"},"quantity":2,"lotNo":"LOT-A"}}', '{"status":"Success","entryNo":210,"itemNo":"1000","lotNo":"LOT-A","serialNo":"","packageNo":""}'));
         Examples.Add(ContractMgt.Example(ParameterExample1Lbl, '{"type":"Inventory.Tracking.Assign","data":{"source":{"type":"SalesLine","systemId":"11111111-1111-1111-1111-111111111111"},"entries":[{"quantity":2,"lotNo":"XLOT"}]}}', '{"status":"Success","entryNo":210,"itemNo":"1000","lotNo":"XLOT","serialNo":"","packageNo":"","quantity":2,"entriesAssigned":1}'));
+        Examples.Add(ContractMgt.Example(PurchaseExpiryExampleLbl, '{"type":"Inventory.Tracking.Assign","data":{"source":{"type":"PurchaseLine","systemId":"11111111-1111-1111-1111-111111111111"},"entries":[{"quantity":4,"lotNo":"LOT-A","expirationDate":"2027-03-31"},{"quantity":6,"lotNo":"LOT-B","expirationDate":"2027-06-30"}]}}', '{"status":"Success","entriesAssigned":2}'));
+        Examples.Add(ContractMgt.Example(JournalExpiryExampleLbl, '{"type":"Inventory.Tracking.Assign","data":{"source":{"type":"ItemJournalLine","systemId":"11111111-1111-1111-1111-111111111111"},"quantity":10,"lotNo":"LOT-A","expirationDate":"2027-03-31"}}', '{"status":"Success","entryNo":211,"itemNo":"1000","lotNo":"LOT-A","serialNo":"","packageNo":"","quantity":10,"entriesAssigned":1}'));
         exit(true);
     end;
 
     /// <summary>Describes the overview chapter of the public tracking contract.</summary>
     procedure GetOverview(var Overview: Text): Boolean
     begin
-        Overview := 'Assigns lot, serial or package tracking to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.';
+        Overview := 'Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.';
         exit(true);
     end;
 
@@ -200,7 +206,8 @@ codeunit 10076897 "Tracking Assign Impl ori" implements "Msg Interface ori", "Ms
     procedure GetNotes(var Notes: Text): Boolean
     begin
         Notes := 'Select an existing SalesLine, PurchaseLine, TransferLine, AssemblyHeader, AssemblyLine or ItemJournalLine using data.source.type and data.source.systemId. Native source permissions and item tracking rules apply. Quantity is in base units; serial tracking requires one unit. On a partly posted line you can assign the next lot to what is still open; the current Qty. to Receive or Qty. to Ship does not limit it. More than the open base quantity is refused before any write. Read Inventory.Tracking.Get with the same source to see the resulting ReservationEntry rows. Delete accepts one entryNo, an entryNos array, or all unreserved tracking on the selected source when both are omitted. Every selected entry is validated before any removal; another source cannot be affected. ' +
-            'No ledger entries are posted. No unlinked persistent Tracking Specification is inserted. Native failures roll back standalone calls; Omit Commit leaves transaction ownership with the caller and propagates native failures. Repeating an assignment may add quantity; read the source before retrying.';
+            'No ledger entries are posted. No unlinked persistent Tracking Specification is inserted. Native failures roll back standalone calls; Omit Commit leaves transaction ownership with the caller and propagates native failures. Repeating an assignment may add quantity; read the source before retrying. ' +
+            'Expiration dates: when the item tracking code requires manual entry of the expiration date, an assignment without expirationDate succeeds, but posting the inbound purchase or item journal line stops because the expiration date is missing. The assigned tracking already covers the quantity, so a second assignment is refused as too much. Next step: remove the entries with Inventory.Tracking.Delete, assign again with expirationDate, then post.';
         exit(true);
     end;
 

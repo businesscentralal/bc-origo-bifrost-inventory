@@ -1179,6 +1179,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Býr til nýja samsetningarpöntun fyrir móðurvöru; notaðu RefreshLines, Release eða Post eftir stofnun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Create Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 782075301" size-unit="char" translate="yes" xml:space="preserve">
+          <source>quantityToAssemble must be greater than zero, but %1 was sent.</source>
+          <target>quantityToAssemble verður að vera stærra en núll en %1 var sent.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested quantity; is-IS=quantityToAssemble verður að vera stærra en núll en %1 var sent.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Post Impl ori - Method CheckQuantityToAssemble - NamedType NotPositiveErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 3030657262" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A quantity greater than zero.</source>
+          <target>Magn sem er stærra en núll.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Magn sem er stærra en núll.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Post Impl ori - Method CheckQuantityToAssemble - NamedType NotPositiveExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 3773677163" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave quantityToAssemble out to use the quantity saved on the order, or send a value greater than zero.</source>
+          <target>Slepptu quantityToAssemble til að nota magnið sem er vistað á pöntuninni, eða sendu gildi sem er stærra en núll.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu quantityToAssemble til að nota magnið sem er vistað á pöntuninni, eða sendu gildi sem er stærra en núll.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Assembly Order Post Impl ori - Method CheckQuantityToAssemble - NamedType NotPositiveNextStepLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2987745232 - Method 1198307448 - NamedType 3447705985" size-unit="char" translate="yes" xml:space="preserve">
           <source>quantityToAssemble %1 is higher than the remaining quantity of assembly order %2, %3.</source>
           <target>quantityToAssemble %1 er hærra en eftirstandandi magn samsetningarpöntunar %2, %3.</target>
@@ -2715,12 +2733,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bókar samsetningarpöntun og skilar númeri bókaða skjalsins.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType AssemblyPostOverviewLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1115573132 - NamedType 2136020775" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The preview is rolled back and does not create posted documents or ledger entries. postingDate and quantityToAssemble, when sent, are applied inside that preview and roll back with it, so the stored posting date and quantity to assemble stay unchanged. PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.</source>
-          <target>Forskoðun er afturkölluð og stofnar hvorki bókuð skjöl né fjárhags- eða birgðafærslur. postingDate og quantityToAssemble, þegar þau eru send, eru notuð inni í forskoðuninni og afturköllast með henni, svo vistuð bókunardagsetning og magn til samsetningar haldast óbreytt. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Forskoðun er afturkölluð og stofnar hvorki bókuð skjöl né fjárhags- eða birgðafærslur. postingDate og quantityToAssemble, þegar þau eru send, eru notuð inni í forskoðuninni og afturköllast með henni, svo vistuð bókunardagsetning og magn til samsetningar haldast óbreytt. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType AssemblyPreviewNotesLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1115573132 - NamedType 3075615847" size-unit="char" translate="yes" xml:space="preserve">
           <source>Simulates Assembly Order posting and returns predicted entries without committing changes.</source>
           <target>Hermir eftir bókun samsetningarpöntunar og skilar fyrirhuguðum færslum án þess að vista breytingar.</target>
@@ -2787,12 +2799,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Breytir fyrirliggjandi eigindatengingum vöru og skilar gildunum eftir breytingu. Notaðu Inventory.Attribute.Create þegar tengingu vantar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType AttributeUpdateOverviewLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1115573132 - NamedType 3457204858" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The request is all-or-nothing. When lines are supplied, field names are camelCase and the line limit is 200. Dates use YYYY-MM-DD.</source>
-          <target>Beiðnin er framkvæmd í heild eða alls ekki. Þegar línur eru gefnar nota svæðisheiti camelCase og hámarksfjöldi lína er 200. Dagsetningar nota YYYY-MM-DD.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Beiðnin er framkvæmd í heild eða alls ekki. Þegar línur eru gefnar nota svæðisheiti camelCase og hámarksfjöldi lína er 200. Dagsetningar nota YYYY-MM-DD.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType TransferCreateNotesLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1115573132 - NamedType 3828546754" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates a Transfer Order header and optional lines. The call allocates a new document number and is not idempotent.</source>
           <target>Stofnar haus flutningspöntunar og valfrjálsar línur. Kallið úthlutar nýju skjalanúmeri og endurtekið kall stofnar nýtt skjal.</target>
@@ -2810,12 +2816,6 @@
           <target>Bókar flutningspöntun sem afhendingu, móttöku eða beinan flutning og stofnar samsvarandi birgðaskjöl og færslur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Bókar flutningspöntun sem afhendingu, móttöku eða beinan flutning og stofnar samsvarandi birgðaskjöl og færslur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType TransferPostOverviewLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1115573132 - NamedType 869806268" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A successful preview includes rollback true. Nothing is persisted, including posted document numbers. PreviewPost is an Outbound read operation (previously Inbound); callers must use the read path. Its effect remains read and it remains chargeable.</source>
-          <target>Heppnuð forskoðun inniheldur rollback true. Ekkert er vistað, þar á meðal númer bókaðra skjala. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Heppnuð forskoðun inniheldur rollback true. Ekkert er vistað, þar á meðal númer bókaðra skjala. PreviewPost er Outbound-lesaðgerð (áður Inbound); kallendur verða að nota lesleiðina. Áhrif eru áfram read og aðgerðin er áfram gjaldskyld.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - NamedType TransferPreviewNotesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1115573132 - NamedType 171082100" size-unit="char" translate="yes" xml:space="preserve">
           <source>Simulates Transfer Order posting, returns predicted entries and always rolls back the transaction.</source>
@@ -2984,6 +2984,18 @@
           <target>Sendu %1 sem texta á skjalfestu sniði.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter name; is-IS=Sendu %1 sem texta á skjalfestu sniði.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method ReadRequestText - NamedType NextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1115573132 - Method 823118087 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request contains an unknown key: %1.</source>
+          <target>Beiðnin inniheldur óþekktan lykil: %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key; is-IS=Beiðnin inniheldur óþekktan lykil: %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method RefuseUnknownKey - NamedType UnknownKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1115573132 - Method 823118087 - NamedType 3063323812" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove or correct the key %1. Allowed keys: %2.</source>
+          <target>Fjarlægðu eða leiðréttu lykilinn %1. Leyfðir lyklar: %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key, %2 = allowed keys; is-IS=Fjarlægðu eða leiðréttu lykilinn %1. Leyfðir lyklar: %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Contract Parts ori - Method RefuseUnknownKey - NamedType UnknownKeyNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1115573132 - Method 3981430822 - NamedType 494448295" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the reported request values before retrying.</source>
@@ -3440,6 +3452,12 @@
           <target>Óþekkt birgðalesaðgerð.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Óþekkt birgðalesaðgerð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Read Process ori - NamedType UnknownOperationErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2744971959 - NamedType 1910414138" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost Inventory: Data.Records.Set also writes item prices and costs (Unit Price, Unit Cost, Standard Cost, Last Direct Cost), price list headers and lines, item categories, item attributes with their values, translations and mappings, item variants, item references, stockkeeping units and Inventory Setup. Reservation entries, tracking specifications and item charge assignments stay closed. Data.Records.Set cannot create a new item attribute; use Inventory.AttributeDefinition.Create.</source>
+          <target>Bifröst birgðir: Data.Records.Set skrifar einnig vöruverð og kostnaðarverð (einingarverð, kostnaðarverð einingar, staðlað kostnaðarverð, síðasta innkaupsverð), verðlistahausa og verðlistalínur, vöruflokka, eigindir vöru ásamt gildum, þýðingum og vörpunum, afbrigði vöru, vörutilvísanir, birgðageymsluvörur og Uppsetningu birgða. Frátekningarfærslur, rakningarlýsingar og úthlutanir kostnaðarauka eru áfram lokaðar. Data.Records.Set getur ekki stofnað nýja eigind vöru; notaðu Inventory.AttributeDefinition.Create.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst birgðir: Data.Records.Set skrifar einnig vöruverð og kostnaðarverð (einingarverð, kostnaðarverð einingar, staðlað kostnaðarverð, síðasta innkaupsverð), verðlistahausa og verðlistalínur, vöruflokka, eigindir vöru ásamt gildum, þýðingum og vörpunum, afbrigði vöru, vörutilvísanir, birgðageymsluvörur og Uppsetningu birgða. Frátekningarfærslur, rakningarlýsingar og úthlutanir kostnaðarauka eru áfram lokaðar. Data.Records.Set getur ekki stofnað nýja eigind vöru; notaðu Inventory.AttributeDefinition.Create.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Inventory Setup Restrict ori - NamedType SetupModeScopeTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 136850631 - NamedType 1568167631" size-unit="char" translate="yes" xml:space="preserve">
           <source>already on</source>
@@ -10869,6 +10887,24 @@
           <note from="Developer" annotates="general" priority="2">%1 = product type, is-IS=Sendu í productNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í assetType.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType MissingProductNextLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1169295852 - NamedType 2073907157" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 %2 does not exist.</source>
+          <target>%1 %2 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source type, for example Customer, %2 = number, is-IS=%1 %2 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType MissingSourceLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1169295852 - NamedType 3798038208" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send in sourceNo a number that exists for the type %1, or send the correct type in sourceType.</source>
+          <target>Sendu í sourceNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í sourceType.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = source type, for example Customer, is-IS=Sendu í sourceNo númer sem er til fyrir tegundina %1 eða sendu rétta tegund í sourceType.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Process ori - NamedType MissingSourceNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1446474097 - NamedType 1111271506" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Price list %1 keeps the status %2, because Business Central did not confirm the change. Check the price list for duplicate lines, then change the status again.</source>
+          <target>Verðlisti %1 heldur stöðunni %2 því Business Central staðfesti ekki breytinguna. Athugaðu hvort línur verðlistans séu tvíteknar og breyttu stöðunni síðan aftur.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = price list code, %2 = current status, is-IS=Verðlisti %1 heldur stöðunni %2 því Business Central staðfesti ekki breytinguna. Athugaðu hvort línur verðlistans séu tvíteknar og breyttu stöðunni síðan aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Price List Restrict ori - NamedType StatusNotChangedErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4224110997 - Method 2666727039 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
           <source>Record %1 has no value in %2.</source>
           <target>Færslu %1 vantar gildi í %2.</target>
@@ -14253,6 +14289,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu upprunalykilinn sem texta innan gæsalappa.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Get Impl ori - Method ReadSourceText - NamedType StringNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2923643416 - NamedType 4110959600" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inventory.Tracking.Assign / Inventory.Tracking.Delete for lots, serial numbers and expiration dates, and Inventory.Reservation.Create / Inventory.Reservation.Cancel for reservations</source>
+          <target>Inventory.Tracking.Assign / Inventory.Tracking.Delete fyrir lotur, raðnúmer og fyrningardagsetningar og Inventory.Reservation.Create / Inventory.Reservation.Cancel fyrir frátektir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Inventory.Tracking.Assign / Inventory.Tracking.Delete fyrir lotur, raðnúmer og fyrningardagsetningar og Inventory.Reservation.Create / Inventory.Reservation.Cancel fyrir frátektir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation WriteGuard ori - NamedType WriteHintLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4169907518 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Runs native revaluation posting preview and returns captured entries without committing.</source>
           <target>Forskoðar innbyggða endurmatsbókun og skilar færslum án þess að varðveita þær. (birgðir, birgðavirði, reikna, bóka).</target>
@@ -16150,9 +16192,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Management ori - Method ValidateSuggest - NamedType SelectionNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assigns lot, serial or package tracking to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.</source>
-          <target>Úthlutar lotu-, rað- eða pakkarakningu á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar lotu-, rað- eða pakkarakningu á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki).</note>
+          <source>Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.</source>
+          <target>Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Assign Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 3255554567 - NamedType 318667182" size-unit="char" translate="yes" xml:space="preserve">
@@ -16162,15 +16204,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Assign Impl ori - Method GetExamples - NamedType ParameterExample1Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
-          <source>assign lot, assign serial, assign package, item tracking</source>
-          <target>úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki</note>
+          <source>assign lot, assign serial, assign package, item tracking, expiration date, expiry, best before, lot on purchase receipt, lot on item journal</source>
+          <target>úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Assign Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assigns lot, serial or package tracking to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.</source>
-          <target>Úthlutar lotu-, rað- eða pakkarakningu á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar lotu-, rað- eða pakkarakningu á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu.</note>
+          <source>Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.</source>
+          <target>Úthlutar lotu-, rað- eða pakkarakningu, með fyrningardagsetningum, á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar lotu-, rað- eða pakkarakningu, með fyrningardagsetningum, á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Assign Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 174414020 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -16238,6 +16280,12 @@
           <target>Sendu vörunúmerið í data.itemNo.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu vörunúmerið í data.itemNo.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Avail. Get Impl ori - Method GetErrors - NamedType ItemNoNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3259959145 - Method 4110301755 - NamedType 4110959600" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inventory.Tracking.Assign / Inventory.Tracking.Delete for lots, serial numbers and expiration dates</source>
+          <target>Inventory.Tracking.Assign / Inventory.Tracking.Delete fyrir lotur, raðnúmer og fyrningardagsetningar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Inventory.Tracking.Assign / Inventory.Tracking.Delete fyrir lotur, raðnúmer og fyrningardagsetningar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Data Restrict ori - Method HintTrackingWrite - NamedType WriteHintLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2461511710 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Removes selected unposted item tracking from its document line through native reservation handling.</source>
@@ -16646,6 +16694,132 @@
           <target>Gefur út opna millifærslupöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta útgefinni pöntun.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Gefur út opna millifærslupöntun svo hægt sé að bóka hana; notaðu Reopen til að breyta útgefinni pöntun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transf. Order Release Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 2666727039 - NamedType 3592808448" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 is required in every record.</source>
+          <target>%1 vantar. Reiturinn verður að vera í hverri færslu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = jsonName, is-IS=%1 vantar. Reiturinn verður að vera í hverri færslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method AddMissing - NamedType RequiredErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 2666727039 - NamedType 1569986481" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a value that is not null or empty</source>
+          <target>gildi sem er hvorki null né tómt</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=gildi sem er hvorki null né tómt</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method AddMissing - NamedType RequiredExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 2666727039 - NamedType 1134329824" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a value for %1.</source>
+          <target>Sendu gildi fyrir %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = the parameter, for example stagingId[2].fields.Quantity, is-IS=Sendu gildi fyrir %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method AddMissing - NamedType RequiredNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 2562148646 - NamedType 2885348255" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an existing %1</source>
+          <target>%1 sem er til</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table caption, is-IS=%1 sem er til</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method AddNotFound - NamedType ExistingExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 2562148646 - NamedType 2077808722" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Look the value up with Data.Records.Get on table %1 and send one that exists.</source>
+          <target>Flettu gildinu upp með Data.Records.Get í töflunni %1 og sendu gildi sem er til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = table name (the object name Data.Records.Get takes), is-IS=Flettu gildinu upp með Data.Records.Get í töflunni %1 og sendu gildi sem er til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method AddNotFound - NamedType ExistingNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 1444410706 - NamedType 2006350282" size-unit="char" translate="yes" xml:space="preserve">
+          <source>output staged needs lines or stagingId. This request has no lines to stage.</source>
+          <target>output staged krefst lines eða stagingId. Þessi beiðni hefur engar línur til að vista.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=output staged krefst lines eða stagingId. Þessi beiðni hefur engar línur til að vista.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckOutputHasLines - NamedType OutputNoLinesErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 1444410706 - NamedType 2097666519" size-unit="char" translate="yes" xml:space="preserve">
+          <source>output inline, or a request with lines or stagingId</source>
+          <target>output inline, eða beiðni með lines eða stagingId</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=output inline, eða beiðni með lines eða stagingId</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckOutputHasLines - NamedType OutputNoLinesExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 1444410706 - NamedType 1937023322" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the lines in lines or in a staged file, or leave output out.</source>
+          <target>Sendu línurnar í lines eða í vistaðri skrá, eða slepptu output.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu línurnar í lines eða í vistaðri skrá, eða slepptu output.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckOutputHasLines - NamedType OutputNoLinesNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 1334366339 - NamedType 1484815012" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1 sends %2. A transfer line takes this value from the header of the order, never from the record.</source>
+          <target>Færsla %1 sendir %2. Flutningslína fær þetta gildi úr haus pöntunarinnar, aldrei úr færslunni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, %2 = jsonName, is-IS=Færsla %1 sendir %2. Flutningslína fær þetta gildi úr haus pöntunarinnar, aldrei úr færslunni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckRefusedFields - NamedType HeaderFieldErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 1334366339 - NamedType 3246085653" size-unit="char" translate="yes" xml:space="preserve">
+          <source>no field that comes from the header</source>
+          <target>enginn reitur sem kemur úr hausnum</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=enginn reitur sem kemur úr hausnum</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckRefusedFields - NamedType HeaderFieldExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 1334366339 - NamedType 2113827012" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove this field from the record. The parameters of the request set the header.</source>
+          <target>Fjarlægðu þennan reit úr færslunni. Færibreytur beiðninnar stilla hausinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan reit úr færslunni. Færibreytur beiðninnar stilla hausinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckRefusedFields - NamedType HeaderFieldNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 1334366339 - NamedType 1455653849" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1 sends %2. Business Central fills in this field itself, by posting or by calculation.</source>
+          <target>Færsla %1 sendir %2. Business Central fyllir sjálft út þennan reit, við bókun eða með útreikningi.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = 1-based record index, %2 = jsonName, is-IS=Færsla %1 sendir %2. Business Central fyllir sjálft út þennan reit, við bókun eða með útreikningi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckRefusedFields - NamedType MaintainedFieldErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 1334366339 - NamedType 262942152" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a field that a user can change on the line</source>
+          <target>reitur sem notandi getur breytt í línunni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=reitur sem notandi getur breytt í línunni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckRefusedFields - NamedType MaintainedFieldExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 1334366339 - NamedType 1710104153" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove this field from the record. Business Central sets it.</source>
+          <target>Fjarlægðu þennan reit úr færslunni. Business Central setur hann.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu þennan reit úr færslunni. Business Central setur hann.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckRefusedFields - NamedType MaintainedFieldNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 4111435698 - NamedType 2184892397" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item "%1" was not found.</source>
+          <target>Vara "%1" fannst ekki.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item no., is-IS=Vara "%1" fannst ekki.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckValues - NamedType ItemNotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 4111435698 - NamedType 26629596" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item "%1" is blocked.</source>
+          <target>Vara "%1" er læst.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item no., is-IS=Vara "%1" er læst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckValues - NamedType ItemBlockedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 4111435698 - NamedType 2025010403" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Variant "%1" was not found for item "%2".</source>
+          <target>Afbrigði "%1" fannst ekki fyrir vöruna "%2".</target>
+          <note from="Developer" annotates="general" priority="2">%1 = variant code, %2 = item no., is-IS=Afbrigði "%1" fannst ekki fyrir vöruna "%2".</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckValues - NamedType VariantNotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 4111435698 - NamedType 748232507" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Unit of measure "%1" does not exist for item "%2".</source>
+          <target>Mælieining "%1" er ekki til fyrir vöruna "%2".</target>
+          <note from="Developer" annotates="general" priority="2">%1 = unit of measure code, %2 = item no., is-IS=Mælieining "%1" er ekki til fyrir vöruna "%2".</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckValues - NamedType UomNotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 4111435698 - NamedType 3563671549" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an item that is not blocked</source>
+          <target>vara sem er ekki læst</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=vara sem er ekki læst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckValues - NamedType NotBlockedExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 4111435698 - NamedType 3512264764" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Unblock the item, or send the number of one that is not blocked.</source>
+          <target>Afléttu læsingunni á vörunni, eða sendu númer vöru sem er ekki læst.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Afléttu læsingunni á vörunni, eða sendu númer vöru sem er ekki læst.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method CheckValues - NamedType NotBlockedNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 944578677 - Method 2735994069 - NamedType 2262646174" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 problem(s) in the staged records. Nothing was created.</source>
+          <target>%1 vandamál í vistuðu færslunum. Ekkert var stofnað.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = number of problems, is-IS=%1 vandamál í vistuðu færslunum. Ekkert var stofnað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Transfer Create Staged ori - Method ReadRequest - NamedType RecordsInvalidErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2522822823 - Method 3571782927 - NamedType 2845265579" size-unit="char" translate="yes" xml:space="preserve">
           <source>inTransitCode must be specified when directTransfer is false.</source>
@@ -17205,6 +17379,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning birgða</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 88444387 - Method 983906757 - NamedType 1011030638" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Items use item tracking, but Item Tracking is off, so the item tracking message types are not listed. Use Suggest Setup or turn on Item Tracking.</source>
+          <target>Vörur nota vörurakningu en Vörurakning er óvirk og því eru skilaboðategundir vörurakningar ekki listaðar. Notaðu Tillögu að uppsetningu eða kveiktu á Vörurakningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Vörur nota vörurakningu en Vörurakning er óvirk og því eru skilaboðategundir vörurakningar ekki listaðar. Notaðu Tillögu að uppsetningu eða kveiktu á Vörurakningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup ori - Method NotifyTrackedItemsWhileOff - NamedType TrackedItemsLbl</note>
+        </trans-unit>
         <trans-unit id="Page 88444387 - Control 410500053 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Domains</source>
           <target>Svið</target>
@@ -17320,9 +17500,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup ori - Control TransferOrders - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 88444387 - Control 632791447 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
-          <source>While Bifrost setup mode is active for a session source, Data.Records.Set can write Inventory Setup, the only table Bifrost Inventory opens. Items, item cost and price fields, item categories, attributes, variants, stockkeeping units, price lists, reservation and tracking entries and item charge assignments stay refused; use the Inventory message types for them. Setup mode does not change permissions, the domain gate or what is protected when it is off.</source>
-          <target>Meðan uppsetningarhamur Bifröst er virkur fyrir uppruna setu getur Data.Records.Set skrifað í Uppsetningu birgða, einu töfluna sem Bifröst birgðir opna. Vörur, kostnaðar- og verðreitir vara, vöruflokkar, eigindir, afbrigði, birgðageymsluvörur, verðlistar, frátektar- og rakningarfærslur og úthlutun kostnaðarauka eru áfram lokuð; notaðu skilaboðategundir Birgða fyrir þau. Uppsetningarhamur breytir ekki heimildum, svæðahliðinu né því sem er varið þegar hann er óvirkur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Meðan uppsetningarhamur Bifröst er virkur fyrir uppruna setu getur Data.Records.Set skrifað í Uppsetningu birgða, einu töfluna sem Bifröst birgðir opna. Vörur, kostnaðar- og verðreitir vara, vöruflokkar, eigindir, afbrigði, birgðageymsluvörur, verðlistar, frátektar- og rakningarfærslur og úthlutun kostnaðarauka eru áfram lokuð; notaðu skilaboðategundir Birgða fyrir þau. Uppsetningarhamur breytir ekki heimildum, svæðahliðinu né því sem er varið þegar hann er óvirkur.</note>
+          <source>While Bifrost setup mode is active for a session source, Data.Records.Set can write item prices and costs, price lists, item categories, attributes, variants, item references, stockkeeping units and Inventory Setup. Reservation and tracking entries and item charge assignments stay refused. A new item attribute is created with Inventory.AttributeDefinition.Create. Business Central validation, permissions and Field Access still apply.</source>
+          <target>Meðan uppsetningarhamur Bifröst er virkur fyrir uppruna setu getur Data.Records.Set skrifað vöruverð og kostnaðarverð, verðlista, vöruflokka, eigindir, afbrigði vöru, vörutilvísanir, birgðageymsluvörur og Uppsetningu birgða. Frátekningar- og rakningarfærslur og úthlutanir kostnaðarauka eru áfram lokaðar. Ný eigind vöru er stofnuð með Inventory.AttributeDefinition.Create. Sannprófun Business Central, heimildir og reitaaðgangur gilda áfram.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Meðan uppsetningarhamur Bifröst er virkur fyrir uppruna setu getur Data.Records.Set skrifað vöruverð og kostnaðarverð, verðlista, vöruflokka, eigindir, afbrigði vöru, vörutilvísanir, birgðageymsluvörur og Uppsetningu birgða. Frátekningar- og rakningarfærslur og úthlutanir kostnaðarauka eru áfram lokaðar. Ný eigind vöru er stofnuð með Inventory.AttributeDefinition.Create. Sannprófun Business Central, heimildir og reitaaðgangur gilda áfram.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup ori - Control SetupModeHelp - Property InstructionalText</note>
         </trans-unit>
         <trans-unit id="Page 88444387 - Control 632791447 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">

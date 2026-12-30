@@ -18,7 +18,11 @@ codeunit 10076993 "Item Variant Restrict ori"
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", OnAfterIsTableWriteRestrictedForDataRecords, '', false, false)]
     local procedure RestrictItemVariant(TableNo: Integer; var IsRestricted: Boolean)
+    var
+        SetupMode: Codeunit "Bifrost Setup Mode ori";
     begin
+        if SetupMode.IsActive() then
+            exit;
         if TableNo = Database::"Item Variant" then
             IsRestricted := true;
     end;

@@ -12,7 +12,11 @@ codeunit 10076956 "Item Ref. Restrict ori"
 
     [EventSubscriber(ObjectType::Table, Database::"Message Argument ori", OnAfterIsTableWriteRestrictedForDataRecords, '', false, false)]
     local procedure RestrictWrites(TableNo: Integer; var IsRestricted: Boolean)
+    var
+        SetupMode: Codeunit "Bifrost Setup Mode ori";
     begin
+        if SetupMode.IsActive() then
+            exit;
         if TableNo = Database::"Item Reference" then
             IsRestricted := true;
     end;

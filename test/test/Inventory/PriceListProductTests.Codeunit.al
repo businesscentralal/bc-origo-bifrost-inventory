@@ -306,8 +306,8 @@ codeunit 97926 "Price List Product Tests ori"
         SetImpl.GetErrors(Errors);
         foreach Entry in Errors do
             if TextField(Entry.AsObject(), 'code') = 'RecordNotFound' then begin
-                // The only other cause is an unknown staged file (#417).
-                Assert.IsTrue(Format(Entry).Contains('productNo') or Format(Entry).Contains('stagingId'), Format(Entry));
+                // The other causes are an unknown staged file (#417) and an unknown sourceNo (#409).
+                Assert.IsTrue(Format(Entry).Contains('productNo') or Format(Entry).Contains('stagingId') or Format(Entry).Contains('sourceNo'), Format(Entry));
                 Found := Found or Format(Entry).Contains('productNo');
             end;
         Assert.IsTrue(Found, 'RecordNotFound is described for productNo.');

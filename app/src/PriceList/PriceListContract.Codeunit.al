@@ -51,6 +51,8 @@ codeunit 10076983 "Price List Contract ori"
         FeaturePreconditionLbl: Label 'The Business Central feature "New sales pricing experience" must be enabled in Feature Management and its data update finished. Until then Business Central does not use price lists, and the call answers PreconditionFailed without writing anything.', Locked = true;
         FeatureFixLbl: Label 'Ask an administrator to turn on the feature on the Feature Management page and to finish its data update, then retry. The feature cannot be turned off again.', Locked = true;
         ErrorFixLbl: Label 'Use the returned parameter and nextStep to correct the request or review the list on the Price Lists page before retrying.', Comment = 'is-IS=Notaðu færibreytuna og nextStep í svarinu til að leiðrétta beiðnina eða yfirfarðu listann á síðunni Verðlistar áður en reynt er aftur.';
+        SourceWhenLbl: Label 'sourceNo does not exist for the source type of the list. The type is sourceType, otherwise the type of the existing list. The error names the type and the number, and nothing is written.', Locked = true;
+        SourceFixLbl: Label 'Send in sourceNo a number that exists for the source type, or send the correct sourceType.', Locked = true;
         ProductWhenLbl: Label 'A line has a productNo that does not exist for its product type. The type is assetType, otherwise the type of the existing line, otherwise Item. The error names the line and the type, and nothing is written.', Locked = true;
         ProductFixLbl: Label 'Send in productNo a number that exists for the product type, or send the correct assetType.', Locked = true;
         PermissionErrLbl: Label 'Write permission is required on Price List Header and Price List Line.', Comment = 'is-IS=Skrifheimild þarf á verðlistahausa og verðlistalínur.';
@@ -190,8 +192,10 @@ codeunit 10076983 "Price List Contract ori"
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, ErrorWhenLbl, ErrorFixLbl));
         if Activating then
             Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ErrorWhenLbl, MissingNextStep()))
-        else
+        else begin
+            Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, SourceWhenLbl, SourceFixLbl));
             Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, ProductWhenLbl, ProductFixLbl));
+        end;
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorWhenLbl, ErrorFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, FeaturePreconditionLbl, FeatureFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErrLbl, PermissionNextLbl));

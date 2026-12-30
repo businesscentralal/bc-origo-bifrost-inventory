@@ -2,6 +2,63 @@
 
 ## [Unreleased]
 
+### Fixed - help lists every key that selects the transfer order (#372)
+
+- The `parameters` chapter of `Inventory.TransferOrder.Release`, `Reopen`, `Statistics`, `Post` and `PreviewPost` now lists `documentNo`, `systemId`, `transferOrderNo`, `no`, `recordSystemId` and `id`, before `postingType`. Each entry says what applies when `subject` is sent. How the order is selected does not change.
+- `Inventory.TransferOrder.Create` says that `subject` is not used and has no `target` chapter. A subject or an order key that is sent is still accepted and ignored.
+- Tests in codeunits 96913, 96917, 96921, 96922 and 96970. No new object IDs.
+
+### Fixed - Inventory.Tracking.Assign is easier to find for lots and expiration dates (#423)
+
+- Inventory Setup shows a notification when an item has an item tracking code and Item Tracking is off. The switch is not turned on automatically, because an off switch cannot be told apart from one an administrator turned off.
+- The `Data.Records.Set` refusals on Reservation Entry (337) and Tracking Specification (336) name `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete`.
+- New search words in English and Icelandic, the short description names expiration dates, the help has two expiration date examples and says what to do when `expirationDate` was left out.
+- Tests in codeunits 96974, `Inv. Guard Execute` and 97901. No new production object IDs (test permission set 97932 is new), message types or parameters. Documentation updated in `docs/inventory.md` and README.
+
+### Changed - Inventory.AssemblyOrder.Post and PreviewPost refuse a quantityToAssemble of 0 or below (#394)
+
+- **A call that sends 0 or a negative `quantityToAssemble` is now refused** with `InvalidParameter`, before anything is written. Until now the value was ignored and the quantity saved on the order was posted or previewed. An integration that sends 0 to mean "use the saved quantity" must leave the key out; `null` and `""` still count as left out.
+- The refusal comes before the confirmation of an irreversible posting. The error text, what was expected and the next step are in English and Icelandic.
+- `Inventory.AssemblyOrder.Create` does not change: it still ignores 0 or below.
+- The help of both types and `docs/inventory.md` describe the refusal. Tests in codeunits 96905, 96909 and 97903. No new object IDs.
+
+### Fixed - a posting preview uses up a posted document number (#377)
+
+- When the number series for posted documents had `Implementation` = `Sequence`, each `Inventory.AssemblyOrder.PreviewPost` and `Inventory.TransferOrder.PreviewPost` used one number. An assembly preview that Business Central refused could use one too. A rollback does not give such a number back, so the next posted document got a later number. The previews of an assembly order, a transfer shipment and a transfer receipt now post with the placeholder `***` and use no number. The answer is unchanged: `predictedNumbers` showed `***` before too. A posting number that is already stored on the assembly order is kept.
+- A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
+- The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
+- New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
+
+### Changed - CI builds against Foundation build 1.0.23.1052 (#416)
+
+- The exact probed core build moves from `1.0.23.1014` to `1.0.23.1052` (core `5a108b4`), which contains `Staged Lines ori`. The floor `28.0.26.0` is unchanged.
+
+### Added - Inventory.TransferOrder.Create accepts the lines as a staged file (#416)
+
+- New optional `stagingId`: a staged JSON file with an array of `{"fields":{"<jsonName>":<value>}}` records, with no limit on the number of records. Any field that a user can change on a transfer line can be sent. `stagingId` cannot be sent with `lines`. Every record is checked before the order is created; a refusal names `stagingId[n].fields.<jsonName>`, nothing is written and the file is kept. After success the file is gone.
+- New optional `output`: `inline` (default) or `staged`, also for `lines`. With `staged` the created lines go to a new staged file.
+- With either parameter the answer also has `noOfLines`; with `stagingId` it has `stagingConsumed`. Without them nothing changes, and `lines` keeps its limit of 200.
+- A record may not set the header copies (`TransferfromCode`, `TransfertoCode`, `InTransitCode`, `DirectTransfer`, `Status`; `InvalidParameter`) or the fields that Business Central maintains, such as `QuantityShipped` and `QuantityBase` (`PermissionDenied`). The help lists all of them.
+- Uses Foundation's public `Staged Lines ori`, so it needs a Foundation 28.0.26 build that contains core#2138. New codeunit 10076971 `Transfer Create Staged ori`. Test codeunit 97953 and test permission sets 97953-97956.
+
+### Changed - setup mode opens the inventory master data (#414)
+
+- While Foundation setup mode is active for an approved session source, `Data.Records.Set` writes Item Unit Price, Unit Cost, Standard Cost and Last Direct Cost, Price List Header and Line, Item Category, Item Attribute, Item Attribute Value, Item Attr. Value Translation, Item Attribute Value Mapping, Item Variant, Item Reference and Stockkeeping Unit, as well as Inventory Setup. This replaces the rule of #235 that only Inventory Setup opened. Outside setup mode nothing changes.
+- Reservation Entry, Tracking Specification and both Item Charge Assignment tables stay closed. Explicit Field Access rows still close a field or table.
+- Foundation builds without core#2150 assign a value before they validate it. With those builds this app gives `xRec` the stored value for the fields whose Business Central triggers compare with it, so their checks run.
+- In setup mode a price list status that Business Central declines is refused with every Foundation build, by `Data.Records.Set` and by `Price.List.Activate`.
+- A new item attribute cannot be inserted with `Data.Records.Set` (Business Central requires the name at insert); use `Inventory.AttributeDefinition.Create`.
+- A new stockkeeping unit holds the values the caller sends; `Inventory.SKU.Create` remains the way to start from the item.
+- Without a screen, a changed Parent Category removes the attributes that items inherited from the old parent.
+- On a price list with Allow Updating Defaults, changed header dates do not reach existing lines, so the caller writes the line dates.
+- The app adds its lines to the setup mode text (`OnCollectSetupModeScope`). No new object IDs.
+
+### Changed - Inventory Setup is no longer in the search (#431)
+
+- The page Inventory Setup (10076835) is not found with Tell Me any more. Open it from the Bifröst page (Setup > Inventory Setup) or from Bifröst Setup. No page of this app is searchable now.
+- The action on the Bifröst page has `AccessByPermission` on the page, so only a user with the right to Inventory Setup sees it. Its name, place and texts are unchanged.
+- No new object IDs.
+
 ### Fixed - Inventory.Reservation.Create reports a partial reservation as not full (#352)
 
 - `fullAutoReservation` was `true` when `quantity` in the request was larger than the open quantity of the source line, although only the open quantity was reserved. It is now `true` only when the base quantity reserved by this call covers the whole requested quantity. The status, `quantity` and `requestedQuantity` are unchanged.
@@ -20,6 +77,13 @@
 - The `lines` path keeps its limit of 200 and its answers. When neither `lines` nor `stagingId` is sent, the next step names both. The changed help texts are English only (locked).
 - Uses Foundation's public `Staged Lines ori`, so it needs a Foundation 28.0.26 build that contains core#2138. New codeunit 10076972 `Price List Staged ori`. Test codeunit and test permission set 97957. `docs/price-lists.md` is updated.
 
+### Fixed - Price.List.Set names an unknown customer or vendor number (#409)
+
+- **Behaviour change:** a `sourceNo` that does not exist is now refused with `RecordNotFound`, `parameter` `sourceNo` and `received`. Before, some calls answered `Success` and left the price list without its customer or vendor: a new list whose lines had no price or discount, and an existing list where only existing lines were updated. Other calls answered `BusinessCentralError` "Assign-to No. (custom) must have a value", although the caller had sent a number.
+- `Price List Process ori` (10076982) looks the number up before the price list is created or changed and before the products are checked. The text and the next step, in English or Icelandic, name the source type. Without `sourceType` the type of the existing list is used, also a type set on the Price Lists page, such as Customer Price Group.
+- Unchanged: the number already stored on the list is accepted again, a blank `sourceNo` is left to Business Central, and a missing read permission is still a `BusinessCentralError`. The source table is read before the refusal, because Business Central answers an unknown number without testing that permission.
+- The Set help and `docs/price-lists.md` describe the refusal. New test objects: codeunit 97960 `Price List Source Tests ori` and permission set 97960 `Inv Price Cust Read`. No new app object IDs.
+
 ### Fixed - refusals name the parameter, the value received, what was expected and the next step (#337)
 
 - Four refusals now answer a typed code instead of `BusinessCentralError`, checked before anything is written:
@@ -33,21 +97,37 @@
 - `Inventory.ItemReference.Set` says what is wrong in each refusal, for example that the item does not exist. `Inventory.ItemReference.Resolve` names the entry of a list, for example `references[2]` or `references[2].referenceType`.
 - `Inventory.Cost.Update` with an unknown item has an error text again.
 - The errors chapter in help lists the codes in use. New test codeunit 97922 `Inv. 337 Refusal Tests ori`; further tests in 96906, 96909 and 96954. No new app object IDs. `docs/inventory.md` describes the new answers.
+### Changed - read and preview types refuse an unknown data key (#355)
+
+- `Inventory.Reservation.Get`, `TransferOrder.Statistics`, `TransferOrder.PreviewPost`, `Valuation.Get`, `Reclassification.PreviewPost`, `Revaluation.Calculate`, `Tracking.Get`, `TrackingAvailability.Get`, `TrackingInfo.Get` and `Transfer.UndoReceipt` answered a request with a misspelt or undeclared `data` key with only an `UnknownParameter` warning, so a misspelt filter returned the unfiltered result. **Behaviour change:** they now answer `Error` with `UnknownParameter`, before any record is read or changed. `parameter` and `received` name the first unknown key and `expected` lists the allowed keys. `Tracking.Get` also checks the keys inside `source` (`parameter` is `source.<key>`). A refused request no longer carries the warning that the key "may be ignored". Data that is not a JSON object gets the same answer as before.
+- Every documented key and every older key that a type reads keeps working. `expectedCount` is still accepted on `Transfer.UndoReceipt`.
+- The help of the ten types describes the refusal. Tests in codeunit 97945. No new app object IDs.
+
+### Fixed - help errors list UnknownParameter for every type that changes data (#384)
+
+- A request with an undeclared key was already refused with `UnknownParameter`, but the help `errors` chapter of 42 Inventory and Purchase types that are not read only did not list the code. Each now lists it once: nothing is executed; remove the key or correct its name. Behaviour is unchanged. No new object IDs.
+### Fixed - the help of Inventory.Reclassification.Post lists every field of the answer (#359)
+
+- The response help now also lists `templateName`, `batchName`, `fromEntryNo`, `toEntryNo`, `fromPhysInventoryEntryNo` and `toPhysInventoryEntryNo`, and the 15 fields of a `result` row as child fields. Both example answers show the full set. The answer itself is unchanged.
+- Tests in codeunit 96978 post one batch and compare the answer with the help in both directions. No new object IDs.
 
 ### Fixed - Sales.ReturnOrder.CreateFromPosted names the posted document in Icelandic (#420)
 
 - Four refusals (line not found, line of another customer, text line, quantity above what is left) put the English word "Invoice" or "Shipment" into the Icelandic sentence. `Sales Ret. Ord. Post. Impl ori` (10077032) now has a separate text for the invoice and for the shipment, for example "Lína 10000 í bókuðum reikningi NOPE fannst ekki." The English texts, the codes and the parameters do not change.
 - Tests in codeunit 96991. No new object IDs. No docs impact.
+
 ### Fixed - help no longer says a turned-off domain refuses a call (#346)
 
 - The domain switch in Inventory Setup only decides whether a message type is listed; a call is not refused because of it (#267). The errors, preconditions, notes and effect chapters of every message type of this app no longer describe it as a refusal or a requirement. Permission refusals are unchanged; no runtime behavior changes.
 - The changed help-only labels are English only (locked). No new object IDs; the test extends codeunit 96970 `Inv. Contract Parity Tests ori`.
 - README, `docs/contracts.md` and `docs/inventory.md` say the same.
+
 ### Fixed - Price.List.Set names an unknown product number (#361)
 
 - An unknown `productNo` was answered with `BusinessCentralError` "Product No. (custom) must have a value", although the caller had sent a number. `Price List Process ori` (10076982) now answers `RecordNotFound` with `parameter` `productNo` and `received`. The text, in English or Icelandic, names the line and the product type, and the next step says to send a number that exists for that type or the correct `assetType`.
 - This covers Item, Resource, Resource Group, Item Discount Group and G/L Account. Without `assetType` the type of the existing line is used, otherwise Item. The check runs before the price list is created or changed; one wrong line refuses the whole call.
 - The Set help and `docs/price-lists.md` describe the refusal. New test objects: codeunit 97926 `Price List Product Tests ori` and permission set 97926 `Inv Price Prod User`. No new app object IDs.
+
 ### Fixed - CI resumes after a dropped test session (#419)
 
 - The test runner opens a fresh client session after a transport drop and resumes at the first incomplete codeunit, sharing at most two recoveries across opening, test-list loading and execution. Completed results stay once; recorded failures and incomplete results fail the job. Offline recovery checks run in the pipeline guard.
@@ -72,6 +152,7 @@
 
 - One refusal test per message type for 37 types, plus a second test for `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete` (no write on any source table). Each caller lacks one right, gets `PermissionDenied` and sees no data.
 - New test codeunit 97940 and test permission sets 97940-97952. No product change.
+
 ### Fixed - A permission refusal names the missing permission set and the next step (#368)
 
 - The shared permission check (`Inventory Domain Gate ori`, 10076922) refused with an empty `expected` and `nextStep`. `expected` now names the permission set: `BIFROST Read ori` for reading, `BIFROST Full ori` for writing and `BIFROST InvPost ori` for posting. `nextStep` says what to ask the administrator for; for reading and writing it also names the Business Central table that the caller cannot read or change. A caller who lacks both posting and writing gets the posting set, because posting is checked first. `Inventory.Assembly.UndoPost` and `Inventory.Transfer.UndoShipment` check writing in a separate step before posting, so they name the write set first. The code and the error text are unchanged.
@@ -89,6 +170,13 @@
 - `Inventory.AssemblyOrder.Create` and `Inventory.AssemblyOrder.RefreshLines` opened Business Central's message box when a component line was due before the work date, and the Bifröst chat waited until the user pressed OK. The box is no longer shown during these calls.
 - Both answers have a new field `warnings`, an array of texts that is always present. It holds one text, in English or Icelandic, that names the due date and the work date as YYYY-MM-DD, and it is empty when there is nothing to tell. `status` stays `Success`. Calls through the API get the same field.
 - New codeunit `Asm. Due Date Warning ori` (10076959), a manual subscriber bound only while the two types build the lines. `BIFROST InvWrite ori` includes it. The help lists the field. Tests in codeunits 96906 and 96908.
+### Fixed - help lists every key that selects the assembly order or the item (#336)
+
+- The `parameters` chapter of `Inventory.AssemblyOrder.Release`, `Reopen`, `RefreshLines`, `Statistics`, `Post` and `PreviewPost` now lists `documentNo`, `systemId`, `assemblyOrderNo`, `no`, `recordSystemId` and `id`, before the other parameters. `Inventory.Attribute.Get`, `Create` and `Update` list `itemNo`, `itemId`, `id`, `systemId`, `recordSystemId` and `tableView`. Each entry says what applies when `subject` is sent. How the order or the item is selected does not change.
+- `Inventory.AssemblyOrder.Create` says that `subject` is not used and has no `target` chapter. A subject that is sent is still ignored.
+- `Inventory.AssemblyOrder.Create` keeps all previously accepted request keys accepted. The former order keys remain ignored; validation-only declarations preserve compatibility without publishing them as selectors.
+- The source guard `Test-ContractParameterKeys.ps1` counts a call to `FindAssemblyHeader`, `FindTransferHeader` or `FindItemRange` of Foundation's `Document Lookup ori` as a read of exactly the keys that lookup reads.
+- Tests in codeunits 96908, 96910, 96921, 96922 and 96970. No new object IDs.
 
 ### Fixed - Inventory.TransferOrder.Create refuses two dates that do not fit (#350, #356)
 
@@ -152,6 +240,10 @@
 - An unknown `itemLedgerEntryNo` (also 0 or negative) and an unknown `itemNo` answered `Success` with an empty list, the same as an entry without an application. `Item Appl. Get Impl ori` (10076867) now answers `RecordNotFound` with the parameter, the value received, expected and a next step; `itemLedgerEntryNo` is checked first. Existing records without a matching application still answer `Success` with `entries: []`, and the top-level `itemLedgerEntryNo` stays (0 means none was sent).
 - Table Item is read only for an item without ledger entries; without read permission the answer is `PermissionDenied` naming the table.
 - Help, contract document and README describe the answers; the notes text is now English only. New test objects: codeunit 97921 `Item Appl. 338 Perm Tests ori` and permission set 97921 `Inv Appl No Item`; further tests in codeunit 96994.
+### Fixed - Inventory tests in an Icelandic session (#345)
+
+- Test-only. Table views are built with English field names, the licence refusal is compared with Foundation's own translated text, and English is set only around the call or contract read whose exact wording is checked. No new object IDs.
+
 ### Fixed - a malformed item selection is refused instead of answering for other items (#335)
 
 - Behaviour change: calls with a malformed selection, which used to return or change other items, are now refused. Affected types: Inventory.AgedInventory.Get, Cost.Get, Cost.Update, Price.Update, Attribute.Get/Create/Update, Tracking.Get, TrackingInfo.Get and TrackingAvailability.Get.

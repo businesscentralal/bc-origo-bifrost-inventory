@@ -13,6 +13,7 @@ codeunit 10076967 "Transfer Order Create Proc ori"
     TableNo = "Message Argument ori";
 
     var
+        StagedInput: Codeunit "Transfer Create Staged ori";
         Lines: JsonArray;
         TransferFromCode: Code[10];
         TransferToCode: Code[10];
@@ -63,6 +64,13 @@ codeunit 10076967 "Transfer Order Create Proc ori"
         HasLines := true;
     end;
 
+    /// <summary>Sets stagingId and output of the request. The lines come from the staged file when the request sends one.</summary>
+    /// <param name="NewStagedInput">The checked staged input.</param>
+    procedure ConfigureStaged(NewStagedInput: Codeunit "Transfer Create Staged ori")
+    begin
+        StagedInput := NewStagedInput;
+    end;
+
     local procedure CreateOrder(var Argument: Record "Message Argument ori")
     var
         TransferHeader: Record "Transfer Header";
@@ -86,13 +94,16 @@ codeunit 10076967 "Transfer Order Create Proc ori"
             TransferHeader.Validate("External Document No.", ExternalDocNo);
         TransferHeader.Modify(true);
 
-        if HasLines then
-            InsertTransferLines(TransferHeader, Argument);
+        if StagedInput.HasStagedInput() then
+            StagedInput.InsertLines(TransferHeader, Argument)
+        else
+            if HasLines then
+                InsertTransferLines(TransferHeader, Argument);
 
         TransferHeader.Find();
 
         BuildSuccessResponse(TransferHeader, ResponseJson);
-        if HasLines then
+        if HasLines or StagedInput.HasStagedInput() then
             AddTransferLinesToResponse(TransferHeader, ResponseJson);
         Argument.SetResponseJson(ResponseJson);
         Argument."Content Type" := Argument.GetContentTypeJson();
@@ -170,7 +181,7 @@ codeunit 10076967 "Transfer Order Create Proc ori"
             until TransferLine.Next() = 0;
 
         TotalsJson.Add('quantity', TotalQuantity);
-        ResponseJson.Add('lines', LinesArray);
+        StagedInput.AddLinesToResponse(LinesArray, ResponseJson);
         ResponseJson.Add('totals', TotalsJson);
     end;
 
