@@ -221,6 +221,10 @@ README "Objects" lists every object with its ID. In short:
 
 - Test codeunits 97923 `Price Feature Handler ori` (manual subscriber; answers for the one-way feature, never turn the feature on) and 97924 `Price Feature Perm Tests ori`; test permission sets 97924 `Inv Price List User` and 97925 `Inv Feature Status`.
 
+## Issue 417 object claims (Glóinn, 29.12.2026)
+
+- App codeunit 10076972 `Price List Staged ori`; test codeunit 97957 `Price List Staged Tests` and test permission set 97957 `Inv Stg No Price Ln`. PR #425 claims 10076971 and 97953-97956.
+
 ## Issue 409 object claims (Nár, 29.12.2026)
 
 - Test codeunit 97960 `Price List Source Tests ori` and test permission set 97960 `Inv Price Cust Read`. The story named 97927, which PR #429 also claims. Checked main `3b33374` and the 16 open PRs before allocation.

@@ -22,8 +22,10 @@ codeunit 10076982 "Price List Process ori"
     TableNo = "Message Argument ori";
 
     var
+        Staged: Codeunit "Price List Staged ori";
         InvalidRequestLbl: Label 'Invalid price-list parameter: %1.', Comment = '%1 = parameter, is-IS=Ógild verðlistafæribreyta: %1.';
         CorrectRequestLbl: Label 'Correct %1 using the Price.List.Set or Price.List.Activate help and retry.', Comment = '%1 = parameter, is-IS=Leiðréttu %1 samkvæmt hjálp fyrir Price.List.Set eða Price.List.Activate og reyndu aftur.';
+        LinesNextLbl: Label 'Send 1 to 200 lines in lines, or stage a file with the lines and send its stagingId.', Comment = 'is-IS=Sendu 1 til 200 línur í lines eða vistaðu skrá með línunum og sendu stagingId hennar.';
         DraftRequiredLbl: Label 'Price list %1 must be Draft.', Comment = '%1 = list code, is-IS=Verðlisti %1 verður að vera í stöðunni Drög.';
         DraftNextLbl: Label 'Use the Price Lists page to review the list and change it to Draft before retrying.', Comment = 'is-IS=Notaðu síðuna Verðlistar til að yfirfara listann og breyta honum í Drög áður en reynt er aftur.';
         MissingListLbl: Label 'Price list %1 does not exist.', Comment = '%1 = list code, is-IS=Verðlisti %1 er ekki til.';
@@ -72,7 +74,7 @@ codeunit 10076982 "Price List Process ori"
             if not CheckKeys(Argument, Request, 'code') then
                 exit(false);
         end else
-            if not CheckKeys(Argument, Request, 'code,priceType,sourceType,sourceNo,description,currencyCode,startingDate,endingDate,lines') then
+            if not CheckKeys(Argument, Request, 'code,priceType,sourceType,sourceNo,description,currencyCode,startingDate,endingDate,lines,stagingId,output') then
                 exit(false);
         if not CheckText(Argument, Request, 'code', 20, true) then
             exit(false);
@@ -99,8 +101,14 @@ codeunit 10076982 "Price List Process ori"
             exit(false);
         if not CheckDate(Argument, Request, 'endingDate') then
             exit(false);
-        if not Request.Get('lines', Token) then
-            exit(Refuse(Argument, 'lines'));
+        if not Staged.ReadRequest(Request, Argument) then
+            exit(false);
+        if Staged.HasStagedInput() then
+            exit(true);
+        if not Request.Get('lines', Token) then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InvalidRequestLbl, 'lines'), 'lines', '', '', LinesNextLbl);
+            exit(false);
+        end;
         if not Token.IsArray() then
             exit(Refuse(Argument, 'lines'));
         Lines := Token.AsArray();
@@ -121,7 +129,7 @@ codeunit 10076982 "Price List Process ori"
             if not CheckText(Argument, Line, 'assetType', 30, false) then
                 exit(false);
             if Line.Contains('assetType') then
-                if not (TextValue(Line, 'assetType') in ['Item', 'Resource', 'Resource Group', 'Item Discount Group', 'G/L Account']) then
+                if not IsAcceptedAssetType(TextValue(Line, 'assetType')) then
                     exit(Refuse(Argument, 'assetType'));
             if not CheckText(Argument, Line, 'productNo', 20, true) then
                 exit(false);
@@ -148,6 +156,7 @@ codeunit 10076982 "Price List Process ori"
         Request: JsonObject;
         Response: JsonObject;
         Lines: JsonArray;
+        WrittenLines: JsonArray;
         Token: JsonToken;
         Created: Boolean;
         ListCode: Code[20];
@@ -174,10 +183,15 @@ codeunit 10076982 "Price List Process ori"
             end;
         if not CheckSource(Argument, Header, Created, PriceType) then
             exit;
-        Request.Get('lines', Token);
-        Lines := Token.AsArray();
-        if not CheckProducts(Argument, ListCode, Lines) then
-            exit;
+        if Staged.HasStagedInput() then begin
+            if not Staged.CheckRecords(ListCode, PriceType, Argument) then
+                exit;
+        end else begin
+            Request.Get('lines', Token);
+            Lines := Token.AsArray();
+            if not CheckProducts(Argument, ListCode, Lines) then
+                exit;
+        end;
         if Created then begin
             Header.Init();
             Header."Price Type" := PriceType;
@@ -205,14 +219,18 @@ codeunit 10076982 "Price List Process ori"
         if Request.Contains('endingDate') then
             Header.Validate("Ending Date", DateValue(Request, 'endingDate'));
         Header.Modify(true);
-        foreach Token in Lines do
-            UpsertLine(Header, Token.AsObject());
+        if Staged.HasStagedInput() then
+            WrittenLines := Staged.WriteLines(Header, Argument)
+        else
+            foreach Token in Lines do
+                UpsertLine(Header, Token.AsObject(), WrittenLines);
         Response.Add('status', 'Success');
         Response.Add('priceListCode', Header.Code);
         Response.Add('created', Created);
         Response.Add('priceType', TextValue(Request, 'priceType'));
         Response.Add('priceListStatus', 'Draft');
-        Response.Add('linesWritten', Lines.Count());
+        Response.Add('linesWritten', WrittenLines.Count());
+        Staged.AddOutput(WrittenLines, Response);
         Argument.SetResponseJson(Response);
     end;
 
@@ -318,7 +336,7 @@ codeunit 10076982 "Price List Process ori"
             Created := not Line.Get(ListCode, LineNo);
             if Created then
                 Line.Init();
-            AssetType := RequestedAssetType(Request, Line."Asset Type");
+            AssetType := RequestedAssetType(TextValue(Request, 'assetType'), Line."Asset Type");
             // Same condition as UpsertLine: an unchanged product is not validated again.
             if Created or (AssetType <> Line."Asset Type") or (Line."Product No." <> UpperCase(ProductNo)) then
                 if not ProductExists(AssetType, CopyStr(ProductNo, 1, MaxStrLen(Line."Product No."))) then begin
@@ -329,7 +347,11 @@ codeunit 10076982 "Price List Process ori"
         exit(true);
     end;
 
-    local procedure ProductExists(AssetType: Enum "Price Asset Type"; ProductNo: Code[20]): Boolean
+    /// <summary>Whether a product number exists for its type.</summary>
+    /// <param name="AssetType">The product type.</param>
+    /// <param name="ProductNo">The product number.</param>
+    /// <returns>True when it exists, or when the type is one that a request cannot name.</returns>
+    procedure ProductExists(AssetType: Enum "Price Asset Type"; ProductNo: Code[20]): Boolean
     var
         GLAccount: Record "G/L Account";
         Item: Record Item;
@@ -368,9 +390,21 @@ codeunit 10076982 "Price List Process ori"
         exit(true);
     end;
 
-    local procedure RequestedAssetType(Request: JsonObject; CurrentAssetType: Enum "Price Asset Type"): Enum "Price Asset Type"
+    /// <summary>Whether a request may send this product type name, written exactly like this.</summary>
+    /// <param name="TypeName">The name in the request.</param>
+    /// <returns>True for the five accepted names.</returns>
+    procedure IsAcceptedAssetType(TypeName: Text): Boolean
     begin
-        case TextValue(Request, 'assetType') of
+        exit(TypeName in ['Item', 'Resource', 'Resource Group', 'Item Discount Group', 'G/L Account']);
+    end;
+
+    /// <summary>The product type that a request names.</summary>
+    /// <param name="TypeName">The name in the request; empty when the request sends none.</param>
+    /// <param name="CurrentAssetType">The type of the line.</param>
+    /// <returns>The named type, otherwise the type of the line.</returns>
+    procedure RequestedAssetType(TypeName: Text; CurrentAssetType: Enum "Price Asset Type"): Enum "Price Asset Type"
+    begin
+        case TypeName of
             'Item':
                 exit("Price Asset Type"::Item);
             'Resource':
@@ -385,22 +419,37 @@ codeunit 10076982 "Price List Process ori"
         exit(CurrentAssetType);
     end;
 
-    local procedure UpsertLine(Header: Record "Price List Header"; Request: JsonObject)
+    /// <summary>Reads a line of the list, or initializes a new one from the header.</summary>
+    /// <param name="Header">The price list.</param>
+    /// <param name="LineNo">The line number.</param>
+    /// <param name="Line">Receives the line.</param>
+    /// <returns>True when the line is new.</returns>
+    procedure FindOrInitLine(Header: Record "Price List Header"; LineNo: Integer; var Line: Record "Price List Line"): Boolean
+    begin
+        if Line.Get(Header.Code, LineNo) then
+            exit(false);
+        Line.Init();
+        Line."Price List Code" := Header.Code;
+        Line."Line No." := LineNo;
+        Line.CopyFrom(Header, true);
+        exit(true);
+    end;
+
+    /// <summary>Whether the lines come from a staged file.</summary>
+    /// <returns>True when the request sends stagingId.</returns>
+    procedure HasStagedInput(): Boolean
+    begin
+        exit(Staged.HasStagedInput());
+    end;
+
+    local procedure UpsertLine(Header: Record "Price List Header"; Request: JsonObject; var WrittenLines: JsonArray)
     var
         Line: Record "Price List Line";
         Created: Boolean;
-        LineNo: Integer;
         AssetType: Enum "Price Asset Type";
     begin
-        LineNo := NumberValue(Request, 'lineNo');
-        Created := not Line.Get(Header.Code, LineNo);
-        if Created then begin
-            Line.Init();
-            Line."Price List Code" := Header.Code;
-            Line."Line No." := LineNo;
-            Line.CopyFrom(Header, true);
-        end;
-        AssetType := RequestedAssetType(Request, Line."Asset Type");
+        Created := FindOrInitLine(Header, NumberValue(Request, 'lineNo'), Line);
+        AssetType := RequestedAssetType(TextValue(Request, 'assetType'), Line."Asset Type");
         if AssetType <> Line."Asset Type" then
             Line.Validate("Asset Type", AssetType);
         if Created or (Line."Product No." <> UpperCase(TextValue(Request, 'productNo'))) then
@@ -424,6 +473,7 @@ codeunit 10076982 "Price List Process ori"
             Line.Insert(true)
         else
             Line.Modify(true);
+        Staged.AddWrittenLine(WrittenLines, Line."Line No.", Created);
     end;
 
     local procedure Activate(var Argument: Record "Message Argument ori")

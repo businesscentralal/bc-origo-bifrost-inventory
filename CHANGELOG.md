@@ -73,6 +73,15 @@
 - `Inventory App Status ori` has inherent execute rights. A caller with only `BIFROST Full ori` no longer gets a permission error from `Help.Apps.Get`, also when the question is about another app.
 - A caller who cannot read Inventory Setup gets an answer: not ready, with a next step that names `BIFROST Read ori`. The setup step and the page link are left out.
 - Tests only: codeunit 97927 and permission sets 97927-97929.
+### Added - Price.List.Set accepts the lines as a staged file (#417)
+
+- New optional `stagingId`: a staged JSON file with an array of `{"fields":{"<jsonName>":<value>}}` records, with no fixed limit on the number of records. Send exactly one of `lines` and `stagingId`. `LineNo_` and `ProductNo_` are required in every record; other fields of the line may be sent, for example `VariantCode`. Every record is checked before anything is written. A refusal names `stagingId[n].fields.<jsonName>` and the file is kept. After success the file is gone.
+- A record that repeats the product of an existing line keeps the values that it does not send, as `lines` does.
+- A record may not send the fields of the price list, `AssetNo_`, `AssetID`, `VariantCodeLookup`, `UnitofMeasureCodeLookup`, or the price fields of the other price type.
+- New optional `output`: `inline` (default) or `staged`, also for `lines`. With `staged` a new file, `price-list-lines.json`, holds the line number of each written line and whether it was created.
+- The `lines` path keeps its limit of 200 and its answers. When neither `lines` nor `stagingId` is sent, the next step names both. The changed help texts are English only (locked).
+- Uses Foundation's public `Staged Lines ori`, so it needs a Foundation 28.0.26 build that contains core#2138. New codeunit 10076972 `Price List Staged ori`. Test codeunit and test permission set 97957. `docs/price-lists.md` is updated.
+
 ### Fixed - Price.List.Set names an unknown customer or vendor number (#409)
 
 - **Behaviour change:** a `sourceNo` that does not exist is now refused with `RecordNotFound`, `parameter` `sourceNo` and `received`. Before, some calls answered `Success` and left the price list without its customer or vendor: a new list whose lines had no price or discount, and an existing list where only existing lines were updated. Other calls answered `BusinessCentralError` "Assign-to No. (custom) must have a value", although the caller had sent a number.

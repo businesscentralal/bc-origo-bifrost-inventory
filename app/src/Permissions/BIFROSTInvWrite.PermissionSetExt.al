@@ -43,6 +43,7 @@ permissionsetextension 10076836 "BIFROST InvWrite ori" extends "BIFROST Full ori
         codeunit "Price List Activate Impl ori" = X,
         codeunit "Price List Contract ori" = X,
         codeunit "Price List Process ori" = X,
+        codeunit "Price List Staged ori" = X,
         codeunit "Price List Restrict ori" = X,
         codeunit "Phys Order Create Impl ori" = X,
         codeunit "Phys Order Finish Impl ori" = X,

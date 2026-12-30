@@ -305,10 +305,12 @@ codeunit 97926 "Price List Product Tests ori"
         // Issue #361 | Time: independent | Risk: None.
         SetImpl.GetErrors(Errors);
         foreach Entry in Errors do
-            if TextField(Entry.AsObject(), 'code') = 'RecordNotFound' then
-                if Format(Entry).Contains('productNo') then
-                    Found := true;
-        Assert.IsTrue(Found, 'A RecordNotFound entry names productNo.');
+            if TextField(Entry.AsObject(), 'code') = 'RecordNotFound' then begin
+                // The other causes are an unknown staged file (#417) and an unknown sourceNo (#409).
+                Assert.IsTrue(Format(Entry).Contains('productNo') or Format(Entry).Contains('stagingId') or Format(Entry).Contains('sourceNo'), Format(Entry));
+                Found := Found or Format(Entry).Contains('productNo');
+            end;
+        Assert.IsTrue(Found, 'RecordNotFound is described for productNo.');
     end;
 
     local procedure VerifyUnknownOnNewList(TypeName: Text; AssetType: Enum "Price Asset Type")

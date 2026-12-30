@@ -93,7 +93,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.Period.Close` | Inbound | Close inventory periods through an ending date |
 | `Inventory.Period.Reopen` | Inbound | Reopen a closed inventory period |
 | `Inventory.Price.Update` | Inbound | Update an item unit price |
-| `Price.List.Set` | Inbound | Create or update a Draft sales/purchase price list and numbered lines |
+| `Price.List.Set` | Inbound | Create or update a Draft sales/purchase price list and numbered lines; the lines can also come from a staged file (`stagingId`) |
 | `Price.List.Activate` | Inbound | Verify native price lines, refuse duplicate prices and activate the list |
 | `Inventory.ItemCharge.Assign` | Inbound | Assign an item charge over purchase or sales item lines |
 | `Inventory.ItemCharge.Get` | Outbound | Read item charge assignment rows and the unassigned quantity |
@@ -651,12 +651,15 @@ enum extension 10076849; tests 96947.
 |---|---|---|
 | 10076980–10076984 | Codeunits | Price List Set Impl ori, Price List Activate Impl ori, Price List Process ori, Price List Contract ori, Price List Restrict ori |
 | 10076980 | Enum extension | MsgType.PriceList.Ext ori, values 10076980 and 10076981 |
+| 10076972 | Codeunit | Price List Staged ori (#417) |
 | 96987 | Test codeunit | Price List Tests ori |
 | 97923 | Test codeunit | `Price Feature Handler ori` (#392) |
 | 97924 | Test codeunit | `Price Feature Perm Tests ori` (#392) |
 | 97924, 97925 | Test permission sets | `Inv Price List User`, `Inv Feature Status` (#392) |
 | 97926 | Test codeunit | `Price List Product Tests ori` (#361) |
 | 97926 | Test permission set | `Inv Price Prod User` (#361) |
+| 97957 | Test codeunit | `Price List Staged Tests` (#417) |
+| 97957 | Test permission set | `Inv Stg No Price Ln` (#417) |
 | 97960 | Test codeunit | `Price List Source Tests ori` (#409) |
 | 97960 | Test permission set | `Inv Price Cust Read` (#409) |
 
