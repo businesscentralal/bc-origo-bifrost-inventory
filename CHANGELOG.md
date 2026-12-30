@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed - help lists every key that selects the transfer order (#372)
+
+- The `parameters` chapter of `Inventory.TransferOrder.Release`, `Reopen`, `Statistics`, `Post` and `PreviewPost` now lists `documentNo`, `systemId`, `transferOrderNo`, `no`, `recordSystemId` and `id`, before `postingType`. Each entry says what applies when `subject` is sent. How the order is selected does not change.
+- `Inventory.TransferOrder.Create` says that `subject` is not used and has no `target` chapter. A subject or an order key that is sent is still accepted and ignored.
+- Tests in codeunits 96913, 96917, 96921, 96922 and 96970. No new object IDs.
+
 ### Fixed - Inventory.Tracking.Assign is easier to find for lots and expiration dates (#423)
 
 - Inventory Setup shows a notification when an item has an item tracking code and Item Tracking is off. The switch is not turned on automatically, because an off switch cannot be told apart from one an administrator turned off.

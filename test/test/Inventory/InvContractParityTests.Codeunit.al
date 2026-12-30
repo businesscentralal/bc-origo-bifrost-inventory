@@ -822,9 +822,6 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
     local procedure NoParameterTypes() Names: List of [Text]
     begin
         Names.Add('Inventory.Period.Get');
-        Names.Add('Inventory.TransferOrder.Release');
-        Names.Add('Inventory.TransferOrder.Reopen');
-        Names.Add('Inventory.TransferOrder.Statistics');
     end;
 
     /// <summary>Array parameters whose items are plain values, so they have no children.</summary>
@@ -856,6 +853,7 @@ codeunit 96970 "Inv. Contract Parity Tests ori"
     begin
         Names.Add('Inventory.AssemblyOrder.Create');
         Names.Add('Inventory.AttributeDefinition.Create');
+        Names.Add('Inventory.TransferOrder.Create');
     end;
 
     local procedure PinnedNoNotesTypes() Names: List of [Text]

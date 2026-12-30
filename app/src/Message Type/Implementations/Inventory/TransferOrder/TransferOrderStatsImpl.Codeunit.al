@@ -57,8 +57,11 @@ codeunit 10076905 "Transfer Order Stats Impl ori" implements "Msg Interface ori"
     end;
 
     procedure GetParameters(var Parameters: JsonArray): Boolean
+    var
+        Parts: Codeunit "Inventory Contract Parts ori";
     begin
-        exit(false);
+        Parameters := Parts.GetParameters('Inventory.TransferOrder.Statistics');
+        exit(true);
     end;
 
     procedure GetResponse(var Response: JsonObject): Boolean
