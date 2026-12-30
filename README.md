@@ -76,7 +76,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.Cost.Update` | Inbound | Change unit cost, last direct cost or standard cost on one item card through native validation. Standard-costed items are refused and pointed to `Inventory.Revaluation.Post` |
 | `Inventory.CostToGL.Post` | Inbound | Run report 1002 without applying request filters or initializing Post; success confirms completion, not G/L posting |
 | `Inventory.CostToGL.Test` | Inbound | Test the inventory cost to G/L item filter without posting |
-| `Inventory.Tracking.Assign` | Inbound | Assign lot, serial or package tracking to an explicit document line through native Item Tracking Lines |
+| `Inventory.Tracking.Assign` | Inbound | Assign lot, serial or package tracking, with expiration dates, to an explicit document line through native Item Tracking Lines |
 | `Inventory.Tracking.Delete` | Inbound | Remove one unreserved tracking entry from an explicit source line |
 | `Inventory.Tracking.Get` | Outbound | Read the lot, serial and package tracking of a document line or the open item ledger entries of an item |
 | `Inventory.TrackingAvailability.Get` | Outbound | Read remaining quantity by lot, serial, and package |
@@ -155,9 +155,12 @@ own them.
 - **Posting is separate from writing.** Posting, cost adjustment, cost to G/L and posting previews
   need their own permission set, so an integration can create and release documents without being
   able to post them.
-- **Safe generic writes.** Item attribute tables, Inventory Setup, Tracking Specification,
-  Reservation Entry, Item Category and the two Item Charge Assignment tables are closed to
-  `Data.Records.Set`, so callers use the typed message types that keep Microsoft's validation.
+- **Safe generic writes.** Item prices and costs, price lists, item categories, item attribute tables,
+  variants, item references, stockkeeping units and Inventory Setup are closed to `Data.Records.Set`,
+  so callers use the typed message types that keep Microsoft's validation. While Foundation setup mode
+  is active for an approved session source, `Data.Records.Set` can write them, so master data can be
+  taken over. Tracking Specification, Reservation Entry and the two Item Charge Assignment tables stay
+  closed in setup mode.
 - **Self-describing.** Every type publishes its parameters, response, errors, effect and related
   types at runtime, in English and Icelandic.
 
@@ -172,8 +175,8 @@ own them.
 | Domain gate | `Inventory Domain Gate ori` (10076922) | `IsEnabled`: whether the type is listed (the domain flag is on, a missing setup row counts as off, and the caller has the permission). `AssertEnabled`: the caller needs read, write or posting permission for the domain; the flag does not refuse a call. |
 | Posting gate | `Inv. Posting Gate ori` (10076921), `Inv. Posting ori` (10076835) | Write permission on the token table `Inv. Posting ori` is the posting permission; only `BIFROST InvPost ori` grants it. |
 | Contracts | `Inventory Contract Parts ori` (10076919) | Shared contract chapters used by the implementation codeunits. |
-| Write restrictions | `Item Attr. Data Restrict ori` (10076846), `Inventory Setup Restrict ori` (10076923), `Tracking Data Restrict ori` (10076920), `Reservation WriteGuard ori` (10076843) | Subscribe to Foundation's `OnAfterIsTableWriteRestrictedForDataRecords` and close their tables to `Data.Records.Set`. |
-| Field restrictions | `Inventory Cost Data Guard ori` (10076838) | Subscribes to `OnAfterIsFieldWriteRestrictedForDataRecords` and closes Item Unit Cost, Standard Cost, Last Direct Cost and Unit Price to `Data.Records.Set`; the refusal names `Inventory.Cost.Update` or `Inventory.Price.Update`. |
+| Write restrictions | `Item Attr. Data Restrict ori` (10076846), `Inventory Setup Restrict ori` (10076923), `Tracking Data Restrict ori` (10076920), `Reservation WriteGuard ori` (10076843) | Subscribe to Foundation's `OnAfterIsTableWriteRestrictedForDataRecords` and close their tables to `Data.Records.Set`; setup mode lifts the guards on master data and Inventory Setup, not on tracking, reservation or charge assignment rows. |
+| Field restrictions | `Inventory Cost Data Guard ori` (10076838) | Subscribes to `OnAfterIsFieldWriteRestrictedForDataRecords` and closes Item Unit Cost, Standard Cost, Last Direct Cost and Unit Price to `Data.Records.Set`; the refusal names `Inventory.Cost.Update` or `Inventory.Price.Update`. Lifted while setup mode is active. |
 | Write process | `Inventory Write Process ori` (10076842) | One `Codeunit.Run` boundary for the journal, card-cost, price and reservation writes, so a native error rolls the whole write back. |
 
 Types that need the posting permission: `Inventory.TransferOrder.Ship`, `Inventory.TransferOrder.Receive`, `Inventory.TransferOrder.Post`, `Inventory.AssemblyOrder.Post`,

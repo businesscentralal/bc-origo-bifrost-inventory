@@ -97,8 +97,21 @@ Without `itemLedgerEntryNo`, the existing general-supply path may return a parti
 
 An administrator uses **Inventory Setup** in the Business Central Web Client to enable a domain
 for the current company. The **Inv. Posting Gate** permission set (Icelandic: **Bókunarhlið birgða**)
-grants access to this page and its settings. `Data.Records.Set` deliberately cannot change this
+grants access to this page and its settings. Outside setup mode `Data.Records.Set` cannot change this
 protected setup, including with `force`; an integration caller must ask the administrator.
+
+## Setup mode
+
+While Foundation setup mode is active for an approved session source, `Data.Records.Set` can write Item Unit Price,
+Unit Cost, Standard Cost and Last Direct Cost, Price List Header and Line, Item Category, Item Attribute, Item Attribute
+Value, Item Attr. Value Translation, Item Attribute Value Mapping, Item Variant, Item Reference, Stockkeeping Unit and
+Inventory Setup. Business Central validation, the caller's permissions and explicit Field Access rows still apply.
+
+- Reservation Entry, Tracking Specification and the two Item Charge Assignment tables stay closed.
+- A new item attribute cannot be inserted with `Data.Records.Set` (Business Central requires the name at insert); use
+  `Inventory.AttributeDefinition.Create`. Existing attributes can be updated.
+- Take over price lists as Draft (header and lines), then set the header Status to Active.
+- A new stockkeeping unit holds the values that the caller sends. Use `Inventory.SKU.Create` to start from the item.
 Every domain switch is **off by default**, and a company without a setup row counts as off. The switches only decide which
 message types the MCP server **lists**; a type that is called is never refused because its switch is off, and the existing
 permission checks still apply. Choose **Suggest Setup** on Inventory Setup (or in the setup wizard) to read the Business Central
@@ -108,6 +121,11 @@ confirm. It never turns a switch off, so running it again gives the same result.
 code; Item Charge an item charge; Inventory Period an inventory period; every other domain needs at least one item. Install and
 upgrade run the same suggestion once per company, without confirmation, and only for a company that has no setup row yet; an
 existing row is never changed.
+
+When an item has an item tracking code and Item Tracking is off, Inventory Setup shows a notification when it is opened. The
+switch is not turned on automatically. `Inventory.Tracking.Assign` accepts `expirationDate`; if the item tracking code requires a
+manual expiration date and it was left out, remove the tracking with `Inventory.Tracking.Delete`, assign again with the date and
+post.
 
 ## Statistics and counting compatibility
 
@@ -150,3 +168,7 @@ Sendu `Inventory.TransferOrder.Ship` með `documentNo`, `expectedCount: 1` og `l
 `expectedCount` telur flutningspantanir, ekki línur eða magn. Sendu 1–200 aðskildar aðallínur með jákvæðu tölulegu magni innan eftirstöðva. Móttaka má ekki fara yfir afhent en ómóttekið magn. Línur sem er sleppt eru ekki bókaðar. Ógildar línur skila `InvalidLine` með `nextStep`. Beinir flutningar nota `Inventory.TransferOrder.Post`. Villur í innbyggðri bókun afturkalla breytingar; heppnuð bókun er vistuð og hunsar Omit Commit. Lokamóttaka getur eytt fullgerðri pöntun en skilar samt númeri bókaðrar móttöku.
 
 Foundation publishes JSON contract chapters in English in every locale. The discovery selection description also defines the counting unit in the caller’s language (1033/1039); the app ships Icelandic XLF for all labels.
+
+## Unknown data keys
+
+`Inventory.Reservation.Get`, `TransferOrder.Statistics`, `TransferOrder.PreviewPost`, `Valuation.Get`, `Reclassification.PreviewPost`, `Revaluation.Calculate`, `Tracking.Get`, `TrackingAvailability.Get`, `TrackingInfo.Get` and `Transfer.UndoReceipt` refuse a `data` key they do not read with `UnknownParameter`, before any record is read or changed. `parameter` and `received` name the first such key and `expected` lists the allowed keys. `Tracking.Get` also checks the keys inside `source`. The refusal carries no unknown-key warning.
