@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.Tracking.Assign is easier to find for lots and expiration dates (#423)
+
+- Inventory Setup shows a notification when an item has an item tracking code and Item Tracking is off. The switch is not turned on automatically, because an off switch cannot be told apart from one an administrator turned off.
+- The `Data.Records.Set` refusals on Reservation Entry (337) and Tracking Specification (336) name `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete`.
+- New search words in English and Icelandic, the short description names expiration dates, the help has two expiration date examples and says what to do when `expirationDate` was left out.
+- Tests in codeunits 96974, `Inv. Guard Execute` and 97901. No new production object IDs (test permission set 97932 is new), message types or parameters. Documentation updated in `docs/inventory.md` and README.
+
 ### Changed - Inventory.AssemblyOrder.Post and PreviewPost refuse a quantityToAssemble of 0 or below (#394)
 
 - **A call that sends 0 or a negative `quantityToAssemble` is now refused** with `InvalidParameter`, before anything is written. Until now the value was ignored and the quantity saved on the order was posted or previewed. An integration that sends 0 to mean "use the saved quantity" must leave the key out; `null` and `""` still count as left out.

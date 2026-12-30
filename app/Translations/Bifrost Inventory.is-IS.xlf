@@ -14121,6 +14121,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu upprunalykilinn sem texta innan gæsalappa.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation Get Impl ori - Method ReadSourceText - NamedType StringNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2923643416 - NamedType 4110959600" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inventory.Tracking.Assign / Inventory.Tracking.Delete for lots, serial numbers and expiration dates, and Inventory.Reservation.Create / Inventory.Reservation.Cancel for reservations</source>
+          <target>Inventory.Tracking.Assign / Inventory.Tracking.Delete fyrir lotur, raðnúmer og fyrningardagsetningar og Inventory.Reservation.Create / Inventory.Reservation.Cancel fyrir frátektir</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Inventory.Tracking.Assign / Inventory.Tracking.Delete fyrir lotur, raðnúmer og fyrningardagsetningar og Inventory.Reservation.Create / Inventory.Reservation.Cancel fyrir frátektir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Reservation WriteGuard ori - NamedType WriteHintLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4169907518 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Runs native revaluation posting preview and returns captured entries without committing.</source>
           <target>Forskoðar innbyggða endurmatsbókun og skilar færslum án þess að varðveita þær. (birgðir, birgðavirði, reikna, bóka).</target>
@@ -16018,9 +16024,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Std. Cost Management ori - Method ValidateSuggest - NamedType SelectionNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assigns lot, serial or package tracking to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.</source>
-          <target>Úthlutar lotu-, rað- eða pakkarakningu á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki).</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar lotu-, rað- eða pakkarakningu á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki).</note>
+          <source>Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.</source>
+          <target>Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar lotum, raðnúmerum, pökkum og fyrningardagsetningum á skjalalínu eða birgðabókarlínu. (úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu).</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Assign Impl ori - Method GetDescription - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 3255554567 - NamedType 318667182" size-unit="char" translate="yes" xml:space="preserve">
@@ -16030,15 +16036,15 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Assign Impl ori - Method GetExamples - NamedType ParameterExample1Lbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
-          <source>assign lot, assign serial, assign package, item tracking</source>
-          <target>úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki</note>
+          <source>assign lot, assign serial, assign package, item tracking, expiration date, expiry, best before, lot on purchase receipt, lot on item journal</source>
+          <target>úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=úthluta lotu, úthluta raðnúmeri, úthluta pakka, vörurekjanleiki, fyrningardagsetning, síðasti neysludagur, best fyrir, lota við móttöku, lota á birgðabókarlínu</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Assign Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 887019790 - Method 79446908 - NamedType 3491368912" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assigns lot, serial or package tracking to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.</source>
-          <target>Úthlutar lotu-, rað- eða pakkarakningu á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar lotu-, rað- eða pakkarakningu á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu.</note>
+          <source>Assigns lot, serial or package tracking, with expiration dates, to an existing sales, purchase, transfer, assembly or item journal source through native item tracking.</source>
+          <target>Úthlutar lotu-, rað- eða pakkarakningu, með fyrningardagsetningum, á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutar lotu-, rað- eða pakkarakningu, með fyrningardagsetningum, á sölu-, innkaupa-, flutnings-, samsetningar- eða birgðabókaruppruna með innbyggðri vörurakningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Assign Impl ori - Method GetSelectionDescription - NamedType SelectionDescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 174414020 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
@@ -16106,6 +16112,12 @@
           <target>Sendu vörunúmerið í data.itemNo.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu vörunúmerið í data.itemNo.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Avail. Get Impl ori - Method GetErrors - NamedType ItemNoNextStepTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3259959145 - Method 4110301755 - NamedType 4110959600" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inventory.Tracking.Assign / Inventory.Tracking.Delete for lots, serial numbers and expiration dates</source>
+          <target>Inventory.Tracking.Assign / Inventory.Tracking.Delete fyrir lotur, raðnúmer og fyrningardagsetningar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Inventory.Tracking.Assign / Inventory.Tracking.Delete fyrir lotur, raðnúmer og fyrningardagsetningar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Tracking Data Restrict ori - Method HintTrackingWrite - NamedType WriteHintLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2461511710 - Method 4077369804 - NamedType 3569966352" size-unit="char" translate="yes" xml:space="preserve">
           <source>Removes selected unposted item tracking from its document line through native reservation handling.</source>
@@ -17072,6 +17084,12 @@
           <target>Uppsetning birgða</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning birgða</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 88444387 - Method 983906757 - NamedType 1011030638" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Items use item tracking, but Item Tracking is off, so the item tracking message types are not listed. Use Suggest Setup or turn on Item Tracking.</source>
+          <target>Vörur nota vörurakningu en Vörurakning er óvirk og því eru skilaboðategundir vörurakningar ekki listaðar. Notaðu Tillögu að uppsetningu eða kveiktu á Vörurakningu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Vörur nota vörurakningu en Vörurakning er óvirk og því eru skilaboðategundir vörurakningar ekki listaðar. Notaðu Tillögu að uppsetningu eða kveiktu á Vörurakningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page Inventory Setup ori - Method NotifyTrackedItemsWhileOff - NamedType TrackedItemsLbl</note>
         </trans-unit>
         <trans-unit id="Page 88444387 - Control 410500053 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Domains</source>
