@@ -145,6 +145,35 @@ codeunit 97930 "Inv Guard Execute Tests ori"
         ReasonCode.Delete();
     end;
 
+    [Test]
+    procedure Scenario423_AC02_TrackingRefusalsWithDomainOff_1033()
+    begin
+        // [SCENARIO #423] Both tracking tables name the tracking types while Item Tracking is off, English.
+        VerifyTrackingHintsWithDomainOff(1033);
+    end;
+
+    [Test]
+    procedure Scenario423_AC02_TrackingRefusalsWithDomainOff_1039()
+    begin
+        // [SCENARIO #423] The same in Icelandic.
+        VerifyTrackingHintsWithDomainOff(1039);
+    end;
+
+    local procedure VerifyTrackingHintsWithDomainOff(LanguageId: Integer)
+    var
+        Setup: Record "Inventory Setup ori";
+    begin
+        Setup.InsertIfNotExists();
+        Setup.Get();
+        Setup."Item Tracking" := false;
+        Setup.Modify(false);
+        StartCaller();
+        VerifyTableRefused(Database::"Reservation Entry", 'Inventory.Tracking.Assign / Inventory.Tracking.Delete', LanguageId);
+        VerifyTableRefused(Database::"Reservation Entry", 'Inventory.Reservation.Create / Inventory.Reservation.Cancel', LanguageId);
+        VerifyTableRefused(Database::"Tracking Specification", 'Inventory.Tracking.Assign / Inventory.Tracking.Delete', LanguageId);
+        StopCaller();
+    end;
+
     local procedure VerifyGuardedTables(LanguageId: Integer)
     begin
         StartCaller();
@@ -161,8 +190,9 @@ codeunit 97930 "Inv Guard Execute Tests ori"
         VerifyTableRefused(Database::"Price List Header", 'Price.List.Set / Price.List.Activate', LanguageId);
         VerifyTableRefused(Database::"Price List Line", 'Price.List.Set / Price.List.Activate', LanguageId);
         VerifyTableRefused(Database::"Reservation Entry", 'Inventory.Reservation.Create / Inventory.Reservation.Cancel', LanguageId);
+        VerifyTableRefused(Database::"Reservation Entry", 'Inventory.Tracking.Assign / Inventory.Tracking.Delete', LanguageId);
         VerifyTableRefused(Database::"Stockkeeping Unit", 'Inventory.SKU.Create / Inventory.SKU.Get', LanguageId);
-        VerifyTableRefused(Database::"Tracking Specification", '', LanguageId);
+        VerifyTableRefused(Database::"Tracking Specification", 'Inventory.Tracking.Assign / Inventory.Tracking.Delete', LanguageId);
         StopCaller();
     end;
 

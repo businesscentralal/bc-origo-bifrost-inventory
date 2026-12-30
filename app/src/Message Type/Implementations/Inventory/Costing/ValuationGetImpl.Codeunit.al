@@ -65,9 +65,14 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
 
     /// <summary>Executes the licensed read-only valuation message.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    var
+        Parts: Codeunit "Inventory Contract Parts ori";
+        AllowedKeysTok: Label 'asOfDate, itemFilter, locationFilter, variantFilter, inventoryPostingGroupFilter, take, skip', Locked = true;
     begin
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
+            exit;
         ReadValuation(Argument);
     end;
 
@@ -273,6 +278,7 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
     /// <summary>Supplies the response contract.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         ResponseField: JsonObject;
         Fields: JsonArray;
@@ -311,12 +317,14 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
         ResponseField.Add('children', Children);
         Fields.Add(ResponseField);
         Response.Add('fields', Fields);
+        Parts.AddUnknownKeyWarnings(Response);
         exit(true);
     end;
 
     /// <summary>Supplies the errors contract.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         MissingLbl: Label 'asOfDate is required.', Comment = 'is-IS=asOfDate er nauðsynlegt.';
         FormatLbl: Label 'The date or a filter has an invalid format.', Comment = 'is-IS=Dagsetning eða sía er á ógildu sniði.';
@@ -329,6 +337,7 @@ codeunit 10077027 "Valuation Get Impl ori" implements "Msg Interface ori", "Msg 
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidLbl, PagingNextStepLbl + ' ' + SubjectNextStepLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErr, PermissionNextStepLbl));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, FilterLbl, TextNextStepLbl));
+        Parts.AddUnknownKeyError(Errors, '');
         exit(true);
     end;
 

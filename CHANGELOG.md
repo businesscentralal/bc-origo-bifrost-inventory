@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed - Inventory.Tracking.Assign is easier to find for lots and expiration dates (#423)
+
+- Inventory Setup shows a notification when an item has an item tracking code and Item Tracking is off. The switch is not turned on automatically, because an off switch cannot be told apart from one an administrator turned off.
+- The `Data.Records.Set` refusals on Reservation Entry (337) and Tracking Specification (336) name `Inventory.Tracking.Assign` and `Inventory.Tracking.Delete`.
+- New search words in English and Icelandic, the short description names expiration dates, the help has two expiration date examples and says what to do when `expirationDate` was left out.
+- Tests in codeunits 96974, `Inv. Guard Execute` and 97901. No new production object IDs (test permission set 97932 is new), message types or parameters. Documentation updated in `docs/inventory.md` and README.
+
 ### Changed - Inventory.AssemblyOrder.Post and PreviewPost refuse a quantityToAssemble of 0 or below (#394)
 
 - **A call that sends 0 or a negative `quantityToAssemble` is now refused** with `InvalidParameter`, before anything is written. Until now the value was ignored and the quantity saved on the order was posted or previewed. An integration that sends 0 to mean "use the saved quantity" must leave the key out; `null` and `""` still count as left out.
@@ -15,6 +22,7 @@
 - A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
 - The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
 - New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
+
 ### Changed - CI builds against Foundation build 1.0.23.1052 (#416)
 
 - The exact probed core build moves from `1.0.23.1014` to `1.0.23.1052` (core `5a108b4`), which contains `Staged Lines ori`. The floor `28.0.26.0` is unchanged.
@@ -26,6 +34,18 @@
 - With either parameter the answer also has `noOfLines`; with `stagingId` it has `stagingConsumed`. Without them nothing changes, and `lines` keeps its limit of 200.
 - A record may not set the header copies (`TransferfromCode`, `TransfertoCode`, `InTransitCode`, `DirectTransfer`, `Status`; `InvalidParameter`) or the fields that Business Central maintains, such as `QuantityShipped` and `QuantityBase` (`PermissionDenied`). The help lists all of them.
 - Uses Foundation's public `Staged Lines ori`, so it needs a Foundation 28.0.26 build that contains core#2138. New codeunit 10076971 `Transfer Create Staged ori`. Test codeunit 97953 and test permission sets 97953-97956.
+
+### Changed - setup mode opens the inventory master data (#414)
+
+- While Foundation setup mode is active for an approved session source, `Data.Records.Set` writes Item Unit Price, Unit Cost, Standard Cost and Last Direct Cost, Price List Header and Line, Item Category, Item Attribute, Item Attribute Value, Item Attr. Value Translation, Item Attribute Value Mapping, Item Variant, Item Reference and Stockkeeping Unit, as well as Inventory Setup. This replaces the rule of #235 that only Inventory Setup opened. Outside setup mode nothing changes.
+- Reservation Entry, Tracking Specification and both Item Charge Assignment tables stay closed. Explicit Field Access rows still close a field or table.
+- Foundation builds without core#2150 assign a value before they validate it. With those builds this app gives `xRec` the stored value for the fields whose Business Central triggers compare with it, so their checks run.
+- In setup mode a price list status that Business Central declines is refused with every Foundation build, by `Data.Records.Set` and by `Price.List.Activate`.
+- A new item attribute cannot be inserted with `Data.Records.Set` (Business Central requires the name at insert); use `Inventory.AttributeDefinition.Create`.
+- A new stockkeeping unit holds the values the caller sends; `Inventory.SKU.Create` remains the way to start from the item.
+- Without a screen, a changed Parent Category removes the attributes that items inherited from the old parent.
+- On a price list with Allow Updating Defaults, changed header dates do not reach existing lines, so the caller writes the line dates.
+- The app adds its lines to the setup mode text (`OnCollectSetupModeScope`). No new object IDs.
 
 ### Changed - Inventory Setup is no longer in the search (#431)
 
@@ -62,6 +82,12 @@
 - `Inventory.ItemReference.Set` says what is wrong in each refusal, for example that the item does not exist. `Inventory.ItemReference.Resolve` names the entry of a list, for example `references[2]` or `references[2].referenceType`.
 - `Inventory.Cost.Update` with an unknown item has an error text again.
 - The errors chapter in help lists the codes in use. New test codeunit 97922 `Inv. 337 Refusal Tests ori`; further tests in 96906, 96909 and 96954. No new app object IDs. `docs/inventory.md` describes the new answers.
+### Changed - read and preview types refuse an unknown data key (#355)
+
+- `Inventory.Reservation.Get`, `TransferOrder.Statistics`, `TransferOrder.PreviewPost`, `Valuation.Get`, `Reclassification.PreviewPost`, `Revaluation.Calculate`, `Tracking.Get`, `TrackingAvailability.Get`, `TrackingInfo.Get` and `Transfer.UndoReceipt` answered a request with a misspelt or undeclared `data` key with only an `UnknownParameter` warning, so a misspelt filter returned the unfiltered result. **Behaviour change:** they now answer `Error` with `UnknownParameter`, before any record is read or changed. `parameter` and `received` name the first unknown key and `expected` lists the allowed keys. `Tracking.Get` also checks the keys inside `source` (`parameter` is `source.<key>`). A refused request no longer carries the warning that the key "may be ignored". Data that is not a JSON object gets the same answer as before.
+- Every documented key and every older key that a type reads keeps working. `expectedCount` is still accepted on `Transfer.UndoReceipt`.
+- The help of the ten types describes the refusal. Tests in codeunit 97945. No new app object IDs.
+
 ### Fixed - help errors list UnknownParameter for every type that changes data (#384)
 
 - A request with an undeclared key was already refused with `UnknownParameter`, but the help `errors` chapter of 42 Inventory and Purchase types that are not read only did not list the code. Each now lists it once: nothing is executed; remove the key or correct its name. Behaviour is unchanged. No new object IDs.

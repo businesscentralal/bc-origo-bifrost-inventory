@@ -131,6 +131,7 @@ codeunit 10076900 "Tracking Get Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Describes the response chapter of the public tracking contract.</summary>
     procedure GetResponse(var Response: JsonObject): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
         Fields: JsonArray;
         LineFields: JsonArray;
@@ -181,6 +182,7 @@ codeunit 10076900 "Tracking Get Impl ori" implements "Msg Interface ori", "Msg D
         Fields.Add(ContractMgt.ResponseField('noOfLines', 'integer', 'Rows returned after skip and take.'));
         Fields.Add(ContractMgt.ResponseField('totalNoOfLines', 'integer', 'All matching rows before paging.'));
         Response.Add('fields', Fields);
+        Parts.AddUnknownKeyWarnings(Response);
         exit(true);
     end;
 
@@ -188,6 +190,7 @@ codeunit 10076900 "Tracking Get Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Describes the errors chapter of the public tracking contract.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Clear(Errors);
@@ -197,6 +200,7 @@ codeunit 10076900 "Tracking Get Impl ori" implements "Msg Interface ori", "Msg D
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'A selected source is missing or no tracking rows match before paging.', 'Check the source and intersected filters; paging alone does not cause this error.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller lacks required domain or native table permissions.', 'Ask an administrator for the required permissions.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Native item selection or filter error.', 'Foundation rejects the item selector or a native filter cannot be evaluated.', 'Correct the item selection and Business Central filter syntax.'));
+        Parts.AddUnknownKeyError(Errors, ' Inside a source object, parameter is source.<key>.');
         exit(true);
     end;
 
@@ -287,13 +291,20 @@ codeunit 10076900 "Tracking Get Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Executes the versioned tracking operation after checking the company gate and licence.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
+        Parts: Codeunit "Inventory Contract Parts ori";
         DomainGate: Codeunit "Inventory Domain Gate ori";
         TrackingRead: Codeunit "Inventory Tracking Read ori";
+        AllowedKeysTok: Label 'itemNo, itemId, id, systemId, recordSystemId, tableView, locationFilter, locationCode, variantCode, lotNo, serialNo, packageNo, skip, take, source, documentType, documentNo, lineNo, transferDirection', Locked = true;
+        SourceKeysTok: Label 'type, systemId, transferDirection', Locked = true;
     begin
         if not DomainGate.AssertEnabled(Argument, "Inventory Domain ori"::ItemTracking, Database::"Reservation Entry", false, false) then
             exit;
         Argument.AssertIsLicensed();
         Argument.AssertVersion1();
+        if not Parts.CheckUnknownKeys(Argument, AllowedKeysTok) then
+            exit;
+        if not Parts.CheckUnknownObjectKeys(Argument, 'source', SourceKeysTok) then
+            exit;
         TrackingRead.ReadTracking(Argument);
     end;
 }
