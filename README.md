@@ -270,7 +270,7 @@ Opnaðu **Leiðsagða uppsetningu → Setja upp Bifröst birgðir**, eða **Upps
 A warehouse system moves stock from `MAIN` to `EAST`:
 
 1. `Inventory.TransferOrder.Create` with the two locations and the item lines creates a transfer
-   order.
+   order. More than 200 lines go in a staged file: send `stagingId` instead of `lines`.
 2. `Inventory.Tracking.Assign` assigns a lot number to the transfer line.
 3. `Inventory.TransferOrder.Release` releases the order, and `Inventory.TransferOrder.PreviewPost`
    shows the entries that posting would create.

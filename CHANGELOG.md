@@ -28,6 +28,19 @@
 - A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
 - The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
 - New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
+
+### Changed - CI builds against Foundation build 1.0.23.1052 (#416)
+
+- The exact probed core build moves from `1.0.23.1014` to `1.0.23.1052` (core `5a108b4`), which contains `Staged Lines ori`. The floor `28.0.26.0` is unchanged.
+
+### Added - Inventory.TransferOrder.Create accepts the lines as a staged file (#416)
+
+- New optional `stagingId`: a staged JSON file with an array of `{"fields":{"<jsonName>":<value>}}` records, with no limit on the number of records. Any field that a user can change on a transfer line can be sent. `stagingId` cannot be sent with `lines`. Every record is checked before the order is created; a refusal names `stagingId[n].fields.<jsonName>`, nothing is written and the file is kept. After success the file is gone.
+- New optional `output`: `inline` (default) or `staged`, also for `lines`. With `staged` the created lines go to a new staged file.
+- With either parameter the answer also has `noOfLines`; with `stagingId` it has `stagingConsumed`. Without them nothing changes, and `lines` keeps its limit of 200.
+- A record may not set the header copies (`TransferfromCode`, `TransfertoCode`, `InTransitCode`, `DirectTransfer`, `Status`; `InvalidParameter`) or the fields that Business Central maintains, such as `QuantityShipped` and `QuantityBase` (`PermissionDenied`). The help lists all of them.
+- Uses Foundation's public `Staged Lines ori`, so it needs a Foundation 28.0.26 build that contains core#2138. New codeunit 10076971 `Transfer Create Staged ori`. Test codeunit 97953 and test permission sets 97953-97956.
+
 ### Changed - setup mode opens the inventory master data (#414)
 
 - While Foundation setup mode is active for an approved session source, `Data.Records.Set` writes Item Unit Price, Unit Cost, Standard Cost and Last Direct Cost, Price List Header and Line, Item Category, Item Attribute, Item Attribute Value, Item Attr. Value Translation, Item Attribute Value Mapping, Item Variant, Item Reference and Stockkeeping Unit, as well as Inventory Setup. This replaces the rule of #235 that only Inventory Setup opened. Outside setup mode nothing changes.
