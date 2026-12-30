@@ -97,8 +97,21 @@ Without `itemLedgerEntryNo`, the existing general-supply path may return a parti
 
 An administrator uses **Inventory Setup** in the Business Central Web Client to enable a domain
 for the current company. The **Inv. Posting Gate** permission set (Icelandic: **Bókunarhlið birgða**)
-grants access to this page and its settings. `Data.Records.Set` deliberately cannot change this
+grants access to this page and its settings. Outside setup mode `Data.Records.Set` cannot change this
 protected setup, including with `force`; an integration caller must ask the administrator.
+
+## Setup mode
+
+While Foundation setup mode is active for an approved session source, `Data.Records.Set` can write Item Unit Price,
+Unit Cost, Standard Cost and Last Direct Cost, Price List Header and Line, Item Category, Item Attribute, Item Attribute
+Value, Item Attr. Value Translation, Item Attribute Value Mapping, Item Variant, Item Reference, Stockkeeping Unit and
+Inventory Setup. Business Central validation, the caller's permissions and explicit Field Access rows still apply.
+
+- Reservation Entry, Tracking Specification and the two Item Charge Assignment tables stay closed.
+- A new item attribute cannot be inserted with `Data.Records.Set` (Business Central requires the name at insert); use
+  `Inventory.AttributeDefinition.Create`. Existing attributes can be updated.
+- Take over price lists as Draft (header and lines), then set the header Status to Active.
+- A new stockkeeping unit holds the values that the caller sends. Use `Inventory.SKU.Create` to start from the item.
 Every domain switch is **off by default**, and a company without a setup row counts as off. The switches only decide which
 message types the MCP server **lists**; a type that is called is never refused because its switch is off, and the existing
 permission checks still apply. Choose **Suggest Setup** on Inventory Setup (or in the setup wizard) to read the Business Central

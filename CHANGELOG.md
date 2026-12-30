@@ -15,6 +15,18 @@
 - A direct transfer that is posted as one document still uses one number per preview with such a series, because Business Central always takes a number there. The help of `Inventory.TransferOrder.PreviewPost` now says so; it used to promise that no number was used.
 - The previews of revaluation, reclassification and physical inventory journals use no number; tests cover this.
 - New codeunit `Transfer Preview No. ori` (10076968, in `BIFROST InvWrite ori`). Tests in the new codeunit 97936.
+### Changed - setup mode opens the inventory master data (#414)
+
+- While Foundation setup mode is active for an approved session source, `Data.Records.Set` writes Item Unit Price, Unit Cost, Standard Cost and Last Direct Cost, Price List Header and Line, Item Category, Item Attribute, Item Attribute Value, Item Attr. Value Translation, Item Attribute Value Mapping, Item Variant, Item Reference and Stockkeeping Unit, as well as Inventory Setup. This replaces the rule of #235 that only Inventory Setup opened. Outside setup mode nothing changes.
+- Reservation Entry, Tracking Specification and both Item Charge Assignment tables stay closed. Explicit Field Access rows still close a field or table.
+- Foundation builds without core#2150 assign a value before they validate it. With those builds this app gives `xRec` the stored value for the fields whose Business Central triggers compare with it, so their checks run.
+- In setup mode a price list status that Business Central declines is refused with every Foundation build, by `Data.Records.Set` and by `Price.List.Activate`.
+- A new item attribute cannot be inserted with `Data.Records.Set` (Business Central requires the name at insert); use `Inventory.AttributeDefinition.Create`.
+- A new stockkeeping unit holds the values the caller sends; `Inventory.SKU.Create` remains the way to start from the item.
+- Without a screen, a changed Parent Category removes the attributes that items inherited from the old parent.
+- On a price list with Allow Updating Defaults, changed header dates do not reach existing lines, so the caller writes the line dates.
+- The app adds its lines to the setup mode text (`OnCollectSetupModeScope`). No new object IDs.
+
 ### Changed - Inventory Setup is no longer in the search (#431)
 
 - The page Inventory Setup (10076835) is not found with Tell Me any more. Open it from the Bifröst page (Setup > Inventory Setup) or from Bifröst Setup. No page of this app is searchable now.
