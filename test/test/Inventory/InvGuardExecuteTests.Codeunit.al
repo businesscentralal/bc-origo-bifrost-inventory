@@ -220,9 +220,9 @@ codeunit 97930 "Inv Guard Execute Tests ori"
         Item.Insert();
 
         StartCaller();
-        VerifyFieldRefused('UnitCost', 'Inventory.Cost.Update', LanguageId);
-        VerifyFieldRefused('StandardCost', 'Inventory.Cost.Update', LanguageId);
-        VerifyFieldRefused('LastDirectCost', 'Inventory.Cost.Update', LanguageId);
+        VerifyFieldRefused('UnitCost', 'Inventory.Cost.Update; Inventory.Revaluation.Post', LanguageId);
+        VerifyFieldRefused('StandardCost', 'Inventory.Cost.Update; Inventory.Revaluation.Post', LanguageId);
+        VerifyFieldRefused('LastDirectCost', 'Inventory.Cost.Update; Inventory.Revaluation.Post', LanguageId);
         VerifyFieldRefused('UnitPrice', 'Inventory.Price.Update', LanguageId);
         StopCaller();
 
@@ -241,7 +241,8 @@ codeunit 97930 "Inv Guard Execute Tests ori"
         FieldValues.Add(FieldKey, 5);
         SetRecord(Database::Item, PrimaryKey, FieldValues, LanguageId, Response);
         Assert.AreEqual('Error', GetText(Response, 'status'), Format(Response));
-        Assert.IsTrue(Format(Response).Contains(Hint), Format(Response));
+        // #434: the next step is the message type names alone, without words to translate.
+        Assert.AreEqual(Hint, GetText(Response, 'nextStep'), Format(Response));
     end;
 
     local procedure SetRecord(TableId: Integer; PrimaryKey: JsonObject; FieldValues: JsonObject; LanguageId: Integer; var Response: JsonObject)
