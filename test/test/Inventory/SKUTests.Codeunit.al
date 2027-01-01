@@ -513,6 +513,7 @@ codeunit 96968 "SKU Tests"
         AssertContains(Notes, 'deleted and not made again');
         AssertContains(Notes, 'the response has no deletion count');
         AssertContains(Notes, 'send itemInInventoryOnly false');
+        AssertContains(Notes, 'skuCount is the number of stockkeeping units the matched items have after the call.');
         CreateImpl.GetParameters(Parameters);
         Parameters.WriteTo(ParameterText);
         AssertContains(ParameterText, 'positive inventory for that location or variant');
