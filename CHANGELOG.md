@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - help of Inventory.Price.Update names a null or empty allowBlocked (#438)
+
+- The help now says that `allowBlocked` sent as `null` or an empty string is refused with `MissingParameter`, and that the key is to be sent as true or false or left out. The `InvalidParameterFormat` row still covers other values that are not a Boolean. What the type does is unchanged.
+- Tests in codeunit 96939. No new object IDs.
+
 ### Fixed - the next step for a refused Item cost field holds no English words (#434)
 
 - A `Data.Records.Set` write to Unit Cost, Standard Cost or Last Direct Cost on Item now answers with the next step `Inventory.Cost.Update; Inventory.Revaluation.Post`. The English words after the names are gone, so Icelandic callers no longer get them. The help of `Inventory.Cost.Update` already says to use `Inventory.Revaluation.Post` for Standard-costed items.
