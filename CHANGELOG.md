@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed - the help of Inventory.SKU.Create says that replacing can delete units (#436)
+
+- With `replaceExisting` true the report first deletes the units inside the filters and then makes only the units that `createPer` and `itemInInventoryOnly` select. The help (parameters, notes, effect, workflow) now says so, including that a unit without positive inventory is removed by default and that the response has no deletion count. The changed help is English in both locales. Behaviour does not change.
+- Tests in codeunit 96968. No new object IDs.
+
 ### Fixed - the next step for a refused Item cost field holds no English words (#434)
 
 - A `Data.Records.Set` write to Unit Cost, Standard Cost or Last Direct Cost on Item now answers with the next step `Inventory.Cost.Update; Inventory.Revaluation.Post`. The English words after the names are gone, so Icelandic callers no longer get them. The help of `Inventory.Cost.Update` already says to use `Inventory.Revaluation.Post` for Standard-costed items.

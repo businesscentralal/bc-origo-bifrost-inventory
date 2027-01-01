@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.Inventory.Test;
 
 using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Ledger;
 using Microsoft.Inventory.Location;
 using Origo.Bifrost;
 using Origo.Bifrost.Inventory;
@@ -21,6 +22,10 @@ codeunit 96968 "SKU Tests"
         LocationATok: Label 'SKU114A', Locked = true;
         LocationBTok: Label 'SKU114B', Locked = true;
         LocationFilterTok: Label 'SKU114A|SKU114B', Locked = true;
+        OtherItemNoTok: Label 'SKU436-I2', Locked = true;
+        LocationCTok: Label 'SKU436C', Locked = true;
+        OutsideLocationTok: Label 'SKU436X', Locked = true;
+        ThreeLocationFilterTok: Label 'SKU114A|SKU114B|SKU436C', Locked = true;
 
     [Test]
     procedure Create_PerLocation_MakesOneUnitPerLocation()
@@ -124,6 +129,87 @@ codeunit 96968 "SKU Tests"
         Assert.IsFalse(SkuExists(LocationATok), 'Old A key removed.');
         Assert.IsFalse(SkuExists(LocationBTok), 'Old B key removed.');
         Cleanup();
+    end;
+
+    [Test]
+    procedure Create_ReplaceDefaultInventoryOnly_RemovesUnitsWithoutStock()
+    var
+        RequestJson: JsonObject;
+    begin
+        // [SCENARIO #436] itemInInventoryOnly omitted: the selected units without stock are deleted and not made again.
+        SeedReplaceFixture();
+        RequestJson := ReplaceRequest();
+        AssertAllSelectedRemoved(CallCreate(RequestJson));
+        Cleanup();
+    end;
+
+    [Test]
+    procedure Create_ReplaceInventoryOnlyTrue_RemovesUnitsWithoutStock()
+    var
+        RequestJson: JsonObject;
+    begin
+        // [SCENARIO #436] itemInInventoryOnly true: same result as the default.
+        SeedReplaceFixture();
+        RequestJson := ReplaceRequest();
+        RequestJson.Add('itemInInventoryOnly', true);
+        AssertAllSelectedRemoved(CallCreate(RequestJson));
+        Cleanup();
+    end;
+
+    [Test]
+    procedure Create_ReplaceInventoryOnlyFalse_RebuildsUnitsWithoutStock()
+    var
+        RequestJson: JsonObject;
+        ResponseJson: JsonObject;
+    begin
+        // [SCENARIO #436] itemInInventoryOnly false: the selected units are rebuilt from the item card; the others are untouched.
+        SeedReplaceFixture();
+        RequestJson := ReplaceRequest();
+        RequestJson.Add('itemInInventoryOnly', false);
+        ResponseJson := CallCreate(RequestJson);
+        AssertStatus(ResponseJson, 'Success');
+        Assert.AreEqual(0, ReadInteger(ResponseJson, 'created'), 'Rebuilt keys are not new.');
+        Assert.AreEqual(4, ReadInteger(ResponseJson, 'skuCount'), 'skuCount');
+        AssertReorderPoint(LocationATok, ItemNoTok, 3);
+        AssertReorderPoint(LocationBTok, ItemNoTok, 3);
+        AssertReorderPoint(LocationCTok, ItemNoTok, 3);
+        AssertReorderPoint(OutsideLocationTok, ItemNoTok, 7);
+        AssertReorderPoint(LocationATok, OtherItemNoTok, 7);
+        Cleanup();
+    end;
+
+    [Test]
+    procedure Create_ReplaceWithStockAtOneLocation_KeepsOnlyThatUnit()
+    var
+        ResponseJson: JsonObject;
+    begin
+        // [SCENARIO #436] Inventory is tested per location: only the unit with stock is made again.
+        SeedReplaceFixture();
+        AddStock(LocationATok);
+        ResponseJson := CallCreate(ReplaceRequest());
+        AssertStatus(ResponseJson, 'Success');
+        Assert.AreEqual(0, ReadInteger(ResponseJson, 'created'), 'created');
+        Assert.AreEqual(2, ReadInteger(ResponseJson, 'skuCount'), 'The unit with stock and the unit outside the filter.');
+        AssertReorderPoint(LocationATok, ItemNoTok, 3);
+        Assert.IsFalse(SkuExists(LocationBTok), 'B removed');
+        Assert.IsFalse(SkuExists(LocationCTok), 'C removed');
+        AssertReorderPoint(OutsideLocationTok, ItemNoTok, 7);
+        AssertReorderPoint(LocationATok, OtherItemNoTok, 7);
+        Cleanup();
+    end;
+
+    [Test]
+    procedure Help_SaysReplaceCanDeleteUnits_InBothLocales()
+    var
+        PreviousLanguage: Integer;
+    begin
+        // [SCENARIO #436] The destructive interaction is described, in English, at 1033 and 1039.
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        AssertReplaceHelp();
+        GlobalLanguage(1039);
+        AssertReplaceHelp();
+        GlobalLanguage(PreviousLanguage);
     end;
 
     [Test]
@@ -340,20 +426,129 @@ codeunit 96968 "SKU Tests"
         Location.Insert();
     end;
 
+    local procedure SeedReplaceFixture()
+    var
+        Item: Record Item;
+        Location: Record Location;
+        StockkeepingUnit: Record "Stockkeeping Unit";
+        RequestJson: JsonObject;
+    begin
+        Seed();
+        Item.Get(ItemNoTok);
+        Item."Reorder Point" := 3;
+        Item.Modify();
+        Item.Init();
+        Item."No." := OtherItemNoTok;
+        Item.Insert();
+        Location.Init();
+        Location.Code := LocationCTok;
+        Location.Insert();
+        Location.Code := OutsideLocationTok;
+        Location.Insert();
+        RequestJson.Add('itemFilter', ItemNoTok + '|' + OtherItemNoTok);
+        RequestJson.Add('locationFilter', ThreeLocationFilterTok + '|' + OutsideLocationTok);
+        RequestJson.Add('itemInInventoryOnly', false);
+        AssertStatus(CallCreate(RequestJson), 'Success');
+        StockkeepingUnit.SetFilter("Item No.", '%1|%2', ItemNoTok, OtherItemNoTok);
+        Assert.AreEqual(8, StockkeepingUnit.Count(), 'seeded units');
+        StockkeepingUnit.ModifyAll("Reorder Point", 7);
+    end;
+
+    local procedure ReplaceRequest() RequestJson: JsonObject
+    begin
+        RequestJson.Add('itemFilter', ItemNoTok);
+        RequestJson.Add('locationFilter', ThreeLocationFilterTok);
+        RequestJson.Add('replaceExisting', true);
+    end;
+
+    local procedure AssertAllSelectedRemoved(ResponseJson: JsonObject)
+    begin
+        AssertStatus(ResponseJson, 'Success');
+        Assert.AreEqual(0, ReadInteger(ResponseJson, 'created'), 'created');
+        Assert.AreEqual(1, ReadInteger(ResponseJson, 'skuCount'), 'Only the unit outside the filter is left.');
+        Assert.IsFalse(SkuExists(LocationATok), 'A removed');
+        Assert.IsFalse(SkuExists(LocationBTok), 'B removed');
+        Assert.IsFalse(SkuExists(LocationCTok), 'C removed');
+        AssertReorderPoint(OutsideLocationTok, ItemNoTok, 7);
+        AssertReorderPoint(LocationATok, OtherItemNoTok, 7);
+    end;
+
+    local procedure AssertReorderPoint(LocationCode: Code[10]; ItemNo: Code[20]; Expected: Decimal)
+    var
+        StockkeepingUnit: Record "Stockkeeping Unit";
+    begin
+        Assert.IsTrue(StockkeepingUnit.Get(LocationCode, ItemNo, ''), 'unit ' + ItemNo + ' ' + LocationCode);
+        Assert.AreEqual(Expected, StockkeepingUnit."Reorder Point", 'reorder point ' + ItemNo + ' ' + LocationCode);
+    end;
+
+    local procedure AddStock(LocationCode: Code[10])
+    var
+        ItemLedgerEntry: Record "Item Ledger Entry";
+        EntryNo: Integer;
+    begin
+        if ItemLedgerEntry.FindLast() then
+            EntryNo := ItemLedgerEntry."Entry No.";
+        ItemLedgerEntry.Init();
+        ItemLedgerEntry."Entry No." := EntryNo + 1;
+        ItemLedgerEntry."Item No." := ItemNoTok;
+        ItemLedgerEntry."Location Code" := LocationCode;
+        ItemLedgerEntry.Quantity := 1;
+        ItemLedgerEntry."Posting Date" := WorkDate();
+        ItemLedgerEntry.Insert();
+    end;
+
+    local procedure AssertReplaceHelp()
+    var
+        CreateImpl: Codeunit "SKU Create Impl ori";
+        Parameters: JsonArray;
+        Effect: JsonObject;
+        Workflow: JsonObject;
+        Notes: Text;
+        ParameterText: Text;
+        EffectText: Text;
+        WorkflowText: Text;
+    begin
+        CreateImpl.GetNotes(Notes);
+        AssertContains(Notes, 'are deleted first');
+        AssertContains(Notes, 'deleted and not made again');
+        AssertContains(Notes, 'the response has no deletion count');
+        AssertContains(Notes, 'send itemInInventoryOnly false');
+        CreateImpl.GetParameters(Parameters);
+        Parameters.WriteTo(ParameterText);
+        AssertContains(ParameterText, 'positive inventory for that location or variant');
+        AssertContains(ParameterText, 'removed without replacement');
+        CreateImpl.GetEffect(Effect);
+        Effect.WriteTo(EffectText);
+        AssertContains(EffectText, 'other units stay deleted');
+        CreateImpl.GetWorkflow(Workflow);
+        Workflow.WriteTo(WorkflowText);
+        AssertContains(WorkflowText, 'It deletes first');
+    end;
+
+    local procedure AssertContains(Haystack: Text; Needle: Text)
+    begin
+        Assert.IsTrue(Haystack.Contains(Needle), 'missing "' + Needle + '" in: ' + Haystack);
+    end;
+
     local procedure Cleanup()
     var
         Item: Record Item;
         ItemVariant: Record "Item Variant";
         Location: Record Location;
         StockkeepingUnit: Record "Stockkeeping Unit";
+        ItemLedgerEntry: Record "Item Ledger Entry";
     begin
-        StockkeepingUnit.SetRange("Item No.", ItemNoTok);
+        ItemLedgerEntry.SetRange("Item No.", ItemNoTok);
+        ItemLedgerEntry.DeleteAll();
+        StockkeepingUnit.SetFilter("Item No.", '%1|%2', ItemNoTok, OtherItemNoTok);
         StockkeepingUnit.DeleteAll();
         ItemVariant.SetRange("Item No.", ItemNoTok);
         ItemVariant.DeleteAll();
         if Item.Get(ItemNoTok) then
             Item.Delete();
-        Location.SetFilter(Code, LocationFilterTok);
+        if Item.Get(OtherItemNoTok) then
+            Item.Delete();
+        Location.SetFilter(Code, ThreeLocationFilterTok + '|' + OutsideLocationTok);
         Location.DeleteAll();
     end;
 

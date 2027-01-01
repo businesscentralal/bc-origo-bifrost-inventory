@@ -88,8 +88,8 @@ codeunit 10076995 "SKU Create Impl ori" implements "Msg Interface ori", "Msg Dis
         LocationFilterLbl: Label 'Business Central filter on location codes. Omit it to use every location that is not an in-transit location.', Comment = 'is-IS=Business Central sía á staðsetningarkóða. Slepptu henni til að nota allar staðsetningar sem eru ekki flutningsstaðsetningar.';
         VariantFilterLbl: Label 'Business Central filter on variant codes. Omit it to use every variant of the item.', Comment = 'is-IS=Business Central sía á afbrigðiskóða. Slepptu henni til að nota öll afbrigði vörunnar.';
         CreatePerLbl: Label 'Location, Variant or LocationAndVariant. Default Location. Sets what one unit is made per.', Comment = 'is-IS=Location, Variant eða LocationAndVariant. Sjálfgefið Location. Ákveður fyrir hvað ein eining er stofnuð.';
-        InventoryOnlyLbl: Label 'true or false. true makes units only for items that have inventory. Default true, as on the report request page.', Comment = 'is-IS=true eða false. true stofnar einingar aðeins fyrir vörur sem eru til á lager. Sjálfgefið true, eins og á beiðnisíðu skýrslunnar.';
-        ReplaceLbl: Label 'true or false. true replaces units that already exist with new ones made from the item card. Default false: existing units are kept.', Comment = 'is-IS=true eða false. true skiptir út einingum sem eru til fyrir nýjar einingar úr vöruspjaldinu. Sjálfgefið false: einingar sem eru til haldast.';
+        InventoryOnlyLbl: Label 'true or false. true makes a unit only where the item has positive inventory for that location or variant. Default true, as on the report request page. With replaceExisting true, a unit without positive inventory is deleted and not made again.', Locked = true;
+        ReplaceLbl: Label 'true or false. true first deletes the units of the matched items inside locationFilter and variantFilter, then makes units from the item card only where createPer and itemInInventoryOnly select them, so units can be removed without replacement. Default false: existing units are kept.', Locked = true;
     begin
         Parameters.Add(ContractMgt.Parameter('itemFilter', 'string', true, ItemFilterLbl));
         Parameters.Add(ContractMgt.Parameter('locationFilter', 'string', false, LocationFilterLbl));
@@ -147,7 +147,7 @@ codeunit 10076995 "SKU Create Impl ori" implements "Msg Interface ori", "Msg Dis
         Effect.Add('effect', 'write');
         Effect.Add('writes', true);
         Effect.Add('posts', false);
-        Effect.Add('changes', 'Adds stockkeeping units for the matched items. With replaceExisting true, existing units of those items are replaced by units made from the item card, so values edited on the unit are lost. Nothing is posted and no item or ledger entry changes. A failure saves nothing.');
+        Effect.Add('changes', 'Adds stockkeeping units for the matched items. With replaceExisting true, the existing units of those items inside locationFilter and variantFilter are deleted first, and only the units that createPer and itemInInventoryOnly select are made again from the item card. By default only units with positive inventory are made, so other units stay deleted. Values edited on a unit are lost. Nothing is posted and no item or ledger entry changes. A failure saves nothing.');
         Effect.Add('idempotent', true);
         Effect.Add('permissionSet', 'BIFROST Full ori');
         Effect.Add('preconditions', Preconditions);
@@ -172,7 +172,7 @@ codeunit 10076995 "SKU Create Impl ori" implements "Msg Interface ori", "Msg Dis
         Steps: JsonArray;
     begin
         Steps.Add(ContractMgt.WorkflowStep('Inventory.SKU.Get', 'Read the units the item has now, to see which locations or variants are missing.'));
-        Steps.Add(ContractMgt.WorkflowStep('Inventory.SKU.Create', 'Make the missing units, or rebuild existing ones with replaceExisting.'));
+        Steps.Add(ContractMgt.WorkflowStep('Inventory.SKU.Create', 'Make the missing units, or rebuild existing ones with replaceExisting. It deletes first: send itemInInventoryOnly false to keep units without stock.'));
         Steps.Add(ContractMgt.WorkflowStep('Inventory.SKU.Get', 'Read the units again to confirm the planning and cost fields they copied from the item card.'));
         Workflow.Add('steps', Steps);
         exit(true);
@@ -196,7 +196,7 @@ codeunit 10076995 "SKU Create Impl ori" implements "Msg Interface ori", "Msg Dis
 
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'itemFilter is required. Existing units are kept unless replaceExisting is true; skuCount counts replaced units, created counts only units that did not exist before. locationFilter and variantFilter narrow the locations and variants the units are made for. The call does not delete units that fall outside the filters and never changes items.', Comment = 'is-IS=itemFilter er nauðsynlegt. Einingar sem eru til haldast nema replaceExisting sé true; skuCount telur einingar sem var skipt út, created telur aðeins einingar sem voru ekki til áður. locationFilter og variantFilter þrengja staðsetningar og afbrigði sem einingar eru stofnaðar fyrir. Kallið eyðir ekki einingum utan síanna og breytir aldrei vörum.';
+        NotesLbl: Label 'itemFilter is required. Existing units are kept unless replaceExisting is true. With replaceExisting true, all units of the matched items inside locationFilter and variantFilter (all units of the item when a filter is omitted) are deleted first; then only the units that createPer and itemInInventoryOnly select are made. With itemInInventoryOnly true or omitted, a unit with no positive inventory for its location or variant is deleted and not made again. A changed createPer can also remove units. Success with created 0 does not mean that nothing was deleted; the response has no deletion count. To rebuild units without stock, send itemInInventoryOnly false. skuCount counts replaced units, created counts only units that did not exist before. locationFilter and variantFilter narrow the locations and variants the units are made for. The call does not delete units that fall outside the filters and never changes items.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
