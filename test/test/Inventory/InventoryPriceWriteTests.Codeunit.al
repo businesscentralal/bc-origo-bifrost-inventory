@@ -636,6 +636,52 @@ codeunit 96939 "Inventory Price Write Tests"
         VerifyPrice(OtherItem."No.", 10);
     end;
 
+    /// <summary>Issue 438: allowBlocked sent as null or an empty string is a missing parameter in both languages, and the price stays.</summary>
+    [Test]
+    procedure Issue438_NullOrEmptyAllowBlocked_IsMissingParameter()
+    var
+        Item: Record Item;
+    begin
+        InitializeLanguage();
+        ContractLibrary.EnableItemPrice();
+        CreateItem(Item);
+        VerifyDispatched(Item."No.", '{"unitPrice":99,"allowBlocked":null}', 'MissingParameter', 'allowBlocked', '');
+        VerifyDispatched(Item."No.", '{"unitPrice":99,"allowBlocked":""}', 'MissingParameter', 'allowBlocked', '');
+        VerifyPrice(Item."No.", 10);
+    end;
+
+    /// <summary>Issue 438: help declares the refusal of null and an empty string, and keeps the row for other values that are not a Boolean.</summary>
+    [Test]
+    procedure Issue438_Help_DeclaresNullAndEmptyAllowBlocked()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        Token: JsonToken;
+        Serialized: Text;
+    begin
+        InitializeLanguage();
+        ContractMgt.GetContract("Message Type ori"::"Inventory.Price.Update", Contract);
+        Contract.Get('errors', Token);
+        Assert.AreEqual(1, CountErrorRows(Token.AsArray(), 'MissingParameter', 'allowBlocked is sent as null or an empty string.', 'Send allowBlocked as true or false, or leave it out.'), 'One row for null and an empty string.');
+        Assert.AreEqual(1, CountErrorRows(Token.AsArray(), 'InvalidParameterFormat', 'allowBlocked is not a Boolean', 'JSON true or false for allowBlocked'), 'One row for other values.');
+        Contract.Get('parameters', Token);
+        Token.WriteTo(Serialized);
+        Assert.IsTrue(Serialized.Contains('default false when the key is left out. null and an empty string are refused.'), 'The parameter text names both values.');
+    end;
+
+    local procedure CountErrorRows(Errors: JsonArray; Code: Text; Condition: Text; Fix: Text) Rows: Integer
+    var
+        ErrorEntry: JsonToken;
+        Serialized: Text;
+    begin
+        foreach ErrorEntry in Errors do
+            if ResponseText(ErrorEntry.AsObject(), 'code') = Code then begin
+                ErrorEntry.WriteTo(Serialized);
+                if Serialized.Contains(Condition) and Serialized.Contains(Fix) then
+                    Rows += 1;
+            end;
+    end;
+
     /// <summary>
     /// Removes the current user's field restrictions. The page in the restricted-field test leaves a row for all tables
     /// behind for the rest of this codeunit, and it closes every item field. Test isolation restores the rows.
