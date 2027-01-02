@@ -15399,12 +15399,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=stofna birgðageymsluvörur, sku, staðsetning, afbrigði, skipta út</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit SKU Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1197651071 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>itemFilter is required. Existing units are kept unless replaceExisting is true; skuCount counts replaced units, created counts only units that did not exist before. locationFilter and variantFilter narrow the locations and variants the units are made for. The call does not delete units that fall outside the filters and never changes items.</source>
-          <target>itemFilter er nauðsynlegt. Einingar sem eru til haldast nema replaceExisting sé true; skuCount telur einingar sem var skipt út, created telur aðeins einingar sem voru ekki til áður. locationFilter og variantFilter þrengja staðsetningar og afbrigði sem einingar eru stofnaðar fyrir. Kallið eyðir ekki einingum utan síanna og breytir aldrei vörum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=itemFilter er nauðsynlegt. Einingar sem eru til haldast nema replaceExisting sé true; skuCount telur einingar sem var skipt út, created telur aðeins einingar sem voru ekki til áður. locationFilter og variantFilter þrengja staðsetningar og afbrigði sem einingar eru stofnaðar fyrir. Kallið eyðir ekki einingum utan síanna og breytir aldrei vörum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit SKU Create Impl ori - Method GetNotes - NamedType NotesLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1197651071 - Method 2340569551 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates stockkeeping units per location, variant or both for the items matching itemFilter, with the options of the Create Stockkeeping Unit report. The new units copy cost and planning values from the item card.</source>
           <target>Stofnar birgðageymsluvörur fyrir staðsetningu, afbrigði eða hvort tveggja fyrir vörur sem passa við itemFilter, með valkostum skýrslunnar Stofna birgðageymsluvörur. Nýju einingarnar afrita kostnaðar- og skipulagsgildi úr vöruspjaldinu.</target>
@@ -15434,18 +15428,6 @@
           <target>Location, Variant eða LocationAndVariant. Sjálfgefið Location. Ákveður fyrir hvað ein eining er stofnuð.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Location, Variant eða LocationAndVariant. Sjálfgefið Location. Ákveður fyrir hvað ein eining er stofnuð.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit SKU Create Impl ori - Method GetParameters - NamedType CreatePerLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1197651071 - Method 3615801952 - NamedType 4213397016" size-unit="char" translate="yes" xml:space="preserve">
-          <source>true or false. true makes units only for items that have inventory. Default true, as on the report request page.</source>
-          <target>true eða false. true stofnar einingar aðeins fyrir vörur sem eru til á lager. Sjálfgefið true, eins og á beiðnisíðu skýrslunnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=true eða false. true stofnar einingar aðeins fyrir vörur sem eru til á lager. Sjálfgefið true, eins og á beiðnisíðu skýrslunnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit SKU Create Impl ori - Method GetParameters - NamedType InventoryOnlyLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1197651071 - Method 3615801952 - NamedType 161560794" size-unit="char" translate="yes" xml:space="preserve">
-          <source>true or false. true replaces units that already exist with new ones made from the item card. Default false: existing units are kept.</source>
-          <target>true eða false. true skiptir út einingum sem eru til fyrir nýjar einingar úr vöruspjaldinu. Sjálfgefið false: einingar sem eru til haldast.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=true eða false. true skiptir út einingum sem eru til fyrir nýjar einingar úr vöruspjaldinu. Sjálfgefið false: einingar sem eru til haldast.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit SKU Create Impl ori - Method GetParameters - NamedType ReplaceLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1197651071 - Method 1033708611 - NamedType 605610168" size-unit="char" translate="yes" xml:space="preserve">
           <source>Read the stockkeeping units and their planning and cost fields.</source>

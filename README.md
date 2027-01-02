@@ -44,7 +44,7 @@ and `Help.Implementation.Get` return the same list and each type's contract at r
 | `Inventory.Item.Create` | Inbound | Create an item from an item template (description, base unit of measure, unit price, GTIN); answers the item number and its units of measure. Listed when the Attributes domain is on |
 | `Inventory.NonstockItem.Create` | Inbound | Create an item from a catalog item with the catalog item's item template |
 | `Inventory.SKU.Get` | Outbound | Read stockkeeping units with their planning and cost fields |
-| `Inventory.SKU.Create` | Inbound | Create stockkeeping units per location and variant (report 5706), optionally replacing existing ones |
+| `Inventory.SKU.Create` | Inbound | Create stockkeeping units per location and variant (report 5706), optionally replacing existing ones (replacing deletes first; units without stock are not made again unless `itemInInventoryOnly` is false) |
 | `Inventory.ItemUnitOfMeasure.Get` | Outbound | Read the units of measure of an item with the base unit flagged |
 | `Inventory.ItemUnitOfMeasure.Create` | Inbound | Create a unit of measure on an existing item |
 | `Purchase.ReturnOrder.CreateFromPosted` | Inbound | Create an open purchase return order or credit memo from posted receipt or invoice item lines. Nothing is posted |
